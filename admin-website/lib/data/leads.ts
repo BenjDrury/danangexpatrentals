@@ -8,6 +8,8 @@ export type Lead = {
   length_of_stay: string | null;
   preferred_area: string | null;
   whatsapp: string | null;
+  zalo: string | null;
+  preferred_contact: string | null;
   email: string | null;
   apartment_id: string | null;
   area_id: string | null;
@@ -23,6 +25,8 @@ function mapLead(row: Record<string, unknown>): Lead {
     length_of_stay: (row.length_of_stay as string | null) ?? null,
     preferred_area: (row.preferred_area as string | null) ?? null,
     whatsapp: (row.whatsapp as string | null) ?? null,
+    zalo: (row.zalo as string | null) ?? null,
+    preferred_contact: (row.preferred_contact as string | null) ?? null,
     email: (row.email as string | null) ?? null,
     apartment_id: (row.apartment_id as string | null) ?? null,
     area_id: (row.area_id as string | null) ?? null,
@@ -42,6 +46,8 @@ export async function getLeadsCount(): Promise<number> {
 export async function getLeads(): Promise<Lead[]> {
   const supabase = await createClient();
   const fullSelect =
+    "id, created_at, budget_range, move_date, length_of_stay, preferred_area, whatsapp, zalo, preferred_contact, email, apartment_id, area_id, source";
+  const midSelect =
     "id, created_at, budget_range, move_date, length_of_stay, preferred_area, whatsapp, email, apartment_id, area_id, source";
   const baseSelect =
     "id, created_at, budget_range, move_date, length_of_stay, preferred_area, whatsapp, email, source";
@@ -55,7 +61,7 @@ export async function getLeads(): Promise<Lead[]> {
     primary.error
       ? await supabase
           .from("leads")
-          .select(baseSelect)
+          .select(midSelect)
           .order("created_at", { ascending: false })
       : primary;
 

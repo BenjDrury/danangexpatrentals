@@ -8,7 +8,7 @@ export async function getOutreachApartments(): Promise<OutreachApartment[]> {
 
   const { data, error } = await supabase
     .from("apartments")
-    .select("id, area_id, title, price, price_display, public_slug, created_at, status")
+    .select("id, area_id, title, price, price_display, public_slug, created_at, status, main_image, bedrooms")
     .order("created_at", { ascending: false });
 
   if (error || !data) return [];
@@ -22,5 +22,7 @@ export async function getOutreachApartments(): Promise<OutreachApartment[]> {
     public_slug: (row.public_slug as string | null) ?? null,
     created_at: String(row.created_at ?? ""),
     status: (row.status as string | null) ?? null,
+    main_image: String(row.main_image ?? ""),
+    bedrooms: typeof row.bedrooms === "number" ? row.bedrooms : null,
   }));
 }

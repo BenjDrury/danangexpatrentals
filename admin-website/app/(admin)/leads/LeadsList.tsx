@@ -10,6 +10,7 @@ import {
 import { ExpandableRow } from "@/components/ExpandableRow";
 import { SearchInput } from "@/components/SearchInput";
 import { fullDate, timeAgo } from "@/lib/format";
+import Link from "next/link";
 import { ContactActions } from "../ContactActions";
 
 export function LeadsList({
@@ -71,17 +72,29 @@ export function LeadsList({
               title={lead.email || lead.whatsapp || "Lead"}
               meta={`${timeAgo(lead.created_at)} · ${summary}`}
               actions={
+                <div className="flex items-center gap-3">
+                <Link
+                  href={`/leads/${lead.id}`}
+                  className="text-sm font-medium text-ocean hover:underline"
+                >
+                  Open
+                </Link>
                 <ContactActions
                   whatsapp={lead.whatsapp}
                   email={lead.email}
                   message={outreach.body}
                   emailSubject={outreach.subject}
+                  emailHtml={outreach.html}
+                  aiLeadId={lead.id}
                 />
+                </div>
               }
               details={[
                 { label: "Received", value: fullDate(lead.created_at) },
                 { label: "Email", value: lead.email?.trim() },
+                { label: "Prefers", value: lead.preferred_contact?.trim() },
                 { label: "WhatsApp", value: lead.whatsapp?.trim() },
+                { label: "Zalo", value: lead.zalo?.trim() },
                 { label: "Budget", value: lead.budget_range?.trim() },
                 { label: "Move date", value: lead.move_date?.trim() },
                 { label: "Stay", value: lead.length_of_stay?.trim() },

@@ -1,4 +1,5 @@
 import { mailtoHref, whatsappHref } from "@/lib/contact-links";
+import { SendEmailButton } from "./SendEmailButton";
 
 function MailIcon({ className }: { className?: string }) {
   return (
@@ -34,6 +35,10 @@ type ContactActionsProps = {
   email?: string | null;
   message: string;
   emailSubject?: string;
+  /** When set, the email icon opens a styled preview with a Send button (SMTP). */
+  emailHtml?: string;
+  /** Enables the manual AI writer in the email preview. */
+  aiLeadId?: string;
   className?: string;
 };
 
@@ -42,6 +47,8 @@ export function ContactActions({
   email,
   message,
   emailSubject,
+  emailHtml,
+  aiLeadId,
   className = "",
 }: ContactActionsProps) {
   const wa = whatsapp ? whatsappHref(whatsapp, message) : null;
@@ -65,7 +72,16 @@ export function ContactActions({
           <WhatsAppIcon className="h-4 w-4" />
         </a>
       ) : null}
-      {mail ? (
+      {mail && emailHtml && email?.trim() ? (
+        <SendEmailButton
+          email={email.trim()}
+          subject={emailSubject ?? ""}
+          text={message}
+          html={emailHtml}
+          leadId={aiLeadId}
+          buttonClassName={actionClass}
+        />
+      ) : mail ? (
         <a
           href={mail}
           className={actionClass}

@@ -1,5 +1,6 @@
 import type { Lead } from "@/lib/data/leads";
-import { apartmentPublicUrl } from "@/lib/contact-links";
+import { apartmentPublicUrl, getPublicSiteUrl } from "@/lib/contact-links";
+import { renderEmailHtml, type EmailListing } from "@/lib/email/outreach-template";
 
 export type OutreachApartment = {
   id: string;
@@ -10,6 +11,8 @@ export type OutreachApartment = {
   public_slug: string | null;
   created_at: string;
   status: string | null;
+  main_image: string;
+  bedrooms: number | null;
 };
 
 export type OutreachArea = {
@@ -20,6 +23,8 @@ export type OutreachArea = {
 export type OutreachDraft = {
   subject: string;
   body: string;
+  /** Styled HTML version (with photos) for sending by email. */
+  html: string;
 };
 
 function formatPrice(apt: OutreachApartment): string {
@@ -188,6 +193,31 @@ function listingLines(
   });
 }
 
+function absoluteImage(src: string | null | undefined): string | null {
+  const v = src?.trim();
+  if (!v) return null;
+  if (/^https?:\/\//i.test(v)) return v;
+  if (v.startsWith("//")) return `https:${v}`;
+  return `${getPublicSiteUrl()}${v.startsWith("/") ? "" : "/"}${v}`;
+}
+
+export function toEmailListing(
+  apt: OutreachApartment,
+  areasById: Map<string, string>
+): EmailListing {
+  return {
+    title: apt.title,
+    price: formatPrice(apt),
+    area: areaName(apt.area_id, areasById),
+    bedrooms: apt.bedrooms,
+    image: absoluteImage(apt.main_image),
+    url: apartmentPublicUrl(apt.id, apt.public_slug),
+  };
+}
+
+const SIGN_OFF = "Benji";
+const signed = (body: string) => `${body}\n\n${SIGN_OFF}`;
+
 export function buildLeadOutreach(
   lead: Lead,
   apartments: OutreachApartment[],
@@ -213,9 +243,20 @@ export function buildLeadOutreach(
       .filter((line) => line != null)
       .join("\n");
 
+    const subject = `Re: ${listing?.title?.trim() || "your Da Nang apartment inquiry"}`;
     return {
-      subject: `Re: ${listing?.title?.trim() || "your Da Nang apartment inquiry"}`,
-      body,
+      subject,
+      body: signed(body),
+      html: renderEmailHtml({
+        preheader: "We're speaking with the realtor now.",
+        greeting: "Hi! Thanks for your interest.",
+        intro: [
+          `We got your inquiry about “${title}”. We're speaking with the realtor now so they can get in touch with you shortly, and we'll follow up as soon as we hear back.`,
+        ],
+        listings: listing ? [toEmailListing(listing, areasById)] : [],
+        outro:
+          "If you have timing, budget, or viewing preferences to add in the meantime, just reply to this email.",
+      }),
     };
   }
 
@@ -248,7 +289,23 @@ export function buildLeadOutreach(
 
   return {
     subject: "Da Nang apartment options for you",
-    body: bodyParts.join("\n"),
+    body: signed(bodyParts.join("\n")),
+    html: renderEmailHtml({
+      preheader: "A few places that match what you're looking for.",
+      greeting: "Hi! Thanks for reaching out about a place in Da Nang.",
+      intro: [],
+      context: context.map((l) => {
+        const [k, ...rest] = l.split(": ");
+        return { label: k, value: rest.join(": ") };
+      }),
+      listingsHeading:
+        matches.length > 0 ? "A few recent listings that look like a fit" : undefined,
+      listings: matches.map((m) => toEmailListing(m, areasById)),
+      outro:
+        matches.length > 0
+          ? "Happy to refine these or line up viewings. Just reply with what jumps out."
+          : "We're pulling a shortlist based on your preferences and will follow up shortly with options.",
+    }),
   };
 }
 
@@ -276,6 +333,17 @@ export function buildPartnerApplicationOutreach(app: {
 
   return {
     subject: "Thanks for applying — Da Nang Expat Rentals partners",
-    body,
+    body: signed(body),
+    html: renderEmailHtml({
+      greeting: `Hi ${firstName}! Thanks for applying to partner with us.`,
+      intro: [
+        "We've received your application and will review it shortly.",
+        app.company_name?.trim() ? `Noted you're with ${app.company_name.trim()}.` : "",
+        app.areas?.trim() ? `Areas mentioned: ${app.areas.trim()}.` : "",
+      ].filter(Boolean),
+      listings: [],
+      outro:
+        "If you already have listing photos, Facebook pages, or inventory notes ready, feel free to reply here. It helps us get you set up faster. Looking forward to working together.",
+    }),
   };
 }

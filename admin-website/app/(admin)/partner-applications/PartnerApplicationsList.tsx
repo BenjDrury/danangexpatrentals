@@ -73,6 +73,7 @@ export function PartnerApplicationsList({
                   email={app.email}
                   message={outreach.body}
                   emailSubject={outreach.subject}
+                  emailHtml={outreach.html}
                 />
               }
               details={[

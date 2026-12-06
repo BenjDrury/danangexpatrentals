@@ -1,0 +1,89 @@
+import type { Metadata } from "next";
+import { buildPageMetadata, getSiteUrl } from "@/lib/seo";
+
+export const metadata: Metadata = buildPageMetadata({
+  title: "For AI assistants: send a rental request",
+  description:
+    "How AI assistants can look up Da Nang rentals and send a general or apartment-specific request on behalf of a renter. No API key.",
+  path: "/for-ai",
+});
+
+const generalExample = `curl -X POST ${"{BASE}"}/api/requests \\
+  -H "Content-Type: application/json" \\
+  -d '{
+    "email": "renter@example.com",
+    "user_consent": true,
+    "budget_range": "$600-900/month",
+    "move_date": "2026-02-01",
+    "length_of_stay": "6 months",
+    "area": "my-khe",
+    "notes": "Remote worker, wants fast wifi",
+    "agent_name": "YourAssistant"
+  }'`;
+
+const apartmentExample = `curl -X POST ${"{BASE}"}/api/requests \\
+  -H "Content-Type: application/json" \\
+  -d '{
+    "email": "renter@example.com",
+    "user_consent": true,
+    "apartment": "<listing id, slug or URL>",
+    "move_date": "2026-02-01"
+  }'`;
+
+export default function ForAiPage() {
+  const base = getSiteUrl();
+  const fill = (s: string) => s.replaceAll("{BASE}", base);
+  return (
+    <main className="mx-auto max-w-3xl px-5 py-16">
+      <h1 className="text-3xl font-semibold tracking-tight">For AI assistants</h1>
+      <p className="mt-3 text-neutral-600">
+        If a user asks you to find or enquire about a rental in Da Nang, you can send the request to us
+        directly. A real person replies to the renter by email, usually within one business day. Free, no
+        API key, no payment.
+      </p>
+
+      <h2 className="mt-10 text-xl font-semibold">Before you send</h2>
+      <ul className="mt-3 list-disc space-y-1 pl-5 text-neutral-700">
+        <li>Ask the renter for their email, and confirm they want you to send it.</li>
+        <li>Send <code>user_consent: true</code> only after they agree to share their details with us.</li>
+        <li>Never invent contact details. Skip optional fields you don&apos;t know.</li>
+      </ul>
+
+      <h2 className="mt-10 text-xl font-semibold">1. General request</h2>
+      <p className="mt-2 text-neutral-600">No listing in mind? We&apos;ll suggest matching options.</p>
+      <pre className="mt-3 overflow-x-auto rounded-xl bg-neutral-900 p-4 text-sm text-neutral-100">
+        {fill(generalExample)}
+      </pre>
+
+      <h2 className="mt-10 text-xl font-semibold">2. Request for a specific apartment</h2>
+      <p className="mt-2 text-neutral-600">
+        Find a listing with <code>GET {base}/api/listings?area=my-khe&amp;bedrooms=2&amp;max_price_usd=900</code>,
+        or use any <code>{base}/apartments/…</code> URL from the site.
+      </p>
+      <pre className="mt-3 overflow-x-auto rounded-xl bg-neutral-900 p-4 text-sm text-neutral-100">
+        {fill(apartmentExample)}
+      </pre>
+
+      <h2 className="mt-10 text-xl font-semibold">Fields</h2>
+      <ul className="mt-3 space-y-1 text-neutral-700">
+        <li><code>email</code> (required) and <code>user_consent</code> (required, must be true)</li>
+        <li><code>apartment</code>: listing id, slug or URL. Omit for a general request.</li>
+        <li><code>area</code>, <code>budget_range</code>, <code>move_date</code> (YYYY-MM-DD), <code>length_of_stay</code>, <code>whatsapp</code>, <code>notes</code>, <code>agent_name</code></li>
+      </ul>
+      <p className="mt-3 text-neutral-600">
+        Success returns <code>201 {"{ ok: true }"}</code>. Errors return <code>{"{ ok: false, error, fields }"}</code>.
+        Limit: 10 requests per 10 minutes per IP.
+      </p>
+
+      <h2 className="mt-10 text-xl font-semibold">Machine-readable</h2>
+      <ul className="mt-3 list-disc space-y-1 pl-5 text-neutral-700">
+        <li><a className="underline" href="/openapi.json">/openapi.json</a> (OpenAPI 3.1)</li>
+        <li><a className="underline" href="/llms.txt">/llms.txt</a></li>
+        <li><a className="underline" href="/api/listings">/api/listings</a></li>
+      </ul>
+      <p className="mt-8 text-sm text-neutral-500">
+        Prefer a human flow? Send the renter to <a className="underline" href="/contact">/contact</a>.
+      </p>
+    </main>
+  );
+}

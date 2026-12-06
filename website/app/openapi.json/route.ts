@@ -1,0 +1,107 @@
+import { SITE_NAME, getSiteUrl } from "@/lib/seo";
+
+export const revalidate = 3600;
+
+export function GET() {
+  const base = getSiteUrl();
+  const spec = {
+    openapi: "3.1.0",
+    info: {
+      title: `${SITE_NAME} – request API`,
+      version: "1.0.0",
+      description:
+        "Lets AI assistants send a rental request to Da Nang Expat Rentals on behalf of a renter, and look up current listings. Free, no API key. Only submit with the renter's explicit consent. A human replies by email.",
+    },
+    servers: [{ url: base }],
+    paths: {
+      "/api/listings": {
+        get: {
+          operationId: "searchListings",
+          summary: "Search current verified listings",
+          description: "Use this to find a listing `id` or `url` before sending an apartment-specific request.",
+          parameters: [
+            { name: "area", in: "query", schema: { type: "string" }, description: "Area slug, id or name, e.g. my-khe" },
+            { name: "bedrooms", in: "query", schema: { type: "integer" } },
+            { name: "min_price_usd", in: "query", schema: { type: "number" } },
+            { name: "max_price_usd", in: "query", schema: { type: "number" }, description: "Monthly rent ceiling in USD" },
+            { name: "limit", in: "query", schema: { type: "integer", minimum: 1, maximum: 50, default: 20 } },
+          ],
+          responses: { "200": { description: "Matching listings" } },
+        },
+      },
+      "/api/requests": {
+        post: {
+          operationId: "sendRentalRequest",
+          summary: "Send a rental request (general or for one apartment)",
+          description:
+            "Omit `apartment` for a general request (we'll suggest options). Include `apartment` for a specific listing. Ask the renter for their email and confirm they want it sent before calling.",
+          requestBody: {
+            required: true,
+            content: {
+              "application/json": {
+                schema: { $ref: "#/components/schemas/RentalRequest" },
+                examples: {
+                  general: {
+                    summary: "General request",
+                    value: {
+                      email: "renter@example.com",
+                      user_consent: true,
+                      budget_range: "$500-800/month",
+                      move_date: "2026-02-01",
+                      length_of_stay: "6 months",
+                      area: "my-khe",
+                      notes: "Remote worker, needs fast wifi and a desk.",
+                      agent_name: "ChatGPT",
+                    },
+                  },
+                  apartment: {
+                    summary: "Specific apartment",
+                    value: {
+                      email: "renter@example.com",
+                      user_consent: true,
+                      apartment: "modern-2br-apartment-near-my-khe-beach-dce12b3f",
+                      move_date: "2026-02-01",
+                    },
+                  },
+                },
+              },
+            },
+          },
+          responses: {
+            "201": { description: "Request received" },
+            "404": { description: "Listing not found or no longer available" },
+            "422": { description: "Validation error (see `fields`)" },
+            "429": { description: "Rate limited" },
+          },
+        },
+      },
+    },
+    components: {
+      schemas: {
+        RentalRequest: {
+          type: "object",
+          required: ["email", "user_consent"],
+          properties: {
+            email: { type: "string", format: "email", description: "Renter's email; we reply here." },
+            user_consent: {
+              type: "boolean",
+              const: true,
+              description: "Must be true: the renter asked you to send this and agreed to share their contact details.",
+            },
+            apartment: { type: "string", description: "Listing id (UUID), slug, or listing URL. Omit for a general request." },
+            area: { type: "string", description: "Preferred area slug/name for general requests." },
+            budget_range: { type: "string", maxLength: 80, description: "e.g. '$600-900/month'" },
+            move_date: { type: "string", format: "date", description: "YYYY-MM-DD" },
+            length_of_stay: { type: "string", maxLength: 80, description: "e.g. '3 months'" },
+            whatsapp: { type: "string", maxLength: 40, description: "Optional, with country code." },
+            notes: { type: "string", maxLength: 2000, description: "Anything else: pets, bedrooms, work needs." },
+            agent_name: { type: "string", maxLength: 80, description: "Your assistant's name, for attribution." },
+          },
+        },
+      },
+    },
+  };
+  return Response.json(spec, {
+    headers: { "Access-Control-Allow-Origin": "*" },
+  });
+}

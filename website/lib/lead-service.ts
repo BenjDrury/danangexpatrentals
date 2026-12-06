@@ -1,0 +1,136 @@
+import {
+  LEAD_NOTIFY_EMAIL,
+  RESEND_FROM_EMAIL,
+  RESEND_REPLY_TO_EMAIL,
+} from "backend";
+import { Resend } from "resend";
+import { supabase } from "@/lib/supabase";
+import { captureServer } from "@/lib/analytics-server";
+import { WHATSAPP_URL } from "@/app/lib/contact-links";
+import { apartmentPath } from "@/lib/area-utils";
+import { absoluteUrl } from "@/lib/seo";
+
+const resend = new Resend(process.env.RESEND_API_KEY);
+
+export const UUID_RE =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
+export type LeadInput = {
+  email: string;
+  whatsapp?: string | null;
+  budget_range?: string | null;
+  move_date?: string | null;
+  length_of_stay?: string | null;
+  preferred_area?: string | null;
+  apartment_id?: string | null;
+  area_id?: string | null;
+  notes?: string | null;
+  /** "website" for the form; "ai_agent" for the public API. */
+  channel?: "website" | "ai_agent";
+  agent_name?: string | null;
+};
+
+export type LeadResult = { ok: true } | { ok: false; error: string };
+
+async function listingSummary(apartmentId: string | null): Promise<string | null> {
+  if (!apartmentId) return null;
+  const { data, error } = await supabase
+    .from("apartments")
+    .select("id, title, public_slug")
+    .eq("id", apartmentId)
+    .maybeSingle();
+  if (error || !data) return apartmentId;
+  const path = apartmentPath({
+    id: String(data.id),
+    title: String(data.title ?? ""),
+    public_slug: (data.public_slug as string | null) ?? null,
+  });
+  return `${data.title}\n${absoluteUrl(path)}\nID: ${apartmentId}`;
+}
+
+export async function createLead(input: LeadInput): Promise<LeadResult> {
+  const channel = input.channel ?? "website";
+  const apartmentId = input.apartment_id ?? null;
+  const areaId = input.area_id ?? null;
+  const { email, whatsapp, budget_range, move_date, length_of_stay, preferred_area } = input;
+
+  const lead = {
+    budget_range: budget_range || null,
+    move_date: move_date || null,
+    length_of_stay: length_of_stay || null,
+    preferred_area: preferred_area || null,
+    whatsapp: whatsapp || null,
+    email,
+    apartment_id: apartmentId,
+    area_id: areaId,
+    source: channel,
+  };
+
+  if (process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY) {
+    let { error } = await supabase.from("leads").insert(lead);
+    if (error && (apartmentId || areaId)) {
+      const { apartment_id: _a, area_id: _b, ...legacyLead } = lead;
+      const retry = await supabase.from("leads").insert(legacyLead);
+      error = retry.error;
+    }
+    if (error) {
+      console.error("Supabase lead insert error:", error);
+      return {
+        ok: false,
+        error: WHATSAPP_URL
+          ? "Failed to save. Please try again or message us on WhatsApp."
+          : "Failed to save. Please try again.",
+      };
+    }
+  }
+
+  const listingLine = await listingSummary(apartmentId);
+
+  if (resend && LEAD_NOTIFY_EMAIL && process.env.RESEND_API_KEY) {
+    try {
+      const prefix = channel === "ai_agent" ? "[AI agent] " : "";
+      await resend.emails.send({
+        from: RESEND_FROM_EMAIL,
+        replyTo: RESEND_REPLY_TO_EMAIL,
+        to: LEAD_NOTIFY_EMAIL,
+        subject: apartmentId
+          ? `${prefix}Listing inquiry: ${email}`
+          : `${prefix}New lead: ${email} – ${budget_range || "no budget"} – ${move_date || "no date"}`,
+        text: [
+          channel === "ai_agent"
+            ? `Submitted by an AI assistant${input.agent_name ? ` (${input.agent_name})` : ""} on behalf of the renter, who confirmed consent.`
+            : null,
+          `Email: ${email}`,
+          whatsapp ? `WhatsApp: ${whatsapp}` : null,
+          `Budget: ${budget_range || "—"}`,
+          `Move date: ${move_date || "—"}`,
+          `Length of stay: ${length_of_stay || "—"}`,
+          preferred_area ? `Area: ${preferred_area}` : null,
+          listingLine ? `Listing:\n${listingLine}` : null,
+          !listingLine && areaId ? `Area id: ${areaId}` : null,
+          input.notes ? `Notes:\n${input.notes}` : null,
+        ]
+          .filter(Boolean)
+          .join("\n"),
+      });
+    } catch (e) {
+      console.error("Resend notification error:", e);
+    }
+  }
+
+  await captureServer("lead_submitted_server", {
+    budget_range: budget_range || null,
+    length_of_stay: length_of_stay || null,
+    preferred_area: preferred_area || null,
+    has_move_date: !!move_date,
+    has_email: true,
+    has_whatsapp: !!whatsapp,
+    has_apartment_id: !!apartmentId,
+    has_area_id: !!areaId,
+    has_notes: !!input.notes,
+    agent_name: input.agent_name || null,
+    source: channel === "ai_agent" ? "ai_agent" : apartmentId ? "listing_inquiry" : "website",
+  });
+
+  return { ok: true };
+}

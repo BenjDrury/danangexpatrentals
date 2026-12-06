@@ -149,6 +149,26 @@ export default async function ApartmentPage({ params }: Props) {
             <h1 className="text-3xl font-semibold tracking-tight text-charcoal sm:text-4xl">
               {apartment.title}
             </h1>
+            {apartment.source_url && (
+              <p className="mt-2 text-sm leading-snug text-charcoal/60">
+                Sourced from {realtor ? `${realtor.name}’s` : "the realtor’s"} public Facebook post.{" "}
+                <a
+                  href={apartment.source_url}
+                  target="_blank"
+                  rel="noopener noreferrer nofollow"
+                  className="font-medium text-charcoal/70 underline decoration-charcoal/30 underline-offset-2 hover:text-ocean"
+                >
+                  View original
+                </a>
+                {" · "}
+                <Link
+                  href="/contact"
+                  className="underline decoration-charcoal/30 underline-offset-2 hover:text-charcoal/80"
+                >
+                  Report or remove
+                </Link>
+              </p>
+            )}
             {area && (
               <Link
                 href={areaHref}
@@ -261,20 +281,6 @@ export default async function ApartmentPage({ params }: Props) {
                   </p>
                 </div>
               </div>
-            )}
-
-            {apartment.source_url && (
-              <p className="mt-4 text-[11px] leading-snug text-charcoal/40">
-                Photos and details from the realtor&apos;s public Facebook post
-                {realtor ? ` (${realtor.name})` : ""}.{" "}
-                <a href={apartment.source_url} target="_blank" rel="noopener noreferrer nofollow" className="underline decoration-charcoal/20 underline-offset-2 hover:text-charcoal/70">
-                  View original
-                </a>
-                {" · "}
-                <Link href="/contact" className="underline decoration-charcoal/20 underline-offset-2 hover:text-charcoal/70">
-                  Report or remove
-                </Link>
-              </p>
             )}
 
             <ApartmentInquiryButton

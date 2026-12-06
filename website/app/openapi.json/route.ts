@@ -46,6 +46,19 @@ export function GET() {
           responses: { "200": { description: "Low / typical / high monthly rent in VND with sample size" } },
         },
       },
+      "/api/owner-applications": {
+        post: {
+          operationId: "sendOwnerApplication",
+          summary: "Send an application from a landlord, owner or realtor who wants to rent out a place",
+          description:
+            "For owners in Da Nang or Hoi An (not renters). Ask the owner for their name and email and confirm they want it sent before calling. We do not broker sales; this is for renting out. A person replies. No cost to apply.",
+          requestBody: {
+            required: true,
+            content: { "application/json": { schema: { $ref: "#/components/schemas/OwnerApplication" } } },
+          },
+          responses: { "201": { description: "Application received" }, "422": { description: "Validation error" } },
+        },
+      },
       "/api/requests": {
         post: {
           operationId: "sendRentalRequest",
@@ -113,6 +126,25 @@ export function GET() {
             whatsapp: { type: "string", maxLength: 40, description: "Optional, with country code." },
             notes: { type: "string", maxLength: 2000, description: "Anything else: pets, bedrooms, work needs." },
             agent_name: { type: "string", maxLength: 80, description: "Your assistant's name, for attribution." },
+          },
+        },
+        OwnerApplication: {
+          type: "object",
+          required: ["name", "email", "user_consent"],
+          properties: {
+            name: { type: "string", maxLength: 120 },
+            email: { type: "string", format: "email" },
+            user_consent: { type: "boolean", const: true, description: "Must be true: the owner asked you to send this and agreed to share their details." },
+            whatsapp: { type: "string", maxLength: 40, description: "With country code, optional." },
+            role: { type: "string", enum: ["owner", "agent", "property_manager", "other"] },
+            company: { type: "string", maxLength: 120 },
+            area: { type: "string", maxLength: 100, description: "Area slug or name, e.g. an-thuong-my-an" },
+            bedrooms: { type: "integer", minimum: 0 },
+            size_sqm: { type: "number" },
+            target_rent_vnd: { type: "number", description: "Desired monthly rent in VND" },
+            language: { type: "string", enum: ["vi", "en"], description: "Language the owner prefers for replies" },
+            notes: { type: "string", maxLength: 2000 },
+            agent_name: { type: "string", maxLength: 80 },
           },
         },
       },

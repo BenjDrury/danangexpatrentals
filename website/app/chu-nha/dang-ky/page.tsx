@@ -4,6 +4,8 @@ import { Section, SectionHero } from "@/app/components/sections";
 import { getAreas } from "@/lib/data";
 import { areaDisplayName } from "@/lib/area-utils";
 import { landlordMetadata } from "@/lib/landlord/seo";
+import { JsonLd } from "@/lib/landlord/JsonLd";
+import { absoluteUrl, breadcrumbJsonLd, getSiteUrl } from "@/lib/seo";
 
 export const revalidate = 300;
 export const metadata = landlordMetadata({
@@ -21,6 +23,24 @@ export default async function Page() {
     .sort((a, b) => a.name.localeCompare(b.name));
   return (
     <div lang="vi" className="min-h-screen bg-foam">
+      <JsonLd
+        data={[
+          {
+            "@context": "https://schema.org",
+            "@type": "Service",
+            name: "Đăng ký cho thuê căn hộ, nhà ở Đà Nẵng cho người nước ngoài",
+            inLanguage: "vi",
+            provider: { "@id": `${getSiteUrl()}/#organization` },
+            areaServed: { "@type": "City", name: "Da Nang", addressCountry: "VN" },
+            potentialAction: { "@type": "ApplyAction", name: "Đăng ký cho thuê cùng chúng tôi", target: absoluteUrl("/chu-nha/dang-ky") },
+          },
+          breadcrumbJsonLd([
+            { name: "Trang chủ", path: "/" },
+            { name: "Dành cho chủ nhà", path: "/chu-nha" },
+            { name: "Đăng ký", path: "/chu-nha/dang-ky" },
+          ]),
+        ]}
+      />
       <SectionHero
         variant="page"
         title="Đăng ký cho thuê cùng chúng tôi"

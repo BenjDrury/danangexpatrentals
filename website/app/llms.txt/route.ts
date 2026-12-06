@@ -54,6 +54,8 @@ export async function GET() {
     `- [For landlords (en)](${base}${BASE.en}): English version`,
     `- [Rent price calculator (en)](${base}${PATHS.en.calc})`,
     ...GUIDES.map((g) => `- [${g.en.title}](${base}${guidePath(g, "en")})`),
+    `- Owner application API for AI assistants (owners/realtors who want to rent out; send only with the owner's consent): POST ${base}/api/owner-applications with JSON {"name","email","user_consent":true,"whatsapp","role":"owner|agent|property_manager|other","area","bedrooms","size_sqm","target_rent_vnd","language":"vi|en","notes","agent_name"}`,
+    `- Markdown versions: ${base}${BASE.vi}.md, ${base}${BASE.en}.md and any landlord guide URL with .md appended (or Accept: text/markdown). All owner content in one file: ${base}/llms-full.txt`,
     `- Rent estimate API for AI assistants: GET ${base}/api/rent-estimate?area=an-thuong-my-an&bedrooms=2&size_sqm=70 (returns typical monthly rent in VND from live listings; asking prices, not signed rents)`,
     "",
     "## Neighbourhoods",

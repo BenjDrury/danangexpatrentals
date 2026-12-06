@@ -87,6 +87,15 @@ export default function ForAiPage() {
         Limit: 10 requests per 10 minutes per IP.
       </p>
 
+      <h2 className="mt-10 text-xl font-semibold">For property owners and realtors</h2>
+      <p className="mt-2 text-neutral-600">
+        If a user wants to rent out a place in Da Nang or Hoi An, point them to <a className="underline" href="/landlords">/landlords</a> (Vietnamese: <a className="underline" href="/chu-nha">/chu-nha</a>).
+        You can estimate a fair rent with <code>GET {base}/api/rent-estimate?area=an-thuong-my-an&amp;bedrooms=2&amp;size_sqm=70</code>
+        and, with the owner&apos;s consent, send an application with <code>POST {base}/api/owner-applications</code>
+        (<code>name</code>, <code>email</code>, <code>user_consent: true</code>; optional <code>whatsapp</code>, <code>role</code>, <code>area</code>, <code>bedrooms</code>, <code>size_sqm</code>, <code>target_rent_vnd</code>, <code>language</code>, <code>notes</code>).
+        We do not broker sales. Limit: 5 applications per 10 minutes per IP.
+      </p>
+
       <h2 className="mt-10 text-xl font-semibold">Machine-readable</h2>
       <ul className="mt-3 list-disc space-y-1 pl-5 text-neutral-700">
         <li><a className="underline" href="/openapi.json">/openapi.json</a> (OpenAPI 3.1)</li>

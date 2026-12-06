@@ -92,6 +92,19 @@ const nextConfig: NextConfig = {
       beforeFiles: [
         // Markdown twin: /moving-guide/<slug>.md
         { source: "/moving-guide/:slug.md", destination: "/md/moving-guide/:slug" },
+        // Landlord section Markdown twins (Vietnamese and English)
+        { source: "/chu-nha.md", destination: "/md/landlord/vi/hub" },
+        { source: "/landlords.md", destination: "/md/landlord/en/hub" },
+        { source: "/chu-nha/huong-dan/:slug.md", destination: "/md/landlord/vi/:slug" },
+        { source: "/landlords/guides/:slug.md", destination: "/md/landlord/en/:slug" },
+        ...(["chu-nha", "landlords"] as const).flatMap((base) => {
+          const loc = base === "chu-nha" ? "vi" : "en";
+          const accept = [{ type: "header" as const, key: "accept", value: "(.*)text/markdown(.*)" }];
+          return [
+            { source: `/${base}`, has: accept, destination: `/md/landlord/${loc}/hub` },
+            { source: `/${base === "chu-nha" ? "chu-nha/huong-dan" : "landlords/guides"}/:slug`, has: accept, destination: `/md/landlord/${loc}/:slug` },
+          ];
+        }),
         // Content negotiation: Accept: text/markdown on the normal URL
         {
           source: "/moving-guide/:slug",
@@ -117,7 +130,13 @@ const nextConfig: NextConfig = {
     };
   },
   async headers() {
-    return [{ source: "/moving-guide/:slug", headers: [{ key: "Vary", value: "Accept" }] }];
+    return [
+      { source: "/moving-guide/:slug", headers: [{ key: "Vary", value: "Accept" }] },
+      { source: "/chu-nha", headers: [{ key: "Vary", value: "Accept" }] },
+      { source: "/landlords", headers: [{ key: "Vary", value: "Accept" }] },
+      { source: "/chu-nha/huong-dan/:slug", headers: [{ key: "Vary", value: "Accept" }] },
+      { source: "/landlords/guides/:slug", headers: [{ key: "Vary", value: "Accept" }] },
+    ];
   },
   skipTrailingSlashRedirect: true,
 };

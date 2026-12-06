@@ -18,6 +18,7 @@ export function GET() {
     "Allow: /api/listings",
     "Allow: /api/requests",
     "Allow: /api/rent-estimate",
+    "Allow: /api/owner-applications",
     "Disallow: /api/",
     "",
     `Sitemap: ${base}/sitemap.xml`,

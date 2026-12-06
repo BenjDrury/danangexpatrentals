@@ -1,5 +1,6 @@
 import { GUIDE_ARTICLES } from "@/app/lib/living-guide";
 import { guideToMarkdown } from "@/lib/guide-markdown";
+import { landlordFullText } from "@/lib/landlord/markdown";
 import { DEFAULT_DESCRIPTION, SITE_NAME, absoluteUrl } from "@/lib/seo";
 
 export const revalidate = 3600;
@@ -11,6 +12,7 @@ export function GET() {
     `> ${DEFAULT_DESCRIPTION}`,
     `Index: ${absoluteUrl("/llms.txt")}`,
     ...GUIDE_ARTICLES.map((a) => guideToMarkdown(a)),
+    landlordFullText(),
   ].join("\n\n");
   return new Response(body, {
     headers: { "Content-Type": "text/markdown; charset=utf-8" },

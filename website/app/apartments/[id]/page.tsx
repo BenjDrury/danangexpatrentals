@@ -29,7 +29,8 @@ type Props = { params: Promise<{ id: string }> };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params;
   const apartment = await getApartmentById(id);
-  if (!apartment) return { title: "Apartment not found" };
+  // Throwing here (before any HTML streams) makes removed listings answer with a real 404 status.
+  if (!apartment) notFound();
   const area = await getAreaById(apartment.area_id);
   const areaName = area ? areaDisplayName(area) : "Da Nang";
   const priceLabel = listingPriceLabel(apartment);
@@ -81,6 +82,10 @@ export default async function ApartmentPage({ params }: Props) {
       `${apartment.title} in ${areaName}. ${priceLabel}.`,
     image: allImages.map((url) => absoluteUrl(url)),
     url: absoluteUrl(listingPath),
+    ...(apartment.created_at ? { datePublished: apartment.created_at } : {}),
+    ...((apartment.last_validity_check ?? apartment.updated_at)
+      ? { dateModified: apartment.last_validity_check ?? apartment.updated_at }
+      : {}),
     numberOfRooms: apartment.bedrooms,
     ...(apartment.size_sqm != null
       ? {
@@ -180,6 +185,18 @@ export default async function ApartmentPage({ params }: Props) {
             <p className="mt-4 text-2xl font-semibold text-ocean">
               {listingPriceLabel(apartment)}
             </p>
+            {(apartment.last_validity_check ?? apartment.updated_at) && (
+              <p className="mt-1 text-xs text-charcoal/50">
+                Last confirmed{" "}
+                <time dateTime={apartment.last_validity_check ?? apartment.updated_at}>
+                  {new Date((apartment.last_validity_check ?? apartment.updated_at) as string).toLocaleDateString("en-GB", {
+                    day: "numeric",
+                    month: "short",
+                    year: "numeric",
+                  })}
+                </time>
+              </p>
+            )}
 
             <dl className="mt-6 grid grid-cols-2 gap-x-6 gap-y-4 border-y border-line py-5 text-sm">
               {(

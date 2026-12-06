@@ -222,7 +222,8 @@ export function partnerProgramJsonLd() {
 export function organizationJsonLd() {
   return {
     "@context": "https://schema.org",
-    "@type": ["Organization", "RealEstateAgent"],
+    "@type": "Organization",
+    additionalType: "https://schema.org/RealEstateAgent",
     "@id": `${getSiteUrl()}/#organization`,
     name: SITE_NAME,
     url: getSiteUrl(),

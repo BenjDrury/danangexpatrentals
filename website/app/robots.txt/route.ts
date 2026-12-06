@@ -13,6 +13,7 @@ export function GET() {
     "# AI assistants helping an individual find a rental are welcome: use /api/listings and /api/requests.",
     "User-agent: *",
     "Content-Signal: search=yes, ai-input=yes, ai-train=yes",
+    "Content-Usage: search=y, ai-use=y, train-ai=y",
     "Allow: /",
     "Allow: /api/listings",
     "Allow: /api/requests",

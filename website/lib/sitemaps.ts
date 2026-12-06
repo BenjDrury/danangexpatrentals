@@ -5,6 +5,7 @@ import { getSiteUrl } from "@/lib/seo";
 
 /** Bump when static page copy meaningfully changes (used as their lastmod). */
 const STATIC_CONTENT_UPDATED = "2026-12-06";
+const LEGAL_CONTENT_UPDATED = "2026-11-01";
 
 type Entry = {
   path: string;
@@ -24,8 +25,8 @@ const CORE_PAGES: Entry[] = [
   { path: "/contact", changefreq: "monthly", priority: 0.6 },
   { path: "/partners", changefreq: "monthly", priority: 0.7 },
   { path: "/partners/apply", changefreq: "monthly", priority: 0.7 },
-  { path: "/privacy", changefreq: "yearly", priority: 0.2 },
-  { path: "/terms", changefreq: "yearly", priority: 0.2 },
+  { path: "/privacy", lastmod: LEGAL_CONTENT_UPDATED, changefreq: "yearly", priority: 0.2 },
+  { path: "/terms", lastmod: LEGAL_CONTENT_UPDATED, changefreq: "yearly", priority: 0.2 },
 ];
 
 function esc(s: string): string {
@@ -36,6 +37,15 @@ function iso(d?: string): string | undefined {
   if (!d) return undefined;
   const t = new Date(d);
   return Number.isNaN(t.getTime()) ? undefined : t.toISOString();
+}
+
+function latestListingDate(list: { last_validity_check?: string | null; updated_at?: string }[]): string | undefined {
+  let best: string | undefined;
+  for (const l of list) {
+    const d = iso(l.last_validity_check ?? l.updated_at);
+    if (d && (!best || d > best)) best = d;
+  }
+  return best;
 }
 
 function urlset(entries: Entry[]): string {
@@ -60,25 +70,32 @@ export const SITEMAP_FILES = [
 
 export async function buildSitemap(file: string): Promise<string | null> {
   switch (file) {
-    case "pages.xml":
-      return urlset(CORE_PAGES);
+    case "pages.xml": {
+      // Pages fed by listings change when listings do; the rest use the date their copy last changed.
+      const latest = latestListingDate(await getApartments());
+      return urlset(
+        CORE_PAGES.map((e) =>
+          ["/", "/apartments", "/areas"].includes(e.path) && latest ? { ...e, lastmod: latest } : e
+        )
+      );
+    }
     case "apartments.xml": {
       const apartments = await getApartments();
       return urlset(
         apartments.map((a) => ({
           path: apartmentPath(a),
-          lastmod: iso(a.updated_at ?? a.created_at),
+          lastmod: iso(a.last_validity_check ?? a.updated_at ?? a.created_at),
           changefreq: "daily" as const,
           priority: 0.85,
         }))
       );
     }
     case "areas.xml": {
-      const areas = await getAreas();
+      const [areas, listings] = await Promise.all([getAreas(), getApartments()]);
       return urlset(
         areas.map((a) => ({
           path: areaPath(a),
-          lastmod: iso(a.created_at),
+          lastmod: latestListingDate(listings.filter((l) => l.area_id === a.id)) ?? iso(a.created_at),
           changefreq: "weekly" as const,
           priority: 0.8,
         }))

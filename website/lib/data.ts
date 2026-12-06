@@ -31,7 +31,7 @@ const AREAS_SELECT =
 
 /** Card/list fields only — skip long description and gallery arrays. */
 const APARTMENT_LIST_SELECT =
-  "id, area_id, review:attributes->review, lat, lng, location_precision, title, price, price_display, price_amount, price_currency, price_usd, price_vnd, main_image, bedrooms, bathrooms, size_sqm, features, available_from, min_lease_months, property_type, deposit_months, agency_fee_months, utilities_included, sort_order, created_at, updated_at, public_slug";
+  "id, area_id, review:attributes->review, lat, lng, location_precision, title, price, price_display, price_amount, price_currency, price_usd, price_vnd, main_image, bedrooms, bathrooms, size_sqm, features, available_from, min_lease_months, property_type, deposit_months, agency_fee_months, utilities_included, sort_order, created_at, updated_at, public_slug, last_validity_check";
 
 const APARTMENT_DETAIL_SELECT =
   "id, area_id, estate_company_id, source_url, lat, lng, location_precision, title, description, price, price_display, price_amount, price_currency, price_usd, price_vnd, main_image, images, bedrooms, bathrooms, size_sqm, features, available_from, min_lease_months, property_type, deposit_months, agency_fee_months, utilities_included, sort_order, created_at, updated_at, status, public_slug, last_validity_check";
@@ -93,6 +93,7 @@ function mapApartmentRow(row: Record<string, unknown>): Apartment {
         : null,
     created_at: row.created_at as string | undefined,
     updated_at: row.updated_at as string | undefined,
+    last_validity_check: (row.last_validity_check as string | null) ?? null,
   };
 }
 

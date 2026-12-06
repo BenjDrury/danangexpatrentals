@@ -1,11 +1,13 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { useBrowseMemory } from "@/app/hooks/useBrowseMemory";
 import type { Apartment } from "types";
 import { TrackedLink } from "@/app/components/TrackedLink";
 import { ApartmentCard } from "@/app/components/area/ApartmentCard";
 import {
-  FilterBar,
+  FilterSidebar,
+  SortSelect,
   createDefaultAreaListFilters,
   type AreaListFilters,
 } from "@/app/components/area/FilterBar";
@@ -14,7 +16,7 @@ import { areaDisplayName } from "@/lib/area-utils";
 import type { Area } from "types";
 import { capture } from "@/lib/analytics";
 
-const DEFAULT_FILTERS: AreaListFilters = createDefaultAreaListFilters("newest");
+const DEFAULT_FILTERS: AreaListFilters = createDefaultAreaListFilters("recommended");
 
 const PER_PAGE = 9;
 
@@ -24,8 +26,12 @@ type Props = {
 };
 
 export function ApartmentsBrowse({ apartments, areas }: Props) {
-  const [filters, setFilters] = useState<AreaListFilters>(DEFAULT_FILTERS);
-  const [visible, setVisible] = useState(PER_PAGE);
+  const { filters, setFilters, visible, setVisible, remember } = useBrowseMemory<AreaListFilters>(
+    "apartments",
+    DEFAULT_FILTERS,
+    PER_PAGE
+  );
+  const [filtersOpen, setFiltersOpen] = useState(false);
   const filtered = useAreaApartments(apartments, filters);
   const areaById = useMemo(
     () => new Map(areas.map((a) => [a.id, a])),
@@ -46,37 +52,50 @@ export function ApartmentsBrowse({ apartments, areas }: Props) {
     capture("apartment_filters_reset", { source: "apartments_empty_state" });
   }
 
+  const sidebar =
+    apartments.length > 0 ? (
+      <FilterSidebar
+        filters={filters}
+        onChange={onFiltersChange}
+        defaults={DEFAULT_FILTERS}
+        currencyLabel="USD"
+      />
+    ) : null;
+
   return (
-    <>
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h2 className="font-display text-3xl font-semibold tracking-tight text-charcoal">
-            Available now
-          </h2>
-          <p className="mt-2 text-muted">
+    <div className="lg:grid lg:grid-cols-[17rem_minmax(0,1fr)] lg:items-start lg:gap-8">
+      {sidebar ? (
+        <aside className="lg:sticky lg:top-24 lg:max-h-[calc(100dvh-7rem)] lg:overflow-y-auto">
+          <button
+            type="button"
+            onClick={() => setFiltersOpen((o) => !o)}
+            aria-expanded={filtersOpen}
+            className="mb-4 flex w-full items-center justify-between rounded-xl border border-line bg-white px-4 py-3 text-sm font-semibold text-charcoal lg:hidden"
+          >
+            Filters
+            <span className="text-ocean">{filtersOpen ? "Hide" : "Show"}</span>
+          </button>
+          <div className={`${filtersOpen ? "block" : "hidden"} mb-6 lg:mb-0 lg:block`}>{sidebar}</div>
+        </aside>
+      ) : null}
+
+      <div className="min-w-0">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <p className="text-sm text-muted">
             {apartments.length === 0
               ? "New homes are added carefully — request a match while we expand the list."
               : filtered.length === apartments.length
                 ? `${filtered.length} verified listing${filtered.length === 1 ? "" : "s"}`
                 : `${filtered.length} of ${apartments.length} listing${apartments.length === 1 ? "" : "s"} match`}
           </p>
+          {apartments.length > 0 ? (
+            <SortSelect value={filters.sort} onChange={(sort) => onFiltersChange({ ...filters, sort })} />
+          ) : null}
         </div>
-      </div>
-
-      {apartments.length > 0 ? (
-        <div className="mt-8">
-          <FilterBar
-            filters={filters}
-            onChange={onFiltersChange}
-            defaults={DEFAULT_FILTERS}
-            currencyLabel="USD"
-          />
-        </div>
-      ) : null}
 
       {pageItems.length > 0 ? (
         <>
-          <div className="mt-8 grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
+          <div onClickCapture={remember} className="mt-5 grid gap-x-6 gap-y-10 sm:grid-cols-2 xl:grid-cols-3">
             {pageItems.map((apt) => {
               const area = areaById.get(apt.area_id);
               const areaName = area ? areaDisplayName(area) : "Da Nang";
@@ -151,6 +170,7 @@ export function ApartmentsBrowse({ apartments, areas }: Props) {
           </TrackedLink>
         </div>
       )}
-    </>
+      </div>
+    </div>
   );
 }

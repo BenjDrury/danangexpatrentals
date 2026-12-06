@@ -321,3 +321,232 @@ export function FilterBar({
     </div>
   );
 }
+
+type SidebarProps = {
+  filters: AreaListFilters;
+  onChange: (f: AreaListFilters) => void;
+  defaults: AreaListFilters;
+  currencyLabel?: string;
+};
+
+function track(next: AreaListFilters, patch: Partial<AreaListFilters>) {
+  capture("apartment_filters_changed", {
+    unit_type: next.unitType,
+    property_type: next.propertyType,
+    min_price: next.minPrice,
+    max_price: next.maxPrice,
+    furnished_only: next.furnishedOnly,
+    max_lease_months: next.maxLeaseMonths,
+    max_deposit_months: next.maxDepositMonths,
+    utilities: next.utilities,
+    sort: next.sort,
+    changed: Object.keys(patch).join(","),
+  });
+}
+
+/** Sort dropdown, placed above the results next to the count. */
+export function SortSelect({
+  value,
+  onChange,
+}: {
+  value: SortOption;
+  onChange: (v: SortOption) => void;
+}) {
+  return (
+    <label className="flex items-center gap-2 text-sm text-muted">
+      <span className="whitespace-nowrap">Sort by</span>
+      <select
+        value={value}
+        onChange={(e) => onChange(e.target.value as SortOption)}
+        className={`${selectClass} !w-auto`}
+      >
+        {SORT_OPTIONS.map((o) => (
+          <option key={o.value} value={o.value}>
+            {o.label}
+          </option>
+        ))}
+      </select>
+    </label>
+  );
+}
+
+function RadioList<T extends string>({
+  name,
+  options,
+  value,
+  onSelect,
+}: {
+  name: string;
+  options: { value: T; label: string }[];
+  value: T;
+  onSelect: (v: T) => void;
+}) {
+  return (
+    <div className="space-y-1.5">
+      {options.map((o) => (
+        <label key={o.value} className="flex cursor-pointer items-center gap-2.5 text-sm text-charcoal">
+          <input
+            type="radio"
+            name={name}
+            checked={value === o.value}
+            onChange={() => onSelect(o.value)}
+            className="h-4 w-4 border-line text-ocean focus:ring-ocean/30"
+          />
+          {o.label}
+        </label>
+      ))}
+    </div>
+  );
+}
+
+/** Booking-style vertical filter panel for the left column. */
+export function FilterSidebar({ filters, onChange, defaults, currencyLabel = "USD" }: SidebarProps) {
+  const update = (patch: Partial<AreaListFilters>) => {
+    const next = { ...filters, ...patch };
+    onChange(next);
+    track(next, patch);
+  };
+  const num = (v: string) => (v ? Number(v) : null);
+  const showReset = areaListFiltersAreActive(filters, defaults);
+  const group = "border-t border-line pt-4";
+  const heading = "mb-2.5 text-sm font-semibold text-charcoal";
+
+  return (
+    <div className="rounded-2xl border border-line bg-white p-4 shadow-[0_1px_2px_rgba(42,42,40,0.03)]">
+      <div className="mb-4 flex items-center justify-between">
+        <h2 className="text-base font-semibold text-charcoal">Filters</h2>
+        {showReset ? (
+          <button
+            type="button"
+            onClick={() => {
+              onChange(defaults);
+              capture("apartment_filters_reset");
+            }}
+            className="text-sm font-medium text-ocean transition hover:text-ocean-deep"
+          >
+            Reset
+          </button>
+        ) : null}
+      </div>
+
+      <div className="space-y-5">
+        <div>
+          <p className={heading}>Bedrooms</p>
+          <div className="flex flex-wrap gap-1.5" role="group" aria-label="Bedrooms">
+            {UNIT_OPTIONS.map((o) => {
+              const active = filters.unitType === o.value;
+              return (
+                <button
+                  key={o.value}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => update({ unitType: o.value })}
+                  className={`rounded-full border px-3 py-1.5 text-sm font-medium transition ${
+                    active
+                      ? "border-ocean bg-ocean text-white"
+                      : "border-line bg-white text-charcoal hover:border-ocean/50"
+                  }`}
+                >
+                  {o.label}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        <div className={group}>
+          <p className={heading}>Monthly budget ({currencyLabel})</p>
+          <div className="flex items-center gap-2">
+            <input
+              type="number"
+              inputMode="numeric"
+              min={0}
+              step={50}
+              placeholder="Min"
+              aria-label={`Min ${currencyLabel}`}
+              value={filters.minPrice ?? ""}
+              onChange={(e) => update({ minPrice: num(e.target.value) })}
+              className={inputClass}
+            />
+            <span className="text-muted" aria-hidden>
+              –
+            </span>
+            <input
+              type="number"
+              inputMode="numeric"
+              min={0}
+              step={50}
+              placeholder="Max"
+              aria-label={`Max ${currencyLabel}`}
+              value={filters.maxPrice ?? ""}
+              onChange={(e) => update({ maxPrice: num(e.target.value) })}
+              className={inputClass}
+            />
+          </div>
+        </div>
+
+        <div className={group}>
+          <p className={heading}>Property type</p>
+          <RadioList
+            name="property-type"
+            options={PROPERTY_TYPE_OPTIONS}
+            value={filters.propertyType}
+            onSelect={(v) => update({ propertyType: v })}
+          />
+        </div>
+
+        <div className={group}>
+          <p className={heading}>Popular</p>
+          <label className="flex cursor-pointer items-center gap-2.5 text-sm text-charcoal">
+            <input
+              type="checkbox"
+              checked={filters.furnishedOnly}
+              onChange={(e) => update({ furnishedOnly: e.target.checked })}
+              className="h-4 w-4 rounded border-line text-ocean focus:ring-ocean/30"
+            />
+            Furnished only
+          </label>
+        </div>
+
+        <div className={group}>
+          <p className={heading}>Utilities</p>
+          <RadioList
+            name="utilities"
+            options={UTILITIES_OPTIONS}
+            value={filters.utilities}
+            onSelect={(v) => update({ utilities: v })}
+          />
+        </div>
+
+        <div className={group}>
+          <p className={heading}>Lease up to (months)</p>
+          <input
+            type="number"
+            inputMode="numeric"
+            min={1}
+            max={24}
+            placeholder="Any"
+            value={filters.maxLeaseMonths ?? ""}
+            onChange={(e) => update({ maxLeaseMonths: num(e.target.value) })}
+            className={inputClass}
+          />
+        </div>
+
+        <div className={group}>
+          <p className={heading}>Deposit up to (months)</p>
+          <input
+            type="number"
+            inputMode="decimal"
+            min={0}
+            max={12}
+            step={0.5}
+            placeholder="Any"
+            value={filters.maxDepositMonths ?? ""}
+            onChange={(e) => update({ maxDepositMonths: num(e.target.value) })}
+            className={inputClass}
+          />
+        </div>
+      </div>
+    </div>
+  );
+}

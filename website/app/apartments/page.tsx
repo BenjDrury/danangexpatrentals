@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Section, SectionHero } from "../components/sections";
+import { Section } from "../components/sections";
 import { TrackedLink } from "../components/TrackedLink";
 import { CONTENT_CONTAINER, SECTION_PADDING } from "../lib/constants";
 import { getAreas, getApartmentTypes, getApartments } from "@/lib/data";
@@ -25,15 +25,30 @@ export default async function ApartmentsPage() {
 
   return (
     <div className="min-h-screen bg-foam">
-      <SectionHero
-        variant="page"
-        title="Apartments in Da Nang"
-        subtitle="Verified homes with real photos and clear prices — for a few months or a longer stay."
-        primaryCta={{ href: "/contact", label: "Get help finding one" }}
-        secondaryCta={{ href: "/areas", label: "See neighbourhoods" }}
-      />
+      <header className="bg-foam pb-5 pt-24 sm:pt-28">
+        <div className={CONTENT_CONTAINER}>
+          <div className="flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <h1 className="font-display text-2xl font-semibold tracking-tight text-charcoal sm:text-3xl">
+                Apartments in Da Nang
+              </h1>
+              <p className="mt-1 text-sm text-muted sm:text-base">
+                Verified homes with real photos and clear prices.
+              </p>
+            </div>
+            <TrackedLink
+              href="/contact"
+              event="contact_cta_clicked"
+              eventProps={{ source: "apartments_header" }}
+              className="text-sm font-semibold text-ocean transition hover:text-ocean-deep"
+            >
+              Get help finding one →
+            </TrackedLink>
+          </div>
+        </div>
+      </header>
 
-      <section className={`w-full ${SECTION_PADDING} bg-white`}>
+      <section className="w-full bg-white py-8 sm:py-10">
         <div className={CONTENT_CONTAINER}>
           <ApartmentsBrowse apartments={apartments} areas={areas} />
         </div>

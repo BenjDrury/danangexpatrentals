@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import type { Apartment } from "types";
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
+import { useBrowseMemory } from "@/app/hooks/useBrowseMemory";
 import { Section } from "@/app/components/sections";
 import { CtaButton } from "@/app/components/CtaButton";
 import { ApartmentCard } from "./ApartmentCard";
@@ -39,7 +40,7 @@ export function AreaApartmentsSection({
   areaName,
   apartments,
 }: AreaApartmentsSectionProps) {
-  const [filters, setFilters] = useState<AreaListFilters>(DEFAULT_FILTERS);
+  const { filters, setFilters, remember } = useBrowseMemory<AreaListFilters>(`area:${areaId}`, DEFAULT_FILTERS, 1000);
   const filtered = useAreaApartments(apartments, filters);
   const contactHrefBase = useMemo(
     () => buildContactHref(areaId, areaName),
@@ -92,7 +93,7 @@ export function AreaApartmentsSection({
       )}
 
       {filtered.length > 0 ? (
-        <div className="mt-8 grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
+        <div onClickCapture={remember} className="mt-8 grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
           {filtered.map((apt) => (
             <ApartmentCard
               key={apt.id}

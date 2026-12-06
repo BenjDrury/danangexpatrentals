@@ -41,3 +41,47 @@ export const SITE_FAQS: { question: string; answer: string }[] = [
       "Browse apartments and neighbourhood guides on the site, or use Get matched to share your budget and dates — we’ll reply with verified options.",
   },
 ];
+
+/** Vietnamese versions, same order as SITE_FAQS. */
+export const SITE_FAQS_VI: { question: string; answer: string }[] = [
+  {
+    question: "Mình có phải trả phí khi dùng Da Nang Expat Rentals không?",
+    answer:
+      "Dịch vụ gợi ý căn hộ của chúng tôi miễn phí cho người thuê. Bạn chỉ trả tiền thuê và các khoản phí với chủ nhà hoặc môi giới khi ký hợp đồng.",
+  },
+  {
+    question: "Các bạn có hỗ trợ cả thuê ngắn hạn và dài hạn không?",
+    answer:
+      "Có. Chúng tôi giúp từ vài tháng, sáu tháng, một năm hay lâu hơn — tùy cách bạn muốn sống ở Đà Nẵng.",
+  },
+  {
+    question: "Mình có thể đặt nhà trước khi đến không?",
+    answer:
+      "Được. Nhiều bạn đã chốt chỗ ở từ xa. Chúng tôi kiểm tra nhà còn trống và có thể sắp xếp xem nhà qua video, hoặc trực tiếp khi bạn đã đến Đà Nẵng.",
+  },
+  {
+    question: "Bao lâu thì mình nhận được gợi ý căn hộ?",
+    answer:
+      "Sau khi bạn cho biết ngân sách, thời gian và khu vực mong muốn, thường trong vòng 24 giờ chúng tôi gửi danh sách chọn lọc.",
+  },
+  {
+    question: "Căn hộ có được kiểm tra thật không?",
+    answer:
+      "Chúng tôi làm việc với môi giới nói được tiếng Anh và xác nhận nhà còn trống trước khi gửi. Các tin trên website cũng được kiểm tra lại định kỳ để nhà đã cho thuê không còn hiển thị.",
+  },
+  {
+    question: "Nếu mình không thích các lựa chọn thì sao?",
+    answer:
+      "Không sao cả. Bạn cho chúng tôi biết còn thiếu gì để tìm thêm, hoặc dừng lại bất cứ lúc nào. Không ai ép bạn phải thuê.",
+  },
+  {
+    question: "Các bạn có tư vấn những khu vực nào ở Đà Nẵng?",
+    answer:
+      "Những khu nhiều người nước ngoài sống như An Thượng / Mỹ An, Sơn Trà, Hải Châu, FPT / Hòa Hải và các khu khác, với hướng dẫn về không khí, giá thuê và kiểu người phù hợp từng nơi.",
+  },
+  {
+    question: "Mình bắt đầu thế nào?",
+    answer:
+      "Xem căn hộ và hướng dẫn khu vực ngay trên website, hoặc dùng mục nhận gợi ý để cho biết ngân sách và thời gian — chúng tôi sẽ trả lời kèm các căn đã kiểm tra.",
+  },
+];

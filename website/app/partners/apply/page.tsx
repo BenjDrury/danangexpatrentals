@@ -3,6 +3,7 @@ import Link from "next/link";
 import { PartnerApplyForm } from "./PartnerApplyForm";
 import { Section, SectionHero } from "@/app/components/sections";
 import { TrackedLink } from "@/app/components/TrackedLink";
+import { T } from "@/components/T";
 import { getAreas } from "@/lib/data";
 import { breadcrumbJsonLd, buildPageMetadata, partnerProgramJsonLd } from "@/lib/seo";
 
@@ -39,33 +40,33 @@ export default async function PartnerApplyPage() {
       ))}
       <SectionHero
         variant="page"
-        title="Apply to partner"
-        subtitle="Tell us a little about your inventory and how you work. If it’s a fit, we’ll set you up in Partner Studio."
+        title={<T en="Apply to partner" vi="Đăng ký hợp tác" />}
+        subtitle={<T en="Tell us a little about your inventory and how you work. If it’s a fit, we’ll set you up in Partner Studio." vi="Cho chúng tôi biết đôi chút về những căn bạn đang quản lý và cách bạn làm việc. Nếu phù hợp, chúng tôi sẽ mở tài khoản Partner Studio cho bạn." />}
       />
 
       <Section bg="bg-foam">
         <div className="mx-auto grid max-w-5xl gap-10 lg:grid-cols-[1fr_1.15fr] lg:gap-16">
           <div>
             <h2 className="font-display text-2xl font-semibold tracking-tight text-charcoal">
-              What we’re looking for
+              <T en="What we’re looking for" vi="Chúng tôi tìm kiếm điều gì" />
             </h2>
             <ul className="mt-8 space-y-5 text-base leading-relaxed text-muted">
               <li className="flex gap-3">
                 <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-ocean" aria-hidden />
-                <span>Apartments in Da Nang that are actually available.</span>
+                <span><T en="Apartments in Da Nang that are actually available." vi="Căn hộ ở Đà Nẵng thực sự còn trống." /></span>
               </li>
               <li className="flex gap-3">
                 <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-ocean" aria-hidden />
-                <span>Clear pricing and honest photos.</span>
+                <span><T en="Clear pricing and honest photos." vi="Giá rõ ràng và ảnh trung thực." /></span>
               </li>
               <li className="flex gap-3">
                 <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-ocean" aria-hidden />
-                <span>Agents, owners, and managers who want thoughtful introductions — not volume spam.</span>
+                <span><T en="Agents, owners, and managers who want thoughtful introductions — not volume spam." vi="Môi giới, chủ nhà và đơn vị quản lý muốn được giới thiệu khách chu đáo — không phải gửi hàng loạt." /></span>
               </li>
             </ul>
 
             <p className="mt-12 border-t border-line pt-6 text-sm text-muted">
-              Already a partner?{" "}
+              <T en="Already a partner?" vi="Đã là đối tác?" />{" "}
               <TrackedLink
                 href={
                   process.env.NEXT_PUBLIC_PARTNER_URL?.replace(/\/$/, "") ||
@@ -75,22 +76,22 @@ export default async function PartnerApplyPage() {
                 eventProps={{ source: "partner_apply_page" }}
                 className="font-medium text-ocean transition hover:text-ocean-deep"
               >
-                Open Partner Studio →
+                <T en="Open Partner Studio →" vi="Mở Partner Studio →" />
               </TrackedLink>
             </p>
 
             <p className="mt-4 text-sm">
               <Link href="/partners" className="font-medium text-ocean transition hover:text-ocean-deep">
-                ← Back to partners
+                <T en="← Back to partners" vi="← Về trang đối tác" />
               </Link>
             </p>
           </div>
 
           <div className="rounded-soft border border-line bg-white p-8 sm:p-10">
             <h2 className="font-display text-2xl font-semibold tracking-tight text-charcoal">
-              Application
+              <T en="Application" vi="Đơn đăng ký" />
             </h2>
-            <p className="mt-3 text-muted">Takes about two minutes. We’ll reply if it’s a fit.</p>
+            <p className="mt-3 text-muted"><T en="Takes about two minutes. We’ll reply if it’s a fit." vi="Chỉ mất khoảng hai phút. Nếu phù hợp, chúng tôi sẽ trả lời." /></p>
             <div className="mt-8">
               <PartnerApplyForm areas={areaOptions} />
             </div>

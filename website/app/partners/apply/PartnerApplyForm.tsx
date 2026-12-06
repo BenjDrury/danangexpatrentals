@@ -8,6 +8,7 @@ import {
 } from "@/app/actions/partner-application";
 import { PARTNERS_WHATSAPP_URL } from "@/app/lib/contact-links";
 import { TrackedLink } from "@/app/components/TrackedLink";
+import { useLang } from "@/components/useLang";
 
 const initialState: PartnerApplicationState = { ok: false, error: "" };
 
@@ -37,11 +38,13 @@ const EN = {
 
 export function PartnerApplyForm({
   areas,
-  locale = "en",
+  locale: forced,
 }: {
   areas: PartnerApplyAreaOption[];
   locale?: "en" | "vi";
 }) {
+  const globalLang = useLang();
+  const locale = forced ?? globalLang;
   const c = locale === "vi" ? VI : EN;
   const [state, formAction, isPending] = useActionState(
     async (_: PartnerApplicationState, formData: FormData) => {

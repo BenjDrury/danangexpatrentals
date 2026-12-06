@@ -6,6 +6,7 @@ import { CtaButton } from "@/app/components/CtaButton";
 import { Section, SectionHero } from "@/app/components/sections";
 import { capture } from "@/lib/analytics";
 import { useLang } from "@/components/useLang";
+import { GUIDES, PATHS, guidePath } from "@/lib/landlord/content";
 
 type Locale = "en" | "vi";
 
@@ -33,6 +34,14 @@ const copy = {
     lang: "Language",
     landlordHub: "Owner? Price calculator, guides and how it works",
     landlordHref: "/landlords",
+    startHere: "Start here: free tools & guides for owners",
+    startSub: "Work out what your place should rent for, and learn how renting to foreigners works in Da Nang — before you commit to anything.",
+    calcCard: "Rent price calculator",
+    calcBody: "Pick your area, bedrooms and size to see a fair monthly rent, compared with live listings and similar homes.",
+    calcCta: "Try the calculator",
+    guidesCard: "Landlord guides",
+    allGuides: "See all guides",
+    pricesCard: "Rent prices by area",
     resTitle: "Free tools & guides for owners",
     res: [
       { href: "/landlords/rent-price-calculator", title: "Rent price calculator", body: "What your place should rent for, compared with live listings." },
@@ -64,6 +73,14 @@ const copy = {
     lang: "Ngôn ngữ",
     landlordHub: "Chủ nhà? Định giá cho thuê, hướng dẫn và cách hợp tác",
     landlordHref: "/chu-nha",
+    startHere: "Bắt đầu từ đây: công cụ & cẩm nang miễn phí cho chủ nhà",
+    startSub: "Xem nhà bạn nên cho thuê bao nhiêu và tìm hiểu cách cho người nước ngoài thuê ở Đà Nẵng — trước khi bạn quyết định bất cứ điều gì.",
+    calcCard: "Nhà tôi nên cho thuê bao nhiêu?",
+    calcBody: "Chọn khu vực, số phòng ngủ, diện tích để xem giá thuê hợp lý, so với các căn đang đăng thật và những căn tương tự.",
+    calcCta: "Dùng thử công cụ",
+    guidesCard: "Cẩm nang cho chủ nhà",
+    allGuides: "Xem tất cả cẩm nang",
+    pricesCard: "Giá thuê từng khu vực",
     resTitle: "Công cụ & cẩm nang miễn phí cho chủ nhà",
     res: [
       { href: "/chu-nha/dinh-gia-cho-thue", title: "Nhà tôi nên cho thuê bao nhiêu?", body: "Xem giá thuê hợp lý, so với các căn đang đăng thật." },
@@ -87,6 +104,51 @@ export function PartnersPageContent() {
   return (
     <div className="min-h-screen bg-foam">
       <SectionHero variant="page" title={t.title} subtitle={t.subtitle} />
+
+      <Section bg="bg-white" className="!pt-10 sm:!pt-12">
+        <div className="mx-auto max-w-5xl">
+          <h2 className="font-display text-2xl font-semibold tracking-tight text-charcoal sm:text-3xl">{t.startHere}</h2>
+          <p className="mt-3 max-w-3xl text-muted">{t.startSub}</p>
+
+          <div className="mt-8 grid gap-5 lg:grid-cols-[1.1fr_1fr]">
+            <div className="flex flex-col justify-between rounded-soft border border-ocean/30 bg-palm-soft/60 p-6 sm:p-8">
+              <div>
+                <h3 className="font-display text-xl font-semibold text-charcoal sm:text-2xl">{t.calcCard}</h3>
+                <p className="mt-3 text-charcoal/80">{t.calcBody}</p>
+              </div>
+              <div className="mt-6 flex flex-wrap items-center gap-4">
+                <CtaButton href={PATHS[locale].calc} variant="primary" event="landlord_calc_cta_clicked" eventProps={{ locale, source: "partners_page" }}>
+                  {t.calcCta}
+                </CtaButton>
+                <Link href={PATHS[locale].prices} className="text-sm font-medium text-ocean hover:text-ocean-deep">
+                  {t.pricesCard} →
+                </Link>
+              </div>
+            </div>
+
+            <div className="rounded-soft border border-line bg-foam p-6 sm:p-8">
+              <h3 className="font-display text-xl font-semibold text-charcoal sm:text-2xl">{t.guidesCard}</h3>
+              <ul className="mt-4 space-y-2.5">
+                {GUIDES.map((g) => (
+                  <li key={g.id}>
+                    <Link
+                      href={guidePath(g, locale)}
+                      onClick={() => capture("partners_resource_clicked", { href: guidePath(g, locale), locale })}
+                      className="flex gap-2.5 text-sm font-medium leading-snug text-charcoal transition hover:text-ocean"
+                    >
+                      <span className="mt-0.5 text-ocean" aria-hidden>→</span>
+                      <span>{g[locale].title}</span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+              <Link href={PATHS[locale].guides} className="mt-5 inline-block text-sm font-semibold text-ocean hover:text-ocean-deep">
+                {t.allGuides} →
+              </Link>
+            </div>
+          </div>
+        </div>
+      </Section>
 
       <Section bg="bg-foam">
         <div className="mx-auto max-w-2xl">
@@ -134,22 +196,6 @@ export function PartnersPageContent() {
           <p className="mt-8 text-sm text-muted">
             {PARTNERS_WHATSAPP_URL ? t.footerWithWhatsApp : t.footerWithoutWhatsApp}
           </p>
-
-          <h2 className="mt-14 font-display text-2xl font-semibold text-charcoal">{t.resTitle}</h2>
-          <ul className="mt-5 grid gap-4 sm:grid-cols-2">
-            {t.res.map((r) => (
-              <li key={r.href}>
-                <Link
-                  href={r.href}
-                  onClick={() => capture("partners_resource_clicked", { href: r.href, locale })}
-                  className="block h-full rounded-soft border border-line bg-white p-5 transition hover:border-ocean/50"
-                >
-                  <span className="font-semibold text-charcoal">{r.title}</span>
-                  <span className="mt-1.5 block text-sm text-muted">{r.body}</span>
-                </Link>
-              </li>
-            ))}
-          </ul>
 
           <p className="mt-6 text-sm">
             <Link href={t.landlordHref} className="font-medium text-ocean transition hover:text-ocean-deep">

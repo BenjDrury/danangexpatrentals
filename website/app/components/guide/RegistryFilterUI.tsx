@@ -3,7 +3,7 @@
 import type { ReactNode } from "react";
 
 export const selectClass =
-  "w-full appearance-none rounded-full border border-line bg-white py-2.5 pl-4 pr-9 text-sm text-charcoal shadow-sm focus:border-ocean focus:outline-none focus:ring-2 focus:ring-ocean/15";
+  "w-full rounded-full border border-line bg-white py-2.5 pl-4 text-sm text-charcoal";
 
 export function SelectField({
   id,
@@ -27,16 +27,6 @@ export function SelectField({
         <select id={id} value={value} onChange={(e) => onChange(e.target.value)} className={selectClass}>
           {children}
         </select>
-        <svg
-          aria-hidden
-          viewBox="0 0 20 20"
-          className="pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.8"
-        >
-          <path d="m5 8 5 5 5-5" strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
       </div>
     </div>
   );

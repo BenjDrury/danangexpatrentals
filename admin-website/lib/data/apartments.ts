@@ -3,8 +3,8 @@ import { getAnonClient } from "./client";
 import { createClient } from "@/lib/supabase/server";
 
 export async function getApartmentsCount() {
-  const supabase = getAnonClient();
-  if (!supabase) return 0;
+  // Signed-in admin client: the public (anon) client only sees published listings now.
+  const supabase = await createClient();
   const { count, error } = await supabase
     .from("apartments")
     .select("id", { count: "exact", head: true });

@@ -442,7 +442,18 @@ export async function createAccountAndAcceptInvite(params: {
     const found = listed?.users?.find(
       (u) => u.email && normalizeEmail(u.email) === email,
     );
-    if (found) userId = found.id;
+    if (found) {
+      userId = found.id;
+      // An account that has already signed in is real: a bare invite link (which the inviter
+      // can see) must not be able to reset its password. Invitees created by the invite email
+      // itself have never signed in, so they can still set a password here.
+      if (found.last_sign_in_at) {
+        return {
+          error: "An account with this email already exists. Sign in to accept the invite.",
+          email,
+        };
+      }
+    }
   } catch {
     // fall through to create
   }

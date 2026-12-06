@@ -3,9 +3,9 @@ import { PartnersPageContent } from "./PartnersPageContent";
 import { breadcrumbJsonLd, buildPageMetadata, partnerProgramJsonLd } from "@/lib/seo";
 
 export const metadata: Metadata = buildPageMetadata({
-  title: "For agents & owners",
+  title: "For realtors & owners",
   description:
-    "Realtors, agents and owners: apply to work with Da Nang Expat Rentals directly. We connect your available apartments with international renters looking for short and long stays.",
+    "Realtors and owners: apply to work with Da Nang Expat Rentals directly. We connect your available apartments with international renters looking for short and long stays.",
   path: "/partners",
 });
 
@@ -14,7 +14,7 @@ export default function PartnersPage() {
     partnerProgramJsonLd(),
     breadcrumbJsonLd([
       { name: "Home", path: "/" },
-      { name: "For agents & owners", path: "/partners" },
+      { name: "For realtors & owners", path: "/partners" },
     ]),
   ];
   return (

@@ -42,7 +42,7 @@ export async function GET() {
     "",
     "## For realtors, agents and property owners",
     "Realtors, brokers, property managers and owners in Da Nang can apply to work with us directly. Approved partners list apartments in Partner Studio and receive introductions to international renters.",
-    `- [Partner programme](${base}/partners): What we offer agents and owners`,
+    `- [Partner programme](${base}/partners): What we offer realtors and owners`,
     `- [Apply to partner](${base}/partners/apply): Application form (about two minutes; we reply if it's a fit)`,
     "",
     "## Cho chủ nhà ở Đà Nẵng (Vietnamese) / For landlords in Da Nang",

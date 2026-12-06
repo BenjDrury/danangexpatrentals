@@ -65,12 +65,12 @@ export function Nav() {
   const isVi = pathname?.startsWith("/chu-nha") ?? false;
   const isLandlordEn = pathname?.startsWith("/landlords") ?? false;
   const links = isVi ? NAV_LINKS_VI : NAV_LINKS;
-  const applyHref = isVi ? "/chu-nha/dang-ky" : "/partners/apply";
+  const applyHref = isVi ? "/chu-nha/dang-ky" : isLandlordEn ? "/partners/apply" : "/partners";
   const exploreLabel = isVi ? "Xem căn hộ" : isLandlordEn ? "Explore apartments" : <T en="Explore apartments" vi="Xem căn hộ" />;
   const applyLabel = isLandlordEn ? "Apply to list" : isVi ? (
     "Đăng ký cho thuê"
   ) : (
-    <T en="For agents & owners" vi="Dành cho môi giới & chủ nhà" />
+    <T en="For realtors & owners" vi="Dành cho môi giới & chủ nhà" />
   );
 
   useEffect(() => {
@@ -203,7 +203,7 @@ export function Nav() {
                 {isLandlordEn ? "Apply to list" : isVi ? (
                   "Đăng ký cho thuê"
                 ) : (
-                  <T en="For agents & owners: apply to list" vi="Môi giới & chủ nhà: đăng tin cho thuê" />
+                  <T en="For realtors & owners: apply to list" vi="Môi giới & chủ nhà: đăng tin cho thuê" />
                 )}
               </Link>
             </li>

@@ -9,7 +9,7 @@ import { breadcrumbJsonLd, buildPageMetadata, partnerProgramJsonLd } from "@/lib
 export const metadata: Metadata = buildPageMetadata({
   title: "Apply to partner",
   description:
-    "Realtors, agents and owners: apply to work with Da Nang Expat Rentals directly. We introduce international renters to agents and owners with available apartments.",
+    "Realtors and owners: apply to work with Da Nang Expat Rentals directly. We introduce international renters to agents and owners with available apartments.",
   path: "/partners/apply",
 });
 
@@ -27,7 +27,7 @@ export default async function PartnerApplyPage() {
         partnerProgramJsonLd(),
         breadcrumbJsonLd([
           { name: "Home", path: "/" },
-          { name: "For agents & owners", path: "/partners" },
+          { name: "For realtors & owners", path: "/partners" },
           { name: "Apply to partner", path: "/partners/apply" },
         ]),
       ].map((ld, i) => (

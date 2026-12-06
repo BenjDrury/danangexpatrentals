@@ -1,18 +1,17 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { PARTNERS_APPLY_HREF, PARTNERS_WHATSAPP_URL } from "@/app/lib/contact-links";
 import { CtaButton } from "@/app/components/CtaButton";
 import { Section, SectionHero } from "@/app/components/sections";
 import { capture } from "@/lib/analytics";
+import { useLang } from "@/components/useLang";
 
 type Locale = "en" | "vi";
-const STORAGE_KEY = "partners-page-locale";
 
 const copy = {
   en: {
-    title: "For agents & owners",
+    title: "For realtors & owners",
     subtitle:
       "We match international renters with places that are actually available — and we’re always open to working with serious local partners.",
     intro:
@@ -34,6 +33,13 @@ const copy = {
     lang: "Language",
     landlordHub: "Owner? Price calculator, guides and how it works",
     landlordHref: "/landlords",
+    resTitle: "Free tools & guides for owners",
+    res: [
+      { href: "/landlords/rent-price-calculator", title: "Rent price calculator", body: "What your place should rent for, compared with live listings." },
+      { href: "/landlords/rent-prices", title: "Rent prices by area", body: "Current rent levels across Da Nang and Hoi An." },
+      { href: "/landlords/guides", title: "Landlord guides", body: "Pricing, preparing your place, leases, tenant registration and tax." },
+      { href: "/landlords", title: "How it works for owners", body: "The steps, what we need from you, and common questions." },
+    ],
   },
   vi: {
     title: "Dành cho môi giới & chủ nhà",
@@ -58,6 +64,13 @@ const copy = {
     lang: "Ngôn ngữ",
     landlordHub: "Chủ nhà? Định giá cho thuê, hướng dẫn và cách hợp tác",
     landlordHref: "/chu-nha",
+    resTitle: "Công cụ & cẩm nang miễn phí cho chủ nhà",
+    res: [
+      { href: "/chu-nha/dinh-gia-cho-thue", title: "Nhà tôi nên cho thuê bao nhiêu?", body: "Xem giá thuê hợp lý, so với các căn đang đăng thật." },
+      { href: "/chu-nha/gia-thue", title: "Giá thuê từng khu vực", body: "Mặt bằng giá thuê ở Đà Nẵng và Hội An hiện nay." },
+      { href: "/chu-nha/huong-dan", title: "Cẩm nang cho chủ nhà", body: "Định giá, chuẩn bị nhà, hợp đồng, khai báo tạm trú và thuế." },
+      { href: "/chu-nha", title: "Hợp tác với chúng tôi thế nào", body: "Các bước, thông tin cần chuẩn bị và câu hỏi thường gặp." },
+    ],
   },
 } as const;
 
@@ -66,60 +79,13 @@ function partnerStudioUrl() {
 }
 
 export function PartnersPageContent() {
-  const [locale, setLocaleState] = useState<Locale>("en");
-
-  useEffect(() => {
-    try {
-      const raw = window.localStorage.getItem(STORAGE_KEY);
-      if (raw === "vi" || raw === "en") setLocaleState(raw);
-    } catch {
-      /* ignore */
-    }
-  }, []);
-
-  useEffect(() => {
-    document.documentElement.lang = locale;
-  }, [locale]);
-
-  const setLocale = useCallback((next: Locale) => {
-    setLocaleState(next);
-    capture("partners_locale_changed", { locale: next });
-    try {
-      window.localStorage.setItem(STORAGE_KEY, next);
-    } catch {
-      /* ignore */
-    }
-  }, []);
+  // Follows the header language toggle (cookie + html[lang]).
+  const locale: Locale = useLang();
 
   const t = copy[locale];
 
   return (
     <div className="min-h-screen bg-foam">
-      <div className="absolute right-4 top-24 z-20 sm:right-8 sm:top-28">
-        <div
-          className="inline-flex items-center rounded-quieter border border-line/80 bg-white/80 p-0.5 text-xs font-semibold shadow-sm backdrop-blur-sm"
-          role="group"
-          aria-label={t.lang}
-        >
-          {(["en", "vi"] as const).map((opt) => {
-            const active = locale === opt;
-            return (
-              <button
-                key={opt}
-                type="button"
-                onClick={() => setLocale(opt)}
-                className={`rounded-md px-2.5 py-1 transition ${
-                  active ? "bg-ocean text-white shadow-sm" : "text-muted hover:text-charcoal"
-                }`}
-                aria-pressed={active}
-              >
-                {opt.toUpperCase()}
-              </button>
-            );
-          })}
-        </div>
-      </div>
-
       <SectionHero variant="page" title={t.title} subtitle={t.subtitle} />
 
       <Section bg="bg-foam">
@@ -168,6 +134,22 @@ export function PartnersPageContent() {
           <p className="mt-8 text-sm text-muted">
             {PARTNERS_WHATSAPP_URL ? t.footerWithWhatsApp : t.footerWithoutWhatsApp}
           </p>
+
+          <h2 className="mt-14 font-display text-2xl font-semibold text-charcoal">{t.resTitle}</h2>
+          <ul className="mt-5 grid gap-4 sm:grid-cols-2">
+            {t.res.map((r) => (
+              <li key={r.href}>
+                <Link
+                  href={r.href}
+                  onClick={() => capture("partners_resource_clicked", { href: r.href, locale })}
+                  className="block h-full rounded-soft border border-line bg-white p-5 transition hover:border-ocean/50"
+                >
+                  <span className="font-semibold text-charcoal">{r.title}</span>
+                  <span className="mt-1.5 block text-sm text-muted">{r.body}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
 
           <p className="mt-6 text-sm">
             <Link href={t.landlordHref} className="font-medium text-ocean transition hover:text-ocean-deep">

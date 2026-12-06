@@ -15,6 +15,24 @@ function WhatsAppIcon({ className }: { className?: string }) {
 
 const linkClass = "text-muted transition hover:text-charcoal";
 
+/** Owner-section link: each language points at its own page (Vietnamese and English are separate URLs). */
+function OwnerLink({ label, enHref, viHref, en, vi }: { label: string; enHref: string; viHref: string; en: string; vi: string }) {
+  return (
+    <>
+      <span data-l="en">
+        <TrackedLink href={enHref} event="footer_link_clicked" eventProps={{ label, lang: "en" }} className={linkClass}>
+          {en}
+        </TrackedLink>
+      </span>
+      <span data-l="vi" lang="vi">
+        <TrackedLink href={viHref} event="footer_link_clicked" eventProps={{ label, lang: "vi" }} className={linkClass}>
+          {vi}
+        </TrackedLink>
+      </span>
+    </>
+  );
+}
+
 export function Footer({ whatsappUrl }: { whatsappUrl: string | null }) {
   const currentYear = new Date().getFullYear();
 
@@ -168,28 +186,17 @@ export function Footer({ whatsappUrl }: { whatsappUrl: string | null }) {
                   eventProps={{ source: "footer" }}
                   className={linkClass}
                 >
-                  <T en="For agents & owners" vi="Dành cho môi giới & chủ nhà" />
+                  <T en="For realtors & owners" vi="Dành cho môi giới & chủ nhà" />
                 </TrackedLink>
               </li>
               <li>
-                <TrackedLink
-                  href="/chu-nha"
-                  event="footer_link_clicked"
-                  eventProps={{ label: "Dành cho chủ nhà" }}
-                  className={linkClass}
-                >
-                  <span lang="vi">Dành cho chủ nhà</span>
-                </TrackedLink>
+                <OwnerLink label="Rent out your place" enHref="/landlords" viHref="/chu-nha" en="Rent out your place" vi="Cho thuê nhà của bạn" />
               </li>
               <li>
-                <TrackedLink
-                  href="/chu-nha/dinh-gia-cho-thue"
-                  event="footer_link_clicked"
-                  eventProps={{ label: "Rent price calculator" }}
-                  className={linkClass}
-                >
-                  <T en="Landlord rent calculator" vi="Định giá cho thuê (chủ nhà)" />
-                </TrackedLink>
+                <OwnerLink label="Rent price calculator" enHref="/landlords/rent-price-calculator" viHref="/chu-nha/dinh-gia-cho-thue" en="Rent price calculator" vi="Định giá cho thuê" />
+              </li>
+              <li>
+                <OwnerLink label="Landlord guides" enHref="/landlords/guides" viHref="/chu-nha/huong-dan" en="Landlord guides" vi="Cẩm nang chủ nhà" />
               </li>
             </ul>
           </div>

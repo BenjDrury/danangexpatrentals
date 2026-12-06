@@ -139,7 +139,7 @@ async function logSkipped(actor, note) {
 
 /* ---------------- images ---------------- */
 
-async function downloadImage(url) {
+async function downloadImage(url, minBytes = MIN_IMAGE_BYTES) {
   const res = await fetch(url, {
     headers: {
       "User-Agent":
@@ -150,8 +150,27 @@ async function downloadImage(url) {
   });
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
   const buf = Buffer.from(await res.arrayBuffer());
-  if (buf.length < MIN_IMAGE_BYTES) throw new Error(`too small (${buf.length}b)`);
+  if (buf.length < minBytes) throw new Error(`too small (${buf.length}b)`);
   return buf;
+}
+
+/** Copy the poster's profile picture into our bucket once per author (links expire). */
+const authorPictureCache = new Map();
+async function storeAuthorPicture(post) {
+  if (!post.authorId || !post.authorPicture) return null;
+  if (authorPictureCache.has(post.authorId)) return authorPictureCache.get(post.authorId);
+  let url = null;
+  try {
+    const buf = await downloadImage(post.authorPicture, 1000);
+    const path = `scraped/authors/${post.authorId}.jpg`;
+    const up = await supabase.storage.from("apartments").upload(path, buf, { contentType: "image/jpeg", upsert: true });
+    if (up.error) throw up.error;
+    url = supabase.storage.from("apartments").getPublicUrl(path).data.publicUrl;
+  } catch (e) {
+    console.warn(`  profile picture of ${post.authorId} skipped: ${e.message}`);
+  }
+  authorPictureCache.set(post.authorId, url);
+  return url;
 }
 
 /** Facebook CDN links expire, so copy photos into our own storage bucket. */
@@ -307,6 +326,7 @@ async function main() {
     for (const p of fresh) {
       const companyId = await lookupCompanyId(supabase, p.authorId); // never created here
       const stored = await storeImages(p);
+      const authorPicture = await storeAuthorPicture(p);
       const contacts = extractContacts(p.text);
       const { error } = await supabase.from("scrape_raw_posts").insert({
         source: "facebook",
@@ -316,6 +336,7 @@ async function main() {
         author_id: p.authorId,
         author_name: p.authorName,
         author_url: p.authorUrl,
+        author_picture: authorPicture,
         body: p.text,
         posted_at: p.postedAt,
         images: stored,

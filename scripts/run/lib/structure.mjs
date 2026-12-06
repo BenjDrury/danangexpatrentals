@@ -386,16 +386,17 @@ export async function structurePending({ supabase, settings, apiKey, maxCalls, d
 
 /** Fill empty contact fields on the company from this post (never overwrites). */
 async function fillCompanyContact(supabase, raw) {
-  if (!raw.estate_company_id || !raw.phones?.length) return;
+  if (!raw.estate_company_id) return;
   const { data: co } = await supabase
     .from("estate_companies")
-    .select("contact_phone, contact_whatsapp, contact_email")
+    .select("contact_phone, contact_whatsapp, contact_email, logo_url")
     .eq("id", raw.estate_company_id)
     .maybeSingle();
   if (!co) return;
   const patch = {};
-  if (!co.contact_phone) patch.contact_phone = raw.phones[0];
-  if (!co.contact_whatsapp && /whats\s?app|zalo|wa\.me/i.test(raw.body || "")) patch.contact_whatsapp = raw.phones[0];
+  if (!co.logo_url && raw.author_picture) patch.logo_url = raw.author_picture;
+  if (raw.phones?.length && !co.contact_phone) patch.contact_phone = raw.phones[0];
+  if (raw.phones?.length && !co.contact_whatsapp && /whats\s?app|zalo|wa\.me/i.test(raw.body || "")) patch.contact_whatsapp = raw.phones[0];
   if (!co.contact_email && raw.emails?.[0]) patch.contact_email = raw.emails[0];
   if (Object.keys(patch).length) await supabase.from("estate_companies").update(patch).eq("id", raw.estate_company_id);
 }
@@ -417,6 +418,7 @@ async function createCompany(supabase, raw) {
     .insert({
       facebook_id: raw.author_id,
       name: (raw.author_name || "Unknown").slice(0, 500),
+      logo_url: raw.author_picture || null,
       page_url: raw.author_url || (raw.group_id ? `https://www.facebook.com/groups/${raw.group_id}/user/${raw.author_id}` : null),
     })
     .select("id")

@@ -147,6 +147,7 @@ export function normalizePost(item) {
     authorId: authorId ? String(authorId) : null,
     authorName: pick(user, "name") || pick(item, "user_name", "authorName") || null,
     authorUrl,
+    authorPicture: pick(user, "profilePicture", "profilePic", "avatar", "picture") || null,
     text: String(pick(item, "text", "message", "content", "postText") || "").trim(),
     postedAt: toIso(
       pick(item, "time", "postedAt", "creation_timestamp", "creation_time", "timestamp", "createdAt")

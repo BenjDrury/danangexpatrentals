@@ -88,20 +88,36 @@ const nextConfig: NextConfig = {
     return seoRedirects();
   },
   async rewrites() {
-    return [
-      {
-        source: "/ingest/static/:path*",
-        destination: "https://eu-assets.i.posthog.com/static/:path*",
-      },
-      {
-        source: "/ingest/array/:path*",
-        destination: "https://eu-assets.i.posthog.com/array/:path*",
-      },
-      {
-        source: "/ingest/:path*",
-        destination: "https://eu.i.posthog.com/:path*",
-      },
-    ];
+    return {
+      beforeFiles: [
+        // Markdown twin: /moving-guide/<slug>.md
+        { source: "/moving-guide/:slug.md", destination: "/md/moving-guide/:slug" },
+        // Content negotiation: Accept: text/markdown on the normal URL
+        {
+          source: "/moving-guide/:slug",
+          has: [{ type: "header", key: "accept", value: "(.*)text/markdown(.*)" }],
+          destination: "/md/moving-guide/:slug",
+        },
+      ],
+      afterFiles: [
+        {
+          source: "/ingest/static/:path*",
+          destination: "https://eu-assets.i.posthog.com/static/:path*",
+        },
+        {
+          source: "/ingest/array/:path*",
+          destination: "https://eu-assets.i.posthog.com/array/:path*",
+        },
+        {
+          source: "/ingest/:path*",
+          destination: "https://eu.i.posthog.com/:path*",
+        },
+      ],
+      fallback: [],
+    };
+  },
+  async headers() {
+    return [{ source: "/moving-guide/:slug", headers: [{ key: "Vary", value: "Accept" }] }];
   },
   skipTrailingSlashRedirect: true,
 };

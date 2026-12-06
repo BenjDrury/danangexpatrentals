@@ -33,14 +33,21 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     (b): b is Extract<(typeof article.blocks)[number], { type: "tour" }> =>
       b.type === "tour"
   )?.image.src;
-  return buildPageMetadata({
+  const meta = buildPageMetadata({
     title: article.title,
     description: article.description,
     path: `/moving-guide/${article.slug}`,
-    image: figure?.src ?? tourImage ?? null,
-    imageAlt: figure?.alt ?? article.title,
+    image: article.heroImage?.src ?? figure?.src ?? tourImage ?? null,
+    imageAlt: article.heroImage?.alt ?? figure?.alt ?? article.title,
     type: "article",
   });
+  return {
+    ...meta,
+    alternates: {
+      ...meta.alternates,
+      types: { "text/markdown": `/moving-guide/${article.slug}.md` },
+    },
+  };
 }
 
 export default async function LivingGuideArticlePage({ params }: Props) {

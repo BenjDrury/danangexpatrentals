@@ -48,6 +48,7 @@ export async function GET() {
     ...areas.map((a) => `- [${areaDisplayName(a)}](${base}${areaPath(a)})`),
     "",
     "## Moving guide",
+    `Full text of every guide in one file: ${base}/llms-full.txt. Each guide also has a Markdown version at /moving-guide/<slug>.md.`,
     ...getAllGuideSlugs().map((s) => `- [${s}](${base}/moving-guide/${s})`),
     "",
   ];

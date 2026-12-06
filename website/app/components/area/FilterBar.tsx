@@ -81,7 +81,7 @@ const UTILITIES_OPTIONS: { value: UtilitiesFilter; label: string }[] = [
 ];
 
 const SORT_OPTIONS: { value: SortOption; label: string }[] = [
-  { value: "recommended", label: "Recommended" },
+  { value: "recommended", label: "Best value" },
   { value: "price_asc", label: "Price: low → high" },
   { value: "price_desc", label: "Price: high → low" },
   { value: "newest", label: "Newest" },

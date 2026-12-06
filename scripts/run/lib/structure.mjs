@@ -348,7 +348,7 @@ export async function structurePending({ supabase, settings, apiKey, maxCalls, d
     }
 
     // Structured duplicate check (same company + bedrooms + price + street/building).
-    const sdup = await findStructuredDuplicate(supabase, row);
+    const sdup = await findStructuredDuplicate(supabase, row, raw.photo_hash);
     if (sdup) {
       stats.duplicates++;
       log(`  repost ${raw.post_id} ≈ existing listing: ${sdup.reason}`);

@@ -8,6 +8,7 @@ import {
   areaSlugAliases,
 } from "./area-utils";
 import { validityPublicCutoffIso } from "./listing-validity";
+import { sortByRelevance } from "./listing-score";
 
 let anonClient: SupabaseClient | null | undefined;
 
@@ -30,7 +31,7 @@ const AREAS_SELECT =
 
 /** Card/list fields only — skip long description and gallery arrays. */
 const APARTMENT_LIST_SELECT =
-  "id, area_id, lat, lng, location_precision, title, price, price_display, price_amount, price_currency, price_usd, price_vnd, main_image, bedrooms, bathrooms, size_sqm, features, available_from, min_lease_months, property_type, deposit_months, agency_fee_months, utilities_included, sort_order, created_at, updated_at, public_slug";
+  "id, area_id, review:attributes->review, lat, lng, location_precision, title, price, price_display, price_amount, price_currency, price_usd, price_vnd, main_image, bedrooms, bathrooms, size_sqm, features, available_from, min_lease_months, property_type, deposit_months, agency_fee_months, utilities_included, sort_order, created_at, updated_at, public_slug";
 
 const APARTMENT_DETAIL_SELECT =
   "id, area_id, estate_company_id, source_url, lat, lng, location_precision, title, description, price, price_display, price_amount, price_currency, price_usd, price_vnd, main_image, images, bedrooms, bathrooms, size_sqm, features, available_from, min_lease_months, property_type, deposit_months, agency_fee_months, utilities_included, sort_order, created_at, updated_at, status, public_slug, last_validity_check";
@@ -82,6 +83,7 @@ function mapApartmentRow(row: Record<string, unknown>): Apartment {
     status: (row.status as Apartment["status"]) ?? undefined,
     public_slug: (row.public_slug as string | null) ?? null,
     estate_company_id: (row.estate_company_id as string | null) ?? null,
+    review_flagged: Array.isArray(row.review) && row.review.length > 0,
     source_url: (row.source_url as string | null) ?? null,
     lat: row.lat != null ? Number(row.lat) : null,
     lng: row.lng != null ? Number(row.lng) : null,
@@ -229,7 +231,8 @@ export const getApartments = cache(async function getApartments(opts?: {
     const { data, error } = await query;
 
     if (error || !data) return [];
-    return data.map((row) => mapApartmentRow(row as Record<string, unknown>));
+    // Default order everywhere (home page, listings, areas): best value first.
+    return sortByRelevance(data.map((row) => mapApartmentRow(row as Record<string, unknown>)));
   } catch {
     return [];
   }

@@ -59,6 +59,8 @@ export interface Apartment {
   utilities_included?: UtilitiesIncluded | null;
   /** Sort order for listing (lower = first). */
   sort_order: number;
+  /** True when the listing carries a review flag (unknown bedrooms, price outlier). Used to rank it lower. */
+  review_flagged?: boolean;
   /** Reference to estate company / agent (e.g. Facebook page). */
   estate_company_id?: string | null;
   /** Original source URL (e.g. Facebook post permalink). */

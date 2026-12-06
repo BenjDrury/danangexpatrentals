@@ -85,7 +85,53 @@ function norm(v) {
  * Safe for agencies because different units differ in street/building/price.
  * @returns {Promise<{ apartmentId: string, rawId: string|null, reason: string } | null>}
  */
-export async function findStructuredDuplicate(supabase, row) {
+/**
+ * Same unit posted twice, possibly by two accounts of one agency (so different companies):
+ * same bedrooms, price within 8%, no size/street/building conflict and a near-identical first photo,
+ * confirmed by the same size or the same place when the accounts differ.
+ */
+async function findPhotoDuplicate(supabase, row, photoHash) {
+  const price = row.price_usd;
+  if (!photoHash || !(price > 0)) return null;
+  const { data: apts, error } = await supabase
+    .from("apartments")
+    .select("id, estate_company_id, size_sqm, attributes")
+    .eq("bedrooms", row.bedrooms)
+    .gte("price_usd", Math.floor(price * 0.92))
+    .lte("price_usd", Math.ceil(price / 0.92))
+    .limit(300);
+  if (error || !apts?.length) return null;
+  const { data: raws } = await supabase
+    .from("scrape_raw_posts")
+    .select("id, apartment_id, photo_hash")
+    .in("apartment_id", apts.map((a) => a.id));
+  const street = norm(row.attributes?.street);
+  const building = norm(row.attributes?.building_name);
+  for (const r of raws || []) {
+    const bits = hamming(photoHash, r.photo_hash);
+    if (bits === null || bits > PHOTO_MATCH_MAX_BITS) continue;
+    const a = apts.find((x) => x.id === r.apartment_id);
+    if (!a) continue;
+    if (row.size_sqm && a.size_sqm && row.size_sqm !== a.size_sqm) continue;
+    const as = norm(a.attributes?.street), ab = norm(a.attributes?.building_name);
+    if ((street && as && street !== as) || (building && ab && building !== ab)) continue; // banner reused for another unit
+    const place = (building && building === ab) || (street && street === as);
+    const sizeEqual = row.size_sqm && a.size_sqm && row.size_sqm === a.size_sqm;
+    const sameCompany = row.estate_company_id && row.estate_company_id === a.estate_company_id;
+    if (sameCompany || sizeEqual || place) {
+      return {
+        apartmentId: a.id,
+        rawId: r.id,
+        reason: `same photo (${bits} bits), ${row.bedrooms}BR, ~$${price}${sameCompany ? "" : ", posted by another account"}`,
+      };
+    }
+  }
+  return null;
+}
+
+export async function findStructuredDuplicate(supabase, row, photoHash = null) {
+  const byPhoto = await findPhotoDuplicate(supabase, row, photoHash);
+  if (byPhoto) return byPhoto;
   if (!row.estate_company_id) return null;
   const street = norm(row.attributes?.street);
   const building = norm(row.attributes?.building_name);

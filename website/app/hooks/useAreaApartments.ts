@@ -2,6 +2,7 @@
 
 import { useMemo } from "react";
 import type { Apartment } from "types";
+import { sortByRelevance } from "@/lib/listing-score";
 import type {
   AreaListFilters,
   UnitFilter,
@@ -77,12 +78,7 @@ export function useAreaApartments(
 
     const sort = filters.sort;
     if (sort === "recommended") {
-      list = [...list].sort((a, b) => {
-        const aFurn = isFurnished(a) ? 1 : 0;
-        const bFurn = isFurnished(b) ? 1 : 0;
-        if (bFurn !== aFurn) return bFurn - aFurn;
-        return a.sort_order - b.sort_order || a.price - b.price;
-      });
+      list = sortByRelevance(list);
     } else if (sort === "price_asc") {
       list = [...list].sort((a, b) => a.price - b.price);
     } else if (sort === "price_desc") {

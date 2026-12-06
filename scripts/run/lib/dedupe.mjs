@@ -35,7 +35,7 @@ export function hamming(a, b) {
 
 /** Hash a stored photo URL (our own storage, no Facebook headers needed). */
 export async function hashFromUrl(url) {
-  const res = await fetch(url);
+  const res = await fetch(url, { signal: AbortSignal.timeout(30_000) });
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
   return dHash(Buffer.from(await res.arrayBuffer()));
 }

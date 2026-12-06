@@ -33,7 +33,7 @@ const APARTMENT_LIST_SELECT =
   "id, area_id, lat, lng, location_precision, title, price, price_display, price_amount, price_currency, price_usd, price_vnd, main_image, bedrooms, bathrooms, size_sqm, features, available_from, min_lease_months, property_type, deposit_months, agency_fee_months, utilities_included, sort_order, created_at, updated_at, public_slug";
 
 const APARTMENT_DETAIL_SELECT =
-  "id, area_id, estate_company_id, lat, lng, location_precision, title, description, price, price_display, price_amount, price_currency, price_usd, price_vnd, main_image, images, bedrooms, bathrooms, size_sqm, features, available_from, min_lease_months, property_type, deposit_months, agency_fee_months, utilities_included, sort_order, created_at, updated_at, status, public_slug, last_validity_check";
+  "id, area_id, estate_company_id, source_url, lat, lng, location_precision, title, description, price, price_display, price_amount, price_currency, price_usd, price_vnd, main_image, images, bedrooms, bathrooms, size_sqm, features, available_from, min_lease_months, property_type, deposit_months, agency_fee_months, utilities_included, sort_order, created_at, updated_at, status, public_slug, last_validity_check";
 
 function mapApartmentRow(row: Record<string, unknown>): Apartment {
   const propertyType = row.property_type;
@@ -82,6 +82,7 @@ function mapApartmentRow(row: Record<string, unknown>): Apartment {
     status: (row.status as Apartment["status"]) ?? undefined,
     public_slug: (row.public_slug as string | null) ?? null,
     estate_company_id: (row.estate_company_id as string | null) ?? null,
+    source_url: (row.source_url as string | null) ?? null,
     lat: row.lat != null ? Number(row.lat) : null,
     lng: row.lng != null ? Number(row.lng) : null,
     location_precision:
@@ -285,9 +286,9 @@ export const getApartmentsPaginated = cache(async function getApartmentsPaginate
   }
 });
 
-export type PublicRealtor = { id: string; name: string; logo_url: string | null; listing_count: number };
+export type PublicRealtor = { id: string; name: string; has_logo: boolean; listing_count: number };
 
-/** Name, picture and listing count only — contact details stay private. */
+/** Name, whether a picture exists, and listing count only. Pictures and contact details stay private. */
 export const getPublicRealtor = cache(async function getPublicRealtor(
   id: string | null | undefined
 ): Promise<PublicRealtor | null> {
@@ -297,7 +298,7 @@ export const getPublicRealtor = cache(async function getPublicRealtor(
     if (!supabase) return null;
     const { data } = await supabase
       .from("public_realtors")
-      .select("id, name, logo_url, listing_count")
+      .select("id, name, has_logo, listing_count")
       .eq("id", id)
       .maybeSingle();
     return (data as PublicRealtor | null) ?? null;

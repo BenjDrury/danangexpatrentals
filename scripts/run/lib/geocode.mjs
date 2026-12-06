@@ -32,7 +32,7 @@ async function search(q, near) {
     `&viewbox=${BOX.lonMin},${BOX.latMax},${BOX.lonMax},${BOX.latMin}&q=${encodeURIComponent(q)}`;
   let hit = null;
   try {
-    const res = await fetch(url, { headers: { "User-Agent": "listing-geocoder/1.0" } });
+    const res = await fetch(url, { headers: { "User-Agent": "listing-geocoder/1.0" }, signal: AbortSignal.timeout(20_000) });
     if (res.ok) {
       hit =
         (await res.json())

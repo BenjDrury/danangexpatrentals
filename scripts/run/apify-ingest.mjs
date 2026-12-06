@@ -33,7 +33,7 @@ import {
   normalizePost,
 } from "./lib/apify-actors.mjs";
 import { lookupCompanyId, structurePending } from "./lib/structure.mjs";
-import { hasQrCode } from "./lib/qr.mjs";
+import { downloadImage } from "./lib/photos.mjs";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const scriptsDir = join(__dirname, "..");
@@ -52,6 +52,7 @@ const dryRun = flag("dry-run") === true;
 const force = flag("force") === true;
 const structureOnly = flag("structure-only") === true; // skip Apify, only process stored posts
 const noStructure = flag("no-structure") === true; // fetch only
+const fromDataset = flag("dataset"); // re-import an existing Apify dataset (free, no actor run)
 const MIN_IMAGE_BYTES = 25_000;
 const MAX_IMAGES_PER_POST = 20;
 const POLL_MS = 5000;
@@ -139,21 +140,6 @@ async function logSkipped(actor, note) {
 
 /* ---------------- images ---------------- */
 
-async function downloadImage(url, minBytes = MIN_IMAGE_BYTES) {
-  const res = await fetch(url, {
-    headers: {
-      "User-Agent":
-        "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
-      Referer: "https://www.facebook.com/",
-      Accept: "image/avif,image/webp,image/apng,image/*,*/*;q=0.8",
-    },
-  });
-  if (!res.ok) throw new Error(`HTTP ${res.status}`);
-  const buf = Buffer.from(await res.arrayBuffer());
-  if (buf.length < minBytes) throw new Error(`too small (${buf.length}b)`);
-  return buf;
-}
-
 /** Copy the poster's profile picture into our bucket once per author (links expire). */
 const authorPictureCache = new Map();
 async function storeAuthorPicture(post) {
@@ -171,36 +157,6 @@ async function storeAuthorPicture(post) {
   }
   authorPictureCache.set(post.authorId, url);
   return url;
-}
-
-/** Facebook CDN links expire, so copy photos into our own storage bucket. */
-async function storeImages(post) {
-  const urls = post.images.slice(0, MAX_IMAGES_PER_POST);
-  const one = async (i) => {
-    try {
-      const buf = await downloadImage(urls[i]);
-      if (await hasQrCode(buf)) {
-        console.log(`  photo ${i} of ${post.postId} dropped: QR code`);
-        return null;
-      }
-      const path = `scraped/${post.postId}/${i}.jpg`;
-      const up = await supabase.storage
-        .from("apartments")
-        .upload(path, buf, { contentType: "image/jpeg", upsert: true });
-      if (up.error) throw up.error;
-      return supabase.storage.from("apartments").getPublicUrl(path).data.publicUrl;
-    } catch (e) {
-      console.warn(`  photo ${i} of ${post.postId} skipped: ${e.message}`);
-      return null;
-    }
-  };
-  // Download in small parallel batches (order preserved).
-  const out = [];
-  for (let i = 0; i < urls.length; i += 5) {
-    const batch = await Promise.all(urls.slice(i, i + 5).map((_, k) => one(i + k)));
-    out.push(...batch.filter(Boolean));
-  }
-  return out;
 }
 
 /* ---------------- main ---------------- */
@@ -259,25 +215,32 @@ async function main() {
   let apifyRunId = null;
   let cost = 0;
   try {
-    const started = await apify(
-      `/acts/${actor.id}/runs?maxTotalChargeUsd=${perRunCap.toFixed(4)}&timeout=${RUN_TIMEOUT_S}`,
-      { method: "POST", body: JSON.stringify(input) }
-    );
-    apifyRunId = started.data.id;
-    await supabase.from("scrape_runs").update({ apify_run_id: apifyRunId }).eq("id", runId);
+    let run;
+    if (fromDataset && fromDataset !== true) {
+      console.log(`Re-importing existing Apify dataset ${fromDataset} (no actor run, no Apify charge)`);
+      run = { defaultDatasetId: fromDataset };
+    } else {
+      const started = await apify(
+        `/acts/${actor.id}/runs?maxTotalChargeUsd=${perRunCap.toFixed(4)}&timeout=${RUN_TIMEOUT_S}`,
+        { method: "POST", body: JSON.stringify(input) }
+      );
+      apifyRunId = started.data.id;
+      await supabase.from("scrape_runs").update({ apify_run_id: apifyRunId }).eq("id", runId);
 
-    let run = started.data;
-    const deadline = Date.now() + (RUN_TIMEOUT_S + 60) * 1000;
-    while (!["SUCCEEDED", "FAILED", "ABORTED", "TIMED-OUT"].includes(run.status)) {
-      if (Date.now() > deadline) {
-        await apify(`/actor-runs/${apifyRunId}/abort`, { method: "POST" }).catch(() => {});
-        throw new Error("Timed out waiting for Apify run");
+      run = started.data;
+      const deadline = Date.now() + (RUN_TIMEOUT_S + 60) * 1000;
+      while (!["SUCCEEDED", "FAILED", "ABORTED", "TIMED-OUT"].includes(run.status)) {
+        if (Date.now() > deadline) {
+          await apify(`/actor-runs/${apifyRunId}/abort`, { method: "POST" }).catch(() => {});
+          throw new Error("Timed out waiting for Apify run");
+        }
+        await sleep(POLL_MS);
+        run = (await apify(`/actor-runs/${apifyRunId}`)).data;
       }
-      await sleep(POLL_MS);
-      run = (await apify(`/actor-runs/${apifyRunId}`)).data;
+      cost = Number(run.usageTotalUsd || 0);
+      if (run.status !== "SUCCEEDED") throw new Error(`Apify run ${run.status}`);
+
     }
-    cost = Number(run.usageTotalUsd || 0);
-    if (run.status !== "SUCCEEDED") throw new Error(`Apify run ${run.status}`);
 
     const itemsRes = await fetch(
       `https://api.apify.com/v2/datasets/${run.defaultDatasetId}/items?clean=true&format=json`,
@@ -331,7 +294,6 @@ async function main() {
     let inserted = 0;
     for (const p of fresh) {
       const companyId = await lookupCompanyId(supabase, p.authorId); // never created here
-      const stored = await storeImages(p);
       const authorPicture = await storeAuthorPicture(p);
       const contacts = extractContacts(p.text);
       const { error } = await supabase.from("scrape_raw_posts").insert({
@@ -345,7 +307,8 @@ async function main() {
         author_picture: authorPicture,
         body: p.text,
         posted_at: p.postedAt,
-        images: stored,
+        images: [],
+        source_images: p.images.slice(0, 20),
         photo_count: p.photoCount,
         phones: contacts.phones,
         emails: contacts.emails,

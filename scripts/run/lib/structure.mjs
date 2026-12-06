@@ -8,7 +8,8 @@
 import { createRequire } from "module";
 import { dirname, join } from "path";
 import { fileURLToPath } from "url";
-import { findDuplicate, findStructuredDuplicate, hashFromUrl } from "./dedupe.mjs";
+import { dHash, findDuplicate, findStructuredDuplicate, hashFromUrl } from "./dedupe.mjs";
+import { downloadImage, storeImages } from "./photos.mjs";
 import { rejectPostReason } from "./fb-post-quality.mjs";
 import { geocodeListing } from "./geocode.mjs";
 
@@ -101,6 +102,7 @@ export async function openaiSpentThisMonth(supabase) {
 async function callOpenAI({ apiKey, model, system, body }) {
   const res = await fetch("https://api.openai.com/v1/chat/completions", {
     method: "POST",
+    signal: AbortSignal.timeout(60_000), // a hung connection must not stall the whole run
     headers: { "Content-Type": "application/json", Authorization: `Bearer ${apiKey}` },
     body: JSON.stringify({
       model,
@@ -270,12 +272,15 @@ export async function structurePending({ supabase, settings, apiKey, maxCalls, d
 
     const reason = rejectPostReason(raw.body, seen);
     if (reason) { stats.skipped++; await mark(raw, { structure_note: `skipped: ${reason}` }); continue; }
-    if (!raw.images?.length) { stats.skipped++; await mark(raw, { structure_note: "skipped: no photos" }); continue; }
+    if (!raw.images?.length && !raw.source_images?.length) { stats.skipped++; await mark(raw, { structure_note: "skipped: no photos" }); continue; }
 
     // Duplicate check (free): hash the first photo lazily, then compare.
     if (!raw.photo_hash) {
       try {
-        raw.photo_hash = await hashFromUrl(raw.images[0]);
+        // Hash from our stored copy if there is one, else from the original Facebook link (nothing stored).
+        raw.photo_hash = raw.images?.length
+          ? await hashFromUrl(raw.images[0])
+          : await dHash(await downloadImage(raw.source_images[0], 1000));
         if (!dryRun) await supabase.from("scrape_raw_posts").update({ photo_hash: raw.photo_hash }).eq("id", raw.id);
       } catch (e) {
         log(`  hash failed for ${raw.post_id}: ${e.message}`);
@@ -312,7 +317,8 @@ export async function structurePending({ supabase, settings, apiKey, maxCalls, d
           break;
         } catch (err) {
           const transient403 = err.status === 403 && /does not have access/i.test(err.message);
-          if (!transient403 || attempt >= 3) throw err;
+          const timedOut = err.name === "TimeoutError" || err.name === "AbortError";
+          if (!(transient403 || timedOut) || attempt >= 3) throw err;
           await new Promise((r) => setTimeout(r, 4000 * (attempt + 1)));
         }
       }
@@ -364,6 +370,19 @@ export async function structurePending({ supabase, settings, apiKey, maxCalls, d
       raw.estate_company_id = await createCompany(supabase, raw);
       row.estate_company_id = raw.estate_company_id;
       await supabase.from("scrape_raw_posts").update({ estate_company_id: raw.estate_company_id }).eq("id", raw.id);
+    }
+    // Only now, for a genuinely new listing, copy the photos into our storage.
+    if (!raw.images?.length) {
+      const stored = await storeImages(supabase, raw.post_id, raw.source_images, log);
+      if (!stored.length) {
+        stats.skipped++;
+        await mark(raw, { structure_note: "skipped: no photos" });
+        continue;
+      }
+      raw.images = stored;
+      row.main_image = stored[0];
+      row.images = stored.slice(1);
+      await supabase.from("scrape_raw_posts").update({ images: stored, source_images: null }).eq("id", raw.id);
     }
     const { data: apt, error: insErr } = await supabase.from("apartments").insert(row).select("id").single();
     if (insErr) {

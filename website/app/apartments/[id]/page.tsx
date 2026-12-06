@@ -242,14 +242,17 @@ export default async function ApartmentPage({ params }: Props) {
 
             {realtor && (
               <div className="mt-6 flex items-center gap-3 rounded-quieter border border-charcoal/10 bg-white p-4">
-                {realtor.logo_url ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={realtor.logo_url} alt="" className="h-12 w-12 rounded-full object-cover" />
-                ) : (
-                  <span className="flex h-12 w-12 items-center justify-center rounded-full bg-ocean/10 text-lg font-semibold text-ocean">
-                    {realtor.name.trim().charAt(0).toUpperCase()}
-                  </span>
-                )}
+                <span
+                  title={realtor.has_logo ? "Profile photo is shown once the realtor joins" : undefined}
+                  className="relative flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-ocean/10 text-lg font-semibold text-ocean"
+                >
+                  {realtor.name.trim().charAt(0).toUpperCase()}
+                  {realtor.has_logo && (
+                    <span className="absolute -bottom-0.5 -right-0.5 flex h-5 w-5 items-center justify-center rounded-full bg-white text-charcoal/60 shadow ring-1 ring-charcoal/10" aria-label="Photo locked">
+                      <svg viewBox="0 0 24 24" className="h-3 w-3" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="5" y="11" width="14" height="9" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></svg>
+                    </span>
+                  )}
+                </span>
                 <div className="min-w-0">
                   <p className="text-xs uppercase tracking-wide text-charcoal/50">Listed by</p>
                   <p className="truncate font-semibold text-charcoal">{realtor.name}</p>
@@ -258,6 +261,20 @@ export default async function ApartmentPage({ params }: Props) {
                   </p>
                 </div>
               </div>
+            )}
+
+            {apartment.source_url && (
+              <p className="mt-4 text-[11px] leading-snug text-charcoal/40">
+                Photos and details from the realtor&apos;s public Facebook post
+                {realtor ? ` (${realtor.name})` : ""}.{" "}
+                <a href={apartment.source_url} target="_blank" rel="noopener noreferrer nofollow" className="underline decoration-charcoal/20 underline-offset-2 hover:text-charcoal/70">
+                  View original
+                </a>
+                {" · "}
+                <Link href="/contact" className="underline decoration-charcoal/20 underline-offset-2 hover:text-charcoal/70">
+                  Report or remove
+                </Link>
+              </p>
             )}
 
             <ApartmentInquiryButton

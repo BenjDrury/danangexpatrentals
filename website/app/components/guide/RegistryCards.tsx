@@ -1,9 +1,10 @@
 "use client";
 
+import { usePick } from "@/components/useLang";
 import Link from "next/link";
 import type { Activity, CoworkingSpace } from "types";
 import { capture } from "@/lib/analytics";
-import { categoryLabel, featureLabel } from "@/lib/registry-filters";
+import { categoryLabel, featureLabel, viLabel } from "@/lib/registry-filters";
 
 function formatUsd(n: number): string {
   return `$${Math.round(n)}`;
@@ -44,6 +45,7 @@ export function CoworkingCard({
   spot: CoworkingSpace;
   areaHref?: string | null;
 }) {
+  const t = usePick();
   const image = spot.images?.[0];
   const hasPrice = spot.day_pass_usd != null || spot.monthly_usd != null;
   const tags = spot.tags.slice(0, 6);
@@ -78,7 +80,7 @@ export function CoworkingCard({
             {spot.day_pass_usd != null && (
               <div className="rounded-xl bg-sand/50 px-3.5 py-2.5">
                 <p className="text-[11px] font-semibold uppercase tracking-wider text-muted">
-                  Day pass
+                  {t("Day pass", "Vé theo ngày")}
                 </p>
                 <p className="font-display text-lg font-semibold text-charcoal">
                   ~{formatUsd(spot.day_pass_usd)}
@@ -88,7 +90,7 @@ export function CoworkingCard({
             {spot.monthly_usd != null && (
               <div className="rounded-xl bg-sand/50 px-3.5 py-2.5">
                 <p className="text-[11px] font-semibold uppercase tracking-wider text-muted">
-                  Monthly
+                  {t("Monthly", "Theo tháng")}
                 </p>
                 <p className="font-display text-lg font-semibold text-charcoal">
                   ~{formatUsd(spot.monthly_usd)}
@@ -101,15 +103,15 @@ export function CoworkingCard({
 
         {(spot.best_for || spot.wifi_note) && (
           <dl className="mt-4 space-y-2 border-t border-line pt-4">
-            {spot.best_for && <Detail label="Best for">{spot.best_for}</Detail>}
+            {spot.best_for && <Detail label={t("Best for", "Phù hợp")}>{spot.best_for}</Detail>}
             {spot.wifi_note && <Detail label="Wifi">{spot.wifi_note}</Detail>}
           </dl>
         )}
 
         {tags.length > 0 && (
           <div className="mt-4 flex flex-wrap gap-1.5">
-            {tags.map((t) => (
-              <Chip key={t}>{featureLabel(t)}</Chip>
+            {tags.map((tag) => (
+              <Chip key={tag}>{t(featureLabel(tag), viLabel(featureLabel(tag)))}</Chip>
             ))}
           </div>
         )}
@@ -129,7 +131,7 @@ export function CoworkingCard({
               }
               className={linkClass(true)}
             >
-              Website ↗
+              {t("Website ↗", "Trang web ↗")}
             </a>
           )}
           {spot.maps_url && (
@@ -142,7 +144,7 @@ export function CoworkingCard({
               }
               className={linkClass(false)}
             >
-              Map ↗
+              {t("Map ↗", "Bản đồ ↗")}
             </a>
           )}
           {spot.area_id && (
@@ -157,7 +159,7 @@ export function CoworkingCard({
               }
               className={linkClass(false)}
             >
-              Area guide →
+              {t("Area guide →", "Cẩm nang khu vực →")}
             </Link>
           )}
         </div>
@@ -175,6 +177,7 @@ export function ActivityCard({
   areaHref?: string | null;
   showCategory?: boolean;
 }) {
+  const t = usePick();
   const image = activity.images?.[0];
   const bookHref = activity.booking_url || activity.website_url;
   const tags = activity.tags.slice(0, 5);
@@ -196,7 +199,7 @@ export function ActivityCard({
           <div className="min-w-0">
             {showCategory && (
               <p className="text-[11px] font-semibold uppercase tracking-wider text-ocean">
-                {categoryLabel(activity.category)}
+                {t(categoryLabel(activity.category), viLabel(categoryLabel(activity.category)))}
               </p>
             )}
             <h3 className="font-display text-lg font-semibold leading-snug text-charcoal">
@@ -208,7 +211,7 @@ export function ActivityCard({
           </div>
           {activity.typical_price_usd != null && (
             <span className="shrink-0 rounded-full bg-palm-soft px-3 py-1 text-sm font-semibold text-palm">
-              {activity.typical_price_usd === 0 ? "Free" : `~${formatUsd(activity.typical_price_usd)}`}
+              {activity.typical_price_usd === 0 ? t("Free", "Miễn phí") : `~${formatUsd(activity.typical_price_usd)}`}
             </span>
           )}
         </div>
@@ -223,8 +226,8 @@ export function ActivityCard({
 
         {tags.length > 0 && (
           <div className="mt-3 flex flex-wrap gap-1.5">
-            {tags.map((t) => (
-              <Chip key={t}>{featureLabel(t)}</Chip>
+            {tags.map((tag) => (
+              <Chip key={tag}>{t(featureLabel(tag), viLabel(featureLabel(tag)))}</Chip>
             ))}
           </div>
         )}
@@ -244,7 +247,7 @@ export function ActivityCard({
               }
               className={linkClass(true)}
             >
-              {activity.booking_url ? "Book / info ↗" : "Website ↗"}
+              {activity.booking_url ? t("Book / info ↗", "Đặt chỗ / thông tin ↗") : t("Website ↗", "Trang web ↗")}
             </a>
           )}
           {activity.maps_url && (
@@ -257,7 +260,7 @@ export function ActivityCard({
               }
               className={linkClass(false)}
             >
-              Map ↗
+              {t("Map ↗", "Bản đồ ↗")}
             </a>
           )}
           {activity.area_id && (
@@ -272,7 +275,7 @@ export function ActivityCard({
               }
               className={linkClass(false)}
             >
-              Area guide →
+              {t("Area guide →", "Cẩm nang khu vực →")}
             </Link>
           )}
         </div>

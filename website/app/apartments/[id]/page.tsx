@@ -20,6 +20,14 @@ import {
   areaPath,
   listingSeoTitle,
 } from "@/lib/area-utils";
+import { T } from "@/components/T";
+import {
+  agencyFeeLabelVi,
+  formatDateVi,
+  monthsOfRentVi,
+  propertyTypeLabelVi,
+  utilitiesIncludedLabelVi,
+} from "@/lib/listing-labels-vi";
 import { absoluteUrl, breadcrumbJsonLd, buildPageMetadata } from "@/lib/seo";
 
 export const revalidate = 60;
@@ -138,7 +146,12 @@ export default async function ApartmentPage({ params }: Props) {
           href={area ? areaHref : "/apartments"}
           className="text-sm font-medium text-ocean hover:text-ocean"
         >
-          ← {area ? `Back to ${areaName}` : "All apartments"}
+          ←{" "}
+          {area ? (
+            <T en={`Back to ${areaName}`} vi={`Quay lại ${areaName}`} />
+          ) : (
+            <T en="All apartments" vi="Tất cả căn hộ" />
+          )}
         </Link>
 
         <div className="mt-6 flex flex-col gap-8 lg:flex-row lg:gap-12">
@@ -156,21 +169,24 @@ export default async function ApartmentPage({ params }: Props) {
             </h1>
             {apartment.source_url && (
               <p className="mt-2 text-sm leading-snug text-charcoal/60">
-                Sourced from {realtor ? `${realtor.name}’s` : "the realtor’s"} public Facebook post.{" "}
+                <T
+                  en={`Sourced from ${realtor ? `${realtor.name}’s` : "the realtor’s"} public Facebook post.`}
+                  vi={`Nguồn: bài đăng công khai trên Facebook của ${realtor ? realtor.name : "môi giới"}.`}
+                />{" "}
                 <a
                   href={apartment.source_url}
                   target="_blank"
                   rel="noopener noreferrer nofollow"
                   className="font-medium text-charcoal/70 underline decoration-charcoal/30 underline-offset-2 hover:text-ocean"
                 >
-                  View original
+                  <T en="View original" vi="Xem bài gốc" />
                 </a>
                 {" · "}
                 <Link
                   href="/contact"
                   className="underline decoration-charcoal/30 underline-offset-2 hover:text-charcoal/80"
                 >
-                  Report or remove
+                  <T en="Report or remove" vi="Báo cáo hoặc gỡ tin" />
                 </Link>
               </p>
             )}
@@ -187,13 +203,16 @@ export default async function ApartmentPage({ params }: Props) {
             </p>
             {(apartment.last_validity_check ?? apartment.updated_at) && (
               <p className="mt-1 text-xs text-charcoal/50">
-                Last confirmed{" "}
+                <T en="Last confirmed" vi="Xác nhận lần cuối" />{" "}
                 <time dateTime={apartment.last_validity_check ?? apartment.updated_at}>
-                  {new Date((apartment.last_validity_check ?? apartment.updated_at) as string).toLocaleDateString("en-GB", {
-                    day: "numeric",
-                    month: "short",
-                    year: "numeric",
-                  })}
+                  <T
+                    en={new Date((apartment.last_validity_check ?? apartment.updated_at) as string).toLocaleDateString("en-GB", {
+                      day: "numeric",
+                      month: "short",
+                      year: "numeric",
+                    })}
+                    vi={formatDateVi((apartment.last_validity_check ?? apartment.updated_at) as string)}
+                  />
                 </time>
               </p>
             )}
@@ -201,12 +220,24 @@ export default async function ApartmentPage({ params }: Props) {
             <dl className="mt-6 grid grid-cols-2 gap-x-6 gap-y-4 border-y border-line py-5 text-sm">
               {(
                 [
-                  ["Type", apartment.property_type ? propertyTypeLabel(apartment.property_type) : null],
-                  ["Bedrooms", String(apartment.bedrooms)],
-                  ["Bathrooms", apartment.bathrooms != null ? String(apartment.bathrooms) : null],
-                  ["Size", apartment.size_sqm != null ? `${apartment.size_sqm} m²` : null],
                   [
-                    "Available from",
+                    "Type", "Loại hình",
+                    apartment.property_type ? propertyTypeLabel(apartment.property_type) : null,
+                    apartment.property_type ? propertyTypeLabelVi(apartment.property_type) : null,
+                  ],
+                  ["Bedrooms", "Phòng ngủ", String(apartment.bedrooms), String(apartment.bedrooms)],
+                  [
+                    "Bathrooms", "Phòng tắm",
+                    apartment.bathrooms != null ? String(apartment.bathrooms) : null,
+                    apartment.bathrooms != null ? String(apartment.bathrooms) : null,
+                  ],
+                  [
+                    "Size", "Diện tích",
+                    apartment.size_sqm != null ? `${apartment.size_sqm} m²` : null,
+                    apartment.size_sqm != null ? `${apartment.size_sqm} m²` : null,
+                  ],
+                  [
+                    "Available from", "Có thể vào ở từ",
                     apartment.available_from
                       ? new Date(apartment.available_from).toLocaleDateString("en-GB", {
                           day: "numeric",
@@ -214,47 +245,54 @@ export default async function ApartmentPage({ params }: Props) {
                           year: "numeric",
                         })
                       : null,
+                    apartment.available_from ? formatDateVi(apartment.available_from) : null,
                   ],
                   [
-                    "Min. lease",
-                    apartment.min_lease_months != null
-                      ? formatMonthsOfRent(apartment.min_lease_months)
-                      : null,
+                    "Min. lease", "Thuê tối thiểu",
+                    apartment.min_lease_months != null ? formatMonthsOfRent(apartment.min_lease_months) : null,
+                    apartment.min_lease_months != null ? monthsOfRentVi(apartment.min_lease_months) : null,
                   ],
                   [
-                    "Deposit",
+                    "Deposit", "Tiền cọc",
                     apartment.deposit_months != null
                       ? `${formatMonthsOfRent(apartment.deposit_months)} of rent`
                       : null,
+                    apartment.deposit_months != null
+                      ? `${monthsOfRentVi(apartment.deposit_months)} tiền thuê`
+                      : null,
                   ],
                   [
-                    "Agency fee",
+                    "Agency fee", "Phí môi giới",
                     apartment.agency_fee_months != null
                       ? apartment.agency_fee_months === 0
                         ? agencyFeeLabel(0)
                         : `${agencyFeeLabel(apartment.agency_fee_months)} of rent`
                       : null,
-                  ],
-                  [
-                    "Utilities",
-                    apartment.utilities_included
-                      ? utilitiesIncludedLabel(apartment.utilities_included)
+                    apartment.agency_fee_months != null
+                      ? apartment.agency_fee_months === 0
+                        ? agencyFeeLabelVi(0)
+                        : `${agencyFeeLabelVi(apartment.agency_fee_months)} tiền thuê`
                       : null,
                   ],
-                ] as [string, string | null][]
+                  [
+                    "Utilities", "Điện nước, tiện ích",
+                    apartment.utilities_included ? utilitiesIncludedLabel(apartment.utilities_included) : null,
+                    apartment.utilities_included ? utilitiesIncludedLabelVi(apartment.utilities_included) : null,
+                  ],
+                ] as [string, string, string | null, string | null][]
               )
-                .filter(([, v]) => v)
-                .map(([label, value]) => (
+                .filter(([, , v]) => v)
+                .map(([label, labelVi, value, valueVi]) => (
                   <div key={label}>
-                    <dt className="text-xs font-medium text-muted">{label}</dt>
-                    <dd className="mt-0.5 font-medium text-charcoal">{value}</dd>
+                    <dt className="text-xs font-medium text-muted"><T en={label} vi={labelVi} /></dt>
+                    <dd className="mt-0.5 font-medium text-charcoal"><T en={value} vi={valueVi} /></dd>
                   </div>
                 ))}
             </dl>
 
             {apartment.features.length > 0 && (
               <div className="mt-6">
-                <h2 className="text-sm font-semibold text-charcoal">Features</h2>
+                <h2 className="text-sm font-semibold text-charcoal"><T en="Features" vi="Tiện nghi" /></h2>
                 <ul className="mt-2 flex flex-wrap gap-2">
                   {apartment.features.map((f) => (
                     <li
@@ -270,7 +308,7 @@ export default async function ApartmentPage({ params }: Props) {
 
             {apartment.description && (
               <div className="mt-6">
-                <h2 className="text-sm font-semibold text-charcoal">About this home</h2>
+                <h2 className="text-sm font-semibold text-charcoal"><T en="About this home" vi="Giới thiệu căn nhà" /></h2>
                 <p className="mt-2 leading-relaxed text-charcoal/80 whitespace-pre-wrap">
                   {apartment.description}
                 </p>
@@ -280,21 +318,24 @@ export default async function ApartmentPage({ params }: Props) {
             {realtor && (
               <div className="mt-6 flex items-center gap-3 rounded-quieter border border-charcoal/10 bg-white p-4">
                 <span
-                  title={realtor.has_logo ? "Profile photo is shown once the realtor joins" : undefined}
+                  title={realtor.has_logo ? "Profile photo is shown once the realtor joins / Ảnh đại diện sẽ hiển thị khi môi giới tham gia" : undefined}
                   className="relative flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-ocean/10 text-lg font-semibold text-ocean"
                 >
                   {realtor.name.trim().charAt(0).toUpperCase()}
                   {realtor.has_logo && (
-                    <span className="absolute -bottom-0.5 -right-0.5 flex h-5 w-5 items-center justify-center rounded-full bg-white text-charcoal/60 shadow ring-1 ring-charcoal/10" aria-label="Photo locked">
+                    <span className="absolute -bottom-0.5 -right-0.5 flex h-5 w-5 items-center justify-center rounded-full bg-white text-charcoal/60 shadow ring-1 ring-charcoal/10" aria-label="Photo locked / Ảnh bị khóa">
                       <svg viewBox="0 0 24 24" className="h-3 w-3" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="5" y="11" width="14" height="9" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></svg>
                     </span>
                   )}
                 </span>
                 <div className="min-w-0">
-                  <p className="text-xs uppercase tracking-wide text-charcoal/50">Listed by</p>
+                  <p className="text-xs uppercase tracking-wide text-charcoal/50"><T en="Listed by" vi="Đăng bởi" /></p>
                   <p className="truncate font-semibold text-charcoal">{realtor.name}</p>
                   <p className="text-xs text-charcoal/60">
-                    {realtor.listing_count} {realtor.listing_count === 1 ? "listing" : "listings"} on Da Nang Expat Rentals
+                    <T
+                      en={`${realtor.listing_count} ${realtor.listing_count === 1 ? "listing" : "listings"} on Da Nang Expat Rentals`}
+                      vi={`${realtor.listing_count} tin đăng trên Da Nang Expat Rentals`}
+                    />
                   </p>
                 </div>
               </div>

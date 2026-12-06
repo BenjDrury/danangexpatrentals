@@ -1,5 +1,6 @@
 "use client";
 
+import { T } from "@/components/T";
 import Link from "next/link";
 import type { Apartment } from "types";
 import { useMemo } from "react";
@@ -60,9 +61,9 @@ export function AreaApartmentsSection({
     <Section id="listings" bg="bg-white" className="!py-12 sm:!py-16 scroll-mt-24">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <p className="text-sm font-medium text-ocean">Listings</p>
+          <p className="text-sm font-medium text-ocean"><T en="Listings" vi="Tin đăng" /></p>
           <h2 className="mt-1 font-display text-2xl font-semibold tracking-tight text-charcoal sm:text-3xl">
-            Apartments in {areaName}
+            <T en={`Apartments in ${areaName}`} vi={`Căn hộ tại ${areaName}`} />
           </h2>
         </div>
         {hasAnyListings && (
@@ -76,7 +77,7 @@ export function AreaApartmentsSection({
             }
             className="text-sm font-semibold text-ocean transition hover:text-ocean-deep"
           >
-            Browse all →
+            <T en="Browse all →" vi="Xem tất cả →" />
           </Link>
         )}
       </div>
@@ -93,7 +94,7 @@ export function AreaApartmentsSection({
       )}
 
       {filtered.length > 0 ? (
-        <div onClickCapture={remember} className="mt-8 grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
+        <div onClickCapture={remember} className="mt-8 grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3">
           {filtered.map((apt) => (
             <ApartmentCard
               key={apt.id}
@@ -106,9 +107,17 @@ export function AreaApartmentsSection({
       ) : (
         <div className="mt-8 rounded-2xl border border-line bg-foam/60 px-6 py-10 text-center sm:text-left">
           <p className="max-w-md text-base leading-relaxed text-muted">
-            {noListingsAtAll
-              ? `No listings in ${areaName} right now. Tell us your budget and dates — we’ll find options in 24 hours.`
-              : "No apartments match your filters. Try adjusting them, or ask us to find something."}
+            {noListingsAtAll ? (
+              <T
+                en={`No listings in ${areaName} right now. Tell us your budget and dates — we’ll find options in 24 hours.`}
+                vi={`Hiện chưa có tin đăng nào ở ${areaName}. Hãy cho chúng tôi biết ngân sách và thời gian — chúng tôi sẽ tìm giúp trong 24 giờ.`}
+              />
+            ) : (
+              <T
+                en="No apartments match your filters. Try adjusting them, or ask us to find something."
+                vi="Không có căn hộ nào khớp với bộ lọc. Hãy thử điều chỉnh bộ lọc, hoặc nhờ chúng tôi tìm giúp."
+              />
+            )}
           </p>
           <div className="mt-5 flex flex-wrap items-center justify-center gap-3 sm:justify-start">
             {filtersActive ? (
@@ -117,11 +126,11 @@ export function AreaApartmentsSection({
                 onClick={resetFilters}
                 className="inline-flex rounded-quieter border border-line bg-white px-5 py-2.5 text-sm font-semibold text-charcoal transition hover:bg-sand"
               >
-                Reset filters
+                <T en="Reset filters" vi="Đặt lại bộ lọc" />
               </button>
             ) : null}
             <CtaButton href={contactHrefBase} variant="primary">
-              Get apartment matches
+              <T en="Get apartment matches" vi="Nhận gợi ý căn hộ" />
             </CtaButton>
           </div>
         </div>

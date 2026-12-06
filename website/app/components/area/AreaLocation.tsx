@@ -1,4 +1,5 @@
 import type { Apartment, Area } from "types";
+import { T } from "@/components/T";
 import { Section } from "@/app/components/sections";
 import { apartmentPath, isEmpty } from "@/lib/area-utils";
 import { AreaLocationDebug } from "./AreaLocationDebug";
@@ -55,9 +56,9 @@ export function AreaLocation({ area, apartments = [], allAreas = [] }: AreaLocat
 
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <p className="text-sm font-medium text-ocean">Location</p>
+          <p className="text-sm font-medium text-ocean"><T en="Location" vi="Vị trí" /></p>
           <h2 className="mt-1 font-display text-2xl font-semibold tracking-tight text-charcoal sm:text-3xl">
-            On the map
+            <T en="On the map" vi="Trên bản đồ" />
           </h2>
         </div>
         {districts && <p className="text-sm text-muted">{districts}</p>}
@@ -79,7 +80,7 @@ export function AreaLocation({ area, apartments = [], allAreas = [] }: AreaLocat
 
       {pins.some((p) => p.precision !== "building") && (
         <p className="mt-3 text-xs text-muted">
-          Dashed circles are approximate locations: right street or area, not the exact address.
+          <T en="Dashed circles are approximate locations: right street or area, not the exact address." vi="Vòng tròn nét đứt là vị trí ước chừng: đúng tuyến đường hoặc khu vực, không phải địa chỉ chính xác." />
         </p>
       )}
       {area.centroid_note && (

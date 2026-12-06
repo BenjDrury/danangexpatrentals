@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import Image from "next/image";
+import { usePick } from "@/components/useLang";
 import { capture } from "@/lib/analytics";
 
 const GRID_LIMIT = 7;
@@ -23,6 +24,7 @@ export function ApartmentGallery({
   const gallery = images.filter((url): url is string => Boolean(url?.trim()));
   const [openIndex, setOpenIndex] = useState<number | null>(null);
   const [mounted, setMounted] = useState(false);
+  const t = usePick();
 
   useEffect(() => {
     setMounted(true);
@@ -82,7 +84,7 @@ export function ApartmentGallery({
           type="button"
           onClick={() => open(0)}
           className="relative aspect-[4/3] w-full cursor-zoom-in overflow-hidden rounded-2xl bg-sand text-left transition hover:opacity-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-ocean focus-visible:ring-offset-2"
-          aria-label={`View photos of ${title}`}
+          aria-label={t(`View photos of ${title}`, `Xem ảnh của ${title}`)}
         >
           <Image
             src={gallery[0]}
@@ -94,7 +96,7 @@ export function ApartmentGallery({
           />
           {gallery.length > 1 ? (
             <span className="absolute bottom-3 right-3 rounded-lg bg-charcoal/70 px-2.5 py-1 text-xs font-medium text-white">
-              {gallery.length} photos
+              {gallery.length} {t("photos", "ảnh")}
             </span>
           ) : null}
         </button>
@@ -111,18 +113,18 @@ export function ApartmentGallery({
                   type="button"
                   onClick={() => open(index)}
                   className="relative aspect-[4/3] cursor-zoom-in overflow-hidden rounded-quieter bg-sand text-left transition hover:opacity-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-ocean focus-visible:ring-offset-2"
-                  aria-label={`${title} — photo ${index + 1}`}
+                  aria-label={t(`${title} — photo ${index + 1}`, `${title} — ảnh ${index + 1}`)}
                 >
                   <Image
                     src={url}
-                    alt={`${title} — photo ${index + 1}`}
+                    alt={t(`${title} — photo ${index + 1}`, `${title} — ảnh ${index + 1}`)}
                     fill
                     className="object-cover"
                     sizes="(max-width: 640px) 50vw, 20vw"
                   />
                   {isLastVisible ? (
                     <span className="absolute inset-0 flex items-center justify-center bg-charcoal/55 text-sm font-semibold text-white">
-                      +{hiddenCount} more
+                      +{hiddenCount} {t("more", "ảnh nữa")}
                     </span>
                   ) : null}
                 </button>
@@ -140,14 +142,14 @@ export function ApartmentGallery({
             className="fixed inset-0 z-50 h-dvh max-h-dvh overflow-hidden bg-charcoal/80 backdrop-blur-md"
             role="dialog"
             aria-modal="true"
-            aria-label="Photo viewer"
+            aria-label={t("Photo viewer", "Xem ảnh")}
             onClick={close}
           >
             <button
               type="button"
               onClick={close}
               className="absolute right-3 top-3 z-30 flex size-11 items-center justify-center rounded-full border border-white/30 bg-charcoal/80 text-2xl leading-none text-white shadow-lg transition hover:bg-white/20 sm:right-5 sm:top-5"
-              aria-label="Close photo viewer"
+              aria-label={t("Close photo viewer", "Đóng trình xem ảnh")}
             >
               ×
             </button>
@@ -169,7 +171,7 @@ export function ApartmentGallery({
                     type="button"
                     onClick={() => go(-1)}
                     className="absolute left-2 top-1/2 z-10 -translate-y-1/2 rounded-full border border-white/20 bg-white/10 px-3 py-3 text-lg text-white transition hover:bg-white/20 sm:left-4"
-                    aria-label="Previous photo"
+                    aria-label={t("Previous photo", "Ảnh trước")}
                   >
                     ‹
                   </button>
@@ -177,7 +179,7 @@ export function ApartmentGallery({
                     type="button"
                     onClick={() => go(1)}
                     className="absolute right-2 top-1/2 z-10 -translate-y-1/2 rounded-full border border-white/20 bg-white/10 px-3 py-3 text-lg text-white transition hover:bg-white/20 sm:right-4"
-                    aria-label="Next photo"
+                    aria-label={t("Next photo", "Ảnh sau")}
                   >
                     ›
                   </button>
@@ -201,7 +203,7 @@ export function ApartmentGallery({
                       <Image
                         key={`lbimg-${url}-${i}`}
                         src={url}
-                        alt={current ? `${title} — photo ${i + 1}` : ""}
+                        alt={current ? t(`${title} — photo ${i + 1}`, `${title} — ảnh ${i + 1}`) : ""}
                         fill
                         sizes="(max-width: 1024px) 100vw, 1024px"
                         quality={80}
@@ -233,7 +235,7 @@ export function ApartmentGallery({
                         ? "ring-2 ring-white"
                         : "opacity-70 hover:opacity-100"
                     }`}
-                    aria-label={`Go to photo ${i + 1}`}
+                    aria-label={t(`Go to photo ${i + 1}`, `Đến ảnh ${i + 1}`)}
                     aria-current={i === openIndex ? "true" : undefined}
                   >
                     <Image

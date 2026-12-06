@@ -312,3 +312,57 @@ export const PASS_TYPE_OPTIONS: { value: PassTypeFilter; label: string }[] = [
   { value: "day", label: "Day pass" },
   { value: "monthly", label: "Monthly desk" },
 ];
+
+/**
+ * Vietnamese for the registry UI labels produced above. Unknown labels (database-driven categories, tags, area
+ * names) are returned unchanged, so new data never breaks the page.
+ */
+const VI_LABELS: Record<string, string> = {
+  "Any cost": "Mọi mức giá",
+  "Budget (day ≤ $5.50)": "Tiết kiệm (ngày ≤ $5.50)",
+  "Mid ($6–8 day)": "Trung bình ($6–8 / ngày)",
+  "Premium (day > $8)": "Cao cấp (ngày > $8)",
+  "Free": "Miễn phí",
+  "Budget (≤ $15)": "Tiết kiệm (≤ $15)",
+  "Mid ($16–35)": "Trung bình ($16–35)",
+  "Premium (> $35)": "Cao cấp (> $35)",
+  "Day or monthly": "Theo ngày hoặc theo tháng",
+  "Day pass": "Vé theo ngày",
+  "Monthly desk": "Bàn theo tháng",
+  "Citywide / other": "Toàn thành phố / khác",
+  "24/7 access": "Truy cập 24/7",
+  "Café": "Quán cà phê",
+  "Family-friendly": "Thân thiện với gia đình",
+  "Free / low cost": "Miễn phí / chi phí thấp",
+  "Phone booths": "Phòng gọi điện",
+  "Focus rooms": "Phòng tập trung",
+  "Sit-stand desks": "Bàn nâng hạ",
+  "Stay & work": "Ở và làm việc",
+  "Beginner-friendly": "Phù hợp người mới",
+  "Half-day": "Nửa ngày",
+  "Small group": "Nhóm nhỏ",
+  "Drop-in": "Đến lẻ không cần đặt",
+  "Cable car": "Cáp treo",
+  Surf: "Lướt sóng",
+  Wellness: "Sức khỏe",
+  Food: "Ẩm thực",
+  Outdoors: "Ngoài trời",
+  Outdoor: "Ngoài trời",
+  "Day Trips": "Đi trong ngày",
+  "Day Trip": "Đi trong ngày",
+  Fitness: "Thể dục",
+  Yoga: "Yoga",
+  Culture: "Văn hóa",
+  Nightlife: "Cuộc sống về đêm",
+  Family: "Gia đình",
+  Wifi: "Wifi",
+  Coworking: "Coworking",
+  Parking: "Chỗ để xe",
+  Printing: "In ấn",
+  "Meeting rooms": "Phòng họp",
+  "Meeting Rooms": "Phòng họp",
+};
+
+export function viLabel(en: string): string {
+  return VI_LABELS[en] ?? en;
+}

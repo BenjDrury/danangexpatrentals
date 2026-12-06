@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { usePick } from "@/components/useLang";
 import { capture } from "@/lib/analytics";
 import type { PropertyType, UtilitiesIncluded } from "types";
 
@@ -60,35 +61,35 @@ export function areaListFiltersAreActive(
   );
 }
 
-const UNIT_OPTIONS: { value: UnitFilter; label: string }[] = [
-  { value: "all", label: "All" },
-  { value: "studio", label: "Studio" },
-  { value: "1br", label: "1 BR" },
-  { value: "2br", label: "2 BR" },
-  { value: "3br", label: "3 BR" },
+const UNIT_OPTIONS: { value: UnitFilter; label: string; vi: string }[] = [
+  { value: "all", label: "All", vi: "Tất cả" },
+  { value: "studio", label: "Studio", vi: "Studio" },
+  { value: "1br", label: "1 BR", vi: "1 PN" },
+  { value: "2br", label: "2 BR", vi: "2 PN" },
+  { value: "3br", label: "3 BR", vi: "3 PN" },
 ];
 
-const PROPERTY_TYPE_OPTIONS: { value: PropertyTypeFilter; label: string }[] = [
-  { value: "all", label: "All types" },
-  { value: "apartment", label: "Apartment" },
-  { value: "house", label: "House" },
-  { value: "villa", label: "Villa" },
-  { value: "serviced", label: "Serviced" },
+const PROPERTY_TYPE_OPTIONS: { value: PropertyTypeFilter; label: string; vi: string }[] = [
+  { value: "all", label: "All types", vi: "Mọi loại hình" },
+  { value: "apartment", label: "Apartment", vi: "Căn hộ" },
+  { value: "house", label: "House", vi: "Nhà" },
+  { value: "villa", label: "Villa", vi: "Biệt thự" },
+  { value: "serviced", label: "Serviced", vi: "Căn hộ dịch vụ" },
 ];
 
-const UTILITIES_OPTIONS: { value: UtilitiesFilter; label: string }[] = [
-  { value: "all", label: "Any" },
-  { value: "included_or_partial", label: "Included or partial" },
-  { value: "included", label: "Fully included" },
-  { value: "partial", label: "Partial" },
-  { value: "not_included", label: "Not included" },
+const UTILITIES_OPTIONS: { value: UtilitiesFilter; label: string; vi: string }[] = [
+  { value: "all", label: "Any", vi: "Bất kỳ" },
+  { value: "included_or_partial", label: "Included or partial", vi: "Đã gồm hoặc gồm một phần" },
+  { value: "included", label: "Fully included", vi: "Gồm toàn bộ" },
+  { value: "partial", label: "Partial", vi: "Gồm một phần" },
+  { value: "not_included", label: "Not included", vi: "Không bao gồm" },
 ];
 
-const SORT_OPTIONS: { value: SortOption; label: string }[] = [
-  { value: "recommended", label: "Best value" },
-  { value: "price_asc", label: "Price: low → high" },
-  { value: "price_desc", label: "Price: high → low" },
-  { value: "newest", label: "Newest" },
+const SORT_OPTIONS: { value: SortOption; label: string; vi: string }[] = [
+  { value: "recommended", label: "Best value", vi: "Giá trị tốt nhất" },
+  { value: "price_asc", label: "Price: low → high", vi: "Giá: thấp → cao" },
+  { value: "price_desc", label: "Price: high → low", vi: "Giá: cao → thấp" },
+  { value: "newest", label: "Newest", vi: "Mới nhất" },
 ];
 
 const selectClass =
@@ -113,6 +114,7 @@ export function FilterBar({
   defaults,
 }: FilterBarProps) {
   const [moreOpen, setMoreOpen] = useState(false);
+  const t = usePick();
 
   const update = (patch: Partial<AreaListFilters>) => {
     const next = { ...filters, ...patch };
@@ -145,7 +147,7 @@ export function FilterBar({
   return (
     <div className="rounded-2xl border border-line bg-white p-3.5 shadow-[0_1px_2px_rgba(42,42,40,0.03)] sm:p-4">
       <div className="flex flex-wrap items-end gap-x-4 gap-y-3">
-        <div className="flex flex-wrap gap-1.5" role="group" aria-label="Bedrooms">
+        <div className="flex flex-wrap gap-1.5" role="group" aria-label={t("Bedrooms", "Phòng ngủ")}>
           {UNIT_OPTIONS.map((o) => {
             const active = filters.unitType === o.value;
             return (
@@ -160,7 +162,7 @@ export function FilterBar({
                     : "border-line bg-white text-charcoal hover:border-ocean/50"
                 }`}
               >
-                {o.label}
+                {t(o.label, o.vi)}
               </button>
             );
           })}
@@ -168,13 +170,13 @@ export function FilterBar({
 
         <div className="flex items-end gap-2">
           <div className="w-24">
-            <label className={labelClass}>Min {currencyLabel}</label>
+            <label className={labelClass}>{t("Min", "Tối thiểu")} {currencyLabel}</label>
             <input
               type="number"
               inputMode="numeric"
               min={0}
               step={50}
-              placeholder="Min"
+              placeholder={t("Min", "Tối thiểu")}
               value={filters.minPrice ?? ""}
               onChange={(e) => update({ minPrice: num(e.target.value) })}
               className={inputClass}
@@ -184,13 +186,13 @@ export function FilterBar({
             –
           </span>
           <div className="w-24">
-            <label className={labelClass}>Max {currencyLabel}</label>
+            <label className={labelClass}>{t("Max", "Tối đa")} {currencyLabel}</label>
             <input
               type="number"
               inputMode="numeric"
               min={0}
               step={50}
-              placeholder="Max"
+              placeholder={t("Max", "Tối đa")}
               value={filters.maxPrice ?? ""}
               onChange={(e) => update({ maxPrice: num(e.target.value) })}
               className={inputClass}
@@ -199,7 +201,7 @@ export function FilterBar({
         </div>
 
         <div className="min-w-[10.5rem] sm:ml-auto">
-          <label className={labelClass}>Sort by</label>
+          <label className={labelClass}>{t("Sort by", "Sắp xếp theo")}</label>
           <select
             value={filters.sort}
             onChange={(e) => update({ sort: e.target.value as SortOption })}
@@ -207,7 +209,7 @@ export function FilterBar({
           >
             {SORT_OPTIONS.map((o) => (
               <option key={o.value} value={o.value}>
-                {o.label}
+                {t(o.label, o.vi)}
               </option>
             ))}
           </select>
@@ -221,7 +223,7 @@ export function FilterBar({
           aria-expanded={moreOpen}
           className="inline-flex items-center gap-1.5 text-sm font-medium text-ocean transition hover:text-ocean-deep"
         >
-          {moreOpen ? "Fewer filters" : "More filters"}
+          {moreOpen ? t("Fewer filters", "Ít bộ lọc hơn") : t("More filters", "Thêm bộ lọc")}
           {moreActiveCount > 0 ? (
             <span className="rounded-full bg-ocean px-1.5 py-0.5 text-[0.65rem] font-semibold leading-none text-white">
               {moreActiveCount}
@@ -249,7 +251,7 @@ export function FilterBar({
             }}
             className="text-sm font-medium text-muted transition hover:text-ocean"
           >
-            Reset
+            {t("Reset", "Đặt lại")}
           </button>
         ) : null}
       </div>
@@ -257,7 +259,7 @@ export function FilterBar({
       {moreOpen ? (
         <div className="mt-3 grid gap-3 border-t border-line pt-4 sm:grid-cols-2 lg:grid-cols-4">
           <div>
-            <label className={labelClass}>Property type</label>
+            <label className={labelClass}>{t("Property type", "Loại hình")}</label>
             <select
               value={filters.propertyType}
               onChange={(e) => update({ propertyType: e.target.value as PropertyTypeFilter })}
@@ -265,13 +267,13 @@ export function FilterBar({
             >
               {PROPERTY_TYPE_OPTIONS.map((o) => (
                 <option key={o.value} value={o.value}>
-                  {o.label}
+                  {t(o.label, o.vi)}
                 </option>
               ))}
             </select>
           </div>
           <div>
-            <label className={labelClass}>Utilities</label>
+            <label className={labelClass}>{t("Utilities", "Điện nước, tiện ích")}</label>
             <select
               value={filters.utilities}
               onChange={(e) => update({ utilities: e.target.value as UtilitiesFilter })}
@@ -279,33 +281,33 @@ export function FilterBar({
             >
               {UTILITIES_OPTIONS.map((o) => (
                 <option key={o.value} value={o.value}>
-                  {o.label}
+                  {t(o.label, o.vi)}
                 </option>
               ))}
             </select>
           </div>
           <div>
-            <label className={labelClass}>Lease up to (months)</label>
+            <label className={labelClass}>{t("Lease up to (months)", "Thuê tối đa (tháng)")}</label>
             <input
               type="number"
               inputMode="numeric"
               min={1}
               max={24}
-              placeholder="Any"
+              placeholder={t("Any", "Bất kỳ")}
               value={filters.maxLeaseMonths ?? ""}
               onChange={(e) => update({ maxLeaseMonths: num(e.target.value) })}
               className={inputClass}
             />
           </div>
           <div>
-            <label className={labelClass}>Deposit up to (months)</label>
+            <label className={labelClass}>{t("Deposit up to (months)", "Cọc tối đa (tháng)")}</label>
             <input
               type="number"
               inputMode="decimal"
               min={0}
               max={12}
               step={0.5}
-              placeholder="Any"
+              placeholder={t("Any", "Bất kỳ")}
               value={filters.maxDepositMonths ?? ""}
               onChange={(e) => update({ maxDepositMonths: num(e.target.value) })}
               className={inputClass}
@@ -318,7 +320,7 @@ export function FilterBar({
               onChange={(e) => update({ furnishedOnly: e.target.checked })}
               className="h-4 w-4 rounded border-line text-ocean focus:ring-ocean/30"
             />
-            <span className="text-sm font-medium text-charcoal">Furnished only</span>
+            <span className="text-sm font-medium text-charcoal">{t("Furnished only", "Chỉ căn có nội thất")}</span>
           </label>
         </div>
       ) : null}
@@ -358,9 +360,10 @@ export function SortSelect({
   value: SortOption;
   onChange: (v: SortOption) => void;
 }) {
+  const t = usePick();
   return (
     <label className="flex items-center gap-2 text-sm text-muted">
-      <span className="whitespace-nowrap">Sort by</span>
+      <span className="whitespace-nowrap">{t("Sort by", "Sắp xếp theo")}</span>
       <select
         value={value}
         onChange={(e) => onChange(e.target.value as SortOption)}
@@ -368,7 +371,7 @@ export function SortSelect({
       >
         {SORT_OPTIONS.map((o) => (
           <option key={o.value} value={o.value}>
-            {o.label}
+            {t(o.label, o.vi)}
           </option>
         ))}
       </select>
@@ -383,10 +386,11 @@ function RadioList<T extends string>({
   onSelect,
 }: {
   name: string;
-  options: { value: T; label: string }[];
+  options: { value: T; label: string; vi: string }[];
   value: T;
   onSelect: (v: T) => void;
 }) {
+  const t = usePick();
   return (
     <div className="space-y-1.5">
       {options.map((o) => (
@@ -398,7 +402,7 @@ function RadioList<T extends string>({
             onChange={() => onSelect(o.value)}
             className="h-4 w-4 border-line text-ocean focus:ring-ocean/30"
           />
-          {o.label}
+          {t(o.label, o.vi)}
         </label>
       ))}
     </div>
@@ -412,6 +416,7 @@ export function FilterSidebar({ filters, onChange, defaults, currencyLabel = "US
     onChange(next);
     track(next, patch);
   };
+  const t = usePick();
   const num = (v: string) => (v ? Number(v) : null);
   const showReset = areaListFiltersAreActive(filters, defaults);
   const group = "border-t border-line pt-4";
@@ -420,7 +425,7 @@ export function FilterSidebar({ filters, onChange, defaults, currencyLabel = "US
   return (
     <div className="rounded-2xl border border-line bg-white p-4 shadow-[0_1px_2px_rgba(42,42,40,0.03)]">
       <div className="mb-4 flex items-center justify-between">
-        <h2 className="text-base font-semibold text-charcoal">Filters</h2>
+        <h2 className="text-base font-semibold text-charcoal">{t("Filters", "Bộ lọc")}</h2>
         {showReset ? (
           <button
             type="button"
@@ -430,7 +435,7 @@ export function FilterSidebar({ filters, onChange, defaults, currencyLabel = "US
             }}
             className="text-sm font-medium text-ocean transition hover:text-ocean-deep"
           >
-            Reset
+            {t("Reset", "Đặt lại")}
           </button>
         ) : null}
       </div>
@@ -438,9 +443,9 @@ export function FilterSidebar({ filters, onChange, defaults, currencyLabel = "US
       <div className="space-y-5">
         {areaOptions.length > 0 ? (
           <div>
-            <p className={heading}>Area</p>
+            <p className={heading}>{t("Area", "Khu vực")}</p>
             <div className="max-h-64 space-y-1.5 overflow-y-auto pr-1">
-              {[{ id: "all", name: "All areas", count: areaOptions.reduce((n, a) => n + a.count, 0) }, ...areaOptions].map((o) => (
+              {[{ id: "all", name: t("All areas", "Tất cả khu vực"), count: areaOptions.reduce((n, a) => n + a.count, 0) }, ...areaOptions].map((o) => (
                 <label key={o.id} className="flex cursor-pointer items-center gap-2.5 text-sm text-charcoal">
                   <input
                     type="radio"
@@ -458,8 +463,8 @@ export function FilterSidebar({ filters, onChange, defaults, currencyLabel = "US
         ) : null}
 
         <div className={areaOptions.length > 0 ? group : undefined}>
-          <p className={heading}>Bedrooms</p>
-          <div className="flex flex-wrap gap-1.5" role="group" aria-label="Bedrooms">
+          <p className={heading}>{t("Bedrooms", "Phòng ngủ")}</p>
+          <div className="flex flex-wrap gap-1.5" role="group" aria-label={t("Bedrooms", "Phòng ngủ")}>
             {UNIT_OPTIONS.map((o) => {
               const active = filters.unitType === o.value;
               return (
@@ -474,7 +479,7 @@ export function FilterSidebar({ filters, onChange, defaults, currencyLabel = "US
                       : "border-line bg-white text-charcoal hover:border-ocean/50"
                   }`}
                 >
-                  {o.label}
+                  {t(o.label, o.vi)}
                 </button>
               );
             })}
@@ -489,8 +494,8 @@ export function FilterSidebar({ filters, onChange, defaults, currencyLabel = "US
               inputMode="numeric"
               min={0}
               step={50}
-              placeholder="Min"
-              aria-label={`Min ${currencyLabel}`}
+              placeholder={t("Min", "Tối thiểu")}
+              aria-label={t(`Min ${currencyLabel}`, `Tối thiểu ${currencyLabel}`)}
               value={filters.minPrice ?? ""}
               onChange={(e) => update({ minPrice: num(e.target.value) })}
               className={inputClass}
@@ -503,8 +508,8 @@ export function FilterSidebar({ filters, onChange, defaults, currencyLabel = "US
               inputMode="numeric"
               min={0}
               step={50}
-              placeholder="Max"
-              aria-label={`Max ${currencyLabel}`}
+              placeholder={t("Max", "Tối đa")}
+              aria-label={t(`Max ${currencyLabel}`, `Tối đa ${currencyLabel}`)}
               value={filters.maxPrice ?? ""}
               onChange={(e) => update({ maxPrice: num(e.target.value) })}
               className={inputClass}
@@ -513,7 +518,7 @@ export function FilterSidebar({ filters, onChange, defaults, currencyLabel = "US
         </div>
 
         <div className={group}>
-          <p className={heading}>Property type</p>
+          <p className={heading}>{t("Property type", "Loại hình")}</p>
           <RadioList
             name="property-type"
             options={PROPERTY_TYPE_OPTIONS}
@@ -523,7 +528,7 @@ export function FilterSidebar({ filters, onChange, defaults, currencyLabel = "US
         </div>
 
         <div className={group}>
-          <p className={heading}>Popular</p>
+          <p className={heading}>{t("Popular", "Phổ biến")}</p>
           <label className="flex cursor-pointer items-center gap-2.5 text-sm text-charcoal">
             <input
               type="checkbox"
@@ -531,12 +536,12 @@ export function FilterSidebar({ filters, onChange, defaults, currencyLabel = "US
               onChange={(e) => update({ furnishedOnly: e.target.checked })}
               className="h-4 w-4 rounded border-line text-ocean focus:ring-ocean/30"
             />
-            Furnished only
+            {t("Furnished only", "Chỉ căn có nội thất")}
           </label>
         </div>
 
         <div className={group}>
-          <p className={heading}>Utilities</p>
+          <p className={heading}>{t("Utilities", "Điện nước, tiện ích")}</p>
           <RadioList
             name="utilities"
             options={UTILITIES_OPTIONS}
@@ -546,13 +551,13 @@ export function FilterSidebar({ filters, onChange, defaults, currencyLabel = "US
         </div>
 
         <div className={group}>
-          <p className={heading}>Lease up to (months)</p>
+          <p className={heading}>{t("Lease up to (months)", "Thuê tối đa (tháng)")}</p>
           <input
             type="number"
             inputMode="numeric"
             min={1}
             max={24}
-            placeholder="Any"
+            placeholder={t("Any", "Bất kỳ")}
             value={filters.maxLeaseMonths ?? ""}
             onChange={(e) => update({ maxLeaseMonths: num(e.target.value) })}
             className={inputClass}
@@ -560,14 +565,14 @@ export function FilterSidebar({ filters, onChange, defaults, currencyLabel = "US
         </div>
 
         <div className={group}>
-          <p className={heading}>Deposit up to (months)</p>
+          <p className={heading}>{t("Deposit up to (months)", "Cọc tối đa (tháng)")}</p>
           <input
             type="number"
             inputMode="decimal"
             min={0}
             max={12}
             step={0.5}
-            placeholder="Any"
+            placeholder={t("Any", "Bất kỳ")}
             value={filters.maxDepositMonths ?? ""}
             onChange={(e) => update({ maxDepositMonths: num(e.target.value) })}
             className={inputClass}

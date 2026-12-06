@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { T } from "@/components/T";
 import Link from "next/link";
 import type { Area } from "types";
 import { CONTENT_CONTAINER } from "@/app/lib/constants";
@@ -54,7 +55,7 @@ export function AreaHero({ area }: AreaHeroProps) {
         {image ? (
           <Image
             src={image}
-            alt={`${areaDisplayName(area)}, Da Nang`}
+            alt={`${areaDisplayName(area)}, Da Nang / Đà Nẵng`}
             fill
             className="object-cover object-center animate-soft-zoom"
             sizes="100vw"
@@ -71,11 +72,11 @@ export function AreaHero({ area }: AreaHeroProps) {
           href="/areas"
           className="inline-flex text-sm font-medium hero-copy-muted transition hover:opacity-100"
         >
-          ← All neighbourhoods
+          ← <T en="All neighbourhoods" vi="Tất cả khu vực" />
         </Link>
 
         <p className="animate-fade-up mt-6 font-display text-sm font-medium hero-copy sm:text-base">
-          Neighbourhood guide
+          <T en="Neighbourhood guide" vi="Cẩm nang khu vực" />
         </p>
         <h1 className="animate-fade-up-delay mt-3 font-display text-4xl font-semibold tracking-tight text-balance hero-copy sm:text-5xl lg:text-[3.5rem]">
           {areaDisplayName(area)}
@@ -87,29 +88,29 @@ export function AreaHero({ area }: AreaHeroProps) {
         )}
         {whoTags.length > 0 && (
           <p className="animate-fade-up-delay-2 mt-4 max-w-xl text-base leading-relaxed hero-copy-muted">
-            Best for {whoTags.join(" · ")}
+            <T en="Best for" vi="Phù hợp với" /> {whoTags.join(" · ")}
           </p>
         )}
 
         {hasMeters && (
           <div className="animate-fade-up-delay-2 mt-8 grid grid-cols-2 gap-3 sm:grid-cols-4">
             {score10 != null && scoreDisplay && (
-              <MeterCard label="Expat fit" tone="dark">
+              <MeterCard label={<T en="Expat fit" vi="Độ phù hợp với expat" />} tone="dark">
                 <ScoreMeter score={score10} display={scoreDisplay} tone="dark" />
               </MeterCard>
             )}
             {nightlife && (
-              <MeterCard label="Nightlife" tone="dark">
+              <MeterCard label={<T en="Nightlife" vi="Cuộc sống về đêm" />} tone="dark">
                 <LevelMeter level={nightlife} tone="dark" />
               </MeterCard>
             )}
             {furnishedPct != null && (
-              <MeterCard label="Furnished" tone="dark">
+              <MeterCard label={<T en="Furnished" vi="Có nội thất" />} tone="dark">
                 <PercentMeter percent={furnishedPct} tone="dark" />
               </MeterCard>
             )}
             {leaseMonths != null && (
-              <MeterCard label="Lease" tone="dark">
+              <MeterCard label={<T en="Lease" vi="Thời hạn thuê" />} tone="dark">
                 <LeaseMeter months={leaseMonths} tone="dark" />
               </MeterCard>
             )}
@@ -118,11 +119,11 @@ export function AreaHero({ area }: AreaHeroProps) {
 
         <div className="animate-fade-up-delay-2 mt-9 flex flex-wrap gap-3">
           <CtaButton href={contactWithArea} variant="onDark">
-            Get apartment matches
+            <T en="Get apartment matches" vi="Nhận gợi ý căn hộ" />
           </CtaButton>
           {WHATSAPP_URL && (
             <CtaButton href={WHATSAPP_URL} variant="onDarkSecondary">
-              Chat on WhatsApp
+              <T en="Chat on WhatsApp" vi="Nhắn qua WhatsApp" />
             </CtaButton>
           )}
         </div>

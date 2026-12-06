@@ -62,25 +62,34 @@ function esc(s: string): string {
   return s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 }
 
+const isVi = () => typeof document !== "undefined" && document.documentElement.lang === "vi";
+
 function bedLabel(n: number | null): string | null {
   if (n == null) return null;
-  return n === 0 ? "Studio" : `${n} BR`;
+  return n === 0 ? "Studio" : `${n} ${isVi() ? "PN" : "BR"}`;
 }
 
 function tagText(p: MapPin): string {
   return [p.priceShort, bedLabel(p.bedrooms), p.sizeSqm ? `${p.sizeSqm} m²` : null].filter(Boolean).join(" · ");
 }
 
+const TYPE_LABEL_VI: Record<string, string> = { apartment: "Căn hộ", house: "Nhà", villa: "Biệt thự", serviced: "Căn hộ dịch vụ" };
+
 function cardHtml(p: MapPin): string {
+  const vi = isVi();
   const meta = [
     bedLabel(p.bedrooms),
     p.sizeSqm ? `${p.sizeSqm} m²` : null,
-    p.propertyType ? TYPE_LABEL[p.propertyType] ?? p.propertyType : null,
+    p.propertyType ? (vi ? TYPE_LABEL_VI : TYPE_LABEL)[p.propertyType] ?? p.propertyType : null,
   ].filter(Boolean) as string[];
   const approx =
     p.precision === "building"
       ? ""
-      : `<div class="dn-card-approx">Approximate location: right ${p.precision === "street" ? "street" : "area"}, not the exact address</div>`;
+      : `<div class="dn-card-approx">${
+          vi
+            ? `Vị trí ước chừng: đúng ${p.precision === "street" ? "tuyến đường" : "khu vực"}, không phải địa chỉ chính xác`
+            : `Approximate location: right ${p.precision === "street" ? "street" : "area"}, not the exact address`
+        }</div>`;
   return `
     <a class="dn-card" href="${esc(p.href)}">
       ${p.image ? `<div class="dn-card-img" style="background-image:url('${esc(p.image)}')"></div>` : ""}
@@ -89,7 +98,7 @@ function cardHtml(p: MapPin): string {
         <div class="dn-card-title">${esc(p.title)}</div>
         ${meta.length ? `<div class="dn-card-meta">${meta.map((m) => `<span>${esc(m)}</span>`).join("")}</div>` : ""}
         ${approx}
-        <div class="dn-card-cta">View listing →</div>
+        <div class="dn-card-cta">${vi ? "Xem tin đăng →" : "View listing →"}</div>
       </div>
     </a>`;
 }

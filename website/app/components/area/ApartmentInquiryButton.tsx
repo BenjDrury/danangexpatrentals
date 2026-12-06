@@ -3,6 +3,7 @@
 import { useActionState, useCallback, useEffect, useId, useState } from "react";
 import { createPortal } from "react-dom";
 import { capture } from "@/lib/analytics";
+import { usePick } from "@/components/useLang";
 import { submitLead, type LeadState } from "@/app/actions/lead";
 
 const initialState: LeadState = { ok: false, error: "" };
@@ -30,6 +31,7 @@ export function ApartmentInquiryButton({
   const [open, setOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
   const titleId = useId();
+  const t = usePick();
 
   useEffect(() => {
     setMounted(true);
@@ -63,7 +65,7 @@ export function ApartmentInquiryButton({
   return (
     <>
       <button type="button" onClick={openOverlay} className={className}>
-        Request (digital) viewing
+        {t("Request (digital) viewing", "Đặt lịch xem nhà")}
       </button>
 
       {mounted &&
@@ -83,7 +85,7 @@ export function ApartmentInquiryButton({
               <div className="sticky top-0 z-10 flex items-start justify-between gap-3 border-b border-line bg-white px-5 py-4 sm:px-6">
                 <div className="min-w-0">
                   <p className="text-xs font-medium uppercase tracking-wide text-ocean">
-                    Request (digital) viewing
+                    {t("Request (digital) viewing", "Đặt lịch xem nhà")}
                   </p>
                   <h2
                     id={titleId}
@@ -99,7 +101,7 @@ export function ApartmentInquiryButton({
                   type="button"
                   onClick={close}
                   className="flex size-10 shrink-0 items-center justify-center rounded-full text-2xl leading-none text-muted transition hover:bg-sand hover:text-charcoal"
-                  aria-label="Close"
+                  aria-label={t("Close", "Đóng")}
                 >
                   ×
                 </button>
@@ -132,6 +134,7 @@ function InquiryForm({
   areaName?: string;
   onDone: () => void;
 }) {
+  const t = usePick();
   const [state, formAction, isPending] = useActionState(
     async (_: LeadState, formData: FormData) => {
       const result = await submitLead(formData);
@@ -162,17 +165,17 @@ function InquiryForm({
     return (
       <div className="py-6 text-center">
         <p className="font-display text-xl font-semibold text-charcoal">
-          Thanks — we’ll be in touch within 24 hours.
+          {t("Thanks — we’ll be in touch within 24 hours.", "Cảm ơn bạn — chúng tôi sẽ liên hệ trong vòng 24 giờ.")}
         </p>
         <p className="mt-2 text-muted">
-          Watch for an email about this apartment.
+          {t("Watch for an email about this apartment.", "Hãy kiểm tra email để biết thông tin về căn hộ này.")}
         </p>
         <button
           type="button"
           onClick={onDone}
           className="mt-6 inline-flex rounded-quieter border border-line px-5 py-2.5 text-sm font-semibold text-charcoal transition hover:bg-sand"
         >
-          Close
+          {t("Close", "Đóng")}
         </button>
       </div>
     );
@@ -181,7 +184,7 @@ function InquiryForm({
   return (
     <form action={formAction} className="flex flex-col gap-4">
       <p className="text-sm leading-relaxed text-muted">
-        Leave your email and we’ll confirm availability within 24 hours.
+        {t("Leave your email and we’ll confirm availability within 24 hours.", "Để lại email, chúng tôi sẽ xác nhận căn còn trống hay không trong vòng 24 giờ.")}
       </p>
 
       {state.ok === false && state.error ? (
@@ -198,7 +201,7 @@ function InquiryForm({
 
       <div>
         <label htmlFor="inquiry_email" className="mb-1.5 block text-sm font-medium text-charcoal">
-          Your email
+          {t("Your email", "Email của bạn")}
         </label>
         <input
           type="email"
@@ -214,7 +217,7 @@ function InquiryForm({
 
       <div>
         <label htmlFor="inquiry_whatsapp" className="mb-1.5 block text-sm font-medium text-charcoal">
-          WhatsApp <span className="font-normal text-muted">(optional, faster reply)</span>
+          WhatsApp <span className="font-normal text-muted">{t("(optional, faster reply)", "(không bắt buộc, phản hồi nhanh hơn)")}</span>
         </label>
         <input
           type="tel"
@@ -229,13 +232,13 @@ function InquiryForm({
       <div className="grid gap-3 sm:grid-cols-2">
         <div>
           <label htmlFor="inquiry_move_date" className="mb-1.5 block text-sm font-medium text-charcoal">
-            Move-in <span className="font-normal text-muted">(optional)</span>
+            {t("Move-in", "Ngày vào ở")} <span className="font-normal text-muted">{t("(optional)", "(không bắt buộc)")}</span>
           </label>
           <input
             type="text"
             id="inquiry_move_date"
             name="move_date"
-            placeholder="ASAP, next month…"
+            placeholder={t("ASAP, next month…", "Càng sớm càng tốt, tháng sau…")}
             className={inputClass}
           />
         </div>
@@ -244,13 +247,13 @@ function InquiryForm({
             htmlFor="inquiry_length_of_stay"
             className="mb-1.5 block text-sm font-medium text-charcoal"
           >
-            Stay <span className="font-normal text-muted">(optional)</span>
+            {t("Stay", "Thời gian thuê")} <span className="font-normal text-muted">{t("(optional)", "(không bắt buộc)")}</span>
           </label>
           <input
             type="text"
             id="inquiry_length_of_stay"
             name="length_of_stay"
-            placeholder="3 months, 1 year…"
+            placeholder={t("3 months, 1 year…", "3 tháng, 1 năm…")}
             className={inputClass}
           />
         </div>
@@ -261,9 +264,9 @@ function InquiryForm({
         disabled={isPending}
         className="mt-1 rounded-quieter bg-ocean px-6 py-3.5 text-base font-semibold text-white transition hover:bg-ocean-deep disabled:opacity-60"
       >
-        {isPending ? "Sending…" : "Send request"}
+        {isPending ? t("Sending…", "Đang gửi…") : t("Send request", "Gửi yêu cầu")}
       </button>
-      <p className="text-center text-xs text-muted">No spam. We only use this to reply about this home.</p>
+      <p className="text-center text-xs text-muted">{t("No spam. We only use this to reply about this home.", "Không gửi thư rác. Chúng tôi chỉ dùng thông tin này để phản hồi về căn nhà này.")}</p>
     </form>
   );
 }

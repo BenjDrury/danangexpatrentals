@@ -1,11 +1,14 @@
 import Image from "next/image";
+import { T } from "@/components/T";
 import Link from "next/link";
 import type { Area } from "types";
 import { Section } from "@/app/components/sections";
 import { TRANSPORT_COSTS_BLOG_URL } from "@/app/lib/links";
 import {
   formatTenantProfile,
+  formatTenantProfileVi,
   intensityLabel,
+  intensityLabelVi,
   intensitySteps,
   parseIntensity,
   titleCasePhrase,
@@ -26,13 +29,22 @@ import { TagChip } from "./AreaMeters";
 
 type AreaOverviewProps = { area: Area };
 
-const WITHIN_5KM: { key: keyof Area; label: string }[] = [
-  { key: "within5km_beach", label: "Beach" },
-  { key: "within5km_hospital", label: "Hospital" },
-  { key: "within5km_international_school", label: "Int’l school" },
-  { key: "within5km_supermarket", label: "Supermarket" },
-  { key: "within5km_coworking", label: "Coworking" },
+const WITHIN_5KM: { key: keyof Area; label: string; vi: string }[] = [
+  { key: "within5km_beach", label: "Beach", vi: "Biển" },
+  { key: "within5km_hospital", label: "Hospital", vi: "Bệnh viện" },
+  { key: "within5km_international_school", label: "Int’l school", vi: "Trường quốc tế" },
+  { key: "within5km_supermarket", label: "Supermarket", vi: "Siêu thị" },
+  { key: "within5km_coworking", label: "Coworking", vi: "Coworking" },
 ];
+
+const TRANSPORT_VI: Record<string, string> = {
+  walk: "Đi bộ", walking: "Đi bộ", bike: "Xe đạp", bicycle: "Xe đạp", motorbike: "Xe máy", scooter: "Xe máy",
+  taxi: "Taxi", grab: "Grab", bus: "Xe buýt", car: "Ô tô",
+};
+function transportVi(s: string): string {
+  return TRANSPORT_VI[s.trim().toLowerCase()] ?? s;
+}
+const UNIT_VI: Record<string, string> = { studio: "Studio", "1br": "1 PN", "2br": "2 PN", "3br": "3 PN" };
 
 function formatTransportLabel(s: string): string {
   if (!s) return s;
@@ -54,7 +66,7 @@ function LevelInline({ level }: { level: IntensityLevel }) {
           />
         ))}
       </span>
-      <span className="font-medium text-charcoal">{intensityLabel(level)}</span>
+      <span className="font-medium text-charcoal"><T en={intensityLabel(level)} vi={intensityLabelVi(level)} /></span>
     </span>
   );
 }
@@ -63,7 +75,7 @@ function FactRow({
   label,
   children,
 }: {
-  label: string;
+  label: React.ReactNode;
   children: React.ReactNode;
 }) {
   return (
@@ -85,24 +97,28 @@ export function AreaOverview({ area }: AreaOverviewProps) {
     const v = area[key] as string | null | undefined;
     if (isEmpty(v)) return false;
     return normalizeYesNo(v as string) === true;
-  }).map(({ label }) => label);
+  }).map(({ label, vi }) => ({ en: label, vi }));
 
-  const transport = parseTransportModes(area.transport_primary_modes).map(formatTransportLabel);
+  const transport = parseTransportModes(area.transport_primary_modes).map((m) => ({
+    en: formatTransportLabel(m),
+    vi: transportVi(m),
+  }));
 
-  const notes: { label: string; text: string }[] = [];
+  const notes: { label: string; labelVi: string; text: string }[] = [];
   if (!isEmpty(area.safety_notes) && !parseIntensity(area.safety_notes)) {
-    notes.push({ label: "Safety", text: area.safety_notes! });
+    notes.push({ label: "Safety", labelVi: "An ninh", text: area.safety_notes! });
   }
   if (!isEmpty(area.noise_air_quality_notes) && !parseIntensity(area.noise_air_quality_notes)) {
-    notes.push({ label: "Noise & air", text: area.noise_air_quality_notes! });
+    notes.push({ label: "Noise & air", labelVi: "Tiếng ồn & không khí", text: area.noise_air_quality_notes! });
   }
   if (!isEmpty(area.flood_typhoon_risk) && !weather) {
-    notes.push({ label: "Weather", text: area.flood_typhoon_risk! });
+    notes.push({ label: "Weather", labelVi: "Thời tiết", text: area.flood_typhoon_risk! });
   }
 
   const ranges = RENT_UNIT_TYPES.map(({ key, label }) => ({
     key,
     label,
+    labelVi: UNIT_VI[key] ?? label,
     range: formatRentRange(area, key),
   })).filter((r) => r.range != null);
 
@@ -142,7 +158,7 @@ export function AreaOverview({ area }: AreaOverviewProps) {
             >
               <Image
                 src={src}
-                alt={`${label}, Da Nang — photo ${i + 1}`}
+                alt={`${label}, Da Nang / Đà Nẵng — ${i + 1}`}
                 fill
                 className="object-cover"
                 sizes="(max-width: 640px) 50vw, 24rem"
@@ -154,9 +170,9 @@ export function AreaOverview({ area }: AreaOverviewProps) {
 
       {hasBody && (
         <div className={`max-w-3xl ${hasGallery ? "mt-10" : ""}`}>
-          <p className="text-sm font-medium text-ocean">At a glance</p>
+          <p className="text-sm font-medium text-ocean"><T en="At a glance" vi="Tổng quan nhanh" /></p>
           <h2 className="mt-1 font-display text-2xl font-semibold tracking-tight text-charcoal sm:text-3xl">
-            Overview
+            <T en="Overview" vi="Tổng quan" />
           </h2>
 
           {hasFit && (
@@ -164,35 +180,43 @@ export function AreaOverview({ area }: AreaOverviewProps) {
               {whoTags.map((label) => (
                 <TagChip key={label}>{label}</TagChip>
               ))}
-              {profileLabel && <TagChip>{profileLabel}</TagChip>}
+              {profileLabel && (
+                <TagChip>
+                  <T en={profileLabel} vi={formatTenantProfileVi(area.tenant_profile_tag) ?? profileLabel} />
+                </TagChip>
+              )}
             </div>
           )}
 
           {hasFacts && (
             <dl className="mt-6 border-t border-line">
               {community && (
-                <FactRow label="Expat community">
+                <FactRow label={<T en="Expat community" vi="Cộng đồng expat" />}>
                   <LevelInline level={community} />
                 </FactRow>
               )}
               {weather && (
-                <FactRow label="Weather risk">
+                <FactRow label={<T en="Weather risk" vi="Rủi ro thời tiết" />}>
                   <LevelInline level={weather} />
                 </FactRow>
               )}
               {nearby.length > 0 && (
-                <FactRow label="Within 5km">{nearby.join(" · ")}</FactRow>
+                <FactRow label={<T en="Within 5km" vi="Trong bán kính 5km" />}>
+                  <T en={nearby.map((n) => n.en).join(" · ")} vi={nearby.map((n) => n.vi).join(" · ")} />
+                </FactRow>
               )}
               {transport.length > 0 && (
-                <FactRow label="Getting around">
+                <FactRow label={<T en="Getting around" vi="Di chuyển" />}>
                   <span className="inline-flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                    <span>{transport.join(" · ")}</span>
+                    <span>
+                      <T en={transport.map((x) => x.en).join(" · ")} vi={transport.map((x) => x.vi).join(" · ")} />
+                    </span>
                     {TRANSPORT_COSTS_BLOG_URL && (
                       <Link
                         href={TRANSPORT_COSTS_BLOG_URL}
                         className="font-medium text-ocean transition hover:text-ocean-deep"
                       >
-                        Costs →
+                        <T en="Costs →" vi="Chi phí →" />
                       </Link>
                     )}
                   </span>
@@ -205,7 +229,7 @@ export function AreaOverview({ area }: AreaOverviewProps) {
             <div className={`${hasFacts ? "mt-2" : "mt-6 border-t border-line"} space-y-3 pt-4`}>
               {notes.map((n) => (
                 <p key={n.label} className="text-sm leading-relaxed text-muted">
-                  <span className="font-medium text-charcoal">{n.label}. </span>
+                  <span className="font-medium text-charcoal"><T en={n.label} vi={n.labelVi} />. </span>
                   {n.text}
                 </p>
               ))}
@@ -215,15 +239,15 @@ export function AreaOverview({ area }: AreaOverviewProps) {
           {hasRent && (
             <div className="mt-10">
               <div className="flex flex-wrap items-baseline justify-between gap-2">
-                <h3 className="font-display text-lg font-semibold text-charcoal">Rent ranges</h3>
+                <h3 className="font-display text-lg font-semibold text-charcoal"><T en="Rent ranges" vi="Khoảng giá thuê" /></h3>
                 {budgetLine && <p className="text-sm text-muted">{budgetLine}</p>}
               </div>
               <div className="mt-5 space-y-4">
-                {ranges.map(({ key, label, range }) =>
+                {ranges.map(({ key, label, labelVi, range }) =>
                   range ? (
                     <RangeBar
                       key={key}
-                      label={label}
+                      label={<T en={label} vi={labelVi} />}
                       min={range.min}
                       max={range.max}
                       currency={range.currency}
@@ -233,20 +257,20 @@ export function AreaOverview({ area }: AreaOverviewProps) {
                 )}
               </div>
               <p className="mt-4 text-xs text-muted">
-                {[
-                  area.fx_usd_vnd != null && area.fx_usd_vnd > 0
-                    ? `1 USD ≈ ${Math.round(area.fx_usd_vnd).toLocaleString()} ₫`
-                    : null,
-                  hasSnapshot
-                    ? `As of ${new Date(area.snapshot_date!).toLocaleDateString("en-GB", {
-                        day: "numeric",
-                        month: "short",
-                        year: "numeric",
-                      })}`
-                    : null,
-                ]
-                  .filter(Boolean)
-                  .join(" · ")}
+                {area.fx_usd_vnd != null && area.fx_usd_vnd > 0
+                  ? `1 USD ≈ ${Math.round(area.fx_usd_vnd).toLocaleString()} ₫`
+                  : null}
+                {area.fx_usd_vnd != null && area.fx_usd_vnd > 0 && hasSnapshot ? " · " : null}
+                {hasSnapshot ? (
+                  <T
+                    en={`As of ${new Date(area.snapshot_date!).toLocaleDateString("en-GB", {
+                      day: "numeric",
+                      month: "short",
+                      year: "numeric",
+                    })}`}
+                    vi={`Cập nhật ngày ${new Date(area.snapshot_date!).toLocaleDateString("vi-VN")}`}
+                  />
+                ) : null}
               </p>
             </div>
           )}

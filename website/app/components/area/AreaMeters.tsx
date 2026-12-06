@@ -1,5 +1,6 @@
 import type { IntensityLevel } from "@/lib/area-display";
-import { intensityLabel, intensitySteps } from "@/lib/area-display";
+import { intensityLabel, intensityLabelVi, intensitySteps } from "@/lib/area-display";
+import { T } from "@/components/T";
 
 type Tone = "light" | "dark";
 
@@ -25,7 +26,7 @@ const TONE = {
 } as const;
 
 type MeterCardProps = {
-  label: string;
+  label: React.ReactNode;
   tone?: Tone;
   children: React.ReactNode;
   className?: string;
@@ -67,10 +68,10 @@ export function ScoreMeter({ score, display, tone = "light" }: ScoreMeterProps) 
 type PercentMeterProps = {
   percent: number;
   tone?: Tone;
-  suffix?: string;
+  suffix?: React.ReactNode;
 };
 
-export function PercentMeter({ percent, tone = "light", suffix = "furnished" }: PercentMeterProps) {
+export function PercentMeter({ percent, tone = "light", suffix = <T en="furnished" vi="có nội thất" /> }: PercentMeterProps) {
   const t = TONE[tone];
   const pct = Math.min(100, Math.max(0, percent));
   return (
@@ -109,7 +110,7 @@ export function LevelMeter({ level, tone = "light" }: LevelMeterProps) {
           />
         ))}
       </div>
-      <p className={`font-display text-lg font-semibold ${t.value}`}>{intensityLabel(level)}</p>
+      <p className={`font-display text-lg font-semibold ${t.value}`}><T en={intensityLabel(level)} vi={intensityLabelVi(level)} /></p>
     </div>
   );
 }
@@ -125,7 +126,7 @@ export function LeaseMeter({ months, tone = "light" }: LeaseMeterProps) {
     <div>
       <p className={`font-display text-xl font-semibold tabular-nums ${t.value}`}>
         {Math.round(months)}
-        <span className={`ml-1.5 text-sm font-medium ${t.label}`}>mo typical</span>
+        <span className={`ml-1.5 text-sm font-medium ${t.label}`}><T en="mo typical" vi="tháng thường gặp" /></span>
       </p>
     </div>
   );

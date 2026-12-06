@@ -1,7 +1,24 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
 import { generateLeadEmailWithAi, sendLeadEmail } from "./leads/actions";
+
+function Spinner() {
+  return (
+    <svg className="h-4 w-4 animate-spin" viewBox="0 0 24 24" fill="none" aria-hidden>
+      <circle cx="12" cy="12" r="9" stroke="currentColor" strokeWidth="3" opacity=".25" />
+      <path d="M21 12a9 9 0 0 0-9-9" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+function Sparkle() {
+  return (
+    <svg className="h-4 w-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
+      <path d="M12 2l1.9 5.6L19.5 9.5l-5.6 1.9L12 17l-1.9-5.6L4.5 9.5l5.6-1.9L12 2zM19 15l.9 2.6 2.6.9-2.6.9L19 22l-.9-2.6-2.6-.9 2.6-.9L19 15z" />
+    </svg>
+  );
+}
 
 export function SendEmailButton({
   email,
@@ -27,6 +44,19 @@ export function SendEmailButton({
   const [aiPending, startAi] = useTransition();
   const [status, setStatus] = useState<{ ok: boolean; msg: string } | null>(null);
   const [pending, start] = useTransition();
+  const sent = status?.ok === true;
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    document.addEventListener("keydown", onKey);
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.body.style.overflow = prev;
+    };
+  }, [open]);
 
   function generate() {
     if (!leadId) return;
@@ -47,7 +77,9 @@ export function SendEmailButton({
   function send() {
     start(async () => {
       const res = await sendLeadEmail({ leadId, to: email, subject, text: bodyText, html });
-      setStatus(res.ok ? { ok: true, msg: "Sent." } : { ok: false, msg: res.error ?? "Failed." });
+      setStatus(
+        res.ok ? { ok: true, msg: "Email sent and added to the timeline." } : { ok: false, msg: res.error ?? "Failed to send." }
+      );
     });
   }
 
@@ -68,39 +100,100 @@ export function SendEmailButton({
           <path d="m3 7 9 6 9-6" />
         </svg>
       </button>
+
       {open ? (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4" onClick={() => setOpen(false)}>
-          <div className="flex max-h-[92vh] w-full max-w-2xl flex-col rounded-lg bg-white shadow-xl" onClick={(e) => e.stopPropagation()}>
-            <div className="space-y-2 border-b border-line p-4 text-sm">
-              <div className="text-muted">To: <span className="text-charcoal">{email}</span></div>
-              <input
-                value={subject}
-                onChange={(e) => setSubject(e.target.value)}
-                className="w-full rounded border border-line px-3 py-2 text-charcoal"
-                aria-label="Subject"
-              />
-            </div>
-            {aiNote ? <div className="border-b border-line bg-ocean/5 px-4 py-2 text-xs text-muted">{aiNote}</div> : null}
-            <iframe title="Email preview" srcDoc={html} className="min-h-[420px] w-full flex-1 bg-white" />
-            <div className="flex items-center justify-end gap-3 border-t border-line p-4 text-sm">
-              {status ? <span className={status.ok ? "text-green-700" : "text-red-600"}>{status.msg}</span> : null}
-              {leadId ? (
-                <button type="button" onClick={generate} disabled={aiPending || pending} className="mr-auto rounded border border-ocean/40 px-4 py-2 font-medium text-ocean disabled:opacity-50">
-                  {aiPending ? "Writing…" : aiNote ? "Regenerate with AI" : "Write with AI"}
-                </button>
-              ) : null}
-              <button type="button" onClick={() => setOpen(false)} className="rounded border border-line px-4 py-2 text-charcoal">
-                Close
-              </button>
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-charcoal/50 p-3 backdrop-blur-sm sm:p-6"
+          onClick={() => setOpen(false)}
+          role="dialog"
+          aria-modal="true"
+          aria-label="Email preview"
+        >
+          <div
+            className="flex h-[92vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl bg-foam shadow-2xl ring-1 ring-line"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <header className="flex items-center justify-between border-b border-line bg-white px-5 py-3.5">
+              <h2 className="font-display text-lg text-charcoal">New email</h2>
               <button
                 type="button"
-                onClick={send}
-                disabled={pending || status?.ok === true}
-                className="rounded bg-ocean px-4 py-2 font-medium text-white disabled:opacity-50"
+                onClick={() => setOpen(false)}
+                className="rounded-full p-1.5 text-muted transition hover:bg-sand hover:text-charcoal"
+                aria-label="Close"
               >
-                {pending ? "Sending…" : "Send email"}
+                <svg viewBox="0 0 20 20" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden>
+                  <path d="m5 5 10 10M15 5 5 15" />
+                </svg>
               </button>
+            </header>
+
+            <div className="divide-y divide-line border-b border-line bg-white text-sm">
+              <div className="flex items-center gap-3 px-5 py-2.5">
+                <span className="w-14 shrink-0 text-muted">From</span>
+                <span className="text-charcoal">Benji · Da Nang Expat Rentals</span>
+              </div>
+              <div className="flex items-center gap-3 px-5 py-2.5">
+                <span className="w-14 shrink-0 text-muted">To</span>
+                <span className="rounded-full bg-sand px-2.5 py-0.5 text-charcoal">{email}</span>
+              </div>
+              <div className="flex items-center gap-3 px-5 py-1.5">
+                <label htmlFor="email-subject" className="w-14 shrink-0 text-muted">Subject</label>
+                <input
+                  id="email-subject"
+                  value={subject}
+                  onChange={(e) => setSubject(e.target.value)}
+                  className="w-full bg-transparent py-1.5 font-medium text-charcoal outline-none"
+                />
+              </div>
             </div>
+
+            {aiNote ? (
+              <div className="flex items-start gap-2 border-b border-ocean/15 bg-ocean/5 px-5 py-2 text-xs text-ocean-deep">
+                <Sparkle />
+                <span className="leading-4">{aiNote}</span>
+              </div>
+            ) : null}
+
+            <div className="relative min-h-0 flex-1 bg-sand">
+              <iframe title="Email preview" srcDoc={html} className="h-full w-full border-0" />
+              {aiPending ? (
+                <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-foam/85 text-sm text-ocean-deep backdrop-blur-[2px]">
+                  <Spinner />
+                  Picking listings and writing the email…
+                </div>
+              ) : null}
+            </div>
+
+            <footer className="flex flex-wrap items-center gap-3 border-t border-line bg-white px-5 py-3.5">
+              {leadId ? (
+                <button
+                  type="button"
+                  onClick={generate}
+                  disabled={aiPending || pending || sent}
+                  className="btn-secondary gap-2"
+                >
+                  <Sparkle />
+                  {aiNote ? "Regenerate with AI" : "Write with AI"}
+                </button>
+              ) : null}
+              <div className="ml-auto flex items-center gap-3">
+                {status ? (
+                  <span className={`max-w-xs text-sm ${status.ok ? "text-palm" : "text-coral-deep"}`}>
+                    {status.ok ? "✓ " : ""}
+                    {status.msg}
+                  </span>
+                ) : null}
+                <button type="button" onClick={() => setOpen(false)} className="btn-secondary">
+                  {sent ? "Done" : "Cancel"}
+                </button>
+                {!sent ? (
+                  <button type="button" onClick={send} disabled={pending || aiPending} className="btn-primary gap-2">
+                    {pending ? <Spinner /> : null}
+                    {pending ? "Sending…" : "Send email"}
+                  </button>
+                ) : null}
+              </div>
+            </footer>
           </div>
         </div>
       ) : null}

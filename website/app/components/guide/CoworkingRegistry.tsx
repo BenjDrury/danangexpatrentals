@@ -16,9 +16,7 @@ import {
   type CoworkingFilters,
 } from "@/lib/registry-filters";
 import { capture } from "@/lib/analytics";
-
-const selectClass =
-  "w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-sm text-charcoal focus:border-ocean focus:outline-none focus:ring-2 focus:ring-ocean/15";
+import { FilterPanel, PillToggle, SelectField } from "@/app/components/guide/RegistryFilterUI";
 
 export function CoworkingRegistry({
   spaces,
@@ -73,108 +71,59 @@ export function CoworkingRegistry({
   };
 
   return (
-    <div className="mt-10">
-      <div className="rounded-2xl border border-line bg-white/70 p-4 sm:p-5">
-        <div className="flex flex-wrap items-end justify-between gap-3">
-          <p className="text-sm font-medium text-ocean">Filter spaces</p>
-          {active && (
-            <button
-              type="button"
-              onClick={resetFilters}
-              className="text-sm font-medium text-muted transition hover:text-ocean"
-            >
-              Reset filters
-            </button>
-          )}
-        </div>
-
-        <div className="mt-4 grid gap-4 sm:grid-cols-3">
-          <div>
-            <label htmlFor="cw-cost" className="mb-1.5 block text-sm font-medium text-muted">
-              Cost
-            </label>
-            <select
-              id="cw-cost"
-              value={filters.priceBand}
-              onChange={(e) =>
-                update({ priceBand: e.target.value as CoworkingFilters["priceBand"] })
-              }
-              className={selectClass}
-            >
-              {COWORKING_PRICE_OPTIONS.map((o) => (
-                <option key={o.value} value={o.value}>
-                  {o.label}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <div>
-            <label htmlFor="cw-area" className="mb-1.5 block text-sm font-medium text-muted">
-              Area
-            </label>
-            <select
-              id="cw-area"
-              value={filters.areaId}
-              onChange={(e) => update({ areaId: e.target.value })}
-              className={selectClass}
-            >
-              <option value="">Any area</option>
-              {areaOptions.map((o) => (
-                <option key={o.value} value={o.value}>
-                  {o.label}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <div>
-            <label htmlFor="cw-pass" className="mb-1.5 block text-sm font-medium text-muted">
-              Pass type
-            </label>
-            <select
-              id="cw-pass"
-              value={filters.passType}
-              onChange={(e) =>
-                update({ passType: e.target.value as CoworkingFilters["passType"] })
-              }
-              className={selectClass}
-            >
-              {PASS_TYPE_OPTIONS.map((o) => (
-                <option key={o.value} value={o.value}>
-                  {o.label}
-                </option>
-              ))}
-            </select>
-          </div>
+    <div className="mt-8">
+      <FilterPanel active={active} onReset={resetFilters} shown={filtered.length} total={spaces.length}>
+        <div className="grid gap-4 sm:grid-cols-3">
+          <SelectField
+            id="cw-cost"
+            label="Cost"
+            value={filters.priceBand}
+            onChange={(v) => update({ priceBand: v as CoworkingFilters["priceBand"] })}
+          >
+            {COWORKING_PRICE_OPTIONS.map((o) => (
+              <option key={o.value} value={o.value}>
+                {o.label}
+              </option>
+            ))}
+          </SelectField>
+          <SelectField id="cw-area" label="Area" value={filters.areaId} onChange={(v) => update({ areaId: v })}>
+            <option value="">Any area</option>
+            {areaOptions.map((o) => (
+              <option key={o.value} value={o.value}>
+                {o.label}
+              </option>
+            ))}
+          </SelectField>
+          <SelectField
+            id="cw-pass"
+            label="Pass type"
+            value={filters.passType}
+            onChange={(v) => update({ passType: v as CoworkingFilters["passType"] })}
+          >
+            {PASS_TYPE_OPTIONS.map((o) => (
+              <option key={o.value} value={o.value}>
+                {o.label}
+              </option>
+            ))}
+          </SelectField>
         </div>
 
         {featureOptions.length > 0 && (
-          <fieldset className="mt-5">
-            <legend className="text-sm font-medium text-muted">Features</legend>
-            <div className="mt-2.5 flex flex-wrap gap-x-4 gap-y-2">
+          <div className="mt-5">
+            <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-muted">Features</p>
+            <div className="flex flex-wrap gap-2">
               {featureOptions.map((tag) => (
-                <label key={tag} className="flex items-center gap-2">
-                  <input
-                    type="checkbox"
-                    checked={filters.features.includes(tag)}
-                    onChange={() => toggleFeature(tag)}
-                    className="h-4 w-4 rounded border-line text-ocean focus:ring-ocean/30"
-                  />
-                  <span className="text-sm text-charcoal">{featureLabel(tag)}</span>
-                </label>
+                <PillToggle key={tag} active={filters.features.includes(tag)} onClick={() => toggleFeature(tag)}>
+                  {featureLabel(tag)}
+                </PillToggle>
               ))}
             </div>
-          </fieldset>
+          </div>
         )}
-
-        <p className="mt-4 text-sm text-muted">
-          Showing {filtered.length} of {spaces.length}
-        </p>
-      </div>
+      </FilterPanel>
 
       {filtered.length > 0 ? (
-        <div className="mt-8 grid gap-5 lg:grid-cols-2">
+        <div className="mt-8 grid gap-6 md:grid-cols-2 xl:grid-cols-3">
           {filtered.map((spot) => (
             <CoworkingCard
               key={spot.id}
@@ -187,11 +136,7 @@ export function CoworkingRegistry({
         <div className="mt-8 rounded-2xl border border-line bg-white px-6 py-10">
           <p className="text-muted">
             No spaces match these filters. Try a wider cost band, or{" "}
-            <button
-              type="button"
-              onClick={resetFilters}
-              className="font-medium text-ocean transition hover:text-ocean-deep"
-            >
+            <button type="button" onClick={resetFilters} className="font-medium text-ocean transition hover:text-ocean-deep">
               reset filters
             </button>
             .

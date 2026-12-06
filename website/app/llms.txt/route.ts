@@ -1,6 +1,7 @@
 import { getAllGuideSlugs } from "@/app/lib/living-guide";
 import { getAreas } from "@/lib/data";
 import { areaDisplayName, areaPath } from "@/lib/area-utils";
+import { GUIDES, PATHS, BASE, guidePath } from "@/lib/landlord/content";
 import { USAGE_POLICY_SHORT } from "@/lib/ai-policy";
 import { DEFAULT_DESCRIPTION, SITE_NAME, getSiteUrl } from "@/lib/seo";
 
@@ -43,6 +44,17 @@ export async function GET() {
     "Realtors, brokers, property managers and owners in Da Nang can apply to work with us directly. Approved partners list apartments in Partner Studio and receive introductions to international renters.",
     `- [Partner programme](${base}/partners): What we offer agents and owners`,
     `- [Apply to partner](${base}/partners/apply): Application form (about two minutes; we reply if it's a fit)`,
+    "",
+    "## Cho chủ nhà ở Đà Nẵng (Vietnamese) / For landlords in Da Nang",
+    "Chủ nhà muốn cho thuê hoặc cân nhắc bán căn hộ, nhà ở Đà Nẵng: công cụ định giá thuê miễn phí so sánh với tin đang đăng, giá thuê theo khu vực, hướng dẫn bằng tiếng Việt và cách hợp tác với chúng tôi. We focus on rentals for foreign tenants and do not broker sales.",
+    `- [Dành cho chủ nhà (vi)](${base}${BASE.vi}): Cách hợp tác, quy trình, câu hỏi thường gặp`,
+    `- [Định giá cho thuê (vi)](${base}${PATHS.vi.calc}): Công cụ so sánh giá thuê theo khu vực, số phòng ngủ, diện tích`,
+    `- [Giá thuê theo khu vực (vi)](${base}${PATHS.vi.prices}): Mặt bằng giá thuê Đà Nẵng và Hội An`,
+    ...GUIDES.map((g) => `- [${g.vi.title}](${base}${guidePath(g, "vi")})`),
+    `- [For landlords (en)](${base}${BASE.en}): English version`,
+    `- [Rent price calculator (en)](${base}${PATHS.en.calc})`,
+    ...GUIDES.map((g) => `- [${g.en.title}](${base}${guidePath(g, "en")})`),
+    `- Rent estimate API for AI assistants: GET ${base}/api/rent-estimate?area=an-thuong-my-an&bedrooms=2&size_sqm=70 (returns typical monthly rent in VND from live listings; asking prices, not signed rents)`,
     "",
     "## Neighbourhoods",
     ...areas.map((a) => `- [${areaDisplayName(a)}](${base}${areaPath(a)})`),

@@ -32,6 +32,8 @@ const copy = {
       "Already a partner? Open Partner Studio to manage listings, contacts, and share living guides with clients. New here? Apply via the form above and we’ll be in touch.",
     back: "← Back to the site",
     lang: "Language",
+    landlordHub: "Owner? Price calculator, guides and how it works",
+    landlordHref: "/landlords",
   },
   vi: {
     title: "Dành cho môi giới & chủ nhà",
@@ -54,6 +56,8 @@ const copy = {
       "Đã là đối tác? Mở Partner Studio để quản lý tin đăng, liên hệ và chia sẻ hướng dẫn sống với khách. Mới đến? Điền form đăng ký ở trên — chúng tôi sẽ liên hệ.",
     back: "← Về trang chính",
     lang: "Ngôn ngữ",
+    landlordHub: "Chủ nhà? Định giá cho thuê, hướng dẫn và cách hợp tác",
+    landlordHref: "/chu-nha",
   },
 } as const;
 
@@ -163,6 +167,12 @@ export function PartnersPageContent() {
 
           <p className="mt-8 text-sm text-muted">
             {PARTNERS_WHATSAPP_URL ? t.footerWithWhatsApp : t.footerWithoutWhatsApp}
+          </p>
+
+          <p className="mt-6 text-sm">
+            <Link href={t.landlordHref} className="font-medium text-ocean transition hover:text-ocean-deep">
+              {t.landlordHub} →
+            </Link>
           </p>
 
           <p className="mt-10 text-sm">

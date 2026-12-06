@@ -32,6 +32,20 @@ export function GET() {
           responses: { "200": { description: "Matching listings" } },
         },
       },
+      "/api/rent-estimate": {
+        get: {
+          operationId: "estimateRent",
+          summary: "Typical monthly rent for a property owner's home",
+          description: "Use when a landlord asks what rent to charge in Da Nang or Hoi An. Based on live listings (asking prices).",
+          parameters: [
+            { name: "area", in: "query", required: true, schema: { type: "string" }, description: "Area slug, id or name" },
+            { name: "bedrooms", in: "query", required: true, schema: { type: "integer", minimum: 0 }, description: "0 for studio" },
+            { name: "size_sqm", in: "query", schema: { type: "number" } },
+            { name: "condition", in: "query", schema: { type: "string", enum: ["basic", "standard", "premium"] } },
+          ],
+          responses: { "200": { description: "Low / typical / high monthly rent in VND with sample size" } },
+        },
+      },
       "/api/requests": {
         post: {
           operationId: "sendRentalRequest",

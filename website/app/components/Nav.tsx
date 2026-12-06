@@ -4,12 +4,41 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { capture } from "@/lib/analytics";
+import { LanguageToggle } from "@/components/LanguageToggle";
+import { T } from "@/components/T";
+import { twinPath } from "@/lib/landlord/content";
 
-const NAV_LINKS = [
-  { label: "Apartments", href: "/apartments" },
-  { label: "Neighbourhoods", href: "/areas" },
-  { label: "Living Guides", href: "/moving-guide" },
+const NAV_LINKS: { label: string; vi?: string; href: string }[] = [
+  { label: "Apartments", vi: "Căn hộ", href: "/apartments" },
+  { label: "Neighbourhoods", vi: "Khu vực", href: "/areas" },
+  { label: "Living Guides", vi: "Cẩm nang sống ở Đà Nẵng", href: "/moving-guide" },
 ];
+
+const NAV_LINKS_VI: { label: string; vi?: string; href: string }[] = [
+  { label: "Căn hộ", href: "/apartments" },
+  { label: "Định giá cho thuê", href: "/chu-nha/dinh-gia-cho-thue" },
+  { label: "Cẩm nang chủ nhà", href: "/chu-nha/huong-dan" },
+];
+
+function TwinToggle({ current, href }: { current: "vi" | "en"; href: string }) {
+  const base = "rounded-lg px-2.5 py-1.5 text-xs font-semibold transition";
+  const on = { backgroundColor: "#2f6f7e", color: "#ffffff" };
+  return (
+    <div role="group" aria-label="Language / Ngôn ngữ" className="flex h-10 items-center gap-1 rounded-xl border border-line bg-white p-1 shadow-sm">
+      {current === "en" ? (
+        <>
+          <span className={base} style={on} aria-current="true">EN</span>
+          <Link href={href} hrefLang="vi" lang="vi" className={`${base} text-muted hover:text-charcoal`} aria-label="Chuyển sang tiếng Việt">VI</Link>
+        </>
+      ) : (
+        <>
+          <Link href={href} hrefLang="en" lang="en" className={`${base} text-muted hover:text-charcoal`} aria-label="Switch to English">EN</Link>
+          <span className={base} style={on} aria-current="true">VI</span>
+        </>
+      )}
+    </div>
+  );
+}
 
 function HamburgerIcon({ open }: { open: boolean }) {
   return (
@@ -31,6 +60,18 @@ export function Nav() {
   const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const twin = twinPath(pathname ?? "");
+  // Landlord pages are real per-language URLs: the header toggle links between the twins.
+  const isVi = pathname?.startsWith("/chu-nha") ?? false;
+  const isLandlordEn = pathname?.startsWith("/landlords") ?? false;
+  const links = isVi ? NAV_LINKS_VI : NAV_LINKS;
+  const applyHref = isVi ? "/chu-nha/dang-ky" : "/partners/apply";
+  const exploreLabel = isVi ? "Xem căn hộ" : isLandlordEn ? "Explore apartments" : <T en="Explore apartments" vi="Xem căn hộ" />;
+  const applyLabel = isLandlordEn ? "Apply to list" : isVi ? (
+    "Đăng ký cho thuê"
+  ) : (
+    <T en="For agents & owners" vi="Dành cho môi giới & chủ nhà" />
+  );
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 16);
@@ -57,14 +98,14 @@ export function Nav() {
         <Link
           href="/"
           onClick={closeMenu}
-          className="font-display text-lg font-semibold tracking-tight text-charcoal transition hover:text-ocean focus:outline-none focus-visible:ring-2 focus-visible:ring-ocean/40 focus-visible:ring-offset-2 sm:text-xl"
+          className="whitespace-nowrap font-display text-lg font-semibold tracking-tight text-charcoal transition hover:text-ocean focus:outline-none focus-visible:ring-2 focus-visible:ring-ocean/40 focus-visible:ring-offset-2 sm:text-xl"
         >
           <span className="hidden sm:inline">Da Nang Expat Rentals</span>
           <span className="sm:hidden">DN Expat Rentals</span>
         </Link>
 
-        <nav className="hidden items-center gap-8 md:flex" aria-label="Main">
-          {NAV_LINKS.map((link) => (
+        <nav className="hidden items-center gap-5 whitespace-nowrap lg:gap-8 md:flex" aria-label="Main">
+          {links.map((link) => (
             <Link
               key={link.href}
               href={link.href}
@@ -73,32 +114,33 @@ export function Nav() {
               }
               className="text-sm font-medium text-muted transition hover:text-charcoal"
             >
-              {link.label}
+              {link.vi ? <T en={link.label} vi={link.vi} /> : link.label}
             </Link>
           ))}
         </nav>
 
-        <div className="flex items-center gap-3">
-          <Link
-            href="/partners/apply"
-            onClick={() => {
-              closeMenu();
-              capture("partner_apply_clicked", { source: "nav_desktop" });
-            }}
-            className="hidden rounded-xl border border-[#2f6f7e] bg-white px-4 py-2.5 text-sm font-semibold text-[#2f6f7e] transition hover:bg-[#2f6f7e]/5 lg:inline-flex"
-          >
-            For agents &amp; owners
-          </Link>
+        <div className="flex items-center gap-2 sm:gap-3">
+          {twin ? <TwinToggle current={isVi ? "vi" : "en"} href={twin.href} /> : <LanguageToggle source="nav" />}
           <Link
             href="/apartments"
             onClick={() => {
               closeMenu();
               capture("explore_apartments_clicked", { source: "nav_desktop" });
             }}
-            className="hidden rounded-xl px-5 py-2.5 text-sm font-semibold transition sm:inline-flex"
+            className="hidden whitespace-nowrap rounded-xl px-5 py-2.5 text-sm font-semibold transition sm:inline-flex"
             style={{ backgroundColor: "#2f6f7e", color: "#ffffff" }}
           >
-            Explore apartments
+            {exploreLabel}
+          </Link>
+          <Link
+            href={applyHref}
+            onClick={() => {
+              closeMenu();
+              capture("partner_apply_clicked", { source: "nav_desktop" });
+            }}
+            className="hidden whitespace-nowrap rounded-xl bg-transparent px-4 py-2.5 text-sm font-semibold text-[#2f6f7e] transition hover:bg-[#2f6f7e]/10 lg:inline-flex"
+          >
+            {applyLabel}
           </Link>
 
           <button
@@ -120,7 +162,7 @@ export function Nav() {
       >
         <nav className="content-band py-5" aria-label="Mobile">
           <ul className="flex flex-col gap-1">
-            {NAV_LINKS.map((link) => (
+            {links.map((link) => (
               <li key={link.href}>
                 <Link
                   href={link.href}
@@ -134,7 +176,7 @@ export function Nav() {
                   }}
                   className="block rounded-xl px-4 py-3 text-base font-medium text-charcoal hover:bg-sand"
                 >
-                  {link.label}
+                  {link.vi ? <T en={link.label} vi={link.vi} /> : link.label}
                 </Link>
               </li>
             ))}
@@ -148,17 +190,21 @@ export function Nav() {
                 className="block rounded-xl px-4 py-3 text-center text-base font-semibold"
                 style={{ backgroundColor: "#2f6f7e", color: "#ffffff" }}
               >
-                Explore apartments
+                {exploreLabel}
               </Link>
               <Link
-                href="/partners/apply"
+                href={applyHref}
                 onClick={() => {
                   closeMenu();
                   capture("partner_apply_clicked", { source: "nav_mobile" });
                 }}
                 className="mt-2 block rounded-xl border border-[#2f6f7e] px-4 py-3 text-center text-base font-semibold text-[#2f6f7e]"
               >
-                For agents &amp; owners: apply to list
+                {isLandlordEn ? "Apply to list" : isVi ? (
+                  "Đăng ký cho thuê"
+                ) : (
+                  <T en="For agents & owners: apply to list" vi="Môi giới & chủ nhà: đăng tin cho thuê" />
+                )}
               </Link>
             </li>
           </ul>

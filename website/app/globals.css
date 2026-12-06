@@ -188,3 +188,15 @@ select:focus-visible {
   box-shadow: none !important;
   border-color: var(--ocean) !important;
 }
+
+/* ---- Language: both languages are in the HTML, `html[lang]` picks one ---- */
+html:not([lang="vi"]) [data-l="vi"] { display: none !important; }
+html[lang="vi"] [data-l="en"] { display: none !important; }
+
+.lang-btn { color: #6b6a66; background: transparent; }
+.lang-btn:hover { color: #2a2a28; }
+html:not([lang="vi"]) .lang-btn[data-lang="en"],
+html[lang="vi"] .lang-btn[data-lang="vi"] {
+  background: #2f6f7e;
+  color: #ffffff;
+}

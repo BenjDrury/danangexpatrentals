@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { capture } from "@/lib/analytics";
 import { TrackedLink } from "./TrackedLink";
+import { T } from "@/components/T";
 
 function WhatsAppIcon({ className }: { className?: string }) {
   return (
@@ -26,14 +27,16 @@ export function Footer({ whatsappUrl }: { whatsappUrl: string | null }) {
               Da Nang Expat Rentals
             </p>
             <p className="mt-4 max-w-sm text-base leading-relaxed text-muted">
-              Helping expats and remote workers find a place to stay in Da Nang —
-              verified apartments, honest area guides, and friendly support.
+              <T
+                en="Helping expats and remote workers find a place to stay in Da Nang — verified apartments, honest area guides, and friendly support."
+                vi="Giúp người nước ngoài và người làm việc từ xa tìm chỗ ở tại Đà Nẵng — căn hộ đã kiểm tra, hướng dẫn khu vực trung thực và hỗ trợ thân thiện."
+              />
             </p>
           </div>
 
           <div>
             <h3 className="font-display text-sm font-semibold tracking-wide text-charcoal">
-              Explore
+              <T en="Explore" vi="Khám phá" />
             </h3>
             <ul className="mt-5 flex flex-col gap-3 text-sm">
               <li>
@@ -43,7 +46,7 @@ export function Footer({ whatsappUrl }: { whatsappUrl: string | null }) {
                   eventProps={{ label: "Apartments" }}
                   className={linkClass}
                 >
-                  Apartments
+                  <T en="Apartments" vi="Căn hộ" />
                 </TrackedLink>
               </li>
               <li>
@@ -53,7 +56,7 @@ export function Footer({ whatsappUrl }: { whatsappUrl: string | null }) {
                   eventProps={{ label: "Neighbourhoods" }}
                   className={linkClass}
                 >
-                  Neighbourhoods
+                  <T en="Neighbourhoods" vi="Khu vực" />
                 </TrackedLink>
               </li>
               <li>
@@ -63,7 +66,7 @@ export function Footer({ whatsappUrl }: { whatsappUrl: string | null }) {
                   eventProps={{ label: "Living in Da Nang" }}
                   className={linkClass}
                 >
-                  Living in Da Nang
+                  <T en="Living in Da Nang" vi="Sống ở Đà Nẵng" />
                 </TrackedLink>
               </li>
               <li>
@@ -73,7 +76,7 @@ export function Footer({ whatsappUrl }: { whatsappUrl: string | null }) {
                   eventProps={{ source: "footer_get_matched" }}
                   className={linkClass}
                 >
-                  Get matched
+                  <T en="Get matched" vi="Nhận gợi ý căn hộ" />
                 </TrackedLink>
               </li>
             </ul>
@@ -81,7 +84,7 @@ export function Footer({ whatsappUrl }: { whatsappUrl: string | null }) {
 
           <div>
             <h3 className="font-display text-sm font-semibold tracking-wide text-charcoal">
-              Resources
+              <T en="Resources" vi="Thông tin hữu ích" />
             </h3>
             <ul className="mt-5 flex flex-col gap-3 text-sm">
               <li>
@@ -91,7 +94,7 @@ export function Footer({ whatsappUrl }: { whatsappUrl: string | null }) {
                   eventProps={{ label: "How it works" }}
                   className={linkClass}
                 >
-                  How it works
+                  <T en="How it works" vi="Cách hoạt động" />
                 </TrackedLink>
               </li>
               <li>
@@ -101,7 +104,7 @@ export function Footer({ whatsappUrl }: { whatsappUrl: string | null }) {
                   eventProps={{ label: "Why trust us" }}
                   className={linkClass}
                 >
-                  Why trust us
+                  <T en="Why trust us" vi="Vì sao nên tin chúng tôi" />
                 </TrackedLink>
               </li>
               <li>
@@ -111,7 +114,7 @@ export function Footer({ whatsappUrl }: { whatsappUrl: string | null }) {
                   eventProps={{ label: "Avoid scams" }}
                   className={linkClass}
                 >
-                  Avoid scams
+                  <T en="Avoid scams" vi="Tránh lừa đảo" />
                 </TrackedLink>
               </li>
               <li>
@@ -121,7 +124,7 @@ export function Footer({ whatsappUrl }: { whatsappUrl: string | null }) {
                   eventProps={{ label: "FAQ" }}
                   className={linkClass}
                 >
-                  FAQ
+                  <T en="FAQ" vi="Câu hỏi thường gặp" />
                 </TrackedLink>
               </li>
             </ul>
@@ -129,7 +132,7 @@ export function Footer({ whatsappUrl }: { whatsappUrl: string | null }) {
 
           <div>
             <h3 className="font-display text-sm font-semibold tracking-wide text-charcoal">
-              Contact
+              <T en="Contact" vi="Liên hệ" />
             </h3>
             <ul className="mt-5 flex flex-col gap-3 text-sm">
               <li>
@@ -139,7 +142,7 @@ export function Footer({ whatsappUrl }: { whatsappUrl: string | null }) {
                   eventProps={{ source: "footer_concierge" }}
                   className={linkClass}
                 >
-                  Concierge form
+                  <T en="Concierge form" vi="Biểu mẫu tư vấn" />
                 </TrackedLink>
               </li>
               {whatsappUrl && (
@@ -165,7 +168,27 @@ export function Footer({ whatsappUrl }: { whatsappUrl: string | null }) {
                   eventProps={{ source: "footer" }}
                   className={linkClass}
                 >
-                  For agents & owners
+                  <T en="For agents & owners" vi="Dành cho môi giới & chủ nhà" />
+                </TrackedLink>
+              </li>
+              <li>
+                <TrackedLink
+                  href="/chu-nha"
+                  event="footer_link_clicked"
+                  eventProps={{ label: "Dành cho chủ nhà" }}
+                  className={linkClass}
+                >
+                  <span lang="vi">Dành cho chủ nhà</span>
+                </TrackedLink>
+              </li>
+              <li>
+                <TrackedLink
+                  href="/chu-nha/dinh-gia-cho-thue"
+                  event="footer_link_clicked"
+                  eventProps={{ label: "Rent price calculator" }}
+                  className={linkClass}
+                >
+                  <T en="Landlord rent calculator" vi="Định giá cho thuê (chủ nhà)" />
                 </TrackedLink>
               </li>
             </ul>
@@ -178,10 +201,10 @@ export function Footer({ whatsappUrl }: { whatsappUrl: string | null }) {
           </p>
           <div className="flex flex-wrap gap-6 text-sm">
             <Link href="/terms" className={linkClass}>
-              Terms & Conditions
+              <T en="Terms & Conditions" vi="Điều khoản & Điều kiện" />
             </Link>
             <Link href="/privacy" className={linkClass}>
-              Imprint & Privacy
+              <T en="Imprint & Privacy" vi="Thông tin pháp lý & Quyền riêng tư" />
             </Link>
           </div>
         </div>

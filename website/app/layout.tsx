@@ -88,7 +88,16 @@ export default function RootLayout({
   const orgLd = organizationJsonLd();
 
   return (
-    <html lang="en" className={`${outfit.variable} ${manrope.variable}`}>
+    <html lang="en" className={`${outfit.variable} ${manrope.variable}`} suppressHydrationWarning>
+      <head>
+        {/* Set the UI language before first paint (cookie `lang`, set by the language toggle or by middleware for visitors in Vietnam). */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html:
+              "try{var m=document.cookie.match(/(?:^|; )lang=(vi|en)/);if(m&&m[1]==='vi')document.documentElement.lang='vi'}catch(e){}",
+          }}
+        />
+      </head>
       <body className="font-sans flex min-h-screen flex-col bg-foam text-charcoal">
         <script
           type="application/ld+json"

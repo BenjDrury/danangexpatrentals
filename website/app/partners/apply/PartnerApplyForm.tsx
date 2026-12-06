@@ -16,7 +16,33 @@ const inputClass =
 
 export type PartnerApplyAreaOption = { id: string; name: string };
 
-export function PartnerApplyForm({ areas }: { areas: PartnerApplyAreaOption[] }) {
+const VI = {
+  thanks: "Cảm ơn bạn — chúng tôi sẽ liên hệ trong một đến hai ngày.",
+  thanksSub: "Nếu phù hợp, chúng tôi sẽ nhắn qua WhatsApp hoặc email để hướng dẫn tiếp.",
+  name: "Họ tên", email: "Email", whatsapp: "Số WhatsApp / Zalo", company: "Công ty / môi giới", optional: "(không bắt buộc)",
+  facebook: "Trang Facebook", role: "Bạn là", select: "Chọn…", agent: "Môi giới", owner: "Chủ nhà", pm: "Quản lý tòa nhà / căn hộ", other: "Khác",
+  areas: "Khu vực bạn có nhà", noAreas: "Không tải được danh sách khu vực — hãy ghi khu vực vào ô ghi chú.",
+  note: "Cho chúng tôi biết về căn nhà", notePh: "Khu vực, số phòng ngủ, diện tích, giá mong muốn, thuê ngắn hay dài hạn…",
+  submit: "Gửi đăng ký", sending: "Đang gửi…", reply: "Chúng tôi trả lời trong vài ngày. Không spam.", chat: "Muốn nhắn tin?", wa: "Nhắn WhatsApp",
+};
+const EN = {
+  thanks: "Thanks — we’ll be in touch within a day or two.",
+  thanksSub: "If it looks like a fit, we’ll follow up on WhatsApp or email about Partner Studio access.",
+  name: "Your name", email: "Email", whatsapp: "WhatsApp number", company: "Company / agency", optional: "(optional)",
+  facebook: "Facebook page", role: "You are", select: "Select…", agent: "Real estate agent", owner: "Property owner", pm: "Property manager", other: "Other",
+  areas: "Areas you cover", noAreas: "{c.noAreas}",
+  note: "Tell us about your inventory", notePh: "Roughly how many apartments, typical price range, short vs long stays…",
+  submit: "Submit application", sending: "Sending…", reply: "We reply within a few days. No spam.", chat: "Prefer chat?", wa: "Message on WhatsApp",
+};
+
+export function PartnerApplyForm({
+  areas,
+  locale = "en",
+}: {
+  areas: PartnerApplyAreaOption[];
+  locale?: "en" | "vi";
+}) {
+  const c = locale === "vi" ? VI : EN;
   const [state, formAction, isPending] = useActionState(
     async (_: PartnerApplicationState, formData: FormData) => {
       const result = await submitPartnerApplication(formData);
@@ -33,6 +59,7 @@ export function PartnerApplyForm({ areas }: { areas: PartnerApplyAreaOption[] })
           areas_count: selectedAreas.length,
           has_inventory_note: !!String(formData.get("inventory_note") || "").trim(),
           source: "partner_apply_form",
+          locale,
         });
       } else {
         capture("partner_application_submit_failed", {
@@ -49,17 +76,16 @@ export function PartnerApplyForm({ areas }: { areas: PartnerApplyAreaOption[] })
     return (
       <div className="rounded-soft bg-palm-soft px-6 py-10 text-center">
         <p className="font-display text-xl font-semibold text-charcoal">
-          Thanks — we’ll be in touch within a day or two.
+          {c.thanks}
         </p>
-        <p className="mt-2 text-muted">
-          If it looks like a fit, we’ll follow up on WhatsApp or email about Partner Studio access.
-        </p>
+        <p className="mt-2 text-muted">{c.thanksSub}</p>
       </div>
     );
   }
 
   return (
-    <form action={formAction} className="flex flex-col gap-5">
+    <form action={formAction} className="flex flex-col gap-5" lang={locale}>
+      <input type="hidden" name="source" value={locale === "vi" ? "website_vi" : "website"} />
       {state.ok === false && state.error && (
         <p className="rounded-quieter bg-red-50 px-4 py-3 text-sm font-medium text-red-800">
           {state.error}
@@ -67,7 +93,7 @@ export function PartnerApplyForm({ areas }: { areas: PartnerApplyAreaOption[] })
       )}
       <div>
         <label htmlFor="name" className="mb-1.5 block text-sm font-medium text-charcoal">
-          Your name <span className="text-ocean">*</span>
+          {c.name} <span className="text-ocean">*</span>
         </label>
         <input
           type="text"
@@ -81,7 +107,7 @@ export function PartnerApplyForm({ areas }: { areas: PartnerApplyAreaOption[] })
       </div>
       <div>
         <label htmlFor="email" className="mb-1.5 block text-sm font-medium text-charcoal">
-          Email <span className="text-ocean">*</span>
+          {c.email} <span className="text-ocean">*</span>
         </label>
         <input
           type="email"
@@ -95,7 +121,7 @@ export function PartnerApplyForm({ areas }: { areas: PartnerApplyAreaOption[] })
       </div>
       <div>
         <label htmlFor="whatsapp" className="mb-1.5 block text-sm font-medium text-charcoal">
-          WhatsApp number <span className="text-ocean">*</span>
+          {c.whatsapp} <span className="text-ocean">*</span>
         </label>
         <input
           type="text"
@@ -109,7 +135,7 @@ export function PartnerApplyForm({ areas }: { areas: PartnerApplyAreaOption[] })
       </div>
       <div>
         <label htmlFor="company_name" className="mb-1.5 block text-sm font-medium text-charcoal">
-          Company / agency <span className="text-muted">(optional)</span>
+          {c.company} <span className="text-muted">{c.optional}</span>
         </label>
         <input
           type="text"
@@ -122,7 +148,7 @@ export function PartnerApplyForm({ areas }: { areas: PartnerApplyAreaOption[] })
       </div>
       <div>
         <label htmlFor="facebook_page" className="mb-1.5 block text-sm font-medium text-charcoal">
-          Facebook page <span className="text-muted">(optional)</span>
+          {c.facebook} <span className="text-muted">{c.optional}</span>
         </label>
         <input
           type="text"
@@ -136,21 +162,21 @@ export function PartnerApplyForm({ areas }: { areas: PartnerApplyAreaOption[] })
       </div>
       <div>
         <label htmlFor="role" className="mb-1.5 block text-sm font-medium text-charcoal">
-          You are <span className="text-muted">(optional)</span>
+          {c.role} <span className="text-muted">{c.optional}</span>
         </label>
         <select id="role" name="role" defaultValue="" className={inputClass}>
           <option value="" disabled>
-            Select…
+            {c.select}
           </option>
-          <option value="agent">Real estate agent</option>
-          <option value="owner">Property owner</option>
-          <option value="property_manager">Property manager</option>
-          <option value="other">Other</option>
+          <option value="agent">{c.agent}</option>
+          <option value="owner">{c.owner}</option>
+          <option value="property_manager">{c.pm}</option>
+          <option value="other">{c.other}</option>
         </select>
       </div>
       <fieldset>
         <legend className="mb-1.5 text-sm font-medium text-charcoal">
-          Areas you cover <span className="font-normal text-muted">(optional)</span>
+          {c.areas} <span className="font-normal text-muted">{c.optional}</span>
         </legend>
         {areas.length === 0 ? (
           <p className="text-sm text-muted">Area list unavailable — you can mention areas in the note below.</p>
@@ -175,13 +201,13 @@ export function PartnerApplyForm({ areas }: { areas: PartnerApplyAreaOption[] })
       </fieldset>
       <div>
         <label htmlFor="inventory_note" className="mb-1.5 block text-sm font-medium text-charcoal">
-          Tell us about your inventory <span className="text-muted">(optional)</span>
+          {c.note} <span className="text-muted">{c.optional}</span>
         </label>
         <textarea
           id="inventory_note"
           name="inventory_note"
           rows={4}
-          placeholder="Roughly how many apartments, typical price range, short vs long stays…"
+          placeholder={c.notePh}
           className={inputClass}
         />
       </div>
@@ -190,21 +216,21 @@ export function PartnerApplyForm({ areas }: { areas: PartnerApplyAreaOption[] })
         disabled={isPending}
         className="mt-2 rounded-quieter bg-ocean px-6 py-3.5 text-base font-semibold text-white transition hover:bg-ocean-deep disabled:opacity-60"
       >
-        {isPending ? "Sending…" : "Submit application"}
+        {isPending ? c.sending : c.submit}
       </button>
       <p className="text-center text-sm text-muted">
-        We reply within a few days. No spam.
+        {c.reply}
         {PARTNERS_WHATSAPP_URL ? (
           <>
             {" "}
-            Prefer chat?{" "}
+            {c.chat}{" "}
             <TrackedLink
               href={PARTNERS_WHATSAPP_URL}
               event="partners_whatsapp_clicked"
               eventProps={{ source: "partner_apply_form" }}
               className="font-medium text-ocean transition hover:text-ocean-deep"
             >
-              Message on WhatsApp
+              {c.wa}
             </TrackedLink>
           </>
         ) : null}

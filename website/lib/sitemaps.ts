@@ -2,6 +2,9 @@ import { getAllGuideSlugs } from "@/app/lib/living-guide";
 import { getApartments, getAreas } from "@/lib/data";
 import { apartmentPath, areaPath } from "@/lib/area-utils";
 import { getSiteUrl } from "@/lib/seo";
+import { GUIDES, PATHS, BASE, guidePath } from "@/lib/landlord/content";
+import { areaBedroomStats, toComps } from "@/lib/landlord/rent-estimate";
+import { areaSlug } from "@/lib/area-utils";
 
 /** Bump when static page copy meaningfully changes (used as their lastmod). */
 const STATIC_CONTENT_UPDATED = "2026-12-06";
@@ -66,6 +69,7 @@ export const SITEMAP_FILES = [
   "apartments.xml",
   "areas.xml",
   "moving-guide.xml",
+  "landlords.xml",
 ] as const;
 
 export async function buildSitemap(file: string): Promise<string | null> {
@@ -112,6 +116,26 @@ export async function buildSitemap(file: string): Promise<string | null> {
           priority: 0.75,
         })),
       ]);
+    case "landlords.xml": {
+      const [areas, listings] = await Promise.all([getAreas(), getApartments()]);
+      const comps = toComps(listings);
+      const priced = areas.filter((a) => areaBedroomStats(comps, a.id).length > 0);
+      const latest = latestListingDate(listings);
+      const entries: Entry[] = [];
+      for (const l of ["vi", "en"] as const) {
+        const hub = l === "vi" ? 0.85 : 0.6;
+        entries.push(
+          { path: BASE[l], changefreq: "monthly", priority: hub },
+          ...(l === "vi" ? [{ path: "/chu-nha/dang-ky", changefreq: "monthly" as const, priority: 0.75 }] : []),
+          { path: PATHS[l].calc, changefreq: "weekly", priority: hub },
+          { path: PATHS[l].guides, changefreq: "monthly", priority: hub - 0.1 },
+          { path: PATHS[l].prices, lastmod: latest, changefreq: "weekly", priority: hub - 0.1 },
+          ...GUIDES.map((g) => ({ path: guidePath(g, l), lastmod: g.updated, changefreq: "monthly" as const, priority: hub - 0.1 })),
+          ...priced.map((a) => ({ path: `${PATHS[l].prices}/${areaSlug(a)}`, lastmod: latest, changefreq: "weekly" as const, priority: hub - 0.2 })),
+        );
+      }
+      return urlset(entries);
+    }
     default:
       return null;
   }

@@ -1,17 +1,21 @@
 import Image from "next/image";
+import type { ReactNode } from "react";
 import { SECTION_CLASS } from "@/app/lib/constants";
 import { CtaButton } from "../CtaButton";
 import { Section } from "./Section";
+
+const nb = (t: ReactNode) =>
+  typeof t === "string" ? t.replace(/Đà Nẵng/g, "Đà\u00A0Nẵng").replace(/Hội An/g, "Hội\u00A0An") : t;
 
 type HeroVariant = "page" | "home";
 
 type SectionHeroProps = {
   variant: HeroVariant;
-  title: string;
-  subtitle: string;
+  title: ReactNode;
+  subtitle: ReactNode;
   brand?: string;
-  primaryCta?: { href: string; label: string };
-  secondaryCta?: { href: string; label: string; external?: boolean };
+  primaryCta?: { href: string; label: ReactNode };
+  secondaryCta?: { href: string; label: ReactNode; external?: boolean };
   image?: { src: string; alt: string };
 };
 
@@ -28,9 +32,9 @@ export function SectionHero({
       <Section bg="bg-foam" className="pt-28 sm:pt-36">
         <div className="mx-auto max-w-3xl text-center">
           <h1 className="font-display text-4xl font-semibold tracking-tight text-charcoal sm:text-5xl text-balance">
-            {title}
+            {nb(title)}
           </h1>
-          <p className="mt-6 text-lg leading-relaxed text-muted sm:text-xl">{subtitle}</p>
+          <p className="mt-6 text-lg leading-relaxed text-muted sm:text-xl">{nb(subtitle)}</p>
           {(primaryCta || secondaryCta) && (
             <div className="mt-10 flex flex-wrap justify-center gap-3">
               {primaryCta && (

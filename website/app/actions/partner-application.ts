@@ -49,7 +49,7 @@ export async function submitPartnerApplication(
     role,
     areas,
     inventory_note: inventoryNote,
-    source: "website",
+    source: formData.get("source") === "website_vi" ? "website_vi" : "website",
   };
 
   if (process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY) {

@@ -25,28 +25,24 @@ type Props = {
 
 export function ApartmentsBrowse({ apartments, areas }: Props) {
   const [filters, setFilters] = useState<AreaListFilters>(DEFAULT_FILTERS);
-  const [page, setPage] = useState(1);
+  const [visible, setVisible] = useState(PER_PAGE);
   const filtered = useAreaApartments(apartments, filters);
   const areaById = useMemo(
     () => new Map(areas.map((a) => [a.id, a])),
     [areas]
   );
 
-  const totalPages = Math.max(1, Math.ceil(filtered.length / PER_PAGE));
-  const safePage = Math.min(page, totalPages);
-  const pageItems = filtered.slice(
-    (safePage - 1) * PER_PAGE,
-    safePage * PER_PAGE
-  );
+  const pageItems = filtered.slice(0, visible);
+  const remaining = filtered.length - pageItems.length;
 
   function onFiltersChange(next: AreaListFilters) {
     setFilters(next);
-    setPage(1);
+    setVisible(PER_PAGE);
   }
 
   function resetFilters() {
     setFilters(DEFAULT_FILTERS);
-    setPage(1);
+    setVisible(PER_PAGE);
     capture("apartment_filters_reset", { source: "apartments_empty_state" });
   }
 
@@ -80,7 +76,7 @@ export function ApartmentsBrowse({ apartments, areas }: Props) {
 
       {pageItems.length > 0 ? (
         <>
-          <div className="mt-12 grid gap-10 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-8 grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
             {pageItems.map((apt) => {
               const area = areaById.get(apt.area_id);
               const areaName = area ? areaDisplayName(area) : "Da Nang";
@@ -99,33 +95,20 @@ export function ApartmentsBrowse({ apartments, areas }: Props) {
               );
             })}
           </div>
-          {totalPages > 1 && (
-            <nav
-              className="mt-14 flex flex-wrap items-center justify-center gap-3"
-              aria-label="Pagination"
-            >
-              {safePage > 1 && (
-                <button
-                  type="button"
-                  onClick={() => setPage((p) => Math.max(1, p - 1))}
-                  className="rounded-quieter border border-line px-4 py-2.5 text-sm font-medium text-charcoal transition hover:bg-sand"
-                >
-                  ← Previous
-                </button>
-              )}
-              <span className="px-4 py-2.5 text-sm text-muted">
-                Page {safePage} of {totalPages}
-              </span>
-              {safePage < totalPages && (
-                <button
-                  type="button"
-                  onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-                  className="rounded-quieter border border-line px-4 py-2.5 text-sm font-medium text-charcoal transition hover:bg-sand"
-                >
-                  Next →
-                </button>
-              )}
-            </nav>
+          {remaining > 0 && (
+            <div className="mt-12 flex justify-center">
+              <button
+                type="button"
+                onClick={() => {
+                  setVisible((v) => v + PER_PAGE);
+                  capture("apartments_show_more_clicked", { shown: pageItems.length });
+                }}
+                className="rounded-xl border border-line bg-white px-6 py-3 text-sm font-semibold text-charcoal transition hover:border-ocean/50 hover:text-ocean"
+              >
+                Show {Math.min(PER_PAGE, remaining)} more
+                <span className="ml-1.5 font-normal text-muted">({remaining} left)</span>
+              </button>
+            </div>
           )}
         </>
       ) : apartments.length > 0 ? (

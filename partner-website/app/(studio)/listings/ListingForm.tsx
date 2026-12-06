@@ -343,6 +343,13 @@ export function ListingForm({
         </div>
       </fieldset>
 
+      {/* Optional detail stays tucked away when creating — only essentials up front. */}
+      <details open={isEdit} className="group border-t border-line/70 pt-4">
+        <summary className="flex cursor-pointer list-none items-center justify-between text-sm font-semibold text-ocean [&::-webkit-details-marker]:hidden">
+          <span>{isEdit ? t("form.section.terms") : "+ " + t("form.moreDetails")}</span>
+          <span className="text-xs font-normal text-muted group-open:hidden">{t("form.optional")}</span>
+        </summary>
+        <div className="mt-4 space-y-6">
       <fieldset className="space-y-3 border-t border-line/70 pt-5">
         <legend className="font-display text-base font-semibold text-charcoal">
           {t("form.section.terms")}
@@ -461,6 +468,8 @@ export function ListingForm({
           </Field>
         </div>
       </fieldset>
+        </div>
+      </details>
 
       {includePhotos ? (
         <div className="space-y-3 rounded-lg border border-line/80 bg-white/70 p-4">
@@ -521,7 +530,7 @@ export function ListingForm({
         </p>
       )}
 
-      <Button type="submit" disabled={pending || uploading}>
+      <Button type="submit" loading={pending} disabled={uploading}>
         {pending
           ? t("form.saving")
           : isEdit

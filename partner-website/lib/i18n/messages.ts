@@ -280,6 +280,8 @@ const en = {
   "form.section.termsHint":
     "Helps renters decide if it’s worth contacting — leave blank if unknown.",
   "form.section.copy": "Description",
+  "form.moreDetails": "More details",
+  "form.optional": "Optional",
   "form.section.copyHint": "Public copy and private studio notes.",
 
   "gallery.open": "Open photo",
@@ -943,6 +945,8 @@ const vi: Record<MessageKey, string> = {
   "form.section.termsHint":
     "Giúp khách quyết định có nên liên hệ — để trống nếu chưa rõ.",
   "form.section.copy": "Mô tả",
+  "form.moreDetails": "Thêm chi tiết",
+  "form.optional": "Tùy chọn",
   "form.section.copyHint": "Nội dung công khai và ghi chú nội bộ studio.",
 
   "gallery.open": "Mở ảnh",

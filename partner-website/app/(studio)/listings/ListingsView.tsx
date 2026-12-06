@@ -49,35 +49,35 @@ function QuickActions({
   bump: boolean;
 }) {
   const { t } = useLocale();
-  const [pending, startTransition] = useTransition();
+  const [, startTransition] = useTransition();
+  const [confirmed, setConfirmed] = useState(false);
+  const [failed, setFailed] = useState(false);
 
-  if (!stale && !bump) {
-    return (
-      <Button
-        href={`/listings/${listingId}?tab=details`}
-        variant="ghost"
-        size="sm"
-      >
-        {t("listings.quick.edit")}
-      </Button>
-    );
-  }
+  // Optimistic: flip to "confirmed" the moment it's tapped; revert if the server refuses.
+  const showConfirm = stale && !confirmed;
 
   return (
-    <div className="flex flex-col items-start gap-1">
-      {stale ? (
+    <div className="flex flex-col items-end gap-1">
+      {showConfirm ? (
         <button
           type="button"
-          disabled={pending}
           onClick={() => {
+            setConfirmed(true);
+            setFailed(false);
             startTransition(async () => {
-              await confirmListingValidity(listingId, "available");
+              const result = await confirmListingValidity(listingId, "available");
+              if (result?.error) {
+                setConfirmed(false);
+                setFailed(true);
+              }
             });
           }}
-          className="rounded-md bg-ocean px-2.5 py-1 text-xs font-semibold text-white transition hover:bg-ocean-deep disabled:opacity-60"
+          className="rounded-md bg-ocean px-2.5 py-1 text-xs font-semibold text-white transition hover:bg-ocean-deep"
         >
-          {t("listings.quick.confirm")}
+          {failed ? t("listings.quick.confirm") + " ↻" : t("listings.quick.confirm")}
         </button>
+      ) : stale ? (
+        <span className="text-xs font-medium text-palm">✓</span>
       ) : null}
       {bump ? (
         <Link
@@ -220,33 +220,35 @@ export function ListingsView({
                 </option>
               ))}
             </select>
-            <select
-              value={areaId}
-              onChange={(e) => setAreaId(e.target.value)}
-              className="h-9 max-w-[10rem] rounded-md border border-line bg-white px-2.5 text-sm text-charcoal outline-none transition focus:border-ocean focus:ring-2 focus:ring-ocean/20"
-              aria-label={t("listings.filter.area")}
-            >
-              <option value="all">{t("listings.filter.allAreas")}</option>
-              {areaOptions.map((a) => (
-                <option key={a.id} value={a.id}>
-                  {a.name}
-                </option>
-              ))}
-            </select>
-            <select
-              value={attention}
-              onChange={(e) => setAttention(e.target.value as AttentionFilter)}
-              className="h-9 rounded-md border border-line bg-white px-2.5 text-sm text-charcoal outline-none transition focus:border-ocean focus:ring-2 focus:ring-ocean/20"
-              aria-label={t("listings.filter.attention")}
-            >
-              <option value="all">{t("listings.filter.allAttention")}</option>
-              <option value="attention">
-                {t("listings.filter.needsAttention")}
-                {attentionCount > 0 ? ` (${attentionCount})` : ""}
-              </option>
-              <option value="stale">{t("listings.filter.staleOnly")}</option>
-              <option value="bump">{t("listings.filter.bumpOnly")}</option>
-            </select>
+            {areaOptions.length > 1 ? (
+              <select
+                value={areaId}
+                onChange={(e) => setAreaId(e.target.value)}
+                className="h-9 max-w-[10rem] rounded-md border border-line bg-white px-2.5 text-sm text-charcoal outline-none transition focus:border-ocean focus:ring-2 focus:ring-ocean/20"
+                aria-label={t("listings.filter.area")}
+              >
+                <option value="all">{t("listings.filter.allAreas")}</option>
+                {areaOptions.map((a) => (
+                  <option key={a.id} value={a.id}>
+                    {a.name}
+                  </option>
+                ))}
+              </select>
+            ) : null}
+            {attentionCount > 0 ? (
+              <button
+                type="button"
+                aria-pressed={attention === "attention"}
+                onClick={() => setAttention((a) => (a === "attention" ? "all" : "attention"))}
+                className={`h-9 rounded-md border px-3 text-sm font-medium transition ${
+                  attention === "attention"
+                    ? "border-coral/40 bg-coral-soft text-coral-deep"
+                    : "border-line bg-white text-muted hover:border-ocean/40 hover:text-ocean"
+                }`}
+              >
+                {t("listings.filter.needsAttention")} ({attentionCount})
+              </button>
+            ) : null}
             <p className="ml-auto text-xs text-muted">
               {t("listings.filter.resultCount", {
                 shown: filtered.length,
@@ -272,161 +274,85 @@ export function ListingsView({
               </button>
             </div>
           ) : (
-            <div className="overflow-x-auto rounded-lg border border-line/80 bg-white/70">
-              <table className="w-full min-w-[62rem] border-collapse text-left text-sm">
-                <thead>
-                  <tr className="border-b border-line/80 bg-foam/70 text-[0.65rem] font-semibold uppercase tracking-[0.06em] text-muted">
-                    <th className="whitespace-nowrap px-3 py-2.5 font-semibold">{t("listings.col.listing")}</th>
-                    <th className="whitespace-nowrap px-2 py-2.5 font-semibold">{t("listings.col.status")}</th>
-                    <th className="whitespace-nowrap px-2 py-2.5 font-semibold">{t("listings.col.price")}</th>
-                    <th className="whitespace-nowrap px-2 py-2.5 font-semibold">{t("listings.col.details")}</th>
-                    <th className="whitespace-nowrap px-2 py-2.5 font-semibold">{t("listings.col.views")}</th>
-                    <th className="whitespace-nowrap px-2 py-2.5 font-semibold">{t("listings.col.commission")}</th>
-                    <th className="whitespace-nowrap px-2 py-2.5 font-semibold">{t("listings.col.contact")}</th>
-                    <th className="whitespace-nowrap px-2 py-2.5 font-semibold">{t("listings.col.updated")}</th>
-                    <th className="whitespace-nowrap px-3 py-2.5 font-semibold">{t("listings.col.actions")}</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-line/70">
-                  {filtered.map((apt) => {
-                    const bump = bumpSet.has(apt.id);
-                    const stale = staleSet.has(apt.id);
-                    const rel = relations[apt.id];
-                    const contacts = rel?.contacts ?? [];
-                    const primaryContact = contacts[0] ?? null;
-                    const extraContacts = Math.max(0, contacts.length - 1);
-                    const areaName = areaNames[apt.area_id] ?? null;
-                    const updated =
-                      formatShortDate(apt.last_validity_check) ??
-                      formatShortDate(apt.updated_at);
+            <ul className="divide-y divide-line/70 overflow-hidden rounded-lg border border-line/80 bg-white/70">
+              {filtered.map((apt) => {
+                const bump = bumpSet.has(apt.id);
+                const stale = staleSet.has(apt.id);
+                const rel = relations[apt.id];
+                const primaryContact = rel?.contacts[0] ?? null;
+                const areaName = areaNames[apt.area_id] ?? null;
+                const meta = [
+                  apt.bedrooms != null ? `${apt.bedrooms} BR` : null,
+                  apt.size_sqm != null ? `${apt.size_sqm} m²` : null,
+                  areaName,
+                ]
+                  .filter(Boolean)
+                  .join(" · ");
 
-                    return (
-                      <tr
-                        key={apt.id}
-                        className={`transition hover:bg-foam/55 ${
-                          stale ? "bg-coral-soft/25" : ""
-                        }`}
-                      >
-                        <td className="px-3 py-2 align-middle">
-                          <Link
-                            href={`/listings/${apt.id}`}
-                            className="group flex min-w-0 items-center gap-2.5"
-                          >
-                            <span className="relative h-9 w-12 shrink-0 overflow-hidden rounded bg-sand">
-                              {apt.main_image ? (
-                                <ListingImage
-                                  src={apt.main_image}
-                                  alt=""
-                                  fill
-                                  className="object-cover transition duration-500 ease-soft group-hover:scale-[1.04]"
-                                  sizes="48px"
-                                />
-                              ) : null}
-                            </span>
-                            <span className="min-w-0">
-                              <span className="truncate font-display text-sm font-semibold text-charcoal group-hover:text-ocean">
-                                {apt.title}
-                              </span>
-                              <span className="mt-0.5 flex flex-wrap gap-1">
-                                {stale ? (
-                                  <span className="rounded bg-coral-soft px-1 py-0.5 text-[0.65rem] font-semibold text-coral">
-                                    {t("listings.stale")}
-                                  </span>
-                                ) : null}
-                                {bump && !stale ? (
-                                  <span className="rounded bg-ocean/10 px-1 py-0.5 text-[0.65rem] font-semibold text-ocean">
-                                    {t("listings.bump")}
-                                  </span>
-                                ) : null}
-                              </span>
-                            </span>
-                          </Link>
-                        </td>
-                        <td className="px-2 py-2 align-middle">
-                          <Link href={`/listings/${apt.id}`} className="inline-flex">
-                            <StatusChip
-                              status={apt.status}
-                              rejectionNote={apt.live_rejection_note}
-                            />
-                          </Link>
-                        </td>
-                        <td className="px-2 py-2 align-middle">
-                          <Link
-                            href={`/listings/${apt.id}`}
-                            className="whitespace-nowrap font-medium text-charcoal hover:text-ocean"
-                          >
-                            {listingPriceLabel(apt)}
-                          </Link>
-                        </td>
-                        <td className="px-2 py-2 align-middle text-muted">
-                          <Link href={`/listings/${apt.id}`} className="hover:text-ocean">
-                            <span className="whitespace-nowrap">
-                              {apt.bedrooms != null ? `${apt.bedrooms} BR` : "—"}
-                              {apt.size_sqm != null ? ` · ${apt.size_sqm} m²` : ""}
-                            </span>
-                            {areaName ? (
-                              <span className="mt-0.5 block truncate text-xs">{areaName}</span>
-                            ) : null}
-                          </Link>
-                        </td>
-                        <td className="px-2 py-2 align-middle whitespace-nowrap text-muted">
-                          <Link href={`/listings/${apt.id}`} className="hover:text-ocean">
-                            {t("listings.viewsSummary", {
-                              views: apt.view_count ?? 0,
-                              unique: apt.unique_view_count ?? 0,
-                            })}
-                          </Link>
-                        </td>
-                        <td className="max-w-[9rem] px-2 py-2 align-middle">
-                          {rel?.commissionDisplay ? (
-                            <Link
-                              href={`/listings/${apt.id}?tab=contacts`}
-                              className="line-clamp-2 text-charcoal hover:text-ocean"
-                              title={rel.commissionDisplay}
-                            >
-                              {rel.commissionDisplay}
-                            </Link>
-                          ) : (
-                            <span className="text-muted/70">{t("listings.dash")}</span>
-                          )}
-                        </td>
-                        <td className="px-2 py-2 align-middle">
-                          {primaryContact ? (
-                            <div className="min-w-0">
-                              <Link
-                                href={`/contacts/${primaryContact.id}`}
-                                className="font-medium text-ocean transition hover:text-ocean-deep"
-                              >
-                                {primaryContact.name}
-                              </Link>
-                              {extraContacts > 0 ? (
-                                <p className="mt-0.5 text-xs text-muted">
-                                  {t("listings.moreContacts", { count: extraContacts })}
-                                </p>
-                              ) : null}
-                            </div>
-                          ) : (
-                            <span className="text-muted/70">{t("listings.dash")}</span>
-                          )}
-                        </td>
-                        <td className="px-2 py-2 align-middle whitespace-nowrap text-muted">
-                          <Link href={`/listings/${apt.id}`} className="hover:text-ocean">
-                            {updated ?? t("listings.neverChecked")}
-                          </Link>
-                        </td>
-                        <td className="px-3 py-2 align-middle">
-                          <QuickActions
-                            listingId={apt.id}
-                            stale={stale}
-                            bump={bump}
+                return (
+                  <li
+                    key={apt.id}
+                    className={`group flex items-center gap-3 px-3 py-2.5 transition hover:bg-foam/60 ${
+                      stale ? "bg-coral-soft/25" : ""
+                    }`}
+                  >
+                    <Link
+                      href={`/listings/${apt.id}`}
+                      className="flex min-w-0 flex-1 items-center gap-3"
+                    >
+                      <span className="relative h-12 w-16 shrink-0 overflow-hidden rounded bg-sand">
+                        {apt.main_image ? (
+                          <ListingImage
+                            src={apt.main_image}
+                            alt=""
+                            fill
+                            className="object-cover transition duration-500 ease-soft group-hover:scale-[1.04]"
+                            sizes="64px"
                           />
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
+                        ) : null}
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate font-display text-sm font-semibold text-charcoal group-hover:text-ocean">
+                          {apt.title}
+                        </span>
+                        <span className="mt-0.5 block truncate text-xs text-muted">
+                          {listingPriceLabel(apt)}
+                          {meta ? ` · ${meta}` : ""}
+                        </span>
+                        {primaryContact ? (
+                          <span className="mt-0.5 hidden truncate text-xs text-muted sm:block">
+                            {primaryContact.name}
+                          </span>
+                        ) : null}
+                      </span>
+                      <span className="hidden shrink-0 text-xs text-muted md:block">
+                        {t("listings.viewsSummary", {
+                          views: apt.view_count ?? 0,
+                          unique: apt.unique_view_count ?? 0,
+                        })}
+                      </span>
+                      <span className="flex shrink-0 flex-col items-end gap-1">
+                        <StatusChip status={apt.status} rejectionNote={apt.live_rejection_note} />
+                        {stale ? (
+                          <span className="rounded bg-coral-soft px-1 py-0.5 text-[0.65rem] font-semibold text-coral">
+                            {t("listings.stale")}
+                          </span>
+                        ) : bump ? (
+                          <span className="rounded bg-ocean/10 px-1 py-0.5 text-[0.65rem] font-semibold text-ocean">
+                            {t("listings.bump")}
+                          </span>
+                        ) : null}
+                      </span>
+                    </Link>
+                    {stale || bump ? (
+                      <div className="shrink-0">
+                        <QuickActions listingId={apt.id} stale={stale} bump={bump} />
+                      </div>
+                    ) : null}
+                  </li>
+                );
+              })}
+            </ul>
           )}
         </>
       )}

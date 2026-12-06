@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState, useTransition } from "react";
+import { useOptimistic, useState, useTransition } from "react";
 import { listingPriceLabel } from "types";
 import type { HomeFeedItem } from "@/lib/listing-validity";
 import { confirmListingValidity } from "./listings/actions";
@@ -16,18 +16,24 @@ type Props = {
   listingsEmpty: boolean;
 };
 
-function ValidityCard({ item }: { item: Extract<HomeFeedItem, { type: "validity" }> }) {
+type Outcome = "available" | "reserved" | "rented";
+
+function ValidityCard({
+  item,
+  onResolve,
+}: {
+  item: Extract<HomeFeedItem, { type: "validity" }>;
+  onResolve: (listingId: string, outcome: Outcome) => void;
+}) {
   const { t } = useLocale();
-  const [pending, startTransition] = useTransition();
   const [menuOpen, setMenuOpen] = useState(false);
   const { listing, daysSinceCheck, stale } = item;
+  // The card leaves the feed instantly (optimistic), so there is no pending state to show.
+  const pending = false;
 
-  function act(outcome: "available" | "reserved" | "rented") {
+  function act(outcome: Outcome) {
     setMenuOpen(false);
-    startTransition(async () => {
-      await confirmListingValidity(listing.id, outcome);
-      capture("listing_validity_confirmed", { listing_id: listing.id, outcome });
-    });
+    onResolve(listing.id, outcome);
   }
 
   const daysLabel =
@@ -208,7 +214,26 @@ function FacebookRepostCard({
 export function HomeView({ displayName, feed, listingsEmpty }: Props) {
   const { t } = useLocale();
   const name = displayName?.trim() || t("home.thereFallback");
-  const caughtUp = !listingsEmpty && feed.length === 0;
+  const [, startTransition] = useTransition();
+  const [error, setError] = useState<string | null>(null);
+  // Resolved validity cards disappear immediately; they snap back if the server refuses.
+  const [visibleFeed, hideValidity] = useOptimistic(feed, (current, listingId: string) =>
+    current.filter((i) => !(i.type === "validity" && i.listing.id === listingId))
+  );
+  const caughtUp = !listingsEmpty && visibleFeed.length === 0;
+
+  function resolveValidity(listingId: string, outcome: Outcome) {
+    setError(null);
+    startTransition(async () => {
+      hideValidity(listingId);
+      const result = await confirmListingValidity(listingId, outcome);
+      if (result?.error) {
+        setError(result.error);
+        return;
+      }
+      capture("listing_validity_confirmed", { listing_id: listingId, outcome });
+    });
+  }
 
   return (
     <div className="space-y-6">
@@ -231,12 +256,18 @@ export function HomeView({ displayName, feed, listingsEmpty }: Props) {
           <h2 className="font-display text-lg font-semibold text-charcoal">
             {t("feed.title")}
           </h2>
-          {feed.length > 0 ? (
+          {visibleFeed.length > 0 ? (
             <span className="text-xs font-medium text-muted">
-              {t("feed.count", { count: feed.length })}
+              {t("feed.count", { count: visibleFeed.length })}
             </span>
           ) : null}
         </div>
+
+        {error ? (
+          <p className="rounded-md border border-coral/30 bg-coral-soft/50 px-3 py-2 text-sm text-coral-deep" role="alert">
+            {error}
+          </p>
+        ) : null}
 
         {listingsEmpty ? (
           <div className="rounded-lg border border-dashed border-line bg-white/50 px-5 py-8 text-center">
@@ -260,11 +291,11 @@ export function HomeView({ displayName, feed, listingsEmpty }: Props) {
           </div>
         ) : (
           <ul className="space-y-2.5">
-            {feed.map((item) => {
+            {visibleFeed.map((item) => {
               if (item.type === "validity") {
                 return (
                   <li key={`validity-${item.listing.id}`}>
-                    <ValidityCard item={item} />
+                    <ValidityCard item={item} onResolve={resolveValidity} />
                   </li>
                 );
               }

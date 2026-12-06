@@ -1,0 +1,8 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    { "name": "website", "runtimeExecutable": "npm", "runtimeArgs": ["run", "dev", "--prefix", "website"], "port": 3000 },
+    { "name": "partner", "runtimeExecutable": "npm", "runtimeArgs": ["run", "dev", "--prefix", "partner-website"], "port": 3002 },
+    { "name": "admin", "runtimeExecutable": "npm", "runtimeArgs": ["run", "dev", "--prefix", "admin-website"], "port": 3001 }
+  ]
+}

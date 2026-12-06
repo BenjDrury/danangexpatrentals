@@ -6,6 +6,9 @@ import { config as loadSecretEnv } from "dotenv";
 loadSecretEnv({ path: path.join(__dirname, ".secret.local") });
 
 const nextConfig: NextConfig = {
+  experimental: {
+    staleTimes: { dynamic: 30, static: 180 },
+  },
   images: {
     remotePatterns: [
       { protocol: "https", hostname: "**.supabase.co", pathname: "/storage/v1/object/public/**" },

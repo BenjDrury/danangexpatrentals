@@ -107,7 +107,7 @@ export function SectionApartmentCards({
                     source: "home_featured",
                   })
                 }
-                className="group flex flex-col overflow-hidden rounded-2xl border border-line bg-white shadow-[0_8px_30px_rgba(42,42,40,0.04)] transition hover:-translate-y-0.5 hover:shadow-[0_12px_36px_rgba(42,42,40,0.08)]"
+                className="group flex flex-col overflow-hidden rounded-2xl border border-line bg-white transition hover:-translate-y-0.5 hover:shadow-[0_12px_36px_rgba(42,42,40,0.08)]"
               >
                 {content}
               </Link>
@@ -132,12 +132,12 @@ export function SectionApartmentCards({
 
       <div className="mt-12 flex flex-wrap gap-3">
         {primaryCta && (
-          <CtaButton href={primaryCta.href} variant="secondary">
+          <CtaButton href={primaryCta.href} variant="primary">
             {primaryCta.label}
           </CtaButton>
         )}
         {secondaryCta && (
-          <CtaButton href={secondaryCta.href} variant="primary">
+          <CtaButton href={secondaryCta.href} variant="secondary">
             {secondaryCta.label}
           </CtaButton>
         )}

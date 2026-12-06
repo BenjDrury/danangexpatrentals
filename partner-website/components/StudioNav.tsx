@@ -18,7 +18,7 @@ export function StudioNav({ isAdmin }: { isAdmin?: boolean }) {
   const { t } = useLocale();
 
   return (
-    <nav className="flex gap-0.5 overflow-x-auto" aria-label={t("nav.aria")}>
+    <nav className="flex gap-0.5 overflow-x-auto [scrollbar-width:none]" aria-label={t("nav.aria")}>
       {LINKS.map((link) => {
         const active =
           link.href === "/"
@@ -28,16 +28,16 @@ export function StudioNav({ isAdmin }: { isAdmin?: boolean }) {
           <Link
             key={link.href}
             href={link.href}
-            className={`relative rounded-md px-2.5 py-1.5 text-sm font-medium transition ${
+            className={`relative shrink-0 rounded-t-md px-3 py-2 text-sm font-medium transition ${
               active
-                ? "bg-white/90 text-ocean shadow-sm"
-                : "text-muted hover:bg-white/50 hover:text-charcoal"
+                ? "text-ocean"
+                : "text-muted hover:text-charcoal"
             }`}
           >
             {t(link.key)}
             {active && (
               <span
-                className="absolute inset-x-2 -bottom-px h-0.5 rounded-full bg-ocean/70"
+                className="absolute inset-x-3 bottom-0 h-0.5 rounded-full bg-ocean"
                 aria-hidden
               />
             )}

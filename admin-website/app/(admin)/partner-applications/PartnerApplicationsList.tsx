@@ -1,22 +1,12 @@
 "use client";
 
+import { useMemo, useState } from "react";
 import type { PartnerApplication } from "@/lib/data/partner-applications";
 import { buildPartnerApplicationOutreach } from "@/lib/lead-outreach";
+import { ExpandableRow } from "@/components/ExpandableRow";
+import { SearchInput } from "@/components/SearchInput";
+import { fullDate, timeAgo } from "@/lib/format";
 import { ContactActions } from "../ContactActions";
-
-function formatWhen(iso: string): string {
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return iso;
-  return d.toLocaleString(undefined, {
-    dateStyle: "medium",
-    timeStyle: "short",
-  });
-}
-
-function dash(value: string | null | undefined): string {
-  const s = value?.trim();
-  return s ? s : "—";
-}
 
 function roleLabel(role: string | null): string {
   if (!role) return "—";
@@ -42,67 +32,58 @@ export function PartnerApplicationsList({
 }: {
   applications: PartnerApplication[];
 }) {
+  const [query, setQuery] = useState("");
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    if (!q) return applications;
+    return applications.filter((a) =>
+      [a.name, a.company_name, a.email, a.whatsapp, a.areas]
+        .filter(Boolean)
+        .join(" ")
+        .toLowerCase()
+        .includes(q)
+    );
+  }, [applications, query]);
+
   if (applications.length === 0) {
     return (
-      <p className="mt-8 text-muted">
-        No partner applications yet. Submissions from{" "}
-        <span className="font-medium text-charcoal">/partners/apply</span> will show up here.
+      <p className="surface mt-8 px-5 py-10 text-center text-muted">
+        No applications yet. Submissions from the partner form will appear here.
       </p>
     );
   }
 
   return (
-    <div className="mt-8 space-y-6">
-      {applications.map((app) => {
-        const outreach = buildPartnerApplicationOutreach(app);
-        const fb = app.facebook_page ? facebookHref(app.facebook_page) : null;
-        return (
-          <article
-            key={app.id}
-            className="rounded-soft border border-line/80 bg-white px-5 py-5 sm:px-6"
-          >
-            <div className="flex flex-wrap items-start justify-between gap-3">
-              <div>
-                <h2 className="font-display text-lg font-semibold text-charcoal">{app.name}</h2>
-                <time className="mt-0.5 block text-sm text-muted" dateTime={app.created_at}>
-                  {formatWhen(app.created_at)}
-                </time>
-              </div>
-              <ContactActions
-                whatsapp={app.whatsapp}
-                email={app.email}
-                message={outreach.body}
-                emailSubject={outreach.subject}
-              />
-            </div>
-
-            <dl className="mt-4 grid gap-3 text-sm sm:grid-cols-2">
-              <div>
-                <dt className="text-xs font-semibold uppercase tracking-wide text-muted">
-                  WhatsApp
-                </dt>
-                <dd className="mt-0.5 font-medium text-charcoal">{dash(app.whatsapp)}</dd>
-              </div>
-              <div>
-                <dt className="text-xs font-semibold uppercase tracking-wide text-muted">Email</dt>
-                <dd className="mt-0.5 text-charcoal">{dash(app.email)}</dd>
-              </div>
-              <div>
-                <dt className="text-xs font-semibold uppercase tracking-wide text-muted">
-                  Company
-                </dt>
-                <dd className="mt-0.5 text-charcoal">{dash(app.company_name)}</dd>
-              </div>
-              <div>
-                <dt className="text-xs font-semibold uppercase tracking-wide text-muted">Role</dt>
-                <dd className="mt-0.5 text-charcoal">{roleLabel(app.role)}</dd>
-              </div>
-              <div className="sm:col-span-2">
-                <dt className="text-xs font-semibold uppercase tracking-wide text-muted">
-                  Facebook page
-                </dt>
-                <dd className="mt-0.5 text-charcoal">
-                  {fb ? (
+    <div className="mt-6 space-y-4">
+      <SearchInput value={query} onChange={setQuery} placeholder="Search by name, company, area…" />
+      <ul className="space-y-2">
+        {filtered.map((app) => {
+          const outreach = buildPartnerApplicationOutreach(app);
+          const fb = app.facebook_page ? facebookHref(app.facebook_page) : null;
+          return (
+            <ExpandableRow
+              key={app.id}
+              title={app.name}
+              meta={[timeAgo(app.created_at), app.company_name?.trim(), app.role ? roleLabel(app.role) : null]
+                .filter(Boolean)
+                .join(" · ")}
+              actions={
+                <ContactActions
+                  whatsapp={app.whatsapp}
+                  email={app.email}
+                  message={outreach.body}
+                  emailSubject={outreach.subject}
+                />
+              }
+              details={[
+                { label: "Received", value: fullDate(app.created_at) },
+                { label: "WhatsApp", value: app.whatsapp?.trim() },
+                { label: "Email", value: app.email?.trim() },
+                { label: "Company", value: app.company_name?.trim() },
+                { label: "Role", value: app.role ? roleLabel(app.role) : null },
+                {
+                  label: "Facebook page",
+                  value: fb ? (
                     <a
                       href={fb}
                       target="_blank"
@@ -111,34 +92,22 @@ export function PartnerApplicationsList({
                     >
                       {app.facebook_page}
                     </a>
-                  ) : (
-                    "—"
-                  )}
-                </dd>
-              </div>
-              <div className="sm:col-span-2">
-                <dt className="text-xs font-semibold uppercase tracking-wide text-muted">
-                  Areas
-                </dt>
-                <dd className="mt-0.5 text-charcoal">{dash(app.areas)}</dd>
-              </div>
-              {app.inventory_note?.trim() ? (
-                <div className="sm:col-span-2">
-                  <dt className="text-xs font-semibold uppercase tracking-wide text-muted">
-                    Inventory note
-                  </dt>
-                  <dd className="mt-0.5 whitespace-pre-wrap text-charcoal">
-                    {app.inventory_note}
-                  </dd>
-                </div>
-              ) : null}
-            </dl>
-          </article>
-        );
-      })}
-      <p className="text-xs text-muted">
-        {applications.length} application{applications.length === 1 ? "" : "s"}
-      </p>
+                  ) : null,
+                },
+                { label: "Areas", value: app.areas?.trim() },
+                { label: "Inventory note", value: app.inventory_note?.trim() },
+              ]}
+            />
+          );
+        })}
+      </ul>
+      {filtered.length === 0 ? (
+        <p className="py-6 text-center text-sm text-muted">No applications match “{query}”.</p>
+      ) : (
+        <p className="text-xs text-muted">
+          {filtered.length} of {applications.length} application{applications.length === 1 ? "" : "s"}
+        </p>
+      )}
     </div>
   );
 }

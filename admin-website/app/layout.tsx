@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Manrope, Outfit } from "next/font/google";
+import { NavProgress } from "@/components/NavProgress";
 import "./globals.css";
 
 const outfit = Outfit({
@@ -24,7 +25,10 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className={`${outfit.variable} ${manrope.variable}`}>
-      <body className="font-sans bg-foam text-charcoal antialiased">{children}</body>
+      <body className="font-sans bg-foam text-charcoal antialiased">
+        <NavProgress />
+        {children}
+      </body>
     </html>
   );
 }

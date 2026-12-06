@@ -20,7 +20,7 @@ export default async function AdminApartmentsPage() {
     <div className="animate-fade-up">
       <h1 className="page-title">Apartments</h1>
       <p className="page-lead">
-        View all listings. Filter by price, size (sqm), and features.
+        All listings in one place.
       </p>
 
       <ApartmentsList

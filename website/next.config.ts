@@ -71,6 +71,9 @@ async function seoRedirects(): Promise<
 }
 
 const nextConfig: NextConfig = {
+  experimental: {
+    staleTimes: { dynamic: 30, static: 180 },
+  },
   images: {
     remotePatterns: [
       { protocol: "https", hostname: "images.unsplash.com", pathname: "/**" },

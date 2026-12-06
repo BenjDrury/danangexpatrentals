@@ -27,11 +27,11 @@ export function StudioShell({
   return (
     <div className="studio-atmosphere relative min-h-screen">
       <div className="studio-grain pointer-events-none absolute inset-0 opacity-30" aria-hidden />
-      <header className="relative border-b border-line/70 bg-white/65 backdrop-blur-md">
+      <header className="sticky top-0 z-30 border-b border-line/70 bg-foam/85 backdrop-blur-md">
         {isAdmin ? (
           <div className="admin-stripe h-0.5 w-full" aria-hidden />
         ) : null}
-        <div className="mx-auto flex max-w-6xl flex-col gap-2.5 px-4 py-3 sm:px-6">
+        <div className="mx-auto flex max-w-6xl flex-col gap-1 px-4 pt-2.5 sm:px-6">
           <div className="flex items-center justify-between gap-3">
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
@@ -56,7 +56,7 @@ export function StudioShell({
             </div>
             <div className="flex shrink-0 items-center gap-2 sm:gap-3">
               <LangToggle />
-              <span className="hidden max-w-[12rem] truncate text-xs text-muted sm:inline">
+              <span className="hidden max-w-[12rem] truncate text-xs text-muted lg:inline">
                 {email}
               </span>
               <SignOutButton />

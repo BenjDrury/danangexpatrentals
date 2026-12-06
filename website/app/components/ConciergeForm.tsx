@@ -86,68 +86,9 @@ export function ConciergeForm({
           {state.error}
         </p>
       )}
-      {!listingTitle ? (
-        <div>
-          <label htmlFor="budget_range" className="mb-1.5 block text-sm font-medium text-charcoal">
-            Budget range
-          </label>
-          <input
-            type="text"
-            id="budget_range"
-            name="budget_range"
-            placeholder="e.g. $300–500/month"
-            className={inputClass}
-          />
-        </div>
-      ) : null}
-      <div>
-        <label htmlFor="move_date" className="mb-1.5 block text-sm font-medium text-charcoal">
-          When do you need it?
-        </label>
-        <input
-          type="text"
-          id="move_date"
-          name="move_date"
-          placeholder="e.g. ASAP, next month, flexible"
-          className={inputClass}
-        />
-      </div>
-      <div>
-        <label htmlFor="length_of_stay" className="mb-1.5 block text-sm font-medium text-charcoal">
-          How long will you stay?
-        </label>
-        <input
-          type="text"
-          id="length_of_stay"
-          name="length_of_stay"
-          placeholder="e.g. 1–3 months, 6 months, 1 year+"
-          className={inputClass}
-        />
-      </div>
-      {!listingTitle ? (
-        <div>
-          <label htmlFor="preferred_area" className="mb-1.5 block text-sm font-medium text-charcoal">
-            Preferred neighbourhood <span className="text-muted">(optional)</span>
-          </label>
-          <input
-            type="text"
-            id="preferred_area"
-            name="preferred_area"
-            defaultValue={initialPreferredArea}
-            placeholder="e.g. An Thuong, My Khe"
-            className={inputClass}
-          />
-        </div>
-      ) : (
-        <input type="hidden" name="preferred_area" value={initialPreferredArea} />
-      )}
-      {initialAreaId && <input type="hidden" name="area_id" value={initialAreaId} />}
-      {initialApartmentId && (
-        <input type="hidden" name="apartment_id" value={initialApartmentId} />
-      )}
       <div>
         <label htmlFor="email" className="mb-1.5 block text-sm font-medium text-charcoal">
-          Email <span className="text-ocean">*</span>
+          Your email
         </label>
         <input
           type="email"
@@ -161,17 +102,84 @@ export function ConciergeForm({
       </div>
       <div>
         <label htmlFor="whatsapp" className="mb-1.5 block text-sm font-medium text-charcoal">
-          WhatsApp number <span className="text-muted">(optional)</span>
+          WhatsApp <span className="font-normal text-muted">(optional, faster reply)</span>
         </label>
         <input
-          type="text"
+          type="tel"
           id="whatsapp"
           name="whatsapp"
-          placeholder="e.g. +84 912 345 678"
+          placeholder="+84 912 345 678"
           className={inputClass}
           autoComplete="tel"
         />
       </div>
+
+      <fieldset className="rounded-quieter border border-line/80 px-4 pb-4 pt-3">
+        <legend className="px-1 text-xs font-medium uppercase tracking-wide text-muted">
+          Helps us match you (optional)
+        </legend>
+        <div className="grid gap-3 sm:grid-cols-2">
+          {!listingTitle ? (
+            <div>
+              <label htmlFor="budget_range" className="mb-1.5 block text-sm font-medium text-charcoal">
+                Budget
+              </label>
+              <input
+                type="text"
+                id="budget_range"
+                name="budget_range"
+                placeholder="$300–500 / month"
+                className={inputClass}
+              />
+            </div>
+          ) : null}
+          <div>
+            <label htmlFor="move_date" className="mb-1.5 block text-sm font-medium text-charcoal">
+              Move-in
+            </label>
+            <input
+              type="text"
+              id="move_date"
+              name="move_date"
+              placeholder="ASAP, next month…"
+              className={inputClass}
+            />
+          </div>
+          <div>
+            <label htmlFor="length_of_stay" className="mb-1.5 block text-sm font-medium text-charcoal">
+              Stay
+            </label>
+            <input
+              type="text"
+              id="length_of_stay"
+              name="length_of_stay"
+              placeholder="3 months, 1 year…"
+              className={inputClass}
+            />
+          </div>
+          {!listingTitle ? (
+            <div>
+              <label htmlFor="preferred_area" className="mb-1.5 block text-sm font-medium text-charcoal">
+                Neighbourhood
+              </label>
+              <input
+                type="text"
+                id="preferred_area"
+                name="preferred_area"
+                defaultValue={initialPreferredArea}
+                placeholder="An Thuong, My Khe…"
+                className={inputClass}
+              />
+            </div>
+          ) : (
+            <input type="hidden" name="preferred_area" value={initialPreferredArea} />
+          )}
+        </div>
+      </fieldset>
+      {initialAreaId && <input type="hidden" name="area_id" value={initialAreaId} />}
+      {initialApartmentId && (
+        <input type="hidden" name="apartment_id" value={initialApartmentId} />
+      )}
       <button
         type="submit"
         disabled={isPending}

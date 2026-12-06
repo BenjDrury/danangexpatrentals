@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState, useTransition } from "react";
+import { useOptimistic, useState, useTransition } from "react";
 import { listingPriceLabel } from "types";
 import {
   approveListingLive,
@@ -23,28 +23,27 @@ function formatAvailableFrom(iso: string | null | undefined, locale: string): st
   });
 }
 
-function ApprovalCard({ row }: { row: PendingApprovalRow }) {
+function ApprovalCard({
+  row,
+  onDecide,
+}: {
+  row: PendingApprovalRow;
+  onDecide: (id: string, run: () => Promise<{ error?: string }>) => void;
+}) {
   const { t, locale } = useLocale();
-  const [pending, startTransition] = useTransition();
   const [note, setNote] = useState("");
-  const [error, setError] = useState<string | null>(null);
+  // Deciding removes the card at once (optimistic), so there's no in-card pending/error state.
+  const pending = false;
+  const error: string | null = null;
   const { listing, companyName } = row;
   const availableFrom = formatAvailableFrom(listing.available_from, locale);
 
   function approve() {
-    setError(null);
-    startTransition(async () => {
-      const result = await approveListingLive(listing.id);
-      if (result.error) setError(result.error);
-    });
+    onDecide(listing.id, () => approveListingLive(listing.id));
   }
 
   function reject() {
-    setError(null);
-    startTransition(async () => {
-      const result = await rejectListingLive(listing.id, note);
-      if (result.error) setError(result.error);
-    });
+    onDecide(listing.id, () => rejectListingLive(listing.id, note));
   }
 
   return (
@@ -141,6 +140,20 @@ export function ApprovalsView({
   missingServiceRole?: boolean;
 }) {
   const { t } = useLocale();
+  const [, startTransition] = useTransition();
+  const [error, setError] = useState<string | null>(null);
+  const [visible, hideRow] = useOptimistic(rows, (cur, id: string) =>
+    cur.filter((r) => r.listing.id !== id)
+  );
+
+  function decide(id: string, run: () => Promise<{ error?: string }>) {
+    setError(null);
+    startTransition(async () => {
+      hideRow(id);
+      const result = await run();
+      if (result.error) setError(result.error);
+    });
+  }
 
   return (
     <div className="animate-fade-up space-y-5">
@@ -158,15 +171,20 @@ export function ApprovalsView({
         <p className="rounded-soft border border-admin/30 bg-admin-soft/60 px-5 py-8 text-sm text-admin-deep">
           {t("admin.missingServiceRole")}
         </p>
-      ) : rows.length === 0 ? (
+      ) : visible.length === 0 ? (
         <p className="rounded-soft border border-admin/20 bg-admin-soft/30 px-5 py-10 text-center text-sm text-admin-deep">
           {t("approvals.empty")}
         </p>
       ) : (
         <ul className="space-y-4">
-          {rows.map((row) => (
+          {error ? (
+            <li className="text-sm text-coral" role="alert">
+              {error}
+            </li>
+          ) : null}
+          {visible.map((row) => (
             <li key={row.listing.id}>
-              <ApprovalCard row={row} />
+              <ApprovalCard row={row} onDecide={decide} />
             </li>
           ))}
         </ul>

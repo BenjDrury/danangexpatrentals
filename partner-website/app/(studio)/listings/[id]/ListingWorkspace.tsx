@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useTransition } from "react";
+import { usePathname, useSearchParams } from "next/navigation";
+import { useState, useTransition } from "react";
 import { listingPriceLabel, type Apartment, type Area } from "types";
 import { StatusChip } from "@/components/StatusChip";
 import { Button, PageHeader, Section, Tabs } from "@/components/ui";
@@ -95,16 +95,17 @@ export function ListingWorkspace({
   facebookHistory,
 }: Props) {
   const { t, locale } = useLocale();
-  const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const tab = normalizeTab(searchParams.get("tab") ?? initialTab ?? null);
   const [pending, startTransition] = useTransition();
+  const [justConfirmed, setJustConfirmed] = useState(false);
 
   const validityLabel =
     formatValidityDate(listing.last_validity_check, locale) ?? t("listings.neverChecked");
   const availableFromLabel = formatAvailableFrom(listing.available_from, locale);
-  const isLive = isListingLiveStatus(listing.status) && !stale;
+  const isStale = stale && !justConfirmed;
+  const isLive = isListingLiveStatus(listing.status) && !isStale;
   const photoCount =
     (listing.main_image ? 1 : 0) + (listing.images?.filter(Boolean).length ?? 0);
   const contactDeals = deals.filter((d) => d.contact_id).length;
@@ -114,12 +115,16 @@ export function ListingWorkspace({
     if (next === "overview") params.delete("tab");
     else params.set("tab", next);
     const qs = params.toString();
-    router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
+    // The page already holds every tab's data — swap the URL client-side so tabs feel instant
+    // (Next syncs useSearchParams with history.replaceState; no server round-trip).
+    window.history.replaceState(null, "", qs ? `${pathname}?${qs}` : pathname);
   }
 
   function confirmAvailable() {
+    setJustConfirmed(true); // optimistic: clear the stale banner right away
     startTransition(async () => {
-      await confirmListingValidity(listing.id, "available");
+      const result = await confirmListingValidity(listing.id, "available");
+      if (result?.error) setJustConfirmed(false);
     });
   }
 
@@ -161,12 +166,12 @@ export function ListingWorkspace({
               status={listing.status}
               rejectionNote={listing.live_rejection_note}
             />
-            {stale ? (
+            {isStale ? (
               <span className="rounded bg-coral-soft px-1.5 py-0.5 text-xs font-semibold text-coral">
                 {t("listings.stale")}
               </span>
             ) : null}
-            {bump && !stale ? (
+            {bump && !isStale ? (
               <span className="text-xs font-semibold text-ocean">{t("listings.needsBump")}</span>
             ) : null}
           </span>
@@ -197,17 +202,17 @@ export function ListingWorkspace({
         {tab === "overview" ? (
           <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_22rem]">
             <div className="space-y-4">
-              {stale || bump ? (
+              {isStale || bump ? (
                 <Section
-                  title={stale ? t("listings.stale") : t("listings.needsBump")}
+                  title={isStale ? t("listings.stale") : t("listings.needsBump")}
                   description={
-                    stale
+                    isStale
                       ? t("listings.validityStaleHint")
                       : t("workspace.bumpHint")
                   }
                 >
                   <div className="flex flex-wrap gap-2">
-                    {stale ? (
+                    {isStale ? (
                       <Button
                         type="button"
                         size="sm"

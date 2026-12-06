@@ -116,7 +116,7 @@ export default async function ApartmentPage({ params }: Props) {
   ]);
 
   return (
-    <div className="min-h-screen bg-foam">
+    <div className="min-h-screen bg-foam pb-20 lg:pb-0">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(listingJsonLd) }}
@@ -160,65 +160,63 @@ export default async function ApartmentPage({ params }: Props) {
               {listingPriceLabel(apartment)}
             </p>
 
-            <ul className="mt-6 space-y-2 text-charcoal/80">
-              {apartment.property_type ? (
-                <li>
-                  <strong>Type:</strong> {propertyTypeLabel(apartment.property_type)}
-                </li>
-              ) : null}
-              <li>
-                <strong>Bedrooms:</strong> {apartment.bedrooms}
-              </li>
-              {apartment.bathrooms != null && (
-                <li>
-                  <strong>Bathrooms:</strong> {apartment.bathrooms}
-                </li>
-              )}
-              {apartment.size_sqm != null && (
-                <li>
-                  <strong>Size:</strong> {apartment.size_sqm} m²
-                </li>
-              )}
-              {apartment.available_from && (
-                <li>
-                  <strong>Available from:</strong>{" "}
-                  {new Date(apartment.available_from).toLocaleDateString(
-                    "en-GB",
-                    { day: "numeric", month: "long", year: "numeric" }
-                  )}
-                </li>
-              )}
-              {apartment.min_lease_months != null && (
-                <li>
-                  <strong>Min. lease:</strong>{" "}
-                  {formatMonthsOfRent(apartment.min_lease_months)}
-                </li>
-              )}
-              {apartment.deposit_months != null && (
-                <li>
-                  <strong>Deposit:</strong>{" "}
-                  {formatMonthsOfRent(apartment.deposit_months)} of rent
-                </li>
-              )}
-              {apartment.agency_fee_months != null && (
-                <li>
-                  <strong>Agency fee:</strong>{" "}
-                  {apartment.agency_fee_months === 0
-                    ? agencyFeeLabel(0)
-                    : `${agencyFeeLabel(apartment.agency_fee_months)} of rent`}
-                </li>
-              )}
-              {apartment.utilities_included ? (
-                <li>
-                  <strong>Utilities:</strong>{" "}
-                  {utilitiesIncludedLabel(apartment.utilities_included)}
-                </li>
-              ) : null}
-            </ul>
+            <dl className="mt-6 grid grid-cols-2 gap-x-6 gap-y-4 border-y border-line py-5 text-sm">
+              {(
+                [
+                  ["Type", apartment.property_type ? propertyTypeLabel(apartment.property_type) : null],
+                  ["Bedrooms", String(apartment.bedrooms)],
+                  ["Bathrooms", apartment.bathrooms != null ? String(apartment.bathrooms) : null],
+                  ["Size", apartment.size_sqm != null ? `${apartment.size_sqm} m²` : null],
+                  [
+                    "Available from",
+                    apartment.available_from
+                      ? new Date(apartment.available_from).toLocaleDateString("en-GB", {
+                          day: "numeric",
+                          month: "short",
+                          year: "numeric",
+                        })
+                      : null,
+                  ],
+                  [
+                    "Min. lease",
+                    apartment.min_lease_months != null
+                      ? formatMonthsOfRent(apartment.min_lease_months)
+                      : null,
+                  ],
+                  [
+                    "Deposit",
+                    apartment.deposit_months != null
+                      ? `${formatMonthsOfRent(apartment.deposit_months)} of rent`
+                      : null,
+                  ],
+                  [
+                    "Agency fee",
+                    apartment.agency_fee_months != null
+                      ? apartment.agency_fee_months === 0
+                        ? agencyFeeLabel(0)
+                        : `${agencyFeeLabel(apartment.agency_fee_months)} of rent`
+                      : null,
+                  ],
+                  [
+                    "Utilities",
+                    apartment.utilities_included
+                      ? utilitiesIncludedLabel(apartment.utilities_included)
+                      : null,
+                  ],
+                ] as [string, string | null][]
+              )
+                .filter(([, v]) => v)
+                .map(([label, value]) => (
+                  <div key={label}>
+                    <dt className="text-xs font-medium text-muted">{label}</dt>
+                    <dd className="mt-0.5 font-medium text-charcoal">{value}</dd>
+                  </div>
+                ))}
+            </dl>
 
             {apartment.features.length > 0 && (
               <div className="mt-6">
-                <strong className="text-charcoal">Features:</strong>
+                <h2 className="text-sm font-semibold text-charcoal">Features</h2>
                 <ul className="mt-2 flex flex-wrap gap-2">
                   {apartment.features.map((f) => (
                     <li
@@ -234,8 +232,8 @@ export default async function ApartmentPage({ params }: Props) {
 
             {apartment.description && (
               <div className="mt-6">
-                <strong className="text-charcoal">Description</strong>
-                <p className="mt-2 text-charcoal/80 whitespace-pre-wrap">
+                <h2 className="text-sm font-semibold text-charcoal">About this home</h2>
+                <p className="mt-2 leading-relaxed text-charcoal/80 whitespace-pre-wrap">
                   {apartment.description}
                 </p>
               </div>
@@ -247,7 +245,7 @@ export default async function ApartmentPage({ params }: Props) {
               priceLabel={priceLabel}
               areaId={area?.id}
               areaName={area ? areaName : undefined}
-              className="mt-8 inline-flex w-full justify-center rounded-quieter bg-ocean px-6 py-4 text-base font-semibold text-white transition hover:bg-ocean-deep"
+              className="mt-8 hidden w-full justify-center rounded-quieter bg-ocean px-6 py-4 text-base font-semibold text-white transition hover:bg-ocean-deep lg:inline-flex"
             />
           </div>
         </div>
@@ -260,6 +258,21 @@ export default async function ApartmentPage({ params }: Props) {
         areaName={area ? areaName : undefined}
         areaHref={area ? areaHref : undefined}
       />
+
+      {/* Mobile: the one action stays within thumb reach. */}
+      <div className="fixed inset-x-0 bottom-0 z-40 flex items-center justify-between gap-4 border-t border-line bg-white/95 px-5 py-3 backdrop-blur-md lg:hidden">
+        <p className="min-w-0 truncate font-display text-lg font-semibold text-charcoal">
+          {priceLabel}
+        </p>
+        <ApartmentInquiryButton
+          apartmentId={apartment.id}
+          apartmentTitle={apartment.title}
+          priceLabel={priceLabel}
+          areaId={area?.id}
+          areaName={area ? areaName : undefined}
+          className="shrink-0 rounded-xl bg-ocean px-6 py-3 text-sm font-semibold text-white transition hover:bg-ocean-deep"
+        />
+      </div>
     </div>
   );
 }

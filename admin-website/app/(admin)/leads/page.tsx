@@ -12,8 +12,7 @@ export default async function AdminLeadsPage() {
     <div className="animate-fade-up">
       <h1 className="page-title">Leads</h1>
       <p className="page-lead">
-        Contact form submissions from the public website. Use WhatsApp or email
-        to reply with a prefilled outreach message.
+        Tap a lead to see details. WhatsApp and email buttons open a ready-made reply.
       </p>
 
       <LeadsList leads={leads} apartments={apartments} areas={areas} />

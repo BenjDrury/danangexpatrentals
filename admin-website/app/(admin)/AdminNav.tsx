@@ -9,7 +9,7 @@ const LINKS = [
   { href: "/partner-applications", label: "Partners" },
   { href: "/apartments", label: "Apartments" },
   { href: "/areas", label: "Areas" },
-  { href: "/apartment-types", label: "Apartment types" },
+  { href: "/apartment-types", label: "Types" },
 ] as const;
 
 export function AdminNav() {
@@ -26,16 +26,16 @@ export function AdminNav() {
           <Link
             key={link.href}
             href={link.href}
-            className={`relative shrink-0 rounded-quieter px-3.5 py-2 text-sm font-medium transition ${
+            className={`relative shrink-0 rounded-t-md px-3 py-2 text-sm font-medium transition ${
               active
-                ? "bg-white/90 text-ocean shadow-sm"
-                : "text-muted hover:bg-white/50 hover:text-charcoal"
+                ? "text-ocean"
+                : "text-muted hover:text-charcoal"
             }`}
           >
             {link.label}
             {active ? (
               <span
-                className="absolute inset-x-3 -bottom-px h-0.5 rounded-full bg-ocean/70"
+                className="absolute inset-x-3 bottom-0 h-0.5 rounded-full bg-ocean"
                 aria-hidden
               />
             ) : null}

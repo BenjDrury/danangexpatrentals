@@ -15,6 +15,7 @@ import {
   getSiteUrl,
   organizationJsonLd,
 } from "@/lib/seo";
+import { NavProgress } from "@/components/NavProgress";
 import "./globals.css";
 
 const outfit = Outfit({
@@ -93,6 +94,7 @@ export default function RootLayout({
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(orgLd) }}
         />
+        <NavProgress />
         <AuthAnalytics />
         <Nav />
         <main className="flex-1">{children}</main>

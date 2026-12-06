@@ -63,7 +63,7 @@ export function ApartmentInquiryButton({
   return (
     <>
       <button type="button" onClick={openOverlay} className={className}>
-        Inquire about this apartment
+        Request this home
       </button>
 
       {mounted &&
@@ -181,7 +181,7 @@ function InquiryForm({
   return (
     <form action={formAction} className="flex flex-col gap-4">
       <p className="text-sm leading-relaxed text-muted">
-        A few details and we’ll check availability and next steps for this listing.
+        Leave your email and we’ll confirm availability within 24 hours.
       </p>
 
       {state.ok === false && state.error ? (
@@ -197,38 +197,8 @@ function InquiryForm({
       ) : null}
 
       <div>
-        <label htmlFor="inquiry_move_date" className="mb-1.5 block text-sm font-medium text-charcoal">
-          When do you need it?
-        </label>
-        <input
-          type="text"
-          id="inquiry_move_date"
-          name="move_date"
-          placeholder="e.g. ASAP, next month, flexible"
-          className={inputClass}
-          autoFocus
-        />
-      </div>
-
-      <div>
-        <label
-          htmlFor="inquiry_length_of_stay"
-          className="mb-1.5 block text-sm font-medium text-charcoal"
-        >
-          How long will you stay?
-        </label>
-        <input
-          type="text"
-          id="inquiry_length_of_stay"
-          name="length_of_stay"
-          placeholder="e.g. 1–3 months, 6 months, 1 year+"
-          className={inputClass}
-        />
-      </div>
-
-      <div>
         <label htmlFor="inquiry_email" className="mb-1.5 block text-sm font-medium text-charcoal">
-          Email <span className="text-ocean">*</span>
+          Your email
         </label>
         <input
           type="email"
@@ -238,21 +208,52 @@ function InquiryForm({
           placeholder="you@example.com"
           className={inputClass}
           autoComplete="email"
+          autoFocus
         />
       </div>
 
       <div>
         <label htmlFor="inquiry_whatsapp" className="mb-1.5 block text-sm font-medium text-charcoal">
-          WhatsApp number <span className="text-muted">(optional)</span>
+          WhatsApp <span className="font-normal text-muted">(optional, faster reply)</span>
         </label>
         <input
-          type="text"
+          type="tel"
           id="inquiry_whatsapp"
           name="whatsapp"
-          placeholder="e.g. +84 912 345 678"
+          placeholder="+84 912 345 678"
           className={inputClass}
           autoComplete="tel"
         />
+      </div>
+
+      <div className="grid gap-3 sm:grid-cols-2">
+        <div>
+          <label htmlFor="inquiry_move_date" className="mb-1.5 block text-sm font-medium text-charcoal">
+            Move-in <span className="font-normal text-muted">(optional)</span>
+          </label>
+          <input
+            type="text"
+            id="inquiry_move_date"
+            name="move_date"
+            placeholder="ASAP, next month…"
+            className={inputClass}
+          />
+        </div>
+        <div>
+          <label
+            htmlFor="inquiry_length_of_stay"
+            className="mb-1.5 block text-sm font-medium text-charcoal"
+          >
+            Stay <span className="font-normal text-muted">(optional)</span>
+          </label>
+          <input
+            type="text"
+            id="inquiry_length_of_stay"
+            name="length_of_stay"
+            placeholder="3 months, 1 year…"
+            className={inputClass}
+          />
+        </div>
       </div>
 
       <button
@@ -262,7 +263,7 @@ function InquiryForm({
       >
         {isPending ? "Sending…" : "Send request"}
       </button>
-      <p className="text-center text-sm text-muted">We reply within 24h. No spam.</p>
+      <p className="text-center text-xs text-muted">No spam. We only use this to reply about this home.</p>
     </form>
   );
 }

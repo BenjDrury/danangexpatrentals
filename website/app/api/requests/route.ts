@@ -1,5 +1,6 @@
 import { getApartmentById, getAreaBySlugOrId } from "@/lib/data";
 import { createLead } from "@/lib/lead-service";
+import { USAGE_POLICY_SHORT } from "@/lib/ai-policy";
 import { clientKey, json, optionsResponse, rateLimited } from "@/lib/api-utils";
 
 export const dynamic = "force-dynamic";
@@ -13,6 +14,7 @@ export function GET() {
     endpoint: "POST /api/requests",
     description:
       "Send a rental request to Da Nang Expat Rentals on behalf of a renter. Send JSON. Full schema at /openapi.json, guide at /for-ai.",
+    usage_policy: USAGE_POLICY_SHORT,
     required: ["email", "user_consent"],
     optional: [
       "apartment",

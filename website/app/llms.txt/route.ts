@@ -1,6 +1,7 @@
 import { getAllGuideSlugs } from "@/app/lib/living-guide";
 import { getAreas } from "@/lib/data";
 import { areaDisplayName, areaPath } from "@/lib/area-utils";
+import { USAGE_POLICY_SHORT } from "@/lib/ai-policy";
 import { DEFAULT_DESCRIPTION, SITE_NAME, getSiteUrl } from "@/lib/seo";
 
 export const revalidate = 3600;
@@ -14,6 +15,10 @@ export async function GET() {
     `> ${DEFAULT_DESCRIPTION}`,
     "",
     "Verified, current apartment listings for expats and digital nomads in Da Nang, Vietnam, with neighbourhood guides and practical moving advice.",
+    "",
+    "## Usage policy (read first)",
+    USAGE_POLICY_SHORT,
+    `Full policy: ${base}/for-ai#usage-policy. Terms: ${base}/terms (section 9a).`,
     "",
     "## Key pages",
     `- [Apartments](${base}/apartments): Browse current verified rentals; filter by area, bedrooms, price, lease length`,
@@ -31,7 +36,8 @@ export async function GET() {
     `- [OpenAPI spec](${base}/openapi.json)`,
     `- General request: POST ${base}/api/requests with JSON {"email","user_consent":true,"budget_range","move_date":"YYYY-MM-DD","length_of_stay","area","notes"}`,
     `- Apartment request: same endpoint plus "apartment": <listing id, slug or URL>`,
-    `- Find listings: GET ${base}/api/listings?area=&bedrooms=&max_price_usd=`,
+    `- Find listings (max 10 per call, rate limited): GET ${base}/api/listings?area=&bedrooms=&max_price_usd=`,
+    `- Listing details: GET ${base}/api/listings/{id-or-slug}`,
     "",
     "## For realtors, agents and property owners",
     "Realtors, brokers, property managers and owners in Da Nang can apply to work with us directly. Approved partners list apartments in Partner Studio and receive introductions to international renters.",

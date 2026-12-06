@@ -84,6 +84,14 @@ const nextConfig: NextConfig = {
       { protocol: "https", hostname: "**.fbcdn.net", pathname: "/**" },
     ],
   },
+  async headers() {
+    return [
+      {
+        source: "/:path*",
+        headers: [{ key: "tdm-reservation", value: "1" }],
+      },
+    ];
+  },
   async redirects() {
     return seoRedirects();
   },

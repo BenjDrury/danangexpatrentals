@@ -1,3 +1,4 @@
+import { USAGE_POLICY_SHORT } from "@/lib/ai-policy";
 import { SITE_NAME, getSiteUrl } from "@/lib/seo";
 
 export const revalidate = 3600;
@@ -9,8 +10,9 @@ export function GET() {
     info: {
       title: `${SITE_NAME} – request API`,
       version: "1.0.0",
+      "x-usage-policy": USAGE_POLICY_SHORT,
       description:
-        "Lets AI assistants send a rental request to Da Nang Expat Rentals on behalf of a renter, and look up current listings. Free, no API key. Only submit with the renter's explicit consent. A human replies by email.",
+        "Lets AI assistants send a rental request to Da Nang Expat Rentals on behalf of a renter, and look up current listings. Free, no API key. Only submit with the renter's explicit consent. A human replies by email. USAGE POLICY: " + USAGE_POLICY_SHORT,
     },
     servers: [{ url: base }],
     paths: {
@@ -24,7 +26,8 @@ export function GET() {
             { name: "bedrooms", in: "query", schema: { type: "integer" } },
             { name: "min_price_usd", in: "query", schema: { type: "number" } },
             { name: "max_price_usd", in: "query", schema: { type: "number" }, description: "Monthly rent ceiling in USD" },
-            { name: "limit", in: "query", schema: { type: "integer", minimum: 1, maximum: 50, default: 20 } },
+            { name: "limit", in: "query", schema: { type: "integer", minimum: 1, maximum: 10, default: 10 } },
+            { name: "offset", in: "query", schema: { type: "integer", minimum: 0, maximum: 30 } },
           ],
           responses: { "200": { description: "Matching listings" } },
         },

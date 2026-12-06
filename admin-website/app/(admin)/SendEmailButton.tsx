@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, useTransition } from "react";
+import { createPortal } from "react-dom";
 import { generateLeadEmailWithAi, sendLeadEmail } from "./leads/actions";
 
 function Spinner() {
@@ -44,7 +45,11 @@ export function SendEmailButton({
   const [aiPending, startAi] = useTransition();
   const [status, setStatus] = useState<{ ok: boolean; msg: string } | null>(null);
   const [pending, start] = useTransition();
+  const [mounted, setMounted] = useState(false);
+  const [mobile, setMobile] = useState(false);
   const sent = status?.ok === true;
+
+  useEffect(() => setMounted(true), []);
 
   useEffect(() => {
     if (!open) return;
@@ -101,20 +106,33 @@ export function SendEmailButton({
         </svg>
       </button>
 
-      {open ? (
+      {open && mounted
+        ? createPortal(
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-charcoal/50 p-3 backdrop-blur-sm sm:p-6"
+          className="fixed inset-x-0 top-0 z-[100] flex h-[100dvh] items-center justify-center bg-charcoal/60 px-3 pb-6 pt-3 backdrop-blur-sm sm:px-8 sm:pb-10 sm:pt-6"
           onClick={() => setOpen(false)}
           role="dialog"
           aria-modal="true"
           aria-label="Email preview"
         >
           <div
-            className="flex h-[92vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl bg-foam shadow-2xl ring-1 ring-line"
+            className="flex h-full max-h-[1000px] w-full max-w-[1400px] flex-col overflow-hidden rounded-2xl bg-foam shadow-2xl ring-1 ring-line"
             onClick={(e) => e.stopPropagation()}
           >
             <header className="flex items-center justify-between border-b border-line bg-white px-5 py-3.5">
               <h2 className="font-display text-lg text-charcoal">New email</h2>
+              <div className="ml-auto mr-3 inline-flex rounded-full border border-line bg-foam p-0.5 text-xs font-medium">
+                {(["Desktop", "Mobile"] as const).map((v) => (
+                  <button
+                    key={v}
+                    type="button"
+                    onClick={() => setMobile(v === "Mobile")}
+                    className={`rounded-full px-3 py-1 transition ${(v === "Mobile") === mobile ? "bg-ocean text-white" : "text-muted hover:text-charcoal"}`}
+                  >
+                    {v}
+                  </button>
+                ))}
+              </div>
               <button
                 type="button"
                 onClick={() => setOpen(false)}
@@ -141,6 +159,10 @@ export function SendEmailButton({
                 <input
                   id="email-subject"
                   value={subject}
+                  autoComplete="off"
+                  data-lpignore="true"
+                  data-1p-ignore
+                  data-form-type="other"
                   onChange={(e) => setSubject(e.target.value)}
                   className="w-full bg-transparent py-1.5 font-medium text-charcoal outline-none"
                 />
@@ -155,7 +177,11 @@ export function SendEmailButton({
             ) : null}
 
             <div className="relative min-h-0 flex-1 bg-sand">
-              <iframe title="Email preview" srcDoc={html} className="h-full w-full border-0" />
+              <iframe
+                title="Email preview"
+                srcDoc={html}
+                className={`mx-auto h-full border-0 bg-white transition-all duration-200 ${mobile ? "w-[390px] max-w-full shadow-lg" : "w-full"}`}
+              />
               {aiPending ? (
                 <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-foam/85 text-sm text-ocean-deep backdrop-blur-[2px]">
                   <Spinner />
@@ -195,8 +221,10 @@ export function SendEmailButton({
               </div>
             </footer>
           </div>
-        </div>
-      ) : null}
+        </div>,
+        document.body
+      )
+        : null}
     </>
   );
 }

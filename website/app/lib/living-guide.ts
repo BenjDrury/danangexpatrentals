@@ -393,7 +393,7 @@ export const GUIDE_ARTICLES: GuideArticle[] = [
   },
   {
     slug: "remote-work",
-    heroImage: { src: "/danang-dragon-bridge.jpeg", alt: "Dragon Bridge over the Han River at golden hour", position: "50% 40%" },
+    heroImage: { src: "/guides/remote-work.jpg", alt: "A coffee shop in Da Nang", position: "50% 50%" },
     title: "Internet, cafés & coworking",
     hubLabel: "Work & wifi",
     summary:
@@ -452,7 +452,7 @@ export const GUIDE_ARTICLES: GuideArticle[] = [
   },
   {
     slug: "daily-life",
-    heroImage: { src: "/danang-my-khe.jpg", alt: "Daily life along Da Nang’s coastline", position: "50% 60%" },
+    heroImage: { src: "/danang-my-khe-hotels.jpg", alt: "Daily life along Da Nang’s coastline", position: "50% 60%" },
     title: "Daily life in Da Nang",
     hubLabel: "Daily life",
     summary:
@@ -626,7 +626,7 @@ export const GUIDE_ARTICLES: GuideArticle[] = [
   },
   {
     slug: "rent-apartment-as-foreigner",
-    heroImage: { src: "/danang-hero-bg.jpg", alt: "Da Nang skyline and the Han River at sunset", position: "50% 45%" },
+    heroImage: { src: "/guides/rent-apartment-as-foreigner.jpg", alt: "Da Nang apartment towers and city streets from above", position: "50% 50%" },
     updated: "2026-12-06",
     showListings: true,
     title: "How to rent an apartment in Da Nang as a foreigner",
@@ -758,7 +758,7 @@ export const GUIDE_ARTICLES: GuideArticle[] = [
   },
   {
     slug: "where-to-find-rentals",
-    heroImage: { src: "/danang-market-morning.jpg", alt: "Morning market in Da Nang", position: "50% 55%" },
+    heroImage: { src: "/guides/where-to-find-rentals.jpg", alt: "A busy Da Nang street with shops and motorbikes", position: "50% 50%" },
     updated: "2026-12-06",
     showListings: true,
     title: "Finding a rental in Da Nang: six ways to search and what each is good for",
@@ -853,7 +853,7 @@ export const GUIDE_ARTICLES: GuideArticle[] = [
   },
   {
     slug: "lease-and-deposit",
-    heroImage: { src: "/danang-dragon-bridge.jpeg", alt: "Dragon Bridge and the Han River", position: "50% 35%" },
+    heroImage: { src: "/guides/lease-and-deposit.jpg", alt: "Da Nang city lights at night", position: "50% 50%" },
     updated: "2026-12-06",
     showListings: true,
     title: "Reading your Da Nang lease: what to check before you sign and pay",
@@ -960,7 +960,7 @@ export const GUIDE_ARTICLES: GuideArticle[] = [
   },
   {
     slug: "apartment-viewing-checklist",
-    heroImage: { src: "/danang-my-khe.jpg", alt: "View of My Khe beach from a high-rise apartment", position: "50% 45%" },
+    heroImage: { src: "/guides/apartment-viewing-checklist.jpg", alt: "Da Nang city and the Son Tra Peninsula", position: "50% 50%" },
     updated: "2026-12-06",
     showListings: true,
     title: "Viewing an apartment in Da Nang: what to test, smell, and ask",
@@ -1075,7 +1075,7 @@ export const GUIDE_ARTICLES: GuideArticle[] = [
   },
   {
     slug: "temporary-residence-registration",
-    heroImage: { src: "/danang-hero-bg.jpg", alt: "Da Nang city and river at dusk", position: "50% 35%" },
+    heroImage: { src: "/guides/temporary-residence-registration.jpg", alt: "The Han River Bridge in Da Nang", position: "50% 50%" },
     title: "Registering your address in Da Nang (tạm trú) as a foreign renter",
     hubLabel: "Residence registration",
     summary:
@@ -1153,7 +1153,7 @@ export const GUIDE_ARTICLES: GuideArticle[] = [
   },
   {
     slug: "temporary-residence-card",
-    heroImage: { src: "/danang-dragon-bridge.jpeg", alt: "Dragon Bridge at sunset", position: "50% 40%" },
+    heroImage: { src: "/guides/temporary-residence-card.jpg", alt: "Da Nang Cathedral, the pink church in the city centre", position: "50% 50%" },
     title: "Do you need a temporary residence card (TRC) in Vietnam?",
     hubLabel: "Temporary residence card",
     summary:
@@ -1217,7 +1217,7 @@ export const GUIDE_ARTICLES: GuideArticle[] = [
   },
   {
     slug: "moving-costs",
-    heroImage: { src: "/danang-my-khe.jpg", alt: "Da Nang beachfront", position: "50% 70%" },
+    heroImage: { src: "/guides/moving-costs.jpg", alt: "A wall of parked motorbikes in Da Nang", position: "50% 50%" },
     title: "Budgeting your first month in Da Nang",
     hubLabel: "Moving costs",
     summary:
@@ -1363,7 +1363,7 @@ export const GUIDE_ARTICLES: GuideArticle[] = [
   },
   {
     slug: "six-month-lease",
-    heroImage: { src: "/danang-dragon-bridge.jpeg", alt: "Han River and Dragon Bridge", position: "50% 30%" },
+    heroImage: { src: "/guides/six-month-lease.jpg", alt: "Marble Mountains near Da Nang", position: "50% 50%" },
     title: "Short leases in Da Nang: is six months realistic?",
     hubLabel: "Six-month leases",
     summary:
@@ -1427,7 +1427,7 @@ export const GUIDE_ARTICLES: GuideArticle[] = [
   },
   {
     slug: "rental-deposit-refund",
-    heroImage: { src: "/danang-market-morning.jpg", alt: "Market stalls in Da Nang", position: "50% 50%" },
+    heroImage: { src: "/guides/rental-deposit-refund.jpg", alt: "The Golden Bridge at Ba Na Hills above Da Nang", position: "50% 50%" },
     title: "Protecting and recovering your rental deposit in Da Nang",
     hubLabel: "Deposit refunds",
     summary:
@@ -1499,7 +1499,7 @@ export const GUIDE_ARTICLES: GuideArticle[] = [
   },
   {
     slug: "da-nang-with-kids",
-    heroImage: { src: "/danang-my-khe.jpg", alt: "Wide sandy beach in Da Nang", position: "50% 65%" },
+    heroImage: { src: "/guides/da-nang-with-kids.jpg", alt: "Sun World Asia Park in Da Nang", position: "50% 50%" },
     title: "Moving to Da Nang with children: areas, schools, and what to check",
     hubLabel: "Da Nang with kids",
     summary:
@@ -1573,7 +1573,7 @@ export const GUIDE_ARTICLES: GuideArticle[] = [
   },
   {
     slug: "utility-bills",
-    heroImage: { src: "/danang-hero-bg.jpg", alt: "Da Nang city at dusk", position: "50% 50%" },
+    heroImage: { src: "/guides/utility-bills.jpg", alt: "Round coracle fishing boats on the Da Nang coast", position: "50% 50%" },
     title: "Utility bills in Da Nang: what you’ll pay for and how to keep it sensible",
     hubLabel: "Utility bills",
     summary:
@@ -1656,7 +1656,7 @@ export const GUIDE_ARTICLES: GuideArticle[] = [
   },
   {
     slug: "new-ward-names",
-    heroImage: { src: "/danang-hero-bg.jpg", alt: "Da Nang from above with the Dragon Bridge", position: "50% 40%" },
+    heroImage: { src: "/guides/new-ward-names.jpg", alt: "Da Nang People's Committee building", position: "50% 50%" },
     title: "Da Nang’s 2025 reorganisation: why your address and area names may not match",
     hubLabel: "New ward names",
     summary:

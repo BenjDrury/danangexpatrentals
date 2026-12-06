@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { getAnalytics } from "@/lib/analytics";
+import { StatCard } from "@/components/AnalyticsCharts";
 import {
   getApartmentsCount,
   getLeadsCount,
@@ -6,10 +8,11 @@ import {
 } from "@/lib/data";
 
 export default async function AdminDashboardPage() {
-  const [leadsCount, partnerAppsCount, apartmentsCount] = await Promise.all([
+  const [leadsCount, partnerAppsCount, apartmentsCount, analytics] = await Promise.all([
     getLeadsCount(),
     getPartnerApplicationsCount(),
     getApartmentsCount(),
+    getAnalytics(30),
   ]);
 
   const cards = [
@@ -38,6 +41,25 @@ export default async function AdminDashboardPage() {
           </Link>
         ))}
       </div>
+
+      <section className="mt-8">
+        <div className="mb-3 flex items-baseline justify-between">
+          <h2 className="font-display text-base font-semibold text-charcoal">Last 30 days</h2>
+          <Link href="/analytics" className="text-sm font-medium text-ocean hover:underline">
+            Full analytics →
+          </Link>
+        </div>
+        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+          {analytics.configured && !analytics.error ? (
+            <StatCard label="Visitors" {...analytics.visitors} />
+          ) : null}
+          <StatCard label="Leads" {...analytics.leads} />
+          <StatCard label="Partner applications" {...analytics.partnerApplications} />
+          {analytics.configured && !analytics.error ? (
+            <StatCard label="WhatsApp clicks" {...analytics.whatsappClicks} />
+          ) : null}
+        </div>
+      </section>
 
       <p className="mt-8 text-sm text-muted">
         Content:{" "}

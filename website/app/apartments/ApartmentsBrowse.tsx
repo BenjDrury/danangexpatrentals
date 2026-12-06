@@ -12,13 +12,18 @@ import {
   type AreaListFilters,
 } from "@/app/components/area/FilterBar";
 import { useAreaApartments } from "@/app/hooks/useAreaApartments";
-import { areaDisplayName } from "@/lib/area-utils";
+import { apartmentPath, areaDisplayName } from "@/lib/area-utils";
+import { AreaMapClient } from "@/app/components/area/AreaMapClient";
 import type { Area } from "types";
 import { capture } from "@/lib/analytics";
 
 const DEFAULT_FILTERS: AreaListFilters = createDefaultAreaListFilters("recommended");
 
 const PER_PAGE = 9;
+
+/** One stable colour per area, same palette as the area pages. */
+const AREA_COLORS = ["#2f6f7e", "#c0663f", "#3f6b55", "#7a5c8c", "#c9962f", "#4f6b8c", "#b5566f", "#6b8e3d", "#8c6a4f", "#3d8f8a"];
+const DA_NANG = { lat: 16.0544, lng: 108.2022 };
 
 type Props = {
   apartments: Apartment[];
@@ -32,10 +37,53 @@ export function ApartmentsBrowse({ apartments, areas }: Props) {
     PER_PAGE
   );
   const [filtersOpen, setFiltersOpen] = useState(false);
+  const [view, setView] = useState<"list" | "map">("list");
   const filtered = useAreaApartments(apartments, filters);
   const areaById = useMemo(
     () => new Map(areas.map((a) => [a.id, a])),
     [areas]
+  );
+
+  const areaOptions = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const a of apartments) counts.set(a.area_id, (counts.get(a.area_id) ?? 0) + 1);
+    return areas
+      .filter((a) => counts.has(a.id))
+      .map((a) => ({ id: a.id, name: areaDisplayName(a), count: counts.get(a.id) ?? 0 }))
+      .sort((x, y) => y.count - x.count);
+  }, [apartments, areas]);
+
+  const outlines = useMemo(() => {
+    const sorted = [...areas].sort((a, b) => a.id.localeCompare(b.id));
+    return sorted
+      .filter((a) => a.boundary_geojson)
+      .map((a) => ({
+        id: a.id,
+        name: a.name,
+        color: AREA_COLORS[sorted.findIndex((x) => x.id === a.id) % AREA_COLORS.length],
+        geometry: a.boundary_geojson,
+      }));
+  }, [areas]);
+
+  const pins = useMemo(
+    () =>
+      filtered
+        .filter((a) => a.lat != null && a.lng != null && a.location_precision)
+        .map((a) => ({
+          id: a.id,
+          title: a.title,
+          lat: a.lat as number,
+          lng: a.lng as number,
+          precision: a.location_precision as "building" | "street" | "area",
+          priceLabel: a.price_display || (a.price_usd ? `~$${a.price_usd}/month` : "Price on request"),
+          priceShort: a.price_usd ? `$${a.price_usd.toLocaleString("en-US")}` : "Ask",
+          bedrooms: a.bedrooms ?? null,
+          sizeSqm: a.size_sqm ?? null,
+          propertyType: a.property_type ?? null,
+          image: a.main_image || null,
+          href: apartmentPath(a),
+        })),
+    [filtered]
   );
 
   const pageItems = filtered.slice(0, visible);
@@ -59,8 +107,26 @@ export function ApartmentsBrowse({ apartments, areas }: Props) {
         onChange={onFiltersChange}
         defaults={DEFAULT_FILTERS}
         currencyLabel="USD"
+        areaOptions={areaOptions}
       />
     ) : null;
+
+  const mapButton = (
+    <button
+      type="button"
+      onClick={() => {
+        setView("map");
+        capture("apartments_map_opened", { listings: pins.length });
+      }}
+      className="inline-flex items-center gap-2 rounded-xl bg-ocean px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-ocean-deep"
+    >
+      <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+        <path d="M9 4 3 6.5v13L9 17l6 3 6-2.5v-13L15 7 9 4Z" />
+        <path d="M9 4v13M15 7v13" />
+      </svg>
+      Check on map
+    </button>
+  );
 
   return (
     <div className="lg:grid lg:grid-cols-[17rem_minmax(0,1fr)] lg:items-start lg:gap-8">
@@ -89,11 +155,46 @@ export function ApartmentsBrowse({ apartments, areas }: Props) {
                 : `${filtered.length} of ${apartments.length} listing${apartments.length === 1 ? "" : "s"} match`}
           </p>
           {apartments.length > 0 ? (
-            <SortSelect value={filters.sort} onChange={(sort) => onFiltersChange({ ...filters, sort })} />
+            <div className="flex flex-wrap items-center gap-3">
+              {view === "map" ? (
+                <button
+                  type="button"
+                  onClick={() => setView("list")}
+                  className="inline-flex items-center gap-2 rounded-xl border border-line bg-white px-5 py-3 text-sm font-semibold text-charcoal transition hover:border-ocean/50 hover:text-ocean"
+                >
+                  ← Back to list
+                </button>
+              ) : (
+                mapButton
+              )}
+              {view === "list" ? (
+                <SortSelect value={filters.sort} onChange={(sort) => onFiltersChange({ ...filters, sort })} />
+              ) : null}
+            </div>
           ) : null}
         </div>
 
-      {pageItems.length > 0 ? (
+        {view === "map" ? (
+          <div className="mt-5">
+            <div className="relative z-0 isolate h-[70vh] min-h-[420px] w-full overflow-hidden rounded-2xl bg-sand">
+              <AreaMapClient
+                lat={DA_NANG.lat}
+                lng={DA_NANG.lng}
+                title="Da Nang"
+                pins={pins}
+                neighbours={outlines}
+                overview
+                className="h-full w-full"
+              />
+            </div>
+            <p className="mt-3 text-xs text-muted">
+              {pins.length} of {filtered.length} listing{filtered.length === 1 ? "" : "s"} shown on the map. Dashed circles are approximate
+              locations (right street or area, not the exact address). Filters on the left apply here too.
+            </p>
+          </div>
+        ) : null}
+
+      {view === "map" ? null : pageItems.length > 0 ? (
         <>
           <div onClickCapture={remember} className="mt-5 grid gap-x-6 gap-y-10 sm:grid-cols-2 xl:grid-cols-3">
             {pageItems.map((apt) => {

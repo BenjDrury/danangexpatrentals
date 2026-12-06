@@ -10,6 +10,8 @@ export type PropertyTypeFilter = "all" | PropertyType;
 export type UtilitiesFilter = "all" | UtilitiesIncluded | "included_or_partial";
 
 export type AreaListFilters = {
+  /** "all" or an area id. */
+  areaId: string;
   unitType: UnitFilter;
   propertyType: PropertyTypeFilter;
   minPrice: number | null;
@@ -27,6 +29,7 @@ export function createDefaultAreaListFilters(
   sort: SortOption = "recommended",
 ): AreaListFilters {
   return {
+    areaId: "all",
     unitType: "all",
     propertyType: "all",
     minPrice: null,
@@ -44,6 +47,7 @@ export function areaListFiltersAreActive(
   defaults: AreaListFilters,
 ): boolean {
   return (
+    filters.areaId !== defaults.areaId ||
     filters.unitType !== defaults.unitType ||
     filters.propertyType !== defaults.propertyType ||
     filters.minPrice !== defaults.minPrice ||
@@ -323,6 +327,8 @@ export function FilterBar({
 }
 
 type SidebarProps = {
+  /** Areas to choose from, with how many listings each has. */
+  areaOptions?: { id: string; name: string; count: number }[];
   filters: AreaListFilters;
   onChange: (f: AreaListFilters) => void;
   defaults: AreaListFilters;
@@ -400,7 +406,7 @@ function RadioList<T extends string>({
 }
 
 /** Booking-style vertical filter panel for the left column. */
-export function FilterSidebar({ filters, onChange, defaults, currencyLabel = "USD" }: SidebarProps) {
+export function FilterSidebar({ filters, onChange, defaults, currencyLabel = "USD", areaOptions = [] }: SidebarProps) {
   const update = (patch: Partial<AreaListFilters>) => {
     const next = { ...filters, ...patch };
     onChange(next);
@@ -430,7 +436,28 @@ export function FilterSidebar({ filters, onChange, defaults, currencyLabel = "US
       </div>
 
       <div className="space-y-5">
-        <div>
+        {areaOptions.length > 0 ? (
+          <div>
+            <p className={heading}>Area</p>
+            <div className="max-h-64 space-y-1.5 overflow-y-auto pr-1">
+              {[{ id: "all", name: "All areas", count: areaOptions.reduce((n, a) => n + a.count, 0) }, ...areaOptions].map((o) => (
+                <label key={o.id} className="flex cursor-pointer items-center gap-2.5 text-sm text-charcoal">
+                  <input
+                    type="radio"
+                    name="area"
+                    checked={filters.areaId === o.id}
+                    onChange={() => update({ areaId: o.id })}
+                    className="h-4 w-4 shrink-0 border-line text-ocean focus:ring-ocean/30"
+                  />
+                  <span className="min-w-0 flex-1 truncate">{o.name}</span>
+                  <span className="text-xs text-muted">{o.count}</span>
+                </label>
+              ))}
+            </div>
+          </div>
+        ) : null}
+
+        <div className={areaOptions.length > 0 ? group : undefined}>
           <p className={heading}>Bedrooms</p>
           <div className="flex flex-wrap gap-1.5" role="group" aria-label="Bedrooms">
             {UNIT_OPTIONS.map((o) => {

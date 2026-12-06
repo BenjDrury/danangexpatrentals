@@ -36,6 +36,8 @@ type AreaMapProps = {
   outline?: AreaOutline | null;
   /** Other areas, drawn lighter in their own colours with a name label. */
   neighbours?: AreaOutline[];
+  /** City-wide view: no highlighted area, just pins and every area outline. */
+  overview?: boolean;
   className?: string;
 };
 
@@ -113,7 +115,7 @@ function applySiteColors(style: { layers: Array<Record<string, any>> }) {
   }
 }
 
-export function AreaMap({ lat, lng, title, pins = [], outline = null, neighbours = [], className = "" }: AreaMapProps) {
+export function AreaMap({ lat, lng, title, pins = [], outline = null, neighbours = [], overview = false, className = "" }: AreaMapProps) {
   const containerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -175,6 +177,7 @@ export function AreaMap({ lat, lng, title, pins = [], outline = null, neighbours
             });
           }
 
+          if (!overview) {
           // This area: strong fill and a clear solid border in its colour (circle if no outline yet).
           const color = outline?.color ?? OCEAN;
           m.addSource("area", {
@@ -188,6 +191,8 @@ export function AreaMap({ lat, lng, title, pins = [], outline = null, neighbours
           m.addLayer({ id: "area-fill", type: "fill", source: "area", paint: { "fill-color": color, "fill-opacity": outline ? 0.16 : 0.06 } });
           m.addLayer({ id: "area-casing", type: "line", source: "area", paint: { "line-color": "#ffffff", "line-width": 6, "line-opacity": 0.9 } });
           m.addLayer({ id: "area-line", type: "line", source: "area", paint: { "line-color": color, "line-width": 3 } });
+
+          }
 
           const fitOutline = () => {
             const pts: number[][] = [];
@@ -260,7 +265,7 @@ export function AreaMap({ lat, lng, title, pins = [], outline = null, neighbours
       map?.remove();
       map = null;
     };
-  }, [lat, lng, title, pins, outline, neighbours]);
+  }, [lat, lng, title, pins, outline, neighbours, overview]);
 
   return <div ref={containerRef} className={className} style={{ height: "100%", minHeight: 220 }} aria-hidden />;
 }

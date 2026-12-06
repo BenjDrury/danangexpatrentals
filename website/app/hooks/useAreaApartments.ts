@@ -33,6 +33,7 @@ export function useAreaApartments(
 ): Apartment[] {
   return useMemo(() => {
     let list = apartments.filter((apt) => {
+      if (filters.areaId && filters.areaId !== "all" && apt.area_id !== filters.areaId) return false;
       if (!matchesUnitFilter(apt, filters.unitType)) return false;
       if (
         filters.propertyType !== "all" &&

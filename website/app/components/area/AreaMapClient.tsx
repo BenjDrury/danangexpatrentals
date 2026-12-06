@@ -19,9 +19,10 @@ type AreaMapClientProps = {
   pins?: MapPin[];
   outline?: AreaOutline | null;
   neighbours?: AreaOutline[];
+  overview?: boolean;
   className?: string;
 };
 
-export function AreaMapClient({ lat, lng, title, pins, outline, neighbours, className = "" }: AreaMapClientProps) {
-  return <AreaMap lat={lat} lng={lng} title={title} pins={pins} outline={outline} neighbours={neighbours} className={className} />;
+export function AreaMapClient({ lat, lng, title, pins, outline, neighbours, overview, className = "" }: AreaMapClientProps) {
+  return <AreaMap lat={lat} lng={lng} title={title} pins={pins} outline={outline} neighbours={neighbours} overview={overview} className={className} />;
 }

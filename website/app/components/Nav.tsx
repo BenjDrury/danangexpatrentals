@@ -80,6 +80,16 @@ export function Nav() {
 
         <div className="flex items-center gap-3">
           <Link
+            href="/partners/apply"
+            onClick={() => {
+              closeMenu();
+              capture("partner_apply_clicked", { source: "nav_desktop" });
+            }}
+            className="hidden rounded-xl border border-[#2f6f7e] bg-white px-4 py-2.5 text-sm font-semibold text-[#2f6f7e] transition hover:bg-[#2f6f7e]/5 lg:inline-flex"
+          >
+            For agents &amp; owners
+          </Link>
+          <Link
             href="/apartments"
             onClick={() => {
               closeMenu();
@@ -139,6 +149,16 @@ export function Nav() {
                 style={{ backgroundColor: "#2f6f7e", color: "#ffffff" }}
               >
                 Explore apartments
+              </Link>
+              <Link
+                href="/partners/apply"
+                onClick={() => {
+                  closeMenu();
+                  capture("partner_apply_clicked", { source: "nav_mobile" });
+                }}
+                className="mt-2 block rounded-xl border border-[#2f6f7e] px-4 py-3 text-center text-base font-semibold text-[#2f6f7e]"
+              >
+                For agents &amp; owners: apply to list
               </Link>
             </li>
           </ul>

@@ -8,7 +8,7 @@ export const CORS_HEADERS = {
 export function json(body: unknown, status = 200, extra: Record<string, string> = {}) {
   return Response.json(body, {
     status,
-    headers: { ...CORS_HEADERS, "tdm-reservation": "1", "X-Robots-Tag": "noai, noimageai", ...extra },
+    headers: { ...CORS_HEADERS, ...extra },
   });
 }
 

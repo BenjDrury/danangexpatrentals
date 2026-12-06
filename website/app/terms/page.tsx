@@ -135,10 +135,10 @@ export default function TermsPage() {
           rights. You may use the site, and AI assistants acting for you, to find
           and enquire about a rental for yourself. You may not scrape, crawl,
           copy, mirror, republish or systematically extract listings or other
-          content, build datasets or competing listing sites from it, or use it to
-          train or fine-tune AI models, whether done by you or by a tool or AI
-          agent you instruct. We reserve our rights, including text-and-data-mining
-          opt-out, and may block access and pursue remedies for breach. See{" "}
+          content, or build datasets or competing listing sites from it, whether
+          done by you or by a tool or AI agent you instruct. Standard search and
+          AI crawling of our public pages is fine. We may block access and pursue
+          remedies for breach. See{" "}
           <Link
             href="/for-ai"
             className="font-medium text-ocean transition hover:text-ocean-deep"

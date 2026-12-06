@@ -1,20 +1,18 @@
 import { getSiteUrl } from "@/lib/seo";
-import { ROBOTS_DISALLOWED_BOTS } from "@/lib/ai-policy";
 
 export const revalidate = 86400;
 
 /**
  * Plain-text robots.txt (not robots.ts) so we can declare Content-Signal
- * preferences. Search + AI answers are welcome; model training is not.
+ * preferences. Search, AI answers and model training are all welcome.
  */
 export function GET() {
   const base = getSiteUrl();
   const body = [
-    "# Bulk scraping, dataset building and model training are prohibited (see /for-ai#usage-policy).",
+    "# Crawling for search, AI answers and training is welcome. Bulk copying and republishing are prohibited (see /for-ai#usage-policy).",
     "# AI assistants helping an individual find a rental are welcome: use /api/listings and /api/requests.",
-    ...ROBOTS_DISALLOWED_BOTS.flatMap((b) => [`User-agent: ${b}`, "Disallow: /", ""]),
     "User-agent: *",
-    "Content-Signal: search=yes, ai-input=yes, ai-train=no",
+    "Content-Signal: search=yes, ai-input=yes, ai-train=yes",
     "Allow: /",
     "Allow: /api/listings",
     "Allow: /api/requests",

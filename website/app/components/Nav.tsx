@@ -21,10 +21,10 @@ const NAV_LINKS_VI: { label: string; vi?: string; href: string }[] = [
 ];
 
 function TwinToggle({ current, href }: { current: "vi" | "en"; href: string }) {
-  const base = "rounded-lg px-2.5 py-1.5 text-xs font-semibold transition";
+  const base = "flex h-8 min-w-[2.25rem] items-center justify-center rounded-md px-2 text-xs font-semibold tracking-wide transition";
   const on = { backgroundColor: "#2f6f7e", color: "#ffffff" };
   return (
-    <div role="group" aria-label="Language / Ngôn ngữ" className="flex h-10 items-center gap-1 rounded-xl border border-line bg-white p-1 shadow-sm">
+    <div role="group" aria-label="Language / Ngôn ngữ" className="flex h-9 shrink-0 items-center gap-0.5 rounded-lg border border-line bg-white/70 p-0.5">
       {current === "en" ? (
         <>
           <span className={base} style={on} aria-current="true">EN</span>
@@ -94,7 +94,7 @@ export function Nav() {
           : "border-b border-transparent bg-foam/85 backdrop-blur-md"
       }`}
     >
-      <div className="content-band flex h-16 items-center justify-between gap-4 sm:h-[4.25rem]">
+      <div className="content-band flex h-16 items-center gap-4 sm:h-[4.25rem] lg:gap-8">
         <Link
           href="/"
           onClick={closeMenu}
@@ -104,7 +104,7 @@ export function Nav() {
           <span className="sm:hidden">DN Expat Rentals</span>
         </Link>
 
-        <nav className="hidden items-center gap-5 whitespace-nowrap lg:gap-8 md:flex" aria-label="Main">
+        <nav className="hidden flex-1 items-center justify-center gap-6 whitespace-nowrap md:flex lg:gap-9" aria-label="Main">
           {links.map((link) => (
             <Link
               key={link.href}
@@ -119,7 +119,17 @@ export function Nav() {
           ))}
         </nav>
 
-        <div className="flex items-center gap-2 sm:gap-3">
+        <div className="ml-auto flex shrink-0 items-center gap-2 sm:gap-3 md:ml-0">
+          <Link
+            href={applyHref}
+            onClick={() => {
+              closeMenu();
+              capture("partner_apply_clicked", { source: "nav_desktop" });
+            }}
+            className="hidden whitespace-nowrap rounded-lg px-3 py-2 text-sm font-medium text-muted transition hover:text-charcoal xl:inline-flex"
+          >
+            {applyLabel}
+          </Link>
           {twin ? <TwinToggle current={isVi ? "vi" : "en"} href={twin.href} /> : <LanguageToggle source="nav" />}
           <Link
             href="/apartments"
@@ -127,20 +137,10 @@ export function Nav() {
               closeMenu();
               capture("explore_apartments_clicked", { source: "nav_desktop" });
             }}
-            className="hidden whitespace-nowrap rounded-xl px-5 py-2.5 text-sm font-semibold transition sm:inline-flex"
+            className="hidden whitespace-nowrap rounded-xl px-4 py-2.5 text-sm font-semibold transition sm:inline-flex"
             style={{ backgroundColor: "#2f6f7e", color: "#ffffff" }}
           >
             {exploreLabel}
-          </Link>
-          <Link
-            href={applyHref}
-            onClick={() => {
-              closeMenu();
-              capture("partner_apply_clicked", { source: "nav_desktop" });
-            }}
-            className="hidden whitespace-nowrap rounded-xl bg-transparent px-4 py-2.5 text-sm font-semibold text-[#2f6f7e] transition hover:bg-[#2f6f7e]/10 lg:inline-flex"
-          >
-            {applyLabel}
           </Link>
 
           <button

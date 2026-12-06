@@ -41,9 +41,8 @@ export function LanguageToggle({ source = "nav" }: { source?: string }) {
     <div
       role="group"
       aria-label="Language / Ngôn ngữ"
-      className="flex h-10 items-center gap-1 rounded-xl border border-line bg-white p-1 shadow-sm"
+      className="flex h-9 shrink-0 items-center gap-0.5 rounded-lg border border-line bg-white/70 p-0.5"
     >
-      <GlobeIcon className="ml-1.5 hidden h-4 w-4 text-muted sm:block" />
       {OPTIONS.map((o) => (
         <button
           key={o.lang}
@@ -53,10 +52,9 @@ export function LanguageToggle({ source = "nav" }: { source?: string }) {
           aria-label={o.aria}
           aria-pressed={lang === o.lang}
           onClick={() => choose(o.lang)}
-          className="lang-btn flex h-8 min-w-[2.5rem] items-center justify-center rounded-lg px-2.5 text-xs font-semibold transition sm:px-3 sm:text-sm"
+          className="lang-btn flex h-8 min-w-[2.25rem] items-center justify-center rounded-md px-2 text-xs font-semibold tracking-wide transition"
         >
-          <span className="sm:hidden">{o.short}</span>
-          <span className="hidden sm:inline">{o.long}</span>
+          {o.short}
         </button>
       ))}
     </div>

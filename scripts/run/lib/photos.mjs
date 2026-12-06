@@ -35,7 +35,7 @@ export async function storeImages(supabase, postId, sourceUrls, log = console.lo
         return null;
       }
       const path = `scraped/${postId}/${i}.jpg`;
-      const up = await supabase.storage.from("apartments").upload(path, buf, { contentType: "image/jpeg", upsert: true });
+      const up = await supabase.storage.from("apartments").upload(path, buf, { contentType: "image/jpeg", upsert: true, cacheControl: "31536000" });
       if (up.error) throw up.error;
       return supabase.storage.from("apartments").getPublicUrl(path).data.publicUrl;
     } catch (e) {

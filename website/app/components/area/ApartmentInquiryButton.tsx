@@ -63,7 +63,7 @@ export function ApartmentInquiryButton({
   return (
     <>
       <button type="button" onClick={openOverlay} className={className}>
-        Request this home
+        Request (digital) viewing
       </button>
 
       {mounted &&
@@ -83,7 +83,7 @@ export function ApartmentInquiryButton({
               <div className="sticky top-0 z-10 flex items-start justify-between gap-3 border-b border-line bg-white px-5 py-4 sm:px-6">
                 <div className="min-w-0">
                   <p className="text-xs font-medium uppercase tracking-wide text-ocean">
-                    Request this home
+                    Request (digital) viewing
                   </p>
                   <h2
                     id={titleId}

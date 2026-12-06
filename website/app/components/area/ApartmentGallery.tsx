@@ -184,13 +184,37 @@ export function ApartmentGallery({
                 </>
               ) : null}
 
-              <div className="flex h-full max-h-dvh w-full max-w-5xl items-center justify-center pb-20 pt-14">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={activeUrl}
-                  alt={`${title} — photo ${openIndex + 1}`}
-                  className="max-h-full max-w-full object-contain"
-                />
+              <div className="relative h-full max-h-dvh w-full max-w-5xl pb-20 pt-14">
+                <div className="relative h-full w-full">
+                  {/*
+                    Optimised (resized, WebP, edge-cached) instead of the raw original, and the photos next to the
+                    current one are loaded invisibly so moving to the next picture is instant.
+                  */}
+                  {gallery.map((url, i) => {
+                    const distance = Math.min(
+                      Math.abs(i - openIndex),
+                      gallery.length - Math.abs(i - openIndex)
+                    );
+                    if (distance > 2) return null;
+                    const current = i === openIndex;
+                    return (
+                      <Image
+                        key={`lbimg-${url}-${i}`}
+                        src={url}
+                        alt={current ? `${title} — photo ${i + 1}` : ""}
+                        fill
+                        sizes="(max-width: 1024px) 100vw, 1024px"
+                        quality={80}
+                        priority={current}
+                        loading="eager"
+                        aria-hidden={!current}
+                        className={`object-contain transition-opacity duration-150 ${
+                          current ? "opacity-100" : "pointer-events-none opacity-0"
+                        }`}
+                      />
+                    );
+                  })}
+                </div>
               </div>
             </div>
 

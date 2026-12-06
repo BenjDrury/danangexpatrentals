@@ -105,7 +105,7 @@ export default async function ContactPage({ searchParams }: Props) {
 
           <div className="rounded-soft border border-line bg-white p-8 sm:p-10">
             <h2 className="font-display text-2xl font-semibold tracking-tight text-charcoal">
-              {isListingRequest ? "Request this home" : "Get matched"}
+              {isListingRequest ? "Request (digital) viewing" : "Get matched"}
             </h2>
             <p className="mt-3 text-muted">Free. No spam. No obligation.</p>
             <div className="mt-8">

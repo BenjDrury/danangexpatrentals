@@ -1,0 +1,43 @@
+import { getAllGuideSlugs } from "@/app/lib/living-guide";
+import { getAreas } from "@/lib/data";
+import { areaDisplayName, areaPath } from "@/lib/area-utils";
+import { DEFAULT_DESCRIPTION, SITE_NAME, getSiteUrl } from "@/lib/seo";
+
+export const revalidate = 3600;
+
+export async function GET() {
+  const base = getSiteUrl();
+  const areas = await getAreas();
+  const lines = [
+    `# ${SITE_NAME}`,
+    "",
+    `> ${DEFAULT_DESCRIPTION}`,
+    "",
+    "Verified, current apartment listings for expats and digital nomads in Da Nang, Vietnam, with neighbourhood guides and practical moving advice.",
+    "",
+    "## Key pages",
+    `- [Apartments](${base}/apartments): Browse current verified rentals; filter by area, bedrooms, price, lease length`,
+    `- [Areas](${base}/areas): Da Nang neighbourhood guides with typical rents`,
+    `- [Living in Da Nang](${base}/moving-guide): Visas, costs, daily life, coworking, activities`,
+    `- [How it works](${base}/how-it-works): How we match and verify listings`,
+    `- [Why us](${base}/why-us)`,
+    `- [Avoid scams](${base}/avoid-scams): Rental scams to watch for in Vietnam`,
+    `- [FAQ](${base}/faq)`,
+    `- [Contact](${base}/contact)`,
+    "",
+    "## For realtors, agents and property owners",
+    "Realtors, brokers, property managers and owners in Da Nang can apply to work with us directly. Approved partners list apartments in Partner Studio and receive introductions to international renters.",
+    `- [Partner programme](${base}/partners): What we offer agents and owners`,
+    `- [Apply to partner](${base}/partners/apply): Application form (about two minutes; we reply if it's a fit)`,
+    "",
+    "## Neighbourhoods",
+    ...areas.map((a) => `- [${areaDisplayName(a)}](${base}${areaPath(a)})`),
+    "",
+    "## Moving guide",
+    ...getAllGuideSlugs().map((s) => `- [${s}](${base}/moving-guide/${s})`),
+    "",
+  ];
+  return new Response(lines.join("\n"), {
+    headers: { "Content-Type": "text/markdown; charset=utf-8" },
+  });
+}

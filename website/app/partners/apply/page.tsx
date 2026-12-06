@@ -4,14 +4,13 @@ import { PartnerApplyForm } from "./PartnerApplyForm";
 import { Section, SectionHero } from "@/app/components/sections";
 import { TrackedLink } from "@/app/components/TrackedLink";
 import { getAreas } from "@/lib/data";
-import { buildPageMetadata } from "@/lib/seo";
+import { breadcrumbJsonLd, buildPageMetadata, partnerProgramJsonLd } from "@/lib/seo";
 
 export const metadata: Metadata = buildPageMetadata({
   title: "Apply to partner",
   description:
-    "Apply to work with Da Nang Expat Rentals. We introduce international renters to agents and owners with available apartments.",
+    "Realtors, agents and owners: apply to work with Da Nang Expat Rentals directly. We introduce international renters to agents and owners with available apartments.",
   path: "/partners/apply",
-  noIndex: true,
 });
 
 export const revalidate = 300;
@@ -24,6 +23,20 @@ export default async function PartnerApplyPage() {
 
   return (
     <div className="min-h-screen bg-foam">
+      {[
+        partnerProgramJsonLd(),
+        breadcrumbJsonLd([
+          { name: "Home", path: "/" },
+          { name: "For agents & owners", path: "/partners" },
+          { name: "Apply to partner", path: "/partners/apply" },
+        ]),
+      ].map((ld, i) => (
+        <script
+          key={i}
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(ld) }}
+        />
+      ))}
       <SectionHero
         variant="page"
         title="Apply to partner"

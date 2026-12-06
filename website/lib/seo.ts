@@ -185,10 +185,42 @@ export function faqPageJsonLd(faqs: { question: string; answer: string }[]) {
   };
 }
 
+/** Official profile URLs (Facebook page, Instagram, etc.) — fill in to emit `sameAs`. */
+const SOCIAL_PROFILES: string[] = (process.env.NEXT_PUBLIC_SOCIAL_PROFILES ?? "")
+  .split(",")
+  .map((s) => s.trim())
+  .filter(Boolean);
+
+/** Partner programme: realtors, agents and owners can apply to list with us. */
+export function partnerProgramJsonLd() {
+  return {
+    "@context": "https://schema.org",
+    "@type": "Service",
+    "@id": `${getSiteUrl()}/partners#service`,
+    name: "Partner programme for real estate agents, brokers and property owners",
+    serviceType: "Rental listing partnership",
+    description:
+      "Realtors, agents, property managers and owners in Da Nang can apply to work with Da Nang Expat Rentals directly. We introduce international renters to partners with available apartments; approved partners list in Partner Studio.",
+    provider: { "@id": `${getSiteUrl()}/#organization` },
+    areaServed: { "@type": "City", name: "Da Nang", addressCountry: "VN" },
+    audience: {
+      "@type": "BusinessAudience",
+      audienceType: "Real estate agents, brokers, property managers and landlords",
+    },
+    url: absoluteUrl("/partners"),
+    potentialAction: {
+      "@type": "ApplyAction",
+      name: "Apply to partner with Da Nang Expat Rentals",
+      target: absoluteUrl("/partners/apply"),
+    },
+  };
+}
+
 export function organizationJsonLd() {
   return {
     "@context": "https://schema.org",
-    "@type": "RealEstateAgent",
+    "@type": ["Organization", "RealEstateAgent"],
+    "@id": `${getSiteUrl()}/#organization`,
     name: SITE_NAME,
     url: getSiteUrl(),
     description: DEFAULT_DESCRIPTION,
@@ -199,6 +231,7 @@ export function organizationJsonLd() {
     },
     image: absoluteUrl(DEFAULT_OG_IMAGE_PATH),
     logo: absoluteUrl("/icon-512.png"),
+    ...(SOCIAL_PROFILES.length ? { sameAs: SOCIAL_PROFILES } : {}),
     ...(WHATSAPP_URL
       ? {
           contactPoint: {

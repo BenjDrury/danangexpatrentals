@@ -49,8 +49,43 @@ export type GuideArticle = {
   hubLabel: string;
   summary: string;
   description: string;
+  /** ISO date (YYYY-MM-DD) the content was last reviewed. Only set when true. */
+  updated?: string;
+  heroImage?: { src: string; alt: string; caption?: string };
+  /** Show a strip of current verified apartments (real photos) after the article. */
+  showListings?: boolean;
   blocks: GuideBlock[];
 };
+
+export function guideSectionId(title: string): string {
+  return title
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 60);
+}
+
+type TextBlock = Extract<GuideBlock, { title?: string }>;
+export function guideSections(blocks: GuideBlock[]): { id: string; title: string }[] {
+  const seen = new Set<string>();
+  const out: { id: string; title: string }[] = [];
+  for (const b of blocks) {
+    const title = (b as TextBlock).title;
+    if (!title || b.type === "tour") continue;
+    const id = guideSectionId(title);
+    if (!id || seen.has(id)) continue;
+    seen.add(id);
+    out.push({ id, title });
+  }
+  return out;
+}
+
+export function guideReadingMinutes(article: { summary: string; blocks: GuideBlock[] }): number {
+  const words = JSON.stringify([article.summary, article.blocks])
+    .replace(/"(type|title|href|linkLabel|src|alt|key)":/g, " ")
+    .split(/\s+/).length;
+  return Math.max(2, Math.round(words / 200));
+}
 
 export const GUIDE_ARTICLES: GuideArticle[] = [
   {
@@ -65,6 +100,13 @@ export const GUIDE_ARTICLES: GuideArticle[] = [
       {
         type: "intro",
         text: "Da Nang is still one of Vietnam’s more affordable coastal cities for international residents — but “cheap” depends on how you eat, move around, and where you live. Below are typical example prices in USD. Treat them as ballparks; inflation and neighbourhood matter.",
+      },
+      {
+        type: "paragraph",
+        title: "Planning your first month",
+        text: "These are everyday prices. For the cash you need up front — deposit, first rent, setup — use the first-month budget.",
+        href: "/moving-guide/moving-costs",
+        linkLabel: "See the first-month budget",
       },
       {
         type: "prices",
@@ -177,6 +219,13 @@ export const GUIDE_ARTICLES: GuideArticle[] = [
       },
       {
         type: "paragraph",
+        title: "Choosing for your situation",
+        text: "Staying with kids, thinking about Hội An, or confused by the new ward names? These guides go deeper.",
+        href: "/moving-guide/da-nang-or-hoi-an",
+        linkLabel: "Compare Da Nang and Hội An",
+      },
+      {
+        type: "paragraph",
         title: "My An & An Thuong",
         text: "The classic first base for remote workers: walkable cafés, Western food, coworking nearby, and an easy rhythm between laptop days and beach evenings. Busier and more international — great if you want community quickly; less ideal if you want quiet Vietnamese neighbourhood life.",
         href: "/areas/DN-A",
@@ -236,6 +285,13 @@ export const GUIDE_ARTICLES: GuideArticle[] = [
       {
         type: "intro",
         text: "Visa and residence rules change. This page is practical orientation for housing planning — not immigration advice. Always confirm with official government sources or a trusted visa agent before you rely on any pathway.",
+      },
+      {
+        type: "paragraph",
+        title: "Related guides",
+        text: "Registration, residence cards, and lease length all interact with your visa. Start with how your address is registered, then see who qualifies for a residence card.",
+        href: "/moving-guide/temporary-residence-registration",
+        linkLabel: "Read the residence registration guide",
       },
       {
         type: "paragraph",
@@ -565,6 +621,9 @@ export const GUIDE_ARTICLES: GuideArticle[] = [
   },
   {
     slug: "rent-apartment-as-foreigner",
+    updated: "2026-12-06",
+    showListings: true,
+    heroImage: { src: "/danang-dragon-bridge.jpeg", alt: "The Dragon Bridge over the Han River in Da Nang at sunset", caption: "The Han River and Dragon Bridge — a central Hải Châu view." },
     title: "How to rent an apartment in Da Nang as a foreigner",
     hubLabel: "Renting as a foreigner",
     summary:
@@ -693,6 +752,9 @@ export const GUIDE_ARTICLES: GuideArticle[] = [
   },
   {
     slug: "where-to-find-rentals",
+    updated: "2026-12-06",
+    showListings: true,
+    heroImage: { src: "/danang-market-morning.jpg", alt: "Fresh greens at a morning market stall in Da Nang", caption: "Walking a neighbourhood and its markets is still one of the best ways to find a place." },
     title: "Where to find a long-term rental in Da Nang",
     hubLabel: "Where to find rentals",
     summary:
@@ -785,6 +847,8 @@ export const GUIDE_ARTICLES: GuideArticle[] = [
   },
   {
     slug: "lease-and-deposit",
+    updated: "2026-12-06",
+    showListings: true,
     title: "Apartment lease & deposit in Da Nang: what to check before signing",
     hubLabel: "Lease & deposit",
     summary:
@@ -889,6 +953,8 @@ export const GUIDE_ARTICLES: GuideArticle[] = [
   },
   {
     slug: "apartment-viewing-checklist",
+    updated: "2026-12-06",
+    showListings: true,
     title: "Apartment viewing checklist for Da Nang",
     hubLabel: "Viewing checklist",
     summary:
@@ -999,6 +1065,640 @@ export const GUIDE_ARTICLES: GuideArticle[] = [
       },
     ],
   },
+  {
+    slug: "temporary-residence-registration",
+    title: "Temporary residence registration (tạm trú) for foreigners in Da Nang",
+    hubLabel: "Residence registration",
+    summary:
+      "Why your address has to be registered, who normally does it, and what to ask your landlord before you sign.",
+    description:
+      "Temporary residence registration (tạm trú) for foreigners renting in Da Nang: why it matters, who handles it, what to ask your landlord, and how it connects to visas and residence cards.",
+    updated: "2026-12-06",
+    blocks: [
+      {
+        type: "intro",
+        text: "Vietnam expects foreigners to be registered at the address where they’re staying. For hotel guests the hotel handles it. For renters it falls to the landlord or the person managing the apartment, and it’s easy to forget — until a visa extension or residence application asks for proof. This guide explains the idea in plain terms. Procedures and deadlines are set by the authorities and change, so confirm details with the local police or immigration office, or a licensed agent.",
+      },
+      {
+        type: "list",
+        title: "The short version",
+        items: [
+          "Foreigners staying in Vietnam are expected to be registered at their address, short stay or long.",
+          "The accommodation provider — your landlord, building management, or a hotel — normally files the declaration.",
+          "Keep a copy of the confirmation. You may need it for visa extensions and residence card applications.",
+          "Choose an apartment whose owner is willing and able to register you, and say so in the lease.",
+        ],
+      },
+      {
+        type: "paragraph",
+        title: "Why it matters for renters",
+        text: "Registration ties you to an address on record. If it isn’t done, you may face penalties, and it can complicate extending your visa or applying for a temporary residence card later. It’s also a sign you’re dealing with an owner who follows the rules — some flats can’t be registered at all, for example because of how the building is classified.",
+      },
+      {
+        type: "list",
+        title: "Ask before you sign",
+        items: [
+          "Can this apartment be registered for foreigners, and have previous tenants been registered here?",
+          "Who will file the declaration, and when?",
+          "Will you receive a copy of the confirmation?",
+          "What happens if you move out early — who cancels the registration?",
+        ],
+      },
+      {
+        type: "paragraph",
+        title: "When you change address",
+        text: "If you move apartments, your new landlord should register your new address. Keep your documents in order so each step lines up with your visa dates.",
+        href: "/moving-guide/visas",
+        linkLabel: "Read the visa & staying legally guide",
+      },
+      {
+        type: "paragraph",
+        title: "Official sources",
+        text: "Rules sit in national immigration law and are applied by local police, so check current requirements on the official Vietnam public service portal or with Da Nang immigration. A licensed agent can also confirm what applies to your passport and visa type.",
+        href: "https://dichvucong.gov.vn",
+        linkLabel: "Vietnam National Public Service Portal",
+        external: true,
+      },
+      {
+        type: "faq",
+        title: "Common questions",
+        items: [
+          {
+            question: "Who registers my address when I rent an apartment?",
+            answer:
+              "Usually the landlord or whoever manages the property. Ask who will do it before you sign, and get the confirmation in writing.",
+          },
+          {
+            question: "Is registration the same as a residence card?",
+            answer:
+              "No. Registration records where you’re staying. A temporary residence card is a separate document for people who qualify, usually with a sponsor.",
+          },
+          {
+            question: "What if my landlord won’t register me?",
+            answer:
+              "Treat it as a warning sign. It can cause problems with visa extensions and residence applications, so look for an apartment where registration is clearly possible.",
+          },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "temporary-residence-card",
+    title: "Temporary residence card (TRC) in Vietnam: who can get one",
+    hubLabel: "Temporary residence card",
+    summary:
+      "What a TRC is, who typically qualifies, why rules have been tightening, and how it differs from a visa.",
+    description:
+      "Temporary residence card (TRC) in Vietnam explained for expats in Da Nang: what it is, who typically qualifies, how sponsorship works, and how it differs from a visa and address registration.",
+    updated: "2026-12-06",
+    blocks: [
+      {
+        type: "intro",
+        text: "A temporary residence card (TRC) lets some foreigners stay in Vietnam for a longer period without renewing a visa so often. It isn’t available to everyone, and the rules have been reported to be getting stricter. Treat this as orientation, not advice: eligibility, fees, and procedures change, so confirm everything with an official source or a licensed agent before you plan around one.",
+      },
+      {
+        type: "list",
+        title: "Visa, registration, and TRC — three different things",
+        items: [
+          "A visa or exemption lets you enter and stay for a set period.",
+          "Temporary residence registration records the address where you’re staying (see the registration guide).",
+          "A TRC is a longer-stay residence document issued to people who qualify, usually through a sponsor.",
+        ],
+      },
+      {
+        type: "paragraph",
+        title: "Who typically qualifies",
+        text: "TRCs have generally been tied to a sponsor and a reason to stay: employment with a work permit or exemption, investment or running a business, or being a close family member of someone who qualifies. Remote workers and long-stay visitors without a sponsor usually don’t qualify on their own. If you’re in that group, planning around visa renewals or an e-visa is more realistic.",
+      },
+      {
+        type: "paragraph",
+        title: "What to expect from the process",
+        text: "Applications usually involve a sponsor, supporting documents, and a processing period, and you’re often asked to hold a suitable visa type first. Fees depend on the card’s validity. Because the details vary by province and change over time, ask Da Nang immigration or a licensed agent what applies to your situation.",
+      },
+      {
+        type: "paragraph",
+        title: "How it relates to housing",
+        text: "A long lease doesn’t give you residence rights on its own. Your lease length and your permitted stay are separate, so plan both. If you do hold or apply for a TRC, you’ll need a registered address, so make sure your landlord can register you.",
+        href: "/moving-guide/temporary-residence-registration",
+        linkLabel: "Read the registration guide",
+      },
+      {
+        type: "faq",
+        title: "Common questions",
+        items: [
+          {
+            question: "Can a digital nomad get a temporary residence card?",
+            answer:
+              "Not usually on their own, because TRCs are typically tied to a sponsor such as an employer, investment, or family. Check the current rules for your situation with an official source or licensed agent.",
+          },
+          {
+            question: "Does a TRC replace a visa?",
+            answer:
+              "It works as a longer-stay residence document for people who qualify, but eligibility and conditions apply. It’s a separate process from a tourist or e-visa.",
+          },
+          {
+            question: "Do I need a TRC to sign a long lease?",
+            answer:
+              "No. You can sign a lease on a normal visa, but you should have a plan for the whole lease period. See the visa guide for the options.",
+          },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "moving-costs",
+    title: "How much money you need to move to Da Nang: the first month",
+    hubLabel: "Moving costs",
+    summary:
+      "A line-by-line budget for your first month — deposit, rent, setup, and daily costs — with a formula you can fill in.",
+    description:
+      "First-month budget for moving to Da Nang: deposit, first rent, agency fee, setup costs, utilities, transport, and daily living, with a simple formula to plan your own numbers.",
+    updated: "2026-12-06",
+    blocks: [
+      {
+        type: "intro",
+        text: "The surprise for most newcomers isn’t the monthly rent. It’s the cash needed in the first week: deposit plus first rent, setup costs, and a buffer. Use the formula below and fill in real quotes from the places you’re considering.",
+      },
+      {
+        type: "list",
+        title: "First-month formula",
+        items: [
+          "Deposit (a common range is one to two months’ rent — check each listing).",
+          "First month’s rent, or first quarter if the owner asks for it.",
+          "Agency or admin fee, if one applies — our listings show it up front.",
+          "Setup costs: internet installation, bedding, kitchen basics, a SIM or data plan.",
+          "Transport: a scooter rental or Grab budget for the first weeks.",
+          "Daily living: food, coffee, and getting settled.",
+          "A buffer for the unexpected, such as a repair or an extra week in short-term accommodation.",
+        ],
+      },
+      {
+        type: "paragraph",
+        title: "Plan for a short stay first",
+        text: "If you’re arriving before you’ve secured a long-term place, budget a week or two in a serviced apartment or short-term rental. It’s more expensive per night, but it lets you view apartments in person without pressure.",
+        href: "/moving-guide/where-to-find-rentals",
+        linkLabel: "See where to find rentals",
+      },
+      {
+        type: "paragraph",
+        title: "Use real prices for daily life",
+        text: "Our cost-of-living guide has example prices for food, coffee, transport, and activities, plus rough monthly lifestyle budgets. Add those to your rent figure for a realistic monthly total.",
+        href: "/moving-guide/cost-of-living",
+        linkLabel: "Open the cost of living guide",
+      },
+      {
+        type: "paragraph",
+        title: "Utilities and ongoing bills",
+        text: "Electricity (especially for air-conditioning), water, and internet are the main variable costs. They differ a lot between buildings, so ask how they’re billed before you sign.",
+        href: "/moving-guide/utility-bills",
+        linkLabel: "Read about utility bills",
+      },
+      {
+        type: "tips",
+        title: "Cash-flow tips",
+        items: [
+          "Ask for the deposit and first-rent total in writing before you transfer anything.",
+          "Keep a few weeks’ costs available in a form you can reach easily — transfers and cards can have limits.",
+          "Don’t pay a holding fee before you’ve viewed and agreed the lease.",
+        ],
+      },
+      {
+        type: "faq",
+        title: "Common questions",
+        items: [
+          {
+            question: "How much deposit should I budget for?",
+            answer:
+              "Commonly one to two months’ rent, though it varies. Each of our listings shows the deposit expected, and it should also be written in your lease.",
+          },
+          {
+            question: "Do I need to pay several months of rent upfront?",
+            answer:
+              "Some owners ask for a quarter or more, especially on longer leases. It’s negotiable. Be cautious if someone demands a large prepayment before you’ve seen the apartment.",
+          },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "da-nang-or-hoi-an",
+    title: "Da Nang or Hội An: where to live if you’re staying for months",
+    hubLabel: "Da Nang or Hội An",
+    summary:
+      "City-and-beach convenience versus ancient-town charm — how the two compare for a longer stay.",
+    description:
+      "Da Nang vs Hội An for a long stay: lifestyle, cost, commute, flooding and weather, coworking, and who each place suits.",
+    updated: "2026-12-06",
+    blocks: [
+      {
+        type: "intro",
+        text: "Hội An is about thirty kilometres south of Da Nang, roughly an hour or less by road depending on traffic. People often picture living in the old town, then discover it’s a different life from the city. Here’s how they compare for a stay of a few months or more.",
+      },
+      {
+        type: "paragraph",
+        title: "Da Nang: city, beach, and everything nearby",
+        text: "Da Nang gives you more of everything — supermarkets, hospitals, coworking, gyms, international food, and the airport — with a long beach on your doorstep. It suits people who want convenience and a working routine.",
+        href: "/moving-guide/neighbourhoods",
+        linkLabel: "Compare Da Nang neighbourhoods",
+      },
+      {
+        type: "paragraph",
+        title: "Hội An: charm, slower pace, and tradeoffs",
+        text: "Hội An is smaller and more atmospheric, with lantern-lit streets, rice fields, and beach areas nearby. Day to day it’s quieter, with fewer big-city services, and the old town can be crowded with visitors. Parts of the old town and low-lying areas are prone to flooding during heavy rain, so check the area carefully in rainy season.",
+      },
+      {
+        type: "list",
+        title: "Quick comparison",
+        items: [
+          "Services and healthcare: stronger in Da Nang.",
+          "Atmosphere and walkable heritage: stronger in Hội An.",
+          "Remote work and coworking: more options in Da Nang.",
+          "Rainy-season flooding: check Hội An low-lying areas and ground floors carefully.",
+          "Getting around: Da Nang is easier with Grab; in Hội An many people use a bicycle or scooter.",
+        ],
+      },
+      {
+        type: "paragraph",
+        title: "A good middle option",
+        text: "Many people base in southern Da Nang — near Ngũ Hành Sơn — for quicker access to Hội An while keeping city services close. You can also spend a month in each before committing.",
+        href: "/areas",
+        linkLabel: "Browse Da Nang areas",
+      },
+      {
+        type: "paragraph",
+        title: "Day trips",
+        text: "If you live in Da Nang, Hội An is an easy day trip, so you don’t have to choose just one.",
+        href: "/moving-guide/daily-life",
+        linkLabel: "See the Hội An day trip idea",
+      },
+      {
+        type: "faq",
+        title: "Common questions",
+        items: [
+          {
+            question: "Is Hội An cheaper than Da Nang?",
+            answer:
+              "It depends on the area and the building. Prices overlap, so compare actual listings rather than relying on a general rule.",
+          },
+          {
+            question: "Which is better for remote work?",
+            answer:
+              "Da Nang usually has more coworking spaces and reliable internet options. Check the internet situation at any specific apartment in Hội An.",
+          },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "six-month-lease",
+    title: "Renting an apartment in Da Nang for six months",
+    hubLabel: "Six-month leases",
+    summary:
+      "Whether owners accept six-month leases, what it usually costs, and how to structure the money and the paperwork.",
+    description:
+      "Renting an apartment in Da Nang for six months: what owners accept, pricing, deposit and payment structure, visa fit, and what to put in the lease.",
+    updated: "2026-12-06",
+    blocks: [
+      {
+        type: "intro",
+        text: "Many owners prefer a year, but six-month leases are common, especially in expat areas. Because owners take on more turnover risk, they may price a shorter lease slightly higher or ask for more upfront. Here’s how to approach it.",
+      },
+      {
+        type: "list",
+        title: "What to expect",
+        items: [
+          "Some listings state a minimum lease of six months or less; our listings show the minimum.",
+          "A shorter lease can mean a higher monthly rent than a one-year lease.",
+          "Owners may ask for a larger deposit or several months’ rent upfront.",
+          "Furnished places are easier to rent for six months than unfurnished ones.",
+        ],
+      },
+      {
+        type: "paragraph",
+        title: "Match the lease to your visa",
+        text: "A six-month lease and your permitted stay are separate things. Make sure your visa plan covers the whole period, or plan how you’ll extend or leave. The visa guide covers the common routes.",
+        href: "/moving-guide/visas",
+        linkLabel: "Read the visa guide",
+      },
+      {
+        type: "paragraph",
+        title: "Get the early-exit terms in writing",
+        text: "Plans change. Agree in the lease what notice you must give, whether you lose any of your deposit if you leave early, and whether you can find a replacement tenant.",
+        href: "/moving-guide/lease-and-deposit",
+        linkLabel: "Check the lease terms",
+      },
+      {
+        type: "paragraph",
+        title: "Try a month first",
+        text: "If you aren’t sure about an area, take a one-month stay first, then sign a longer lease once you’ve seen what it’s like to live there.",
+        href: "/apartments",
+        linkLabel: "Browse apartments",
+      },
+      {
+        type: "faq",
+        title: "Common questions",
+        items: [
+          {
+            question: "Will an owner rent for just six months?",
+            answer:
+              "Many will, especially for furnished apartments in expat areas. Each of our listings shows its minimum lease so you can filter quickly.",
+          },
+          {
+            question: "Is a six-month lease more expensive per month?",
+            answer:
+              "Often a little, because the owner faces more turnover. It’s negotiable, so compare a few options.",
+          },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "rental-deposit-refund",
+    title: "Getting your rental deposit back in Da Nang",
+    hubLabel: "Deposit refunds",
+    summary:
+      "How to protect your deposit from day one: the lease wording, handover record, and what to do if there’s a dispute.",
+    description:
+      "How to get your rental deposit back in Da Nang: lease wording, move-in and move-out records, common deductions, and what to do if the owner withholds it.",
+    updated: "2026-12-06",
+    blocks: [
+      {
+        type: "intro",
+        text: "Most deposit disputes come down to two things: unclear lease wording and no record of the apartment’s condition. Both are easy to fix at the start. This guide is practical information, not legal advice — for a large sum or a serious dispute, talk to a local professional.",
+      },
+      {
+        type: "list",
+        title: "Protect your deposit from the start",
+        items: [
+          "Make sure the lease states the deposit amount, when it’s due back, and what it can be used for.",
+          "Photograph and video the whole apartment on move-in, including existing damage.",
+          "Sign a handover record that lists furniture, appliances, and meter readings.",
+          "Pay by bank transfer and keep the receipt.",
+        ],
+      },
+      {
+        type: "list",
+        title: "At move-out",
+        items: [
+          "Give notice in writing, as the lease requires.",
+          "Clean the apartment and fix or report anything you damaged.",
+          "Do a joint walk-through and sign a move-out record.",
+          "Settle final utility bills and return all keys, and keep proof of the date.",
+        ],
+      },
+      {
+        type: "paragraph",
+        title: "Common deductions",
+        text: "Owners usually deduct for unpaid bills, damage beyond normal wear, missing items, or leaving before the agreed term. Ordinary wear is different from damage. Your move-in photos and handover record are the best evidence of what was already there.",
+      },
+      {
+        type: "paragraph",
+        title: "If the owner won’t return it",
+        text: "Start politely, in writing, pointing to the lease clause and your records, and give a reasonable deadline. If that fails, local mediation or advice from a legal professional is the next step. Keep every message.",
+        href: "/avoid-scams",
+        linkLabel: "Read the scams guide",
+      },
+      {
+        type: "paragraph",
+        title: "Prevention starts before you sign",
+        text: "The best protection is a clear lease with a clear refund clause.",
+        href: "/moving-guide/lease-and-deposit",
+        linkLabel: "Open the lease & deposit guide",
+      },
+      {
+        type: "faq",
+        title: "Common questions",
+        items: [
+          {
+            question: "How long does an owner have to return a deposit?",
+            answer:
+              "Whatever the lease says, so write a clear timeline into it — for example, within a set number of days after move-out and the final bills.",
+          },
+          {
+            question: "Can the owner keep my deposit for normal wear?",
+            answer:
+              "Ordinary wear is usually not a reason for deductions, but disputes happen. A signed handover record makes it much easier to show what’s normal.",
+          },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "da-nang-with-kids",
+    title: "Moving to Da Nang with kids: schools, areas, and what to check",
+    hubLabel: "Da Nang with kids",
+    summary:
+      "How to choose an area and apartment for a family, and what to ask about schools, safety, and daily life.",
+    description:
+      "Moving to Da Nang with children: choosing a family-friendly area, apartment features, school questions, safety, healthcare, and day-to-day logistics.",
+    updated: "2026-12-06",
+    blocks: [
+      {
+        type: "intro",
+        text: "Many families settle in Da Nang for the beach, the space, and the pace. Schooling and location drive most decisions. This guide covers what to weigh, without naming specific schools — fees, places, and curricula change, so check directly with any school you’re considering.",
+      },
+      {
+        type: "paragraph",
+        title: "Choose the area around school and commute",
+        text: "Distance to school affects every day, so pick the school first where you can, then look for apartments within a reasonable commute. Quieter southern and inland neighbourhoods often suit families who want space and a calmer street.",
+        href: "/moving-guide/neighbourhoods",
+        linkLabel: "Compare the main areas",
+      },
+      {
+        type: "list",
+        title: "Questions for any school",
+        items: [
+          "What curriculum and language of instruction does it use?",
+          "What are the fees, and what extras are charged?",
+          "Is there a waiting list, and when does the school year start?",
+          "Is there a school bus, and which areas does it cover?",
+          "How does it support children who join mid-year?",
+        ],
+      },
+      {
+        type: "list",
+        title: "Apartment features that matter for families",
+        items: [
+          "Balcony and window safety: check locks, railings, and gaps.",
+          "A lift and building security for strollers and shopping.",
+          "Space for play and study, and quiet at nap and homework times.",
+          "Pool, playground, or park nearby.",
+          "Reliable internet for remote work and online schooling.",
+        ],
+      },
+      {
+        type: "paragraph",
+        title: "Healthcare and daily logistics",
+        text: "Check where the nearest hospital or clinic is and how you’d get there, and that the apartment is on a street where taxis and Grab can reach you easily. In rainy season, check drainage and flooding risk.",
+      },
+      {
+        type: "paragraph",
+        title: "Budget",
+        text: "School fees can be a large part of a family budget in addition to rent, so plan them alongside your monthly costs.",
+        href: "/moving-guide/cost-of-living",
+        linkLabel: "See example monthly costs",
+      },
+      {
+        type: "faq",
+        title: "Common questions",
+        items: [
+          {
+            question: "Which area is best for families?",
+            answer:
+              "It depends on your school and your commute. Many families look at quieter southern and inland areas for space, but check each street for traffic and noise.",
+          },
+          {
+            question: "Should I choose the school or the apartment first?",
+            answer:
+              "Usually the school, because places can be limited and the commute shapes your daily life. Then search for apartments nearby.",
+          },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "utility-bills",
+    title: "Utility bills in Da Nang: electricity, water, and internet",
+    hubLabel: "Utility bills",
+    summary:
+      "What the monthly bills usually look like, why electricity swings so much, and what to ask before you sign.",
+    description:
+      "Utility bills in Da Nang for renters: how electricity, water, and internet are billed, why air-conditioning drives costs, and what to ask a landlord.",
+    updated: "2026-12-06",
+    blocks: [
+      {
+        type: "intro",
+        text: "Utilities are usually small next to rent, but they can surprise you. Electricity in particular depends on air-conditioning use and on how the owner bills you. Ask before you sign, and compare with the monthly costs in our cost-of-living guide.",
+      },
+      {
+        type: "list",
+        title: "What you’ll typically pay for",
+        items: [
+          "Electricity — often the biggest variable cost because of air-conditioning.",
+          "Water — usually small.",
+          "Internet — a monthly plan, sometimes included in the rent.",
+          "Building service or management fees, where they apply.",
+          "Cleaning, gas, or parking, depending on the building.",
+        ],
+      },
+      {
+        type: "paragraph",
+        title: "How you’re billed matters",
+        text: "Some owners pass on the supplier’s rate; others charge a fixed or higher rate per unit. Ask which applies, whether there’s a separate meter for your apartment, and how the meter is read. A higher rate on the same usage adds up quickly.",
+      },
+      {
+        type: "list",
+        title: "Questions to ask",
+        items: [
+          "How is electricity billed, and what’s the rate per unit?",
+          "Can I see the last two or three monthly bills?",
+          "Is internet included, and what speed?",
+          "Are there building or service fees on top of rent?",
+          "Who pays if a meter or appliance is faulty?",
+        ],
+      },
+      {
+        type: "tips",
+        title: "Ways to keep bills sensible",
+        items: [
+          "Use air-conditioning in the room you’re in, not the whole flat.",
+          "Check the meter on move-in day and photograph it.",
+          "Ask about fibre internet if you work from home.",
+        ],
+      },
+      {
+        type: "paragraph",
+        title: "Put it in the lease",
+        text: "Write the billing method into the lease so there are no surprises.",
+        href: "/moving-guide/lease-and-deposit",
+        linkLabel: "See the lease checklist",
+      },
+      {
+        type: "paragraph",
+        title: "Working from home",
+        text: "If you work remotely, internet reliability matters more than the monthly price.",
+        href: "/moving-guide/remote-work",
+        linkLabel: "Read the remote work guide",
+      },
+      {
+        type: "faq",
+        title: "Common questions",
+        items: [
+          {
+            question: "Why is my electricity bill so high?",
+            answer:
+              "Usually air-conditioning, and sometimes a marked-up rate. Check the meter reading and the rate per unit against your lease.",
+          },
+          {
+            question: "Is internet usually included in the rent?",
+            answer:
+              "Sometimes, but not always. Ask, and check the speed with a test during the viewing.",
+          },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "new-ward-names",
+    title: "Da Nang’s new ward names: what the 2025 changes mean for addresses",
+    hubLabel: "New ward names",
+    summary:
+      "Da Nang’s administrative reorganisation in mid-2025 and what it means for the area names you see on listings.",
+    description:
+      "Da Nang’s 2025 administrative reorganisation explained for renters: why addresses and ward names changed, how area names still work in everyday life, and what to check on a lease.",
+    updated: "2026-12-06",
+    blocks: [
+      {
+        type: "intro",
+        text: "In mid-2025 Da Nang merged with neighbouring Quảng Nam, and local government moved to a two-tier system of province-level city and communes and wards. District-level units were removed from the official structure, and many ward names and boundaries changed. For renters, the result is that official addresses and the names people use every day can differ. This is a plain-language orientation; check the official Da Nang sources for exact ward names and boundaries.",
+      },
+      {
+        type: "paragraph",
+        title: "What changed",
+        text: "The new Da Nang covers a much larger area, with a reorganised set of wards and communes. Addresses on official documents now use the new ward names, while many residents, listings, and maps still use older district and neighbourhood names.",
+      },
+      {
+        type: "paragraph",
+        title: "How area names still work day to day",
+        text: "In conversation people still say An Thượng, Mỹ An, Sơn Trà, Ngũ Hành Sơn, and Hải Châu. These are the names we use to describe how each area feels, regardless of the official ward on paper.",
+        href: "/areas",
+        linkLabel: "Browse Da Nang areas",
+      },
+      {
+        type: "list",
+        title: "What to check on your lease and registration",
+        items: [
+          "Use the full current address, including the ward.",
+          "Make sure the address on the lease matches the one used for your residence registration.",
+          "Ask your landlord which ward name is on the property’s paperwork.",
+          "Be aware that older maps and apps may show previous names.",
+        ],
+      },
+      {
+        type: "paragraph",
+        title: "Why it matters",
+        text: "An address mismatch can slow paperwork such as registration or a visa extension, so it’s worth checking early.",
+        href: "/moving-guide/temporary-residence-registration",
+        linkLabel: "Read the registration guide",
+      },
+      {
+        type: "faq",
+        title: "Common questions",
+        items: [
+          {
+            question: "Do I need to use the new ward name on my lease?",
+            answer:
+              "Use the full current address, and keep it consistent across your lease and registration. Check the exact wording with your landlord and the local authorities.",
+          },
+          {
+            question: "Are the old district names still used?",
+            answer:
+              "Informally, yes, in conversation and many listings. Official documents use the current ward names.",
+          },
+        ],
+      },
+    ],
+  },
 ];
 
 export function getGuideArticle(slug: string): GuideArticle | undefined {
@@ -1014,4 +1714,36 @@ export function getGuideArticlesForHub(): GuideArticle[] {
   const featured = GUIDE_ARTICLES.find((a) => a.slug === "daily-life");
   if (!featured) return GUIDE_ARTICLES;
   return [featured, ...GUIDE_ARTICLES.filter((a) => a.slug !== "daily-life")];
+}
+
+/** Curated "keep reading" links so guides reference each other and the originals. */
+const GUIDE_RELATED: Record<string, string[]> = {
+  "cost-of-living": ["moving-costs", "utility-bills", "rent-apartment-as-foreigner", "neighbourhoods"],
+  neighbourhoods: ["da-nang-or-hoi-an", "da-nang-with-kids", "new-ward-names", "apartment-viewing-checklist"],
+  visas: ["temporary-residence-registration", "temporary-residence-card", "six-month-lease", "lease-and-deposit"],
+  "remote-work": ["utility-bills", "neighbourhoods", "where-to-find-rentals", "six-month-lease"],
+  "daily-life": ["da-nang-or-hoi-an", "neighbourhoods", "cost-of-living", "da-nang-with-kids"],
+  "rent-apartment-as-foreigner": ["where-to-find-rentals", "apartment-viewing-checklist", "lease-and-deposit", "moving-costs"],
+  "where-to-find-rentals": ["rent-apartment-as-foreigner", "apartment-viewing-checklist", "neighbourhoods", "moving-costs"],
+  "lease-and-deposit": ["rental-deposit-refund", "six-month-lease", "temporary-residence-registration", "utility-bills"],
+  "apartment-viewing-checklist": ["lease-and-deposit", "utility-bills", "rent-apartment-as-foreigner", "neighbourhoods"],
+  "temporary-residence-registration": ["temporary-residence-card", "visas", "new-ward-names", "lease-and-deposit"],
+  "temporary-residence-card": ["temporary-residence-registration", "visas", "six-month-lease", "rent-apartment-as-foreigner"],
+  "moving-costs": ["cost-of-living", "utility-bills", "lease-and-deposit", "where-to-find-rentals"],
+  "da-nang-or-hoi-an": ["neighbourhoods", "daily-life", "cost-of-living", "six-month-lease"],
+  "six-month-lease": ["lease-and-deposit", "visas", "moving-costs", "rental-deposit-refund"],
+  "rental-deposit-refund": ["lease-and-deposit", "apartment-viewing-checklist", "six-month-lease", "moving-costs"],
+  "da-nang-with-kids": ["neighbourhoods", "cost-of-living", "apartment-viewing-checklist", "da-nang-or-hoi-an"],
+  "utility-bills": ["lease-and-deposit", "cost-of-living", "remote-work", "apartment-viewing-checklist"],
+  "new-ward-names": ["temporary-residence-registration", "neighbourhoods", "lease-and-deposit", "visas"],
+};
+
+export function getRelatedGuides(slug: string): GuideArticle[] {
+  const wanted = GUIDE_RELATED[slug] ?? [];
+  const picked = wanted
+    .map((w) => GUIDE_ARTICLES.find((a) => a.slug === w))
+    .filter((a): a is GuideArticle => Boolean(a) && a!.slug !== slug);
+  if (picked.length >= 3) return picked;
+  const rest = GUIDE_ARTICLES.filter((a) => a.slug !== slug && !picked.includes(a));
+  return [...picked, ...rest].slice(0, 4);
 }

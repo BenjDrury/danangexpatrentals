@@ -137,12 +137,14 @@ export function articleJsonLd({
   path,
   image,
   dateModified,
+  datePublished,
 }: {
   title: string;
   description: string;
   path: string;
   image?: string | null;
   dateModified?: string;
+  datePublished?: string;
 }) {
   return {
     "@context": "https://schema.org",
@@ -166,6 +168,7 @@ export function articleJsonLd({
         url: absoluteUrl("/icon-512.png"),
       },
     },
+    ...(datePublished ? { datePublished } : {}),
     ...(dateModified ? { dateModified } : {}),
   };
 }

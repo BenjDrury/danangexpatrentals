@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import {
-  GUIDE_ARTICLES,
+  getRelatedGuides,
   getAllGuideSlugs,
   getGuideArticle,
 } from "@/app/lib/living-guide";
-import { getAreas } from "@/lib/data";
+import { getApartments, getAreas } from "@/lib/data";
 import { areaDisplayName, areaPath } from "@/lib/area-utils";
 import {
   articleJsonLd,
@@ -48,7 +48,7 @@ export default async function LivingGuideArticlePage({ params }: Props) {
   const article = getGuideArticle(slug);
   if (!article) notFound();
 
-  const related = GUIDE_ARTICLES.filter((a) => a.slug !== article.slug).slice(0, 4);
+  const related = getRelatedGuides(article.slug);
   const figure = article.blocks.find(
     (b): b is Extract<(typeof article.blocks)[number], { type: "figure" }> =>
       b.type === "figure"
@@ -64,7 +64,10 @@ export default async function LivingGuideArticlePage({ params }: Props) {
       title: article.title,
       description: article.description,
       path: articlePath,
-      image: figure?.src ?? tourImage ?? null,
+      image: article.heroImage?.src ?? figure?.src ?? tourImage ?? null,
+      ...(article.updated
+        ? { dateModified: article.updated, datePublished: article.updated }
+        : {}),
     }),
     ...(faqItems.length ? [faqPageJsonLd(faqItems)] : []),
     breadcrumbJsonLd([
@@ -73,6 +76,10 @@ export default async function LivingGuideArticlePage({ params }: Props) {
       { name: article.title, path: articlePath },
     ]),
   ];
+
+  const listings = article.showListings
+    ? (await getApartments()).filter((a) => a.main_image).slice(0, 3)
+    : undefined;
 
   const platformAreas =
     slug === "neighbourhoods"
@@ -97,6 +104,7 @@ export default async function LivingGuideArticlePage({ params }: Props) {
         article={article}
         related={related}
         platformAreas={platformAreas}
+        listings={listings}
       />
     </div>
   );

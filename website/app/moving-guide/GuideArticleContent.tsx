@@ -1,6 +1,10 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { GuideArticle, GuideBlock } from "@/app/lib/living-guide";
+import { guideReadingMinutes, guideSectionId, guideSections } from "@/app/lib/living-guide";
+import type { Apartment } from "types";
+import { listingPriceLabel } from "types";
+import { apartmentPath } from "@/lib/area-utils";
 import { CtaButton } from "@/app/components/CtaButton";
 import { Section } from "@/app/components/sections";
 
@@ -253,9 +257,11 @@ export function GuideArticleContent({
   article,
   related,
   platformAreas,
+  listings,
 }: {
   article: GuideArticle;
   related: GuideArticle[];
+  listings?: Apartment[];
   platformAreas?: { id: string; name: string; vibe?: string | null; href?: string }[];
 }) {
   return (
@@ -274,12 +280,112 @@ export function GuideArticleContent({
             {article.title}
           </h1>
           <p className="mt-5 text-lg leading-relaxed text-muted">{article.summary}</p>
+          <p className="mt-4 text-sm text-muted">
+            {guideReadingMinutes(article)} min read
+            {article.updated && (
+              <>
+                {" · Updated "}
+                <time dateTime={article.updated}>
+                  {new Date(article.updated).toLocaleDateString("en-GB", {
+                    day: "numeric",
+                    month: "long",
+                    year: "numeric",
+                  })}
+                </time>
+              </>
+            )}
+          </p>
+
+          {article.heroImage && (
+            <figure className="mt-8 overflow-hidden rounded-2xl border border-line">
+              <Image
+                src={article.heroImage.src}
+                alt={article.heroImage.alt}
+                width={1300}
+                height={731}
+                priority
+                sizes="(min-width: 768px) 768px, 100vw"
+                className="h-auto w-full object-cover"
+              />
+              {article.heroImage.caption && (
+                <figcaption className="bg-white px-4 py-2 text-xs text-muted">
+                  {article.heroImage.caption}
+                </figcaption>
+              )}
+            </figure>
+          )}
+
+          {guideSections(article.blocks).length >= 4 && (
+            <nav
+              aria-label="In this guide"
+              className="mt-8 rounded-2xl border border-line bg-white px-5 py-5 sm:px-7"
+            >
+              <p className="font-display text-base font-semibold text-charcoal">In this guide</p>
+              <ol className="mt-3 grid gap-x-8 gap-y-1.5 text-sm sm:grid-cols-2">
+                {guideSections(article.blocks).map((sec, n) => (
+                  <li key={sec.id} className="flex gap-2">
+                    <span className="tabular-nums text-muted">{String(n + 1).padStart(2, "0")}</span>
+                    <a href={`#${sec.id}`} className="text-ocean hover:text-ocean-deep hover:underline">
+                      {sec.title}
+                    </a>
+                  </li>
+                ))}
+              </ol>
+            </nav>
+          )}
 
           <div className="mt-10 border-t border-line pt-2">
-            {article.blocks.map((block, i) => (
-              <Block key={i} block={block} />
-            ))}
+            {article.blocks.map((block, i) => {
+              const title = (block as { title?: string }).title;
+              return (
+                <div key={i} id={title ? guideSectionId(title) : undefined} className="scroll-mt-24">
+                  <Block block={block} />
+                </div>
+              );
+            })}
           </div>
+
+          {article.showListings && listings && listings.length > 0 && (
+            <div className="mt-14">
+              <h2 className="font-display text-xl font-semibold text-charcoal sm:text-2xl">
+                Verified apartments available now
+              </h2>
+              <ul className="mt-5 grid gap-4 sm:grid-cols-3">
+                {listings.map((apt) => (
+                  <li key={apt.id}>
+                    <Link
+                      href={apartmentPath(apt)}
+                      className="group block overflow-hidden rounded-2xl border border-line bg-white transition hover:border-ocean"
+                    >
+                      {apt.main_image ? (
+                        <Image
+                          src={apt.main_image}
+                          alt={apt.title}
+                          width={400}
+                          height={300}
+                          sizes="(min-width: 640px) 240px, 100vw"
+                          className="aspect-[4/3] w-full object-cover"
+                        />
+                      ) : (
+                        <div className="aspect-[4/3] w-full bg-sand" aria-hidden />
+                      )}
+                      <div className="p-3">
+                        <p className="line-clamp-2 text-sm font-medium text-charcoal group-hover:text-ocean">
+                          {apt.title}
+                        </p>
+                        <p className="mt-1 text-sm text-muted">{listingPriceLabel(apt)}</p>
+                      </div>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+              <p className="mt-4">
+                <Link href="/apartments" className="text-sm font-semibold text-ocean hover:text-ocean-deep">
+                  See all apartments →
+                </Link>
+              </p>
+            </div>
+          )}
 
           {platformAreas && platformAreas.length > 0 && (
             <div className="mt-14">

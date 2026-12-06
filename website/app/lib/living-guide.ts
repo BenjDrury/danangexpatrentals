@@ -23,6 +23,7 @@ export type GuideBlock =
       items: { label: string; href: string; note?: string; external?: boolean }[];
     }
   | { type: "tips"; title: string; items: string[] }
+  | { type: "faq"; title: string; items: { question: string; answer: string }[] }
   | {
       type: "figure";
       src: string;
@@ -559,6 +560,442 @@ export const GUIDE_ARTICLES: GuideArticle[] = [
         text: "The activity registry is where we keep adding surf, wellness, food, and day-trip options with ballpark prices. Pair it with neighbourhood guides when you’re choosing where to live.",
         href: "/moving-guide/activities",
         linkLabel: "Open the activity registry",
+      },
+    ],
+  },
+  {
+    slug: "rent-apartment-as-foreigner",
+    title: "How to rent an apartment in Da Nang as a foreigner",
+    hubLabel: "Renting as a foreigner",
+    summary:
+      "A step-by-step route from “I’m moving” to keys in hand — budget, visa, viewing, lease, deposit, and registration.",
+    description:
+      "Step-by-step guide to renting an apartment in Da Nang as a foreigner: budget, visa basics, finding a place, viewing, lease, deposit, and temporary residence registration.",
+    blocks: [
+      {
+        type: "intro",
+        text: "Renting in Da Nang is straightforward once you know the order of steps. Foreigners rent here every day, and most problems come from skipping a check, not from the process itself. This is a practical walkthrough — rules and prices change, so confirm anything that affects your money or your visa with an official source or a local professional.",
+      },
+      {
+        type: "list",
+        title: "The route in nine steps",
+        items: [
+          "Decide how long you’re staying and your monthly budget — rent plus utilities, internet, and transport.",
+          "Check your visa or exemption covers the stay you’re planning (see the visa guide).",
+          "Pick an area that fits how you want to live — beach, café district, city centre, or quieter south.",
+          "Shortlist three to five apartments and ask each owner or agent the same questions.",
+          "View in person, or on a live video call if you’re still abroad — never rely on photos alone.",
+          "Confirm the person you’re dealing with really controls the apartment.",
+          "Read the lease line by line, agree changes in writing, and sign.",
+          "Pay the deposit and first rent only to the named party on the lease, and get a receipt.",
+          "On move-in day: record the condition, take meter readings, and make sure your temporary residence registration is done.",
+        ],
+      },
+      {
+        type: "paragraph",
+        title: "1. Set your length of stay and budget",
+        text: "Owners price differently for a one-month stay than for a year, and many want a minimum lease. Know your range before you start so you can say no quickly. Remember rent is only part of the monthly picture — electricity for air-conditioning, internet, and getting around add up.",
+        href: "/moving-guide/cost-of-living",
+        linkLabel: "See example monthly costs",
+      },
+      {
+        type: "paragraph",
+        title: "2. Sort your visa position early",
+        text: "Your visa or exemption length shapes how long a lease makes sense. A lease can run longer than your permitted stay, but you then need a plan for extending or leaving, and an owner may ask what happens if you have to go. Check the official sources rather than relying on forum posts.",
+        href: "/moving-guide/visas",
+        linkLabel: "Read the visa & staying legally guide",
+      },
+      {
+        type: "paragraph",
+        title: "3. Choose an area before you browse",
+        text: "Browsing without an area in mind leads to scrolling forever. A few kilometres change noise, beach access, and café density. Decide what matters most — walkability, quiet, sea, space — then search that area first.",
+        href: "/moving-guide/neighbourhoods",
+        linkLabel: "Compare the main areas",
+      },
+      {
+        type: "paragraph",
+        title: "4. Shortlist and ask the same questions",
+        text: "For each place, ask: monthly rent and what currency it’s paid in, deposit amount, minimum lease, whether utilities are billed at cost or a fixed rate, what furniture and appliances are included, and whether the owner can register your temporary residence. Putting answers side by side makes the best option obvious. Our listings show the deposit, agency fee, and minimum lease up front so you can compare quickly.",
+        href: "/apartments",
+        linkLabel: "Browse verified apartments",
+      },
+      {
+        type: "paragraph",
+        title: "5. View it — in person or live on video",
+        text: "Photos are curated. If you can’t visit, ask for a live video walk-through at the time you pick, and ask to see the water, the air-conditioning, the view from the window, and the street outside. Use the viewing checklist when you go.",
+        href: "/moving-guide/apartment-viewing-checklist",
+        linkLabel: "Open the viewing checklist",
+      },
+      {
+        type: "paragraph",
+        title: "6. Check who you’re dealing with",
+        text: "Before money moves, confirm the person signing is the owner or has written authority to act for them, and that the name on the lease matches the name on the bank account you’ll pay. Rental scams in Da Nang usually involve a fake owner or a payment sent too early.",
+        href: "/avoid-scams",
+        linkLabel: "Read how to avoid scams",
+      },
+      {
+        type: "paragraph",
+        title: "7. Read and sign the lease",
+        text: "Insist on a written lease you understand — ideally with an English version — and check term, rent, deposit and refund terms, who pays for repairs, and how either side can end it early.",
+        href: "/moving-guide/lease-and-deposit",
+        linkLabel: "See what to check in a lease",
+      },
+      {
+        type: "paragraph",
+        title: "8. Pay safely",
+        text: "Pay the deposit and first rent only after you’ve seen the place and signed, only to the party named on the lease, and keep a receipt or bank transfer record. Be wary of anyone who asks for a “holding” payment before you’ve viewed the apartment or seen proof of ownership.",
+      },
+      {
+        type: "paragraph",
+        title: "9. Move in properly",
+        text: "On day one, photograph the apartment’s condition with the owner or agent, note meter readings, test everything, and agree the handover in writing. Foreign residents are normally expected to be registered at their address; confirm the owner will handle or support your temporary residence registration, since that affects your paperwork and can matter at renewal.",
+      },
+      {
+        type: "faq",
+        title: "Common questions",
+        items: [
+          {
+            question: "Can I rent an apartment in Da Nang before I arrive?",
+            answer:
+              "Yes, many people do. The safest way is a live video viewing, a lease you’ve read in full, and paying only the named party after you’ve seen proof the person controls the apartment. If you’re unsure, book a short stay first and finalise a longer rental once you’re on the ground.",
+          },
+          {
+            question: "Do I need a particular visa to sign a lease?",
+            answer:
+              "A lease doesn’t replace your visa. Owners usually ask for your passport and may ask about your permitted stay. The length of your lease and the length of your permitted stay are separate things, so plan for both.",
+          },
+          {
+            question: "How much deposit should I expect to pay?",
+            answer:
+              "It varies by owner and apartment. A deposit of roughly one to two months’ rent is common, but it’s negotiable and should be written into the lease along with when and how it’s refunded. Each of our listings shows the deposit expected.",
+          },
+          {
+            question: "Is there a minimum lease length?",
+            answer:
+              "Many owners prefer six months or more, while some accept shorter stays at a higher monthly price. Each listing shows its minimum lease.",
+          },
+          {
+            question: "Who pays the agent’s fee?",
+            answer:
+              "It depends on the agent and the arrangement, so ask before you view. On our listings any agency fee is shown clearly, so you know before you commit.",
+          },
+        ],
+      },
+      {
+        type: "tips",
+        title: "Next step",
+        items: [
+          "Tell us your budget, dates, and what you want weeks in Da Nang to feel like — we’ll shortlist verified places.",
+          "Compare areas first if you’re not sure where to base yourself.",
+        ],
+      },
+    ],
+  },
+  {
+    slug: "where-to-find-rentals",
+    title: "Where to find a long-term rental in Da Nang",
+    hubLabel: "Where to find rentals",
+    summary:
+      "Facebook groups, Vietnamese portals, English listing sites, local agents, and walking the streets — what each is good for.",
+    description:
+      "Where to find a long-term rental in Da Nang: Facebook groups, Vietnamese portals, English-language listing sites, agents, and walking neighbourhoods — pros, cons, and rules for each.",
+    blocks: [
+      {
+        type: "intro",
+        text: "There isn’t one place that lists every apartment in Da Nang. Each channel trades choice against convenience and safety, and most people end up combining two or three. Here’s what each is good for and what to watch out for.",
+      },
+      {
+        type: "paragraph",
+        title: "Facebook groups",
+        text: "Large expat and housing groups are where many owners and agents post first. You get fresh listings and fast replies, and you can ask the group for opinions. The downsides are duplicate posts, listings that are already rented, and a higher chance of fake accounts. Treat every post as unverified until you’ve seen the place and checked the owner.",
+      },
+      {
+        type: "paragraph",
+        title: "Vietnamese property portals",
+        text: "Local listing sites carry the biggest inventory and often the most competitive prices, but they’re mostly in Vietnamese and aimed at local renters. A translation tool helps. Expect to message in simple, clear sentences, and expect some listings to be owner-only or to require a Vietnamese phone number.",
+      },
+      {
+        type: "paragraph",
+        title: "English-language listing sites and agencies",
+        text: "Sites and agencies built for foreign renters make comparison easy: English descriptions, clear terms, and help with paperwork. Prices can include a service margin, so compare against what you see elsewhere. Look for sites that show verified details such as deposit, minimum lease, and recent availability checks.",
+        href: "/apartments",
+        linkLabel: "Browse our verified apartments",
+      },
+      {
+        type: "paragraph",
+        title: "A local agent",
+        text: "A good agent saves time, negotiates, and handles the paperwork and translation. Ask upfront who pays the commission, whether you’re bound to them, and whether they’re showing you only their own listings. Be wary of any agent who asks for payment before you’ve viewed anything.",
+      },
+      {
+        type: "paragraph",
+        title: "Walking the area",
+        text: "Once you’ve picked a neighbourhood, walk it. Many owners put up “cho thuê” (for rent) signs with a phone number, and these can be the best-value options. It’s slow, and you’ll need translation help, but it’s a good way to see what a street is really like.",
+      },
+      {
+        type: "paragraph",
+        title: "Book a short stay first",
+        text: "If you’re new to Da Nang, a week or two in a serviced apartment or short-term rental lets you view places in person and avoid committing blind. It costs more per night, but it can save you from a bad long-term choice.",
+      },
+      {
+        type: "list",
+        title: "Five rules that apply to every channel",
+        items: [
+          "See the apartment in person or on a live video call before you pay anything.",
+          "Never pay a “hold” or booking fee before you’ve viewed and signed.",
+          "Pay only the party named on the lease, and check the name on the bank account matches.",
+          "Ask to see proof the person controls the apartment, such as the ownership paperwork or a written authority from the owner.",
+          "Confirm the apartment can be registered for your temporary residence.",
+        ],
+      },
+      {
+        type: "faq",
+        title: "Common questions",
+        items: [
+          {
+            question: "What’s the best way to find an apartment in Da Nang?",
+            answer:
+              "Combining channels works best: a verified listing site or agent for a clear shortlist, plus a Facebook group or local portal to check prices. Whichever you use, view before you pay.",
+          },
+          {
+            question: "Are Facebook groups safe for finding a rental?",
+            answer:
+              "They’re useful, but not verified. Fake accounts and already-rented listings are common, so confirm the owner and the apartment before sending money.",
+          },
+          {
+            question: "Do I need an agent?",
+            answer:
+              "No, but an agent can help with language, viewings, and paperwork. Ask who pays the fee and how it’s calculated before you start.",
+          },
+          {
+            question: "Can I find a rental without speaking Vietnamese?",
+            answer:
+              "Yes. English-language listings and agents are widely available, and translation tools help with portals and owners. Keep messages short and confirm key details in writing.",
+          },
+        ],
+      },
+      {
+        type: "tips",
+        title: "Next step",
+        items: [
+          "Start with the neighbourhood that suits your life, then look at what’s available there.",
+          "Tell us your budget and dates and we’ll send a shortlist of verified places.",
+        ],
+      },
+    ],
+  },
+  {
+    slug: "lease-and-deposit",
+    title: "Apartment lease & deposit in Da Nang: what to check before signing",
+    hubLabel: "Lease & deposit",
+    summary:
+      "The terms that matter in a Da Nang lease — parties, rent, deposit, utilities, repairs, and ending early.",
+    description:
+      "What to check in a Da Nang apartment lease before you sign: owner and parties, rent and currency, deposit and refund, utilities, repairs, early termination, and handover.",
+    blocks: [
+      {
+        type: "intro",
+        text: "A lease is where most rental disputes are won or lost. Almost everything that goes wrong later — a withheld deposit, a surprise bill, an argument about repairs — can be avoided by agreeing it clearly on paper first. This is a practical checklist, not legal advice. If the amounts are large or something looks unusual, get the contract reviewed by a local professional.",
+      },
+      {
+        type: "list",
+        title: "Who is signing",
+        items: [
+          "The landlord’s full name should match the owner or the person with written authority to rent the apartment.",
+          "Your name should match your passport.",
+          "If someone is signing for the owner, ask to see the written authority.",
+          "The bank account you pay into should be in the same name as the landlord on the lease.",
+        ],
+      },
+      {
+        type: "list",
+        title: "Money terms to write down",
+        items: [
+          "Monthly rent, the currency it’s paid in, and the exchange rate if it’s tied to another currency.",
+          "How often rent is paid (monthly, quarterly) and on which date.",
+          "Deposit amount, where it’s held, and exactly when and how it’s refunded.",
+          "Any agency or admin fee, and who pays it.",
+          "Whether rent can rise during the lease, and by how much.",
+        ],
+      },
+      {
+        type: "list",
+        title: "Utilities and what’s included",
+        items: [
+          "How electricity, water, and internet are billed — at the supplier’s rate or at a fixed or marked-up rate.",
+          "Who sets up and pays building service charges or parking fees.",
+          "An inventory of furniture and appliances, with condition noted.",
+          "Whether cleaning, a washing machine, or an internet contract are included.",
+        ],
+      },
+      {
+        type: "list",
+        title: "Repairs, rules, and ending the lease",
+        items: [
+          "Who pays for repairs and how quickly the owner will respond.",
+          "Rules on guests, pets, and subletting.",
+          "The notice period for either side to end the lease and any penalty for leaving early.",
+          "What happens if the apartment becomes unusable, for example after storm damage.",
+        ],
+      },
+      {
+        type: "paragraph",
+        title: "Residence registration",
+        text: "Foreigners are normally expected to have a registered address. Ask who will handle your temporary residence registration and confirm the apartment can actually be registered. This matters for your paperwork and can come up when you extend your stay.",
+        href: "/moving-guide/visas",
+        linkLabel: "Read the visa & registration guide",
+      },
+      {
+        type: "paragraph",
+        title: "Handover and getting your deposit back",
+        text: "At move-in, walk through the apartment with the owner or agent, photograph everything, and note meter readings in a signed handover record. At the end of the lease, repeat the walk-through, return all keys, and keep proof of the date. The clearer the move-in record, the easier it is to get your deposit back without a dispute.",
+      },
+      {
+        type: "tips",
+        title: "Before you sign",
+        items: [
+          "Ask for an English version, or have the Vietnamese text translated and checked.",
+          "Don’t sign a blank or partly blank document.",
+          "Keep a copy of the signed lease, the handover record, and every payment receipt.",
+          "If something was promised verbally, get it into the lease.",
+        ],
+      },
+      {
+        type: "faq",
+        title: "Common questions",
+        items: [
+          {
+            question: "How much deposit is normal in Da Nang?",
+            answer:
+              "It varies by owner and apartment, with one to two months’ rent being common. Whatever you agree, put the amount and refund terms in the lease.",
+          },
+          {
+            question: "Can I pay my rent in US dollars?",
+            answer:
+              "Some owners quote in dollars, others in dong. The lease should state which currency you pay in and, if relevant, how any exchange rate is set.",
+          },
+          {
+            question: "What if the owner won’t return my deposit?",
+            answer:
+              "Start by pointing to the lease and your move-in and move-out records. A clear handover document makes disputes much easier to settle, so keep your photos and receipts.",
+          },
+          {
+            question: "Should I get the lease checked?",
+            answer:
+              "For a long lease or a high rent, yes. A local professional can confirm the terms match what you were told and that the owner can legally rent the property.",
+          },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "apartment-viewing-checklist",
+    title: "Apartment viewing checklist for Da Nang",
+    hubLabel: "Viewing checklist",
+    summary:
+      "A thirty-minute checklist for viewings — water, wifi, noise, damp, storm readiness, and what to ask.",
+    description:
+      "Apartment viewing checklist for Da Nang: what to test in thirty minutes, including water pressure, air-conditioning, wifi, noise, damp, and storm and flood readiness.",
+    blocks: [
+      {
+        type: "intro",
+        text: "A viewing is your one chance to catch problems before you’re paying for them. Da Nang’s climate — humidity, heavy rain, and the occasional typhoon — makes a few checks especially worthwhile. Allow thirty minutes and work through this list, ideally visiting at a time of day that matches how you’ll live there.",
+      },
+      {
+        type: "list",
+        title: "Water and power",
+        items: [
+          "Run the shower and taps: check pressure and how long hot water takes.",
+          "Flush the toilet and check drainage in the shower and kitchen.",
+          "Test every light, socket, and the air-conditioning in each room.",
+          "Ask where the electricity meter is and how electricity is billed.",
+        ],
+      },
+      {
+        type: "list",
+        title: "Internet and signal",
+        items: [
+          "Ask which internet provider serves the building and what speed is included.",
+          "Run a speed test on the wifi if it’s already installed.",
+          "Check your phone signal in the bedroom and living area.",
+        ],
+      },
+      {
+        type: "list",
+        title: "Noise, light, and neighbours",
+        items: [
+          "Stand quietly and listen: traffic, karaoke, construction, bars.",
+          "Ask what the street sounds like at night and early morning.",
+          "Check how much natural light each room gets and which way the windows face.",
+          "Note the state of the corridor, stairs, and lift.",
+        ],
+      },
+      {
+        type: "list",
+        title: "Damp, smells, and storm readiness",
+        items: [
+          "Look for mould or water marks on ceilings, walls, and behind furniture.",
+          "Smell cupboards and bathrooms for damp.",
+          "Ask how the building handles heavy rain and typhoons: drainage, flooding history, and whether windows and balcony doors close properly.",
+          "On a ground or lower floor, ask specifically about flooding.",
+        ],
+      },
+      {
+        type: "list",
+        title: "Safety and building",
+        items: [
+          "Check door locks, window locks, and how many keys you’ll get.",
+          "Look at fire exits and whether the building has security or a key-card entry.",
+          "Ask about motorbike or car parking, and whether it’s included.",
+          "Check the washing machine, fridge, and kitchen appliances actually work.",
+        ],
+      },
+      {
+        type: "list",
+        title: "Questions to ask the owner or agent",
+        items: [
+          "Who owns the apartment, and can I see proof or written authority?",
+          "Can my temporary residence be registered here?",
+          "What is the deposit, minimum lease, and notice period?",
+          "How are utilities billed, and what’s the average monthly bill?",
+          "How quickly are repairs handled, and who do I call?",
+        ],
+      },
+      {
+        type: "tips",
+        title: "Good habits",
+        items: [
+          "Photograph or video anything that looks damaged and send it to the owner before signing.",
+          "View at the time of day you’ll actually be there — evenings on a café street feel different from a quiet morning.",
+          "Don’t pay anything on the day unless you’ve checked ownership and agreed the lease terms.",
+        ],
+        },
+      {
+        type: "paragraph",
+        title: "Next step",
+        text: "Once you’ve found a place you like, read the lease checklist before signing, and check the scams guide if anything feels rushed.",
+        href: "/moving-guide/lease-and-deposit",
+        linkLabel: "Open the lease & deposit guide",
+      },
+      {
+        type: "faq",
+        title: "Common questions",
+        items: [
+          {
+            question: "How long should an apartment viewing take?",
+            answer:
+              "Around thirty minutes for a careful check. Rushing is a warning sign — a good owner or agent will let you test things properly.",
+          },
+          {
+            question: "Can I view an apartment on video instead of in person?",
+            answer:
+              "Yes, if you can’t visit. Ask for a live video call, not a recording, and ask the person to show water, air-conditioning, windows, and the street outside.",
+          },
+          {
+            question: "What should I check during typhoon season?",
+            answer:
+              "Look for water marks, leaks, drainage, and whether windows and balcony doors close tightly. Ask about flooding history, especially on lower floors.",
+          },
+        ],
       },
     ],
   },

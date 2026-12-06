@@ -226,6 +226,22 @@ function Block({ block }: { block: GuideBlock }) {
           </ul>
         </div>
       );
+    case "faq":
+      return (
+        <div className="mt-10">
+          <h2 className="font-display text-lg font-semibold text-charcoal">{block.title}</h2>
+          <div className="mt-4 divide-y divide-line rounded-2xl border border-line bg-white">
+            {block.items.map((item) => (
+              <details key={item.question} className="group px-5 py-4 sm:px-7">
+                <summary className="cursor-pointer list-none text-sm font-medium text-charcoal">
+                  {item.question}
+                </summary>
+                <p className="mt-2 text-sm leading-relaxed text-muted">{item.answer}</p>
+              </details>
+            ))}
+          </div>
+        </div>
+      );
     case "prices":
       return <PriceTable title={block.title} rows={block.rows} footnote={block.footnote} />;
     default:

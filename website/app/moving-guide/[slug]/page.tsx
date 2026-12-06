@@ -11,6 +11,7 @@ import {
   articleJsonLd,
   breadcrumbJsonLd,
   buildPageMetadata,
+  faqPageJsonLd,
 } from "@/lib/seo";
 import { GuideArticleContent } from "../GuideArticleContent";
 
@@ -57,6 +58,7 @@ export default async function LivingGuideArticlePage({ params }: Props) {
       b.type === "tour"
   )?.image.src;
   const articlePath = `/moving-guide/${article.slug}`;
+  const faqItems = article.blocks.flatMap((b) => (b.type === "faq" ? b.items : []));
   const jsonLd = [
     articleJsonLd({
       title: article.title,
@@ -64,6 +66,7 @@ export default async function LivingGuideArticlePage({ params }: Props) {
       path: articlePath,
       image: figure?.src ?? tourImage ?? null,
     }),
+    ...(faqItems.length ? [faqPageJsonLd(faqItems)] : []),
     breadcrumbJsonLd([
       { name: "Home", path: "/" },
       { name: "Living in Da Nang", path: "/moving-guide" },

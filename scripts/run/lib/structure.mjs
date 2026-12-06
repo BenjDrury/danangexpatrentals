@@ -75,6 +75,7 @@ Never output 0 for a distance or false for an amenity just because the post is s
 }
 
 Distances: only when the post states them ("100m to the beach", "5 min walk" = about 400 m, "2 km"). Convert to meters. Otherwise null.
+Bedrooms: read them from anywhere in the post or its title: "1BR", "2 BRs", "2PN", "2 phòng ngủ", "2 bed", "1+1" (= 2), "studio" or "căn hộ mini" (= 0). A "room for rent" / "phòng trọ" is 1. Only return null when the post truly never says.
 Rent: monthly. "7 million", "7tr", "7,000,000" are VND; "$300" is USD. A range -> the lower figure.
 
 AREAS (area_id must be one of these):
@@ -167,6 +168,13 @@ export function reviewFlags({ bedroomsKnown, usd, propertyType }) {
   return flags;
 }
 
+/** Number or null. Number(null) is 0 in JS, so "not stated" must not go through Number() directly. */
+function numOrNull(v) {
+  if (v === null || v === undefined || v === "" || typeof v === "boolean") return null;
+  const n = Number(v);
+  return Number.isFinite(n) ? n : null;
+}
+
 function toApartmentRow(raw, x, areaIds, attrs) {
   const rent = Number(x.rent_amount);
   const hasRent = Number.isFinite(rent) && rent > 0;
@@ -184,7 +192,7 @@ function toApartmentRow(raw, x, areaIds, attrs) {
     agency_fee_months: parseMonthsOfRent(x.agency_fee_months),
   });
   const images = raw.images || [];
-  const bedroomsKnown = x.bedrooms !== null && x.bedrooms !== undefined && x.bedrooms !== "" && Number.isFinite(Number(x.bedrooms));
+  const bedroomsKnown = numOrNull(x.bedrooms) !== null;
   const review = reviewFlags({ bedroomsKnown, usd, propertyType: terms.property_type });
   if (review.length) attrs = { ...attrs, review };
   return {
@@ -203,12 +211,12 @@ function toApartmentRow(raw, x, areaIds, attrs) {
     main_image: images[0],
     images: images.slice(1),
     bedrooms: bedroomsKnown ? Math.min(99, Math.max(0, Math.round(Number(x.bedrooms)))) : 1,
-    bathrooms: Number.isFinite(Number(x.bathrooms)) ? Math.min(99, Math.round(Number(x.bathrooms))) : null,
+    bathrooms: numOrNull(x.bathrooms) !== null && numOrNull(x.bathrooms) > 0 ? Math.min(99, Math.round(numOrNull(x.bathrooms))) : null,
     size_sqm: Number.isFinite(Number(x.size_sqm)) && Number(x.size_sqm) > 0 ? Math.round(Number(x.size_sqm)) : null,
     features: featureLabels(attrs, x.furnished),
     attributes: attrs,
     available_from: /^\d{4}-\d{2}-\d{2}$/.test(String(x.available_from || "")) ? x.available_from : null,
-    min_lease_months: Number.isFinite(Number(x.min_lease_months)) ? Math.round(Number(x.min_lease_months)) : null,
+    min_lease_months: numOrNull(x.min_lease_months) !== null && numOrNull(x.min_lease_months) > 0 ? Math.round(numOrNull(x.min_lease_months)) : null,
     property_type: terms.property_type,
     utilities_included: terms.utilities_included,
     deposit_months: terms.deposit_months,

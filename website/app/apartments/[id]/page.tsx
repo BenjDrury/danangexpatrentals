@@ -13,7 +13,7 @@ import { ApartmentGallery } from "@/app/components/area/ApartmentGallery";
 import { ApartmentInquiryButton } from "@/app/components/area/ApartmentInquiryButton";
 import { ListingGuides } from "@/app/components/area/ListingGuides";
 import { CONTENT_CONTAINER, SECTION_PADDING } from "../../lib/constants";
-import { getApartmentById, getAreaById } from "@/lib/data";
+import { getApartmentById, getAreaById, getPublicRealtor } from "@/lib/data";
 import {
   apartmentPath,
   areaDisplayName,
@@ -66,6 +66,7 @@ export default async function ApartmentPage({ params }: Props) {
   }
 
   const area = await getAreaById(apartment.area_id);
+  const realtor = await getPublicRealtor(apartment.estate_company_id);
   const allImages = [apartment.main_image, ...apartment.images].filter(Boolean);
   const areaName = area ? areaDisplayName(area) : "Da Nang";
   const areaHref = area ? areaPath(area) : "/apartments";
@@ -236,6 +237,26 @@ export default async function ApartmentPage({ params }: Props) {
                 <p className="mt-2 leading-relaxed text-charcoal/80 whitespace-pre-wrap">
                   {apartment.description}
                 </p>
+              </div>
+            )}
+
+            {realtor && (
+              <div className="mt-6 flex items-center gap-3 rounded-quieter border border-charcoal/10 bg-white p-4">
+                {realtor.logo_url ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={realtor.logo_url} alt="" className="h-12 w-12 rounded-full object-cover" />
+                ) : (
+                  <span className="flex h-12 w-12 items-center justify-center rounded-full bg-ocean/10 text-lg font-semibold text-ocean">
+                    {realtor.name.trim().charAt(0).toUpperCase()}
+                  </span>
+                )}
+                <div className="min-w-0">
+                  <p className="text-xs uppercase tracking-wide text-charcoal/50">Listed by</p>
+                  <p className="truncate font-semibold text-charcoal">{realtor.name}</p>
+                  <p className="text-xs text-charcoal/60">
+                    {realtor.listing_count} {realtor.listing_count === 1 ? "listing" : "listings"} on Da Nang Expat Rentals
+                  </p>
+                </div>
               </div>
             )}
 

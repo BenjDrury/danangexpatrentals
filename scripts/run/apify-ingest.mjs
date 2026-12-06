@@ -175,24 +175,30 @@ async function storeAuthorPicture(post) {
 
 /** Facebook CDN links expire, so copy photos into our own storage bucket. */
 async function storeImages(post) {
-  const out = [];
   const urls = post.images.slice(0, MAX_IMAGES_PER_POST);
-  for (let i = 0; i < urls.length; i++) {
+  const one = async (i) => {
     try {
       const buf = await downloadImage(urls[i]);
       if (await hasQrCode(buf)) {
         console.log(`  photo ${i} of ${post.postId} dropped: QR code`);
-        continue;
+        return null;
       }
       const path = `scraped/${post.postId}/${i}.jpg`;
       const up = await supabase.storage
         .from("apartments")
         .upload(path, buf, { contentType: "image/jpeg", upsert: true });
       if (up.error) throw up.error;
-      out.push(supabase.storage.from("apartments").getPublicUrl(path).data.publicUrl);
+      return supabase.storage.from("apartments").getPublicUrl(path).data.publicUrl;
     } catch (e) {
       console.warn(`  photo ${i} of ${post.postId} skipped: ${e.message}`);
+      return null;
     }
+  };
+  // Download in small parallel batches (order preserved).
+  const out = [];
+  for (let i = 0; i < urls.length; i += 5) {
+    const batch = await Promise.all(urls.slice(i, i + 5).map((_, k) => one(i + k)));
+    out.push(...batch.filter(Boolean));
   }
   return out;
 }

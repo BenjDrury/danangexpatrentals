@@ -12,7 +12,6 @@ import { getCompanyIntegration } from "@/lib/data/integrations";
 import { listPublishFacebookGroups } from "@/lib/data/facebook-groups";
 import { listListingFacebookBatches } from "@/lib/data/facebook-posts";
 import { getUsdVndRate } from "@/lib/fx";
-import { createClient } from "@/lib/supabase/server";
 import { isValidityStale } from "@/lib/listing-validity";
 import { buildListingCaption, needsBump } from "@/lib/post-composer";
 import { apartmentPublicUrl, areaPublicUrl } from "@/lib/public-url";
@@ -42,16 +41,10 @@ export default async function ListingDetailPage({
     ]);
   if (!listing) notFound();
 
-  const supabase = await createClient();
-  let area: { name: string; vibe?: string | null } | null = null;
-  if (listing.area_id) {
-    const { data } = await supabase
-      .from("areas")
-      .select("name, vibe")
-      .eq("id", listing.area_id)
-      .maybeSingle();
-    if (data) area = data;
-  }
+  const areaRow = listing.area_id ? areas.find((a) => a.id === listing.area_id) : null;
+  const area: { name: string; vibe?: string | null } | null = areaRow
+    ? { name: areaRow.name, vibe: areaRow.vibe ?? null }
+    : null;
 
   const publicUrl = apartmentPublicUrl(listing.id, listing.public_slug);
   const areaUrl = listing.area_id ? areaPublicUrl(listing.area_id) : null;

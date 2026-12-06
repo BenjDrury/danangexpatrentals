@@ -154,11 +154,11 @@ export async function getPartnerListing(
   return data as Apartment;
 }
 
-export async function getAreasForSelect(): Promise<Pick<Area, "id" | "name">[]> {
+export async function getAreasForSelect(): Promise<Pick<Area, "id" | "name" | "vibe">[]> {
   const supabase = await createClient();
-  const { data, error } = await supabase.from("areas").select("id, name").order("name");
+  const { data, error } = await supabase.from("areas").select("id, name, vibe").order("name");
   if (error || !data) return [];
-  return data as Pick<Area, "id" | "name">[];
+  return data as Pick<Area, "id" | "name" | "vibe">[];
 }
 
 export async function getCompanyName(estateCompanyId: string): Promise<string | null> {

@@ -56,6 +56,34 @@ export function intensityLabel(level: IntensityLevel): string {
   return INTENSITY_LABEL[level];
 }
 
+const INTENSITY_LABEL_VI: Record<IntensityLevel, string> = {
+  low: "Thấp",
+  medium: "Trung bình",
+  high: "Cao",
+};
+
+export function intensityLabelVi(level: IntensityLevel): string {
+  return INTENSITY_LABEL_VI[level];
+}
+
+const TENANT_PROFILE_LABELS_VI: Record<string, string> = {
+  nomad_mixed: "Lối sống du mục kỹ thuật số đa dạng",
+  nomad_beach: "Dân du mục ở khu biển",
+  family_value_newtown: "Gia đình ở khu đô thị mới",
+  family_local: "Gia đình sống kiểu địa phương",
+  value_professional: "Người đi làm cân nhắc chi phí",
+  professional_cbd: "Người đi làm khu trung tâm",
+  value_local: "Sống kiểu địa phương, tiết kiệm",
+  rural_home: "Sống yên tĩnh, vùng ngoại ô",
+};
+
+/** Vietnamese label for a known tenant-profile tag, or null if unknown (callers fall back to the English label). */
+export function formatTenantProfileVi(tag: string | null | undefined): string | null {
+  if (tag == null || String(tag).trim() === "") return null;
+  const key = String(tag).trim().toLowerCase().replace(/[\s-]+/g, "_");
+  return TENANT_PROFILE_LABELS_VI[key] ?? null;
+}
+
 export function intensitySteps(level: IntensityLevel): number {
   return INTENSITY_STEPS[level];
 }

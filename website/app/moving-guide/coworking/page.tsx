@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { T } from "@/components/T";
 import Link from "next/link";
 import { CoworkingRegistry } from "@/app/components/guide/CoworkingRegistry";
 import { CtaButton } from "@/app/components/CtaButton";
@@ -22,8 +23,13 @@ export default async function CoworkingRegistryPage() {
     <div className="min-h-screen bg-foam">
       <SectionHero
         variant="page"
-        title="Coworking registry"
-        subtitle="Places and patterns for getting work done in Da Nang — from café circuits to quieter monthly desks."
+        title={<T en="Coworking registry" vi="Danh mục coworking" />}
+        subtitle={
+          <T
+            en="Places and patterns for getting work done in Da Nang — from café circuits to quieter monthly desks."
+            vi="Những địa điểm và cách làm việc hiệu quả ở Đà Nẵng — từ các tuyến quán cà phê đến bàn thuê theo tháng yên tĩnh hơn."
+          />
+        }
       />
 
       <Section bg="bg-foam" className="!pt-4 sm:!pt-6">
@@ -31,12 +37,14 @@ export default async function CoworkingRegistryPage() {
           href="/moving-guide"
           className="text-sm font-medium text-muted transition hover:text-ocean"
         >
-          ← Living in Da Nang
+          ← <T en="Living in Da Nang" vi="Sống ở Đà Nẵng" />
         </Link>
 
         <p className="mt-6 max-w-2xl text-base leading-relaxed text-muted">
-          Entries come from our database and will grow as we verify more spots. Prices are
-          approximate — always confirm with the venue.
+          <T
+            en="Entries come from our database and will grow as we verify more spots. Prices are approximate — always confirm with the venue."
+            vi="Các mục lấy từ cơ sở dữ liệu của chúng tôi và sẽ tăng thêm khi chúng tôi xác minh thêm địa điểm. Giá chỉ mang tính tham khảo — hãy luôn xác nhận với địa điểm."
+          />
         </p>
 
         {spaces.length > 0 ? (
@@ -44,12 +52,14 @@ export default async function CoworkingRegistryPage() {
         ) : (
           <div className="mt-10 rounded-2xl border border-line bg-white px-6 py-10">
             <p className="text-base leading-relaxed text-muted">
-              No coworking spots listed yet. Meanwhile, our remote-work guide covers café
-              circuits and how people actually work from Da Nang.
+              <T
+                en="No coworking spots listed yet. Meanwhile, our remote-work guide covers café circuits and how people actually work from Da Nang."
+                vi="Chưa có địa điểm coworking nào được liệt kê. Trong lúc đó, hướng dẫn làm việc từ xa của chúng tôi nói về các tuyến quán cà phê và cách mọi người thực sự làm việc ở Đà Nẵng."
+              />
             </p>
             <div className="mt-5">
               <CtaButton href="/moving-guide/remote-work" variant="primary">
-                Remote work tips
+                <T en="Remote work tips" vi="Mẹo làm việc từ xa" />
               </CtaButton>
             </div>
           </div>
@@ -57,10 +67,10 @@ export default async function CoworkingRegistryPage() {
 
         <div className="mt-12 flex flex-wrap gap-3">
           <CtaButton href="/moving-guide/remote-work" variant="secondary">
-            Remote work tips
+            <T en="Remote work tips" vi="Mẹo làm việc từ xa" />
           </CtaButton>
           <CtaButton href="/moving-guide/activities" variant="secondary">
-            Activity registry
+            <T en="Activity registry" vi="Danh mục hoạt động" />
           </CtaButton>
         </div>
       </Section>

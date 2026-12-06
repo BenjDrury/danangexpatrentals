@@ -4,6 +4,8 @@ import Link from "next/link";
 import Image from "next/image";
 import type { Apartment } from "types";
 import { listingPriceLabel, propertyTypeLabel } from "types";
+import { T } from "@/components/T";
+import { propertyTypeLabelVi } from "@/lib/listing-labels-vi";
 import { capture } from "@/lib/analytics";
 import { apartmentPath } from "@/lib/area-utils";
 
@@ -15,12 +17,14 @@ type ApartmentCardProps = {
 };
 
 export function ApartmentCard({ apartment, areaName }: ApartmentCardProps) {
-  const meta = [
-    apartment.property_type ? propertyTypeLabel(apartment.property_type) : null,
-    apartment.bedrooms ? `${apartment.bedrooms} BR` : null,
-    apartment.bathrooms != null ? `${apartment.bathrooms} bath` : null,
-    apartment.size_sqm != null ? `${apartment.size_sqm} m²` : null,
-  ].filter(Boolean) as string[];
+  const metaParts = [
+    apartment.property_type
+      ? { en: propertyTypeLabel(apartment.property_type), vi: propertyTypeLabelVi(apartment.property_type) }
+      : null,
+    apartment.bedrooms ? { en: `${apartment.bedrooms} BR`, vi: `${apartment.bedrooms} PN` } : null,
+    apartment.bathrooms != null ? { en: `${apartment.bathrooms} bath`, vi: `${apartment.bathrooms} WC` } : null,
+    apartment.size_sqm != null ? { en: `${apartment.size_sqm} m²`, vi: `${apartment.size_sqm} m²` } : null,
+  ].filter(Boolean) as { en: string; vi: string }[];
 
   const listingProps = {
     apartment_id: apartment.id,
@@ -52,8 +56,10 @@ export function ApartmentCard({ apartment, areaName }: ApartmentCardProps) {
         <span className="truncate text-sm text-muted">{areaName}</span>
       </span>
       <span className="mt-1 block truncate text-base text-charcoal">{apartment.title}</span>
-      {meta.length > 0 && (
-        <span className="mt-1 block text-sm text-muted">{meta.join(" · ")}</span>
+      {metaParts.length > 0 && (
+        <span className="mt-1 block text-sm text-muted">
+          <T en={metaParts.map((m) => m.en).join(" · ")} vi={metaParts.map((m) => m.vi).join(" · ")} />
+        </span>
       )}
     </Link>
   );

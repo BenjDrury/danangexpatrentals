@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { T } from "@/components/T";
 import type { Area } from "types";
 import { Section } from "@/app/components/sections";
 import {
@@ -24,72 +25,77 @@ export function AreaIntro({ area }: AreaIntroProps) {
   const pros = area.pros?.trim();
   const cons = area.cons?.trim();
 
-  const sentences: string[] = [];
-  sentences.push(
-    `${label} is one of the neighbourhoods expats and remote workers consider when renting in Da Nang.`
-  );
+  const sentences: { en: string; vi: string }[] = [];
+  sentences.push({
+    en: `${label} is one of the neighbourhoods expats and remote workers consider when renting in Da Nang.`,
+    vi: `${label} là một trong những khu vực mà người nước ngoài và người làm việc từ xa thường cân nhắc khi thuê nhà ở Đà Nẵng.`,
+  });
   if (vibe) {
-    sentences.push(`The area feels ${vibe.replace(/\.$/, "").toLowerCase()}.`);
+    const v = vibe.replace(/\.$/, "").toLowerCase();
+    sentences.push({ en: `The area feels ${v}.`, vi: `Cảm nhận chung về khu vực: ${v}.` });
   }
   if (who.length > 0) {
-    sentences.push(`It tends to suit ${who.join(", ").toLowerCase()}.`);
+    const w = who.join(", ").toLowerCase();
+    sentences.push({ en: `It tends to suit ${w}.`, vi: `Thường phù hợp với: ${w}.` });
   }
   if (rent) {
-    sentences.push(`Typical rents sit around ${rent}.`);
+    sentences.push({ en: `Typical rents sit around ${rent}.`, vi: `Giá thuê thường vào khoảng ${rent}.` });
   }
   if (aliases) {
-    sentences.push(`You may also hear it called ${aliases}.`);
+    sentences.push({ en: `You may also hear it called ${aliases}.`, vi: `Bạn cũng có thể nghe khu này được gọi là ${aliases}.` });
   }
 
   return (
     <Section bg="bg-foam" className="!py-12 sm:!py-16">
       <div className="mx-auto max-w-3xl">
-        <p className="text-sm font-medium text-ocean">Living here</p>
+        <p className="text-sm font-medium text-ocean"><T en="Living here" vi="Sống ở đây" /></p>
         <h2 className="mt-1 font-display text-2xl font-semibold tracking-tight text-charcoal sm:text-3xl">
-          Is {label} right for you?
+          <T en={`Is ${label} right for you?`} vi={`${label} có phù hợp với bạn không?`} />
         </h2>
         <div className="mt-6 space-y-4 text-base leading-relaxed text-muted sm:text-lg">
           {sentences.map((s) => (
-            <p key={s}>{s}</p>
+            <p key={s.en}>
+              <T en={s.en} vi={s.vi} />
+            </p>
           ))}
           {pros ? (
             <p>
-              <span className="font-medium text-charcoal">What people like: </span>
+              <span className="font-medium text-charcoal"><T en="What people like: " vi="Điểm được yêu thích: " /></span>
               {pros}
             </p>
           ) : null}
           {cons ? (
             <p>
-              <span className="font-medium text-charcoal">What to weigh: </span>
+              <span className="font-medium text-charcoal"><T en="What to weigh: " vi="Điểm cần cân nhắc: " /></span>
               {cons}
             </p>
           ) : null}
         </div>
 
         <nav
-          aria-label="Related pages"
+          aria-label="Related pages / Trang liên quan"
           className="mt-10 flex flex-wrap gap-x-5 gap-y-3 border-t border-line pt-6 text-sm font-semibold"
         >
           <Link href="/apartments" className="text-ocean transition hover:text-ocean-deep">
-            Browse apartments →
+            <T en="Browse apartments →" vi="Xem căn hộ →" />
           </Link>
           <Link
             href="/moving-guide/neighbourhoods"
             className="text-ocean transition hover:text-ocean-deep"
           >
-            Neighbourhoods guide →
+            <T en="Neighbourhoods guide →" vi="Cẩm nang khu vực →" />
           </Link>
           <Link
             href="/moving-guide/cost-of-living"
             className="text-ocean transition hover:text-ocean-deep"
           >
-            Cost of living →
+            <T en="Cost of living →" vi="Chi phí sinh hoạt →" />
           </Link>
           <Link
             href={`/contact?areaId=${encodeURIComponent(area.id)}&preferred_area=${encodeURIComponent(label)}`}
             className="text-ocean transition hover:text-ocean-deep"
           >
-            Get matched here →
+            <T en="Get matched here →" vi="Nhờ chúng tôi tìm nhà ở khu này →" />
           </Link>
         </nav>
       </div>

@@ -1,5 +1,6 @@
 "use client";
 
+import { usePick } from "@/components/useLang";
 import { useMemo, useState } from "react";
 import type { Activity } from "types";
 import { ActivityCard } from "@/app/components/guide/RegistryCards";
@@ -16,6 +17,7 @@ import {
   filterActivities,
   type ActivityFilters,
 } from "@/lib/registry-filters";
+import { viLabel } from "@/lib/registry-filters";
 import { capture } from "@/lib/analytics";
 import { FilterPanel, PillToggle, SelectField } from "@/app/components/guide/RegistryFilterUI";
 
@@ -27,6 +29,7 @@ export function ActivitiesRegistry({
   areaHrefById?: Record<string, string>;
 }) {
   const [filters, setFilters] = useState<ActivityFilters>(DEFAULT_ACTIVITY_FILTERS);
+  const t = usePick();
 
   const areaOptions = useMemo(() => collectAreaOptions(activities), [activities]);
   const categoryOptions = useMemo(() => collectCategoryOptions(activities), [activities]);
@@ -93,10 +96,10 @@ export function ActivitiesRegistry({
     <div className="mt-8">
       <FilterPanel active={active} onReset={resetFilters} shown={filtered.length} total={activities.length}>
         <div>
-          <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-muted">Category</p>
+          <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-muted">{t("Category", "Danh mục")}</p>
           <div className="flex flex-wrap gap-2">
             <PillToggle active={filters.category === ""} onClick={() => update({ category: "" })} count={categoryCounts.total}>
-              All
+              {t("All", "Tất cả")}
             </PillToggle>
             {categoryOptions.map((o) => (
               <PillToggle
@@ -105,7 +108,7 @@ export function ActivitiesRegistry({
                 onClick={() => update({ category: filters.category === o.value ? "" : o.value })}
                 count={categoryCounts.counts[o.value] ?? 0}
               >
-                {o.label}
+                {t(o.label, viLabel(o.label))}
               </PillToggle>
             ))}
           </div>
@@ -114,21 +117,21 @@ export function ActivitiesRegistry({
         <div className="mt-5 grid gap-4 sm:grid-cols-2">
           <SelectField
             id="act-cost"
-            label="Cost"
+            label={t("Cost", "Chi phí")}
             value={filters.priceBand}
             onChange={(v) => update({ priceBand: v as ActivityFilters["priceBand"] })}
           >
             {ACTIVITY_PRICE_OPTIONS.map((o) => (
               <option key={o.value} value={o.value}>
-                {o.label}
+                {t(o.label, viLabel(o.label))}
               </option>
             ))}
           </SelectField>
-          <SelectField id="act-area" label="Area" value={filters.areaId} onChange={(v) => update({ areaId: v })}>
-            <option value="">Any area</option>
+          <SelectField id="act-area" label={t("Area", "Khu vực")} value={filters.areaId} onChange={(v) => update({ areaId: v })}>
+            <option value="">{t("Any area", "Mọi khu vực")}</option>
             {areaOptions.map((o) => (
               <option key={o.value} value={o.value}>
-                {o.label}
+                {t(o.label, viLabel(o.label))}
               </option>
             ))}
           </SelectField>
@@ -136,11 +139,11 @@ export function ActivitiesRegistry({
 
         {featureOptions.length > 0 && (
           <div className="mt-5">
-            <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-muted">Features</p>
+            <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-muted">{t("Features", "Tiện ích")}</p>
             <div className="flex flex-wrap gap-2">
               {featureOptions.map((tag) => (
                 <PillToggle key={tag} active={filters.features.includes(tag)} onClick={() => toggleFeature(tag)}>
-                  {featureLabel(tag)}
+                  {t(featureLabel(tag), viLabel(featureLabel(tag)))}
                 </PillToggle>
               ))}
             </div>
@@ -153,7 +156,7 @@ export function ActivitiesRegistry({
           {byCategory.cats.map((cat) => (
             <section key={cat}>
               <div className="flex items-baseline gap-3 border-b border-line pb-3">
-                <h2 className="font-display text-2xl font-semibold text-charcoal">{categoryLabel(cat)}</h2>
+                <h2 className="font-display text-2xl font-semibold text-charcoal">{t(categoryLabel(cat), viLabel(categoryLabel(cat)))}</h2>
                 <span className="text-sm text-muted">{byCategory.groups[cat].length}</span>
               </div>
               <div className="mt-6 grid gap-6 md:grid-cols-2 xl:grid-cols-3">
@@ -172,9 +175,9 @@ export function ActivitiesRegistry({
       ) : (
         <div className="mt-8 rounded-2xl border border-line bg-white px-6 py-10">
           <p className="text-muted">
-            No activities match these filters. Try a wider cost band or category, or{" "}
+            {t("No activities match these filters. Try a wider cost band or category, or", "Không có hoạt động nào khớp với bộ lọc. Hãy thử khoảng giá hoặc danh mục rộng hơn, hoặc")}{" "}
             <button type="button" onClick={resetFilters} className="font-medium text-ocean transition hover:text-ocean-deep">
-              reset filters
+              {t("reset filters", "đặt lại bộ lọc")}
             </button>
             .
           </p>

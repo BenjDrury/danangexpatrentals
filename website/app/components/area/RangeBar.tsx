@@ -3,7 +3,7 @@
 import { formatUsd, formatVnd } from "@/lib/area-utils";
 
 type RangeBarProps = {
-  label: string;
+  label: React.ReactNode;
   min: number;
   max: number;
   currency: "usd" | "vnd";

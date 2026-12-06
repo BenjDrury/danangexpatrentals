@@ -1,5 +1,6 @@
 "use client";
 
+import { usePick } from "@/components/useLang";
 import { useMemo, useState } from "react";
 import type { CoworkingSpace } from "types";
 import { CoworkingCard } from "@/app/components/guide/RegistryCards";
@@ -15,6 +16,7 @@ import {
   filterCoworkingSpaces,
   type CoworkingFilters,
 } from "@/lib/registry-filters";
+import { viLabel } from "@/lib/registry-filters";
 import { capture } from "@/lib/analytics";
 import { FilterPanel, PillToggle, SelectField } from "@/app/components/guide/RegistryFilterUI";
 
@@ -26,6 +28,7 @@ export function CoworkingRegistry({
   areaHrefById?: Record<string, string>;
 }) {
   const [filters, setFilters] = useState<CoworkingFilters>(DEFAULT_COWORKING_FILTERS);
+  const t = usePick();
 
   const areaOptions = useMemo(() => collectAreaOptions(spaces), [spaces]);
   const featureOptions = useMemo(
@@ -76,33 +79,33 @@ export function CoworkingRegistry({
         <div className="grid gap-4 sm:grid-cols-3">
           <SelectField
             id="cw-cost"
-            label="Cost"
+            label={t("Cost", "Chi phí")}
             value={filters.priceBand}
             onChange={(v) => update({ priceBand: v as CoworkingFilters["priceBand"] })}
           >
             {COWORKING_PRICE_OPTIONS.map((o) => (
               <option key={o.value} value={o.value}>
-                {o.label}
+                {t(o.label, viLabel(o.label))}
               </option>
             ))}
           </SelectField>
-          <SelectField id="cw-area" label="Area" value={filters.areaId} onChange={(v) => update({ areaId: v })}>
-            <option value="">Any area</option>
+          <SelectField id="cw-area" label={t("Area", "Khu vực")} value={filters.areaId} onChange={(v) => update({ areaId: v })}>
+            <option value="">{t("Any area", "Mọi khu vực")}</option>
             {areaOptions.map((o) => (
               <option key={o.value} value={o.value}>
-                {o.label}
+                {t(o.label, viLabel(o.label))}
               </option>
             ))}
           </SelectField>
           <SelectField
             id="cw-pass"
-            label="Pass type"
+            label={t("Pass type", "Loại vé")}
             value={filters.passType}
             onChange={(v) => update({ passType: v as CoworkingFilters["passType"] })}
           >
             {PASS_TYPE_OPTIONS.map((o) => (
               <option key={o.value} value={o.value}>
-                {o.label}
+                {t(o.label, viLabel(o.label))}
               </option>
             ))}
           </SelectField>
@@ -110,11 +113,11 @@ export function CoworkingRegistry({
 
         {featureOptions.length > 0 && (
           <div className="mt-5">
-            <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-muted">Features</p>
+            <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-muted">{t("Features", "Tiện ích")}</p>
             <div className="flex flex-wrap gap-2">
               {featureOptions.map((tag) => (
                 <PillToggle key={tag} active={filters.features.includes(tag)} onClick={() => toggleFeature(tag)}>
-                  {featureLabel(tag)}
+                  {t(featureLabel(tag), viLabel(featureLabel(tag)))}
                 </PillToggle>
               ))}
             </div>
@@ -135,9 +138,9 @@ export function CoworkingRegistry({
       ) : (
         <div className="mt-8 rounded-2xl border border-line bg-white px-6 py-10">
           <p className="text-muted">
-            No spaces match these filters. Try a wider cost band, or{" "}
+            {t("No spaces match these filters. Try a wider cost band, or", "Không có địa điểm nào khớp với bộ lọc. Hãy thử khoảng giá rộng hơn, hoặc")}{" "}
             <button type="button" onClick={resetFilters} className="font-medium text-ocean transition hover:text-ocean-deep">
-              reset filters
+              {t("reset filters", "đặt lại bộ lọc")}
             </button>
             .
           </p>

@@ -1,5 +1,6 @@
 "use client";
 
+import { usePick } from "@/components/useLang";
 import type { ReactNode } from "react";
 
 export const selectClass =
@@ -75,16 +76,17 @@ export function FilterPanel({
   shown: number;
   total: number;
 }) {
+  const t = usePick();
   return (
     <div className="rounded-2xl border border-line bg-white p-4 shadow-[0_6px_24px_rgba(42,42,40,0.03)] sm:p-5">
       {children}
       <div className="mt-4 flex items-center justify-between border-t border-line pt-3 text-sm">
         <p className="text-muted">
-          Showing <span className="font-medium text-charcoal">{shown}</span> of {total}
+          {t("Showing", "Hiển thị")} <span className="font-medium text-charcoal">{shown}</span> {t("of", "trên")} {total}
         </p>
         {active && (
           <button type="button" onClick={onReset} className="font-medium text-ocean transition hover:text-ocean-deep">
-            Reset filters
+            {t("Reset filters", "Đặt lại bộ lọc")}
           </button>
         )}
       </div>

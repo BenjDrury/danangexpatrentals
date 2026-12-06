@@ -8,7 +8,7 @@ import {
   AreaOverview,
   StickyAreaCta,
 } from "@/app/components/area";
-import { getAreaBySlugOrId, getApartments } from "@/lib/data";
+import { getAreaBySlugOrId, getApartments, getAreas } from "@/lib/data";
 import {
   areaDisplayName,
   areaPath,
@@ -69,7 +69,7 @@ export default async function AreaPage({ params }: Props) {
     permanentRedirect(`/areas/${canonicalSlug}`);
   }
 
-  const apartments = await getApartments({ area_id: area.id });
+  const [apartments, allAreas] = await Promise.all([getApartments({ area_id: area.id }), getAreas()]);
   const label = areaDisplayName(area);
   const crumbs = breadcrumbJsonLd([
     { name: "Home", path: "/" },
@@ -86,7 +86,7 @@ export default async function AreaPage({ params }: Props) {
       <AreaHero area={area} />
       <AreaIntro area={area} />
       <AreaOverview area={area} />
-      <AreaLocation area={area} />
+      <AreaLocation area={area} apartments={apartments} allAreas={allAreas} />
       <AreaApartmentsSection
         areaId={area.id}
         areaName={label}

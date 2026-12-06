@@ -1,9 +1,10 @@
-import { getApartments, getAreaNames } from "@/lib/data";
+import { getAreaNames } from "@/lib/data";
+import { getAdminApartments } from "@/lib/data/apartments";
 import { ApartmentsList } from "./ApartmentsList";
 
 export default async function AdminApartmentsPage() {
   const [apartments, areas] = await Promise.all([
-    getApartments(),
+    getAdminApartments(),
     getAreaNames(),
   ]);
 
@@ -11,10 +12,6 @@ export default async function AdminApartmentsPage() {
   for (const a of areas) {
     areaNames[a.id] = a.name;
   }
-
-  const allFeatures = Array.from(
-    new Set(apartments.flatMap((apt) => apt.features).filter(Boolean))
-  ).sort((a, b) => a.localeCompare(b, undefined, { sensitivity: "base" }));
 
   return (
     <div className="animate-fade-up">
@@ -26,7 +23,6 @@ export default async function AdminApartmentsPage() {
       <ApartmentsList
         apartments={apartments}
         areaNames={areaNames}
-        allFeatures={allFeatures}
       />
     </div>
   );

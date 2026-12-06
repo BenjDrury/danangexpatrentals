@@ -1,6 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import type { AreaOutline, MapPin } from "./AreaMap";
 
 const AreaMap = dynamic(() => import("./AreaMap").then((m) => ({ default: m.AreaMap })), {
   ssr: false,
@@ -15,9 +16,12 @@ type AreaMapClientProps = {
   lat: number;
   lng: number;
   title: string;
+  pins?: MapPin[];
+  outline?: AreaOutline | null;
+  neighbours?: AreaOutline[];
   className?: string;
 };
 
-export function AreaMapClient({ lat, lng, title, className = "" }: AreaMapClientProps) {
-  return <AreaMap lat={lat} lng={lng} title={title} className={className} />;
+export function AreaMapClient({ lat, lng, title, pins, outline, neighbours, className = "" }: AreaMapClientProps) {
+  return <AreaMap lat={lat} lng={lng} title={title} pins={pins} outline={outline} neighbours={neighbours} className={className} />;
 }

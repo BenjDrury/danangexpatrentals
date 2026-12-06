@@ -19,9 +19,17 @@
     "setup-supabase": "node scripts/run/setup-supabase.mjs",
     "seed-areas": "node scripts/run/seed-areas-from-csv.mjs scripts/data/areas.csv",
     "import-facebook-posts": "node scripts/run/import-facebook-posts.mjs",
-    "extract-facebook": "node scripts/run/extract-facebook-chrome.mjs"
+    "extract-facebook": "node scripts/run/extract-facebook-chrome.mjs",
+    "apify-ingest": "node scripts/run/apify-ingest.mjs",
+    "geocode-listings": "node scripts/run/geocode-listings.mjs",
+    "remove-qr-images": "node scripts/run/remove-qr-images.mjs"
   },
   "devDependencies": {
-    "pg": "^8.13.0"
+    "@turf/helpers": "^7.5.1",
+    "@turf/intersect": "^7.5.1",
+    "@turf/union": "^7.5.1",
+    "jsqr": "^1.4.0",
+    "pg": "^8.13.0",
+    "sharp": "^0.34.5"
   }
 }

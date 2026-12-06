@@ -40,6 +40,10 @@ export interface Apartment {
   features: Feature[];
   /** ISO date when available. */
   available_from: string | null;
+  /** Map pin. precision: building = exact-ish, street = right street only, area = area centre. */
+  lat?: number | null;
+  lng?: number | null;
+  location_precision?: "building" | "street" | "area" | null;
   /** Minimum lease length in months. */
   min_lease_months: number | null;
   /** apartment | house | villa | serviced — null if unspecified. */

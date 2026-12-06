@@ -26,14 +26,14 @@ function getAnonClient(): SupabaseClient | null {
 }
 
 const AREAS_SELECT =
-  "id, name, images, vibe, price_range, who, created_at, snapshot_date, fx_usd_vnd, area_code, canonical_area_name, admin_districts_pre2025, wards_pre2025, wards_post2025_2025reorg, boundary_notes, centroid_lat, centroid_lon, centroid_note, rent_studio_vnd_min, rent_studio_vnd_max, rent_studio_usd_min, rent_studio_usd_max, rent_1br_vnd_min, rent_1br_vnd_max, rent_1br_usd_min, rent_1br_usd_max, rent_2br_vnd_min, rent_2br_vnd_max, rent_2br_usd_min, rent_2br_usd_max, rent_3br_vnd_min, rent_3br_vnd_max, rent_3br_usd_min, rent_3br_usd_max, expat_suitability_score, tenant_profile_tag, avg_lease_term_months, furnished_availability_pct_est, utilities_electricity_note, utilities_internet_note, transport_primary_modes, within5km_beach, within5km_hospital, within5km_international_school, within5km_supermarket, within5km_coworking, nightlife_intensity, safety_notes, noise_air_quality_notes, flood_typhoon_risk, expat_community_presence, sources_urls";
+  "id, name, images, vibe, price_range, who, created_at, snapshot_date, fx_usd_vnd, area_code, canonical_area_name, admin_districts_pre2025, wards_pre2025, wards_post2025_2025reorg, boundary_notes, centroid_lat, centroid_lon, centroid_note, boundary_geojson, rent_studio_vnd_min, rent_studio_vnd_max, rent_studio_usd_min, rent_studio_usd_max, rent_1br_vnd_min, rent_1br_vnd_max, rent_1br_usd_min, rent_1br_usd_max, rent_2br_vnd_min, rent_2br_vnd_max, rent_2br_usd_min, rent_2br_usd_max, rent_3br_vnd_min, rent_3br_vnd_max, rent_3br_usd_min, rent_3br_usd_max, expat_suitability_score, tenant_profile_tag, avg_lease_term_months, furnished_availability_pct_est, utilities_electricity_note, utilities_internet_note, transport_primary_modes, within5km_beach, within5km_hospital, within5km_international_school, within5km_supermarket, within5km_coworking, nightlife_intensity, safety_notes, noise_air_quality_notes, flood_typhoon_risk, expat_community_presence, sources_urls";
 
 /** Card/list fields only — skip long description and gallery arrays. */
 const APARTMENT_LIST_SELECT =
-  "id, area_id, title, price, price_display, price_amount, price_currency, price_usd, price_vnd, main_image, bedrooms, bathrooms, size_sqm, features, available_from, min_lease_months, property_type, deposit_months, agency_fee_months, utilities_included, sort_order, created_at, updated_at, public_slug";
+  "id, area_id, lat, lng, location_precision, title, price, price_display, price_amount, price_currency, price_usd, price_vnd, main_image, bedrooms, bathrooms, size_sqm, features, available_from, min_lease_months, property_type, deposit_months, agency_fee_months, utilities_included, sort_order, created_at, updated_at, public_slug";
 
 const APARTMENT_DETAIL_SELECT =
-  "id, area_id, title, description, price, price_display, price_amount, price_currency, price_usd, price_vnd, main_image, images, bedrooms, bathrooms, size_sqm, features, available_from, min_lease_months, property_type, deposit_months, agency_fee_months, utilities_included, sort_order, created_at, updated_at, status, public_slug, last_validity_check";
+  "id, area_id, lat, lng, location_precision, title, description, price, price_display, price_amount, price_currency, price_usd, price_vnd, main_image, images, bedrooms, bathrooms, size_sqm, features, available_from, min_lease_months, property_type, deposit_months, agency_fee_months, utilities_included, sort_order, created_at, updated_at, status, public_slug, last_validity_check";
 
 function mapApartmentRow(row: Record<string, unknown>): Apartment {
   const propertyType = row.property_type;
@@ -81,6 +81,12 @@ function mapApartmentRow(row: Record<string, unknown>): Apartment {
     sort_order: Number(row.sort_order ?? 0),
     status: (row.status as Apartment["status"]) ?? undefined,
     public_slug: (row.public_slug as string | null) ?? null,
+    lat: row.lat != null ? Number(row.lat) : null,
+    lng: row.lng != null ? Number(row.lng) : null,
+    location_precision:
+      row.location_precision === "building" || row.location_precision === "street" || row.location_precision === "area"
+        ? row.location_precision
+        : null,
     created_at: row.created_at as string | undefined,
     updated_at: row.updated_at as string | undefined,
   };
@@ -94,7 +100,7 @@ export const getAreas = cache(async function getAreas(): Promise<Area[]> {
     const { data, error } = await supabase
       .from("areas")
       .select(
-        "id, name, images, vibe, price_range, who, aliases, typical_rent_1br_usd, typical_rent_2br_usd, canonical_area_name"
+        "id, name, images, vibe, price_range, who, aliases, typical_rent_1br_usd, typical_rent_2br_usd, canonical_area_name, centroid_lat, centroid_lon, boundary_geojson"
       )
       .order("id");
 

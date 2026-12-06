@@ -113,3 +113,20 @@ node scripts/run/import-facebook-posts.mjs path/to/posts.json --area=my-khe
 ```
 
 JSON must be an array of Facebook post objects (e.g. from a scraper) with `content`, `attachments`, `post_id`, `url`, `delegate_page_id` or `profile_id`, `user_username_raw`, `page_url`, `page_logo`, etc. Duplicates by `source_post_id` are skipped.
+
+---
+
+## apify-ingest (Apify → raw posts)
+
+Fetches Facebook group posts through Apify using the settings in **Admin → Scraping** (scraper choice, schedule, per-run cap, monthly budget, sources). Run `supabase/30-scrape-config.sql` first.
+
+**Required in .secret.local:** `APIFY_TOKEN`, `SUPABASE_URL` (or `NEXT_PUBLIC_SUPABASE_URL`), `SUPABASE_SERVICE_ROLE_KEY`.
+
+```bash
+npm run apify-ingest                      # respects "enabled" + interval
+npm run apify-ingest -- --force           # ignore the schedule
+npm run apify-ingest -- --dry-run --force # fetch and print, save no posts (still costs money, still logged)
+npm run apify-ingest -- --dry-run --actor=thedoor --group='https://www.facebook.com/groups/ID/' --limit=10 --max-cost=0.1
+```
+
+Cost safety: a run never starts once this month's logged spend reaches the budget; each run is capped with Apify's `maxTotalChargeUsd`. Posts are deduplicated on `(source, post_id)`, photos are copied into the `apartments` bucket (Facebook image links expire), phones are normalised to E.164, and one `estate_companies` row is created per Facebook author id.

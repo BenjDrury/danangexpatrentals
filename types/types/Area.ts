@@ -41,6 +41,8 @@ export interface Area {
   centroid_lat?: number | null;
   centroid_lon?: number | null;
   centroid_note?: string | null;
+  /** GeoJSON Polygon/MultiPolygon outline for the map (approximate, from ward boundaries). */
+  boundary_geojson?: { type: "Polygon" | "MultiPolygon"; coordinates: unknown } | null;
 
   // --- Rent ranges (VND and USD) ---
   rent_studio_vnd_min?: number | null;

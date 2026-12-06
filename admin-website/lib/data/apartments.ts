@@ -1,5 +1,6 @@
 import type { Apartment } from "types";
 import { getAnonClient } from "./client";
+import { createClient } from "@/lib/supabase/server";
 
 export async function getApartmentsCount() {
   const supabase = getAnonClient();
@@ -51,4 +52,42 @@ export async function getApartments(opts?: { area_id?: string }): Promise<Apartm
     created_at: row.created_at,
     updated_at: row.created_at,
   })) as Apartment[];
+}
+
+export type AdminApartmentRow = {
+  id: string;
+  area_id: string;
+  title: string;
+  price: number;
+  bedrooms: number;
+  size_sqm: number | null;
+  property_type: string | null;
+  min_lease_months: number | null;
+  status: string | null;
+  scraped: boolean;
+  review: string[];
+};
+
+/** Admin list: includes drafts (signed-in admin client), with type, lease, status and review flags. */
+export async function getAdminApartments(): Promise<AdminApartmentRow[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("apartments")
+    .select("id, area_id, title, price, bedrooms, size_sqm, property_type, min_lease_months, status, source_post_id, attributes")
+    .order("created_at", { ascending: false })
+    .limit(2000);
+  if (error || !data) return [];
+  return data.map((r) => ({
+    id: String(r.id),
+    area_id: r.area_id,
+    title: r.title,
+    price: r.price,
+    bedrooms: r.bedrooms,
+    size_sqm: r.size_sqm ?? null,
+    property_type: r.property_type ?? null,
+    min_lease_months: r.min_lease_months ?? null,
+    status: r.status ?? null,
+    scraped: !!r.source_post_id,
+    review: Array.isArray(r.attributes?.review) ? r.attributes.review : [],
+  }));
 }

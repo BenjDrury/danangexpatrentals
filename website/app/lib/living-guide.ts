@@ -7,7 +7,7 @@ export type GuidePriceRow = {
 export type GuideBlock =
   | { type: "intro"; text: string }
   | { type: "prices"; title: string; rows: GuidePriceRow[]; footnote?: string }
-  | { type: "list"; title: string; items: string[] }
+  | { type: "list"; title: string; items: string[]; variant?: "steps" }
   | {
       type: "paragraph";
       title?: string;
@@ -51,7 +51,7 @@ export type GuideArticle = {
   description: string;
   /** ISO date (YYYY-MM-DD) the content was last reviewed. Only set when true. */
   updated?: string;
-  heroImage?: { src: string; alt: string; caption?: string };
+  heroImage?: { src: string; alt: string; caption?: string; position?: string };
   /** Show a strip of current verified apartments (real photos) after the article. */
   showListings?: boolean;
   blocks: GuideBlock[];
@@ -90,6 +90,7 @@ export function guideReadingMinutes(article: { summary: string; blocks: GuideBlo
 export const GUIDE_ARTICLES: GuideArticle[] = [
   {
     slug: "cost-of-living",
+    heroImage: { src: "/danang-market-morning.jpg", alt: "Morning market stalls piled with fresh greens in Da Nang", position: "50% 55%" },
     title: "Cost of living in Da Nang",
     hubLabel: "Cost of living",
     summary:
@@ -206,6 +207,7 @@ export const GUIDE_ARTICLES: GuideArticle[] = [
   },
   {
     slug: "neighbourhoods",
+    heroImage: { src: "/danang-my-khe.jpg", alt: "Aerial view of My Khe beach and the Da Nang coastline", position: "50% 50%" },
     title: "Best areas to live in Da Nang",
     hubLabel: "Best areas",
     summary:
@@ -275,6 +277,7 @@ export const GUIDE_ARTICLES: GuideArticle[] = [
   },
   {
     slug: "visas",
+    heroImage: { src: "/danang-hero-bg.jpg", alt: "Da Nang skyline and Dragon Bridge at sunset", position: "50% 40%" },
     title: "Visas & staying legally",
     hubLabel: "Visas & stays",
     summary:
@@ -390,6 +393,7 @@ export const GUIDE_ARTICLES: GuideArticle[] = [
   },
   {
     slug: "remote-work",
+    heroImage: { src: "/danang-dragon-bridge.jpeg", alt: "Dragon Bridge over the Han River at golden hour", position: "50% 40%" },
     title: "Internet, cafés & coworking",
     hubLabel: "Work & wifi",
     summary:
@@ -448,6 +452,7 @@ export const GUIDE_ARTICLES: GuideArticle[] = [
   },
   {
     slug: "daily-life",
+    heroImage: { src: "/danang-my-khe.jpg", alt: "Daily life along Da Nang’s coastline", position: "50% 60%" },
     title: "Daily life in Da Nang",
     hubLabel: "Daily life",
     summary:
@@ -621,9 +626,9 @@ export const GUIDE_ARTICLES: GuideArticle[] = [
   },
   {
     slug: "rent-apartment-as-foreigner",
+    heroImage: { src: "/danang-hero-bg.jpg", alt: "Da Nang skyline and the Han River at sunset", position: "50% 45%" },
     updated: "2026-12-06",
     showListings: true,
-    heroImage: { src: "/danang-dragon-bridge.jpeg", alt: "The Dragon Bridge over the Han River in Da Nang at sunset", caption: "The Han River and Dragon Bridge — a central Hải Châu view." },
     title: "How to rent an apartment in Da Nang as a foreigner",
     hubLabel: "Renting as a foreigner",
     summary:
@@ -637,6 +642,7 @@ export const GUIDE_ARTICLES: GuideArticle[] = [
       },
       {
         type: "list",
+        variant: "steps",
         title: "The route in nine steps",
         items: [
           "Decide how long you’re staying and your monthly budget — rent plus utilities, internet, and transport.",
@@ -752,10 +758,10 @@ export const GUIDE_ARTICLES: GuideArticle[] = [
   },
   {
     slug: "where-to-find-rentals",
+    heroImage: { src: "/danang-market-morning.jpg", alt: "Morning market in Da Nang", position: "50% 55%" },
     updated: "2026-12-06",
     showListings: true,
-    heroImage: { src: "/danang-market-morning.jpg", alt: "Fresh greens at a morning market stall in Da Nang", caption: "Walking a neighbourhood and its markets is still one of the best ways to find a place." },
-    title: "Where to find a long-term rental in Da Nang",
+    title: "Finding a rental in Da Nang: six ways to search and what each is good for",
     hubLabel: "Where to find rentals",
     summary:
       "Facebook groups, Vietnamese portals, English listing sites, local agents, and walking the streets — what each is good for.",
@@ -768,39 +774,39 @@ export const GUIDE_ARTICLES: GuideArticle[] = [
       },
       {
         type: "paragraph",
-        title: "Facebook groups",
-        text: "Large expat and housing groups are where many owners and agents post first. You get fresh listings and fast replies, and you can ask the group for opinions. The downsides are duplicate posts, listings that are already rented, and a higher chance of fake accounts. Treat every post as unverified until you’ve seen the place and checked the owner.",
+        title: "Option 1: Start with a short stay",
+        text: "If you’re new to Da Nang, a week or two in a serviced apartment or short-term rental lets you view places in person and avoid committing blind. It costs more per night, but it can save you from a bad long-term choice.",
       },
       {
         type: "paragraph",
-        title: "Vietnamese property portals",
-        text: "Local listing sites carry the biggest inventory and often the most competitive prices, but they’re mostly in Vietnamese and aimed at local renters. A translation tool helps. Expect to message in simple, clear sentences, and expect some listings to be owner-only or to require a Vietnamese phone number.",
-      },
-      {
-        type: "paragraph",
-        title: "English-language listing sites and agencies",
+        title: "Option 2: Listing sites built for foreign renters",
         text: "Sites and agencies built for foreign renters make comparison easy: English descriptions, clear terms, and help with paperwork. Prices can include a service margin, so compare against what you see elsewhere. Look for sites that show verified details such as deposit, minimum lease, and recent availability checks.",
         href: "/apartments",
         linkLabel: "Browse our verified apartments",
       },
       {
         type: "paragraph",
-        title: "A local agent",
+        title: "Option 3: Work with a local agent",
         text: "A good agent saves time, negotiates, and handles the paperwork and translation. Ask upfront who pays the commission, whether you’re bound to them, and whether they’re showing you only their own listings. Be wary of any agent who asks for payment before you’ve viewed anything.",
       },
       {
         type: "paragraph",
-        title: "Walking the area",
-        text: "Once you’ve picked a neighbourhood, walk it. Many owners put up “cho thuê” (for rent) signs with a phone number, and these can be the best-value options. It’s slow, and you’ll need translation help, but it’s a good way to see what a street is really like.",
+        title: "Option 4: Facebook groups",
+        text: "Large expat and housing groups are where many owners and agents post first. You get fresh listings and fast replies, and you can ask the group for opinions. The downsides are duplicate posts, listings that are already rented, and a higher chance of fake accounts. Treat every post as unverified until you’ve seen the place and checked the owner.",
       },
       {
         type: "paragraph",
-        title: "Book a short stay first",
-        text: "If you’re new to Da Nang, a week or two in a serviced apartment or short-term rental lets you view places in person and avoid committing blind. It costs more per night, but it can save you from a bad long-term choice.",
+        title: "Option 5: Vietnamese property portals",
+        text: "Local listing sites carry the biggest inventory and often the most competitive prices, but they’re mostly in Vietnamese and aimed at local renters. A translation tool helps. Expect to message in simple, clear sentences, and expect some listings to be owner-only or to require a Vietnamese phone number.",
+      },
+      {
+        type: "paragraph",
+        title: "Option 6: Walk the neighbourhood",
+        text: "Once you’ve picked a neighbourhood, walk it. Many owners put up “cho thuê” (for rent) signs with a phone number, and these can be the best-value options. It’s slow, and you’ll need translation help, but it’s a good way to see what a street is really like.",
       },
       {
         type: "list",
-        title: "Five rules that apply to every channel",
+        title: "Before you pay, however you searched",
         items: [
           "See the apartment in person or on a live video call before you pay anything.",
           "Never pay a “hold” or booking fee before you’ve viewed and signed.",
@@ -847,9 +853,10 @@ export const GUIDE_ARTICLES: GuideArticle[] = [
   },
   {
     slug: "lease-and-deposit",
+    heroImage: { src: "/danang-dragon-bridge.jpeg", alt: "Dragon Bridge and the Han River", position: "50% 35%" },
     updated: "2026-12-06",
     showListings: true,
-    title: "Apartment lease & deposit in Da Nang: what to check before signing",
+    title: "Reading your Da Nang lease: what to check before you sign and pay",
     hubLabel: "Lease & deposit",
     summary:
       "The terms that matter in a Da Nang lease — parties, rent, deposit, utilities, repairs, and ending early.",
@@ -953,9 +960,10 @@ export const GUIDE_ARTICLES: GuideArticle[] = [
   },
   {
     slug: "apartment-viewing-checklist",
+    heroImage: { src: "/danang-my-khe.jpg", alt: "View of My Khe beach from a high-rise apartment", position: "50% 45%" },
     updated: "2026-12-06",
     showListings: true,
-    title: "Apartment viewing checklist for Da Nang",
+    title: "Viewing an apartment in Da Nang: what to test, smell, and ask",
     hubLabel: "Viewing checklist",
     summary:
       "A thirty-minute checklist for viewings — water, wifi, noise, damp, storm readiness, and what to ask.",
@@ -1067,7 +1075,8 @@ export const GUIDE_ARTICLES: GuideArticle[] = [
   },
   {
     slug: "temporary-residence-registration",
-    title: "Temporary residence registration (tạm trú) for foreigners in Da Nang",
+    heroImage: { src: "/danang-hero-bg.jpg", alt: "Da Nang city and river at dusk", position: "50% 35%" },
+    title: "Registering your address in Da Nang (tạm trú) as a foreign renter",
     hubLabel: "Residence registration",
     summary:
       "Why your address has to be registered, who normally does it, and what to ask your landlord before you sign.",
@@ -1144,7 +1153,8 @@ export const GUIDE_ARTICLES: GuideArticle[] = [
   },
   {
     slug: "temporary-residence-card",
-    title: "Temporary residence card (TRC) in Vietnam: who can get one",
+    heroImage: { src: "/danang-dragon-bridge.jpeg", alt: "Dragon Bridge at sunset", position: "50% 40%" },
+    title: "Do you need a temporary residence card (TRC) in Vietnam?",
     hubLabel: "Temporary residence card",
     summary:
       "What a TRC is, who typically qualifies, why rules have been tightening, and how it differs from a visa.",
@@ -1207,7 +1217,8 @@ export const GUIDE_ARTICLES: GuideArticle[] = [
   },
   {
     slug: "moving-costs",
-    title: "How much money you need to move to Da Nang: the first month",
+    heroImage: { src: "/danang-my-khe.jpg", alt: "Da Nang beachfront", position: "50% 70%" },
+    title: "Budgeting your first month in Da Nang",
     hubLabel: "Moving costs",
     summary:
       "A line-by-line budget for your first month — deposit, rent, setup, and daily costs — with a formula you can fill in.",
@@ -1282,7 +1293,8 @@ export const GUIDE_ARTICLES: GuideArticle[] = [
   },
   {
     slug: "da-nang-or-hoi-an",
-    title: "Da Nang or Hội An: where to live if you’re staying for months",
+    heroImage: { src: "/hoi-an-ancient-town.jpg", alt: "Hội An riverside old town reflected in the water", position: "50% 55%" },
+    title: "Hội An or Da Nang? Choosing a base for a longer stay",
     hubLabel: "Da Nang or Hội An",
     summary:
       "City-and-beach convenience versus ancient-town charm — how the two compare for a longer stay.",
@@ -1351,7 +1363,8 @@ export const GUIDE_ARTICLES: GuideArticle[] = [
   },
   {
     slug: "six-month-lease",
-    title: "Renting an apartment in Da Nang for six months",
+    heroImage: { src: "/danang-dragon-bridge.jpeg", alt: "Han River and Dragon Bridge", position: "50% 30%" },
+    title: "Short leases in Da Nang: is six months realistic?",
     hubLabel: "Six-month leases",
     summary:
       "Whether owners accept six-month leases, what it usually costs, and how to structure the money and the paperwork.",
@@ -1414,7 +1427,8 @@ export const GUIDE_ARTICLES: GuideArticle[] = [
   },
   {
     slug: "rental-deposit-refund",
-    title: "Getting your rental deposit back in Da Nang",
+    heroImage: { src: "/danang-market-morning.jpg", alt: "Market stalls in Da Nang", position: "50% 50%" },
+    title: "Protecting and recovering your rental deposit in Da Nang",
     hubLabel: "Deposit refunds",
     summary:
       "How to protect your deposit from day one: the lease wording, handover record, and what to do if there’s a dispute.",
@@ -1485,7 +1499,8 @@ export const GUIDE_ARTICLES: GuideArticle[] = [
   },
   {
     slug: "da-nang-with-kids",
-    title: "Moving to Da Nang with kids: schools, areas, and what to check",
+    heroImage: { src: "/danang-my-khe.jpg", alt: "Wide sandy beach in Da Nang", position: "50% 65%" },
+    title: "Moving to Da Nang with children: areas, schools, and what to check",
     hubLabel: "Da Nang with kids",
     summary:
       "How to choose an area and apartment for a family, and what to ask about schools, safety, and daily life.",
@@ -1558,7 +1573,8 @@ export const GUIDE_ARTICLES: GuideArticle[] = [
   },
   {
     slug: "utility-bills",
-    title: "Utility bills in Da Nang: electricity, water, and internet",
+    heroImage: { src: "/danang-hero-bg.jpg", alt: "Da Nang city at dusk", position: "50% 50%" },
+    title: "Utility bills in Da Nang: what you’ll pay for and how to keep it sensible",
     hubLabel: "Utility bills",
     summary:
       "What the monthly bills usually look like, why electricity swings so much, and what to ask before you sign.",
@@ -1640,7 +1656,8 @@ export const GUIDE_ARTICLES: GuideArticle[] = [
   },
   {
     slug: "new-ward-names",
-    title: "Da Nang’s new ward names: what the 2025 changes mean for addresses",
+    heroImage: { src: "/danang-hero-bg.jpg", alt: "Da Nang from above with the Dragon Bridge", position: "50% 40%" },
+    title: "Da Nang’s 2025 reorganisation: why your address and area names may not match",
     hubLabel: "New ward names",
     summary:
       "Da Nang’s administrative reorganisation in mid-2025 and what it means for the area names you see on listings.",

@@ -54,31 +54,63 @@ function PriceTable({
   );
 }
 
+
+function Icon({ name, className = "h-5 w-5" }: { name: "check" | "bulb" | "arrow" | "chevron" | "alert"; className?: string }) {
+  const common = { className, fill: "none", stroke: "currentColor", strokeWidth: 2, strokeLinecap: "round" as const, strokeLinejoin: "round" as const, viewBox: "0 0 24 24", "aria-hidden": true };
+  switch (name) {
+    case "check":
+      return (<svg {...common}><path d="M5 13l4 4L19 7" /></svg>);
+    case "bulb":
+      return (<svg {...common}><path d="M9 18h6M10 21h4M12 3a6 6 0 00-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0012 3z" /></svg>);
+    case "arrow":
+      return (<svg {...common}><path d="M5 12h14M13 6l6 6-6 6" /></svg>);
+    case "chevron":
+      return (<svg {...common}><path d="M6 9l6 6 6-6" /></svg>);
+    case "alert":
+      return (<svg {...common}><path d="M12 9v4M12 17h.01M10.3 3.9L2.4 18a2 2 0 001.7 3h15.8a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z" /></svg>);
+  }
+}
+
+function SectionTitle({ title }: { title: string }) {
+  const m = title.match(/^(\d+)\.\s+(.*)$/);
+  return (
+    <h2 className="flex items-center gap-3 font-display text-xl font-semibold tracking-tight text-charcoal sm:text-2xl">
+      {m ? (
+        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-ocean font-display text-base font-semibold text-white" aria-hidden>
+          {m[1]}
+        </span>
+      ) : (
+        <span className="h-6 w-1.5 shrink-0 rounded-full bg-ocean" aria-hidden />
+      )}
+      <span>{m ? m[2] : title}</span>
+    </h2>
+  );
+}
+
 function Block({ block }: { block: GuideBlock }) {
   switch (block.type) {
     case "intro":
-      return <p className="text-lg leading-relaxed text-muted">{block.text}</p>;
+      return (
+        <p className="border-l-4 border-ocean/40 pl-5 text-lg leading-relaxed text-charcoal/80 sm:text-xl sm:leading-relaxed">
+          {block.text}
+        </p>
+      );
     case "paragraph":
       return (
-        <div className="mt-10">
-          {block.title && (
-            <h2 className="font-display text-xl font-semibold text-charcoal sm:text-2xl">
-              {block.title}
-            </h2>
-          )}
-          <p className={`text-base leading-relaxed text-muted ${block.title ? "mt-3" : ""}`}>
+        <div className="mt-12">
+          {block.title && <SectionTitle title={block.title} />}
+          <p className={`text-base leading-[1.8] text-charcoal/75 ${block.title ? "mt-4" : ""}`}>
             {block.text}
           </p>
           {block.href && (
-            <p className="mt-3">
+            <p className="mt-4">
               <Link
                 href={block.href}
-                {...(block.external
-                  ? { target: "_blank", rel: "noopener noreferrer" }
-                  : {})}
-                className="text-sm font-semibold text-ocean transition hover:text-ocean-deep"
+                {...(block.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+                className="inline-flex items-center gap-2 rounded-full bg-ocean/10 px-4 py-2 text-sm font-semibold text-ocean transition hover:bg-ocean hover:text-white"
               >
-                {block.linkLabel ?? "Learn more"} →
+                {block.linkLabel ?? "Learn more"}
+                <Icon name="arrow" className="h-4 w-4" />
               </Link>
             </p>
           )}
@@ -199,15 +231,32 @@ function Block({ block }: { block: GuideBlock }) {
         </div>
       );
     case "list":
+      if (block.variant === "steps") {
+        return (
+          <div className="mt-12">
+            <SectionTitle title={block.title} />
+            <ol className="mt-6 space-y-3">
+              {block.items.map((item, i) => (
+                <li key={item} className="flex gap-4 rounded-2xl border border-line bg-white p-4 shadow-[0_6px_24px_rgba(42,42,40,0.04)]">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-ocean font-display text-sm font-semibold text-white" aria-hidden>
+                    {i + 1}
+                  </span>
+                  <span className="pt-1 text-base leading-relaxed text-charcoal/80">{item}</span>
+                </li>
+              ))}
+            </ol>
+          </div>
+        );
+      }
       return (
-        <div className="mt-10">
-          <h2 className="font-display text-xl font-semibold text-charcoal sm:text-2xl">
-            {block.title}
-          </h2>
-          <ul className="mt-4 space-y-2.5">
+        <div className="mt-12">
+          <SectionTitle title={block.title} />
+          <ul className="mt-5 space-y-3 rounded-2xl border border-line bg-white p-5 shadow-[0_6px_24px_rgba(42,42,40,0.04)] sm:p-6">
             {block.items.map((item) => (
-              <li key={item} className="flex gap-3 text-base leading-relaxed text-muted">
-                <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-ocean" aria-hidden />
+              <li key={item} className="flex gap-3 text-base leading-relaxed text-charcoal/80">
+                <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-ocean/10 text-ocean">
+                  <Icon name="check" className="h-3.5 w-3.5" />
+                </span>
                 <span>{item}</span>
               </li>
             ))}
@@ -216,14 +265,17 @@ function Block({ block }: { block: GuideBlock }) {
       );
     case "tips":
       return (
-        <div className="mt-10 rounded-2xl border border-line bg-sand/40 px-5 py-6 sm:px-7 sm:py-7">
-          <h2 className="font-display text-lg font-semibold text-charcoal">{block.title}</h2>
+        <div className="mt-12 rounded-2xl border border-ocean/20 bg-ocean/5 p-5 sm:p-7">
+          <div className="flex items-center gap-3">
+            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-ocean text-white">
+              <Icon name="bulb" className="h-5 w-5" />
+            </span>
+            <h2 className="font-display text-lg font-semibold text-charcoal">{block.title}</h2>
+          </div>
           <ul className="mt-4 space-y-2.5">
             {block.items.map((item) => (
-              <li key={item} className="flex gap-3 text-sm leading-relaxed text-muted">
-                <span className="text-ocean" aria-hidden>
-                  →
-                </span>
+              <li key={item} className="flex gap-3 text-base leading-relaxed text-charcoal/80">
+                <Icon name="arrow" className="mt-1 h-4 w-4 shrink-0 text-ocean" />
                 <span>{item}</span>
               </li>
             ))}
@@ -232,15 +284,16 @@ function Block({ block }: { block: GuideBlock }) {
       );
     case "faq":
       return (
-        <div className="mt-10">
-          <h2 className="font-display text-lg font-semibold text-charcoal">{block.title}</h2>
-          <div className="mt-4 divide-y divide-line rounded-2xl border border-line bg-white">
+        <div className="mt-12">
+          <SectionTitle title={block.title} />
+          <div className="mt-5 space-y-3">
             {block.items.map((item) => (
-              <details key={item.question} className="group px-5 py-4 sm:px-7">
-                <summary className="cursor-pointer list-none text-sm font-medium text-charcoal">
+              <details key={item.question} className="group rounded-2xl border border-line bg-white px-5 py-4 shadow-[0_6px_24px_rgba(42,42,40,0.04)] open:border-ocean/40 sm:px-6">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-base font-medium text-charcoal">
                   {item.question}
+                  <Icon name="chevron" className="h-5 w-5 shrink-0 text-ocean transition group-open:rotate-180" />
                 </summary>
-                <p className="mt-2 text-sm leading-relaxed text-muted">{item.answer}</p>
+                <p className="mt-3 text-base leading-relaxed text-charcoal/75">{item.answer}</p>
               </details>
             ))}
           </div>
@@ -266,21 +319,36 @@ export function GuideArticleContent({
 }) {
   return (
     <>
-      <Section bg="bg-foam" className="!pt-8 sm:!pt-10">
-        <Link
-          href="/moving-guide"
-          className="text-sm font-medium text-muted transition hover:text-ocean"
-        >
-          ← Living in Da Nang
-        </Link>
-
-        <div className="mx-auto mt-8 max-w-3xl">
-          <p className="text-sm font-medium text-ocean">{article.hubLabel}</p>
-          <h1 className="mt-2 font-display text-4xl font-semibold tracking-tight text-charcoal sm:text-5xl text-balance">
+      <header className="relative isolate flex min-h-[340px] items-end overflow-hidden bg-charcoal sm:min-h-[440px]">
+        {article.heroImage && (
+          <Image
+            src={article.heroImage.src}
+            alt={article.heroImage.alt}
+            fill
+            priority
+            sizes="100vw"
+            className="-z-10 object-cover"
+            style={{ objectPosition: article.heroImage.position ?? "50% 50%" }}
+          />
+        )}
+        <div className="absolute inset-0 -z-10 bg-gradient-to-t from-charcoal/90 via-charcoal/45 to-charcoal/10" aria-hidden />
+        <div className="mx-auto w-full max-w-5xl px-5 pb-10 pt-32 sm:px-8 sm:pb-14">
+          <Link
+            href="/moving-guide"
+            className="block text-sm font-medium text-white/80 transition hover:text-white"
+          >
+            ← Living in Da Nang
+          </Link>
+          <p className="mt-5 inline-block rounded-full bg-white/15 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-white backdrop-blur">
+            {article.hubLabel}
+          </p>
+          <h1 className="mt-4 max-w-3xl font-display text-3xl font-semibold tracking-tight text-white sm:text-5xl text-balance">
             {article.title}
           </h1>
-          <p className="mt-5 text-lg leading-relaxed text-muted">{article.summary}</p>
-          <p className="mt-4 text-sm text-muted">
+          <p className="mt-4 max-w-2xl text-base leading-relaxed text-white/85 sm:text-lg">
+            {article.summary}
+          </p>
+          <p className="mt-5 text-sm text-white/75">
             {guideReadingMinutes(article)} min read
             {article.updated && (
               <>
@@ -295,46 +363,52 @@ export function GuideArticleContent({
               </>
             )}
           </p>
+        </div>
+      </header>
 
-          {article.heroImage && (
-            <figure className="mt-8 overflow-hidden rounded-2xl border border-line">
-              <Image
-                src={article.heroImage.src}
-                alt={article.heroImage.alt}
-                width={1300}
-                height={731}
-                priority
-                sizes="(min-width: 768px) 768px, 100vw"
-                className="h-auto w-full object-cover"
-              />
-              {article.heroImage.caption && (
-                <figcaption className="bg-white px-4 py-2 text-xs text-muted">
-                  {article.heroImage.caption}
-                </figcaption>
-              )}
-            </figure>
+      <Section bg="bg-foam" className="!pt-10 sm:!pt-14">
+        <div className="mx-auto grid max-w-5xl gap-10 lg:grid-cols-[230px_minmax(0,1fr)] lg:gap-14">
+          {guideSections(article.blocks).length >= 3 ? (
+            <aside className="lg:sticky lg:top-28 lg:self-start">
+              <details className="group rounded-2xl border border-line bg-white px-5 py-4 lg:hidden">
+                <summary className="flex cursor-pointer list-none items-center justify-between font-display text-sm font-semibold uppercase tracking-wide text-muted">
+                  In this guide
+                  <Icon name="chevron" className="h-4 w-4 transition group-open:rotate-180" />
+                </summary>
+                <ol className="mt-3 space-y-2 text-sm">
+                  {guideSections(article.blocks).map((sec) => (
+                    <li key={sec.id}>
+                      <a href={`#${sec.id}`} className="text-charcoal/80 hover:text-ocean">
+                        {sec.title.replace(/^\d+\.\s+/, "")}
+                      </a>
+                    </li>
+                  ))}
+                </ol>
+              </details>
+              <nav
+                aria-label="In this guide"
+                className="hidden rounded-2xl border border-line bg-white p-5 shadow-[0_6px_24px_rgba(42,42,40,0.04)] lg:block"
+              >
+                <p className="font-display text-sm font-semibold uppercase tracking-wide text-muted">
+                  In this guide
+                </p>
+                <ol className="mt-3 space-y-2 text-sm">
+                  {guideSections(article.blocks).map((sec, n) => (
+                    <li key={sec.id} className="flex gap-2">
+                      <span className="tabular-nums text-muted">{String(n + 1).padStart(2, "0")}</span>
+                      <a href={`#${sec.id}`} className="text-charcoal/80 transition hover:text-ocean">
+                        {sec.title.replace(/^\d+\.\s+/, "")}
+                      </a>
+                    </li>
+                  ))}
+                </ol>
+              </nav>
+            </aside>
+          ) : (
+            <span className="hidden lg:block" />
           )}
 
-          {guideSections(article.blocks).length >= 4 && (
-            <nav
-              aria-label="In this guide"
-              className="mt-8 rounded-2xl border border-line bg-white px-5 py-5 sm:px-7"
-            >
-              <p className="font-display text-base font-semibold text-charcoal">In this guide</p>
-              <ol className="mt-3 grid gap-x-8 gap-y-1.5 text-sm sm:grid-cols-2">
-                {guideSections(article.blocks).map((sec, n) => (
-                  <li key={sec.id} className="flex gap-2">
-                    <span className="tabular-nums text-muted">{String(n + 1).padStart(2, "0")}</span>
-                    <a href={`#${sec.id}`} className="text-ocean hover:text-ocean-deep hover:underline">
-                      {sec.title}
-                    </a>
-                  </li>
-                ))}
-              </ol>
-            </nav>
-          )}
-
-          <div className="mt-10 border-t border-line pt-2">
+          <div className="min-w-0 max-w-2xl">
             {article.blocks.map((block, i) => {
               const title = (block as { title?: string }).title;
               return (
@@ -343,7 +417,6 @@ export function GuideArticleContent({
                 </div>
               );
             })}
-          </div>
 
           {article.showListings && listings && listings.length > 0 && (
             <div className="mt-14">
@@ -447,33 +520,45 @@ export function GuideArticleContent({
               </CtaButton>
             </div>
           </div>
+          </div>
         </div>
       </Section>
 
       {related.length > 0 && (
         <Section bg="bg-white" className="!py-12 sm:!py-16">
-          <p className="text-sm font-medium text-ocean">More from the guide</p>
-          <h2 className="mt-1 font-display text-2xl font-semibold text-charcoal">Keep reading</h2>
-          <ul className="mt-8 divide-y divide-line border-y border-line">
-            {related.map((item) => (
-              <li key={item.slug}>
-                <Link
-                  href={`/moving-guide/${item.slug}`}
-                  className="group flex items-center justify-between gap-4 py-5 transition"
-                >
-                  <div>
-                    <p className="font-display text-lg font-semibold text-charcoal transition group-hover:text-ocean">
-                      {item.hubLabel}
-                    </p>
-                    <p className="mt-1 text-sm text-muted">{item.summary}</p>
-                  </div>
-                  <span aria-hidden className="text-muted transition group-hover:text-ocean">
-                    →
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ul>
+          <div className="mx-auto max-w-5xl">
+            <p className="text-sm font-medium text-ocean">More from the guide</p>
+            <h2 className="mt-1 font-display text-2xl font-semibold text-charcoal">Keep reading</h2>
+            <ul className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+              {related.map((item) => (
+                <li key={item.slug}>
+                  <Link
+                    href={`/moving-guide/${item.slug}`}
+                    className="group block h-full overflow-hidden rounded-2xl border border-line bg-white transition hover:-translate-y-0.5 hover:shadow-[0_14px_44px_rgba(42,42,40,0.08)]"
+                  >
+                    <div className="relative aspect-[16/10] bg-sand">
+                      {item.heroImage && (
+                        <Image
+                          src={item.heroImage.src}
+                          alt=""
+                          fill
+                          sizes="(min-width: 1024px) 240px, (min-width: 640px) 50vw, 100vw"
+                          className="object-cover transition duration-500 group-hover:scale-[1.04]"
+                          style={{ objectPosition: item.heroImage.position ?? "50% 50%" }}
+                        />
+                      )}
+                    </div>
+                    <div className="p-4">
+                      <p className="font-display text-base font-semibold text-charcoal transition group-hover:text-ocean">
+                        {item.hubLabel}
+                      </p>
+                      <p className="mt-1 line-clamp-3 text-sm text-muted">{item.summary}</p>
+                    </div>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
         </Section>
       )}
     </>

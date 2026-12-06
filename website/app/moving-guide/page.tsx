@@ -74,30 +74,39 @@ export default function MovingGuidePage() {
             activities.
           </p>
 
-          <ul className="mt-8 divide-y divide-line border-y border-line">
+          </div>
+          <ul className="mx-auto mt-8 grid max-w-5xl gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {rest.map((article) => (
               <li key={article.slug}>
                 <Link
                   href={`/moving-guide/${article.slug}`}
-                  className="group flex items-center justify-between gap-4 py-8 transition"
+                  className="group flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-white shadow-[0_6px_24px_rgba(42,42,40,0.04)] transition hover:-translate-y-0.5 hover:shadow-[0_14px_44px_rgba(42,42,40,0.08)]"
                 >
-                  <div>
-                    <h2 className="font-display text-2xl font-semibold tracking-tight text-charcoal transition group-hover:text-ocean">
+                  <div className="relative aspect-[16/10] bg-sand">
+                    {article.heroImage && (
+                      <Image
+                        src={article.heroImage.src}
+                        alt={article.heroImage.alt}
+                        fill
+                        sizes="(min-width: 1024px) 330px, (min-width: 640px) 50vw, 100vw"
+                        className="object-cover transition duration-500 group-hover:scale-[1.04]"
+                        style={{ objectPosition: article.heroImage.position ?? "50% 50%" }}
+                      />
+                    )}
+                  </div>
+                  <div className="flex flex-1 flex-col p-5">
+                    <h2 className="font-display text-lg font-semibold tracking-tight text-charcoal transition group-hover:text-ocean">
                       {article.hubLabel}
                     </h2>
-                    <p className="mt-2 text-base leading-relaxed text-muted">{article.summary}</p>
+                    <p className="mt-2 flex-1 text-sm leading-relaxed text-muted">{article.summary}</p>
+                    <span className="mt-4 text-sm font-semibold text-ocean">Read guide →</span>
                   </div>
-                  <span
-                    aria-hidden
-                    className="shrink-0 text-lg text-muted transition group-hover:text-ocean"
-                  >
-                    →
-                  </span>
                 </Link>
               </li>
             ))}
           </ul>
 
+          <div className="mx-auto max-w-3xl">
           <p className="mt-14 text-sm font-medium text-ocean">Live registries</p>
           <p className="mt-2 text-base leading-relaxed text-muted">
             Database-backed lists we can keep expanding — not just static guide copy.

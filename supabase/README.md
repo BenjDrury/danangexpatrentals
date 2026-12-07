@@ -10,5 +10,6 @@ Numbered files in this folder (`01` … `25`). Notable recent:
 - **19-facebook-groups.sql** — Facebook group catalog + per-company selections
 - **25-facebook-groups-defaults.sql** — seed three default groups for Promote overlay
 - **26-listing-facebook-posts.sql** — per-listing Facebook Page/group publish history + `last_facebook_posted_at`
+- **49-scraped-posts-facebook-history.sql** — a scraped listing's source post counts as its Facebook history (trigger + backfill)
 
 Use the same Supabase project for the main website, admin-website, and partner-website.

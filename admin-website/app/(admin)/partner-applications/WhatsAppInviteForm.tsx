@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { whatsappHref } from "@/lib/contact-links";
+import { InviteResult, type Invite } from "./InviteResult";
 import { createWhatsAppInvite } from "./invite-actions";
 
 const field = "w-full rounded-quieter border border-line bg-white px-3 py-2 text-sm text-charcoal";
@@ -12,25 +12,18 @@ export function WhatsAppInviteForm({ companies }: { companies: { id: string; nam
   const [name, setName] = useState("");
   const [whatsapp, setWhatsapp] = useState("");
   const [error, setError] = useState<string | null>(null);
-  const [result, setResult] = useState<{ url: string; digits: string; company: string } | null>(null);
-  const [copied, setCopied] = useState(false);
+  const [result, setResult] = useState<Invite | null>(null);
   const [pending, start] = useTransition();
 
   function create() {
     setError(null);
     setResult(null);
-    setCopied(false);
     start(async () => {
       const r = await createWhatsAppInvite({ companyId, newCompanyName, whatsapp });
       if (r.error !== undefined) return setError(r.error);
       setResult(r);
     });
   }
-
-  const first = name.trim().split(/\s+/)[0];
-  const message = result
-    ? `Hi${first ? ` ${first}` : ""}! Here is your Partner Studio login for ${result.company}:\n${result.url}\n\nOpen the link and set a password. After that, sign in with your WhatsApp number (+${result.digits}).\n\nBenji`
-    : "";
 
   return (
     <section className="surface mt-6 space-y-3 p-4">
@@ -59,24 +52,7 @@ export function WhatsAppInviteForm({ companies }: { companies: { id: string; nam
           {pending ? "Creating…" : "Create invite link"}
         </button>
       </div>
-      {result ? (
-        <div className="space-y-2 rounded-quieter border border-ocean/20 bg-ocean/5 p-3">
-          <p className="break-all text-sm text-charcoal">{result.url}</p>
-          <p className="text-xs text-muted">Send it only to their own chat: whoever opens it first can set the password.</p>
-          <div className="flex gap-2">
-            <a className="btn-primary" href={whatsappHref(result.digits, message) ?? "#"} target="_blank" rel="noopener noreferrer">
-              Send on WhatsApp
-            </a>
-            <button
-              type="button"
-              className="btn-secondary"
-              onClick={() => void navigator.clipboard.writeText(result.url).then(() => setCopied(true))}
-            >
-              {copied ? "Copied" : "Copy link"}
-            </button>
-          </div>
-        </div>
-      ) : null}
+      {result ? <InviteResult key={result.url} invite={result} name={name} /> : null}
     </section>
   );
 }

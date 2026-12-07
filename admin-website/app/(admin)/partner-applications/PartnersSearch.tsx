@@ -7,6 +7,7 @@ import { matchesContact } from "@/lib/partner-search";
 import { ExpandableRow } from "@/components/ExpandableRow";
 import { SearchInput } from "@/components/SearchInput";
 import { ContactActions } from "../ContactActions";
+import { CompanyInvite } from "./CompanyInvite";
 import { PartnerApplicationsList } from "./PartnerApplicationsList";
 
 const SHOWN = 30;
@@ -28,6 +29,7 @@ function CompanyRow({ company: c }: { company: PartnerCompany }) {
         .filter(Boolean)
         .join(" · ")}
       actions={<ContactActions whatsapp={whatsapp} email={email} message="" />}
+      footer={<CompanyInvite companyId={c.id} number={whatsapp ?? ""} />}
       details={[
         { label: "WhatsApp", value: c.whatsapp },
         { label: "Phone", value: c.phone },

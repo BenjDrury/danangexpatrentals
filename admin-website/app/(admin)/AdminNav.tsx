@@ -18,7 +18,7 @@ export function AdminNav() {
   const pathname = usePathname();
 
   return (
-    <nav className="flex gap-1 overflow-x-auto" aria-label="Admin">
+    <nav className="flex gap-1 overflow-x-auto lg:flex-col lg:gap-0.5 lg:overflow-visible" aria-label="Admin">
       {LINKS.map((link) => {
         const active =
           link.href === "/"
@@ -28,16 +28,16 @@ export function AdminNav() {
           <Link
             key={link.href}
             href={link.href}
-            className={`relative shrink-0 rounded-t-md px-3 py-2 text-sm font-medium transition ${
+            className={`relative shrink-0 rounded-t-md px-3 py-2 text-sm font-medium transition lg:rounded-md ${
               active
-                ? "text-ocean"
-                : "text-muted hover:text-charcoal"
+                ? "text-ocean lg:bg-ocean/10"
+                : "text-muted hover:text-charcoal lg:hover:bg-ocean/5"
             }`}
           >
             {link.label}
             {active ? (
               <span
-                className="absolute inset-x-3 bottom-0 h-0.5 rounded-full bg-ocean"
+                className="absolute inset-x-3 bottom-0 h-0.5 rounded-full bg-ocean lg:hidden"
                 aria-hidden
               />
             ) : null}

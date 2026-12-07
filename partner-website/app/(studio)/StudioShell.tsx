@@ -27,13 +27,12 @@ export function StudioShell({
   return (
     <div className="studio-atmosphere relative min-h-screen">
       <div className="studio-grain pointer-events-none absolute inset-0 opacity-30" aria-hidden />
-      <header className="sticky top-0 z-30 border-b border-line/70 bg-foam/85 backdrop-blur-md">
+      <header className="sticky top-0 z-30 border-b border-line/70 bg-foam/85 backdrop-blur-md lg:fixed lg:inset-y-0 lg:left-0 lg:flex lg:w-60 lg:flex-col lg:overflow-y-auto lg:border-b-0 lg:border-r">
         {isAdmin ? (
-          <div className="admin-stripe h-0.5 w-full" aria-hidden />
+          <div className="admin-stripe h-0.5 w-full shrink-0" aria-hidden />
         ) : null}
-        <div className="mx-auto flex max-w-6xl flex-col gap-1 px-4 pt-2.5 sm:px-6">
-          <div className="flex items-center justify-between gap-3">
-            <div className="min-w-0">
+        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 px-4 pt-2.5 sm:px-6 lg:flex-1 lg:flex-col lg:flex-nowrap lg:items-stretch lg:justify-start lg:gap-5 lg:px-3 lg:py-5">
+            <div className="min-w-0 flex-1 lg:flex-none lg:px-3">
               <div className="flex flex-wrap items-center gap-2">
                 <p className="font-display text-[0.65rem] font-semibold uppercase tracking-[0.14em] text-ocean">
                   {t("brand.studio")}
@@ -54,18 +53,21 @@ export function StudioShell({
                   (isAdmin ? t("admin.headerTitle") : t("home.partnerFallback"))}
               </p>
             </div>
-            <div className="flex shrink-0 items-center gap-2 sm:gap-3">
+            <div className="flex shrink-0 items-center gap-2 sm:gap-3 lg:order-last lg:mt-auto lg:flex-col lg:items-start lg:border-t lg:border-line/70 lg:px-3 lg:pt-4">
               <LangToggle />
-              <span className="hidden max-w-[12rem] truncate text-xs text-muted lg:inline">
+              <span className="hidden max-w-full truncate text-xs text-muted lg:inline">
                 {email}
               </span>
               <SignOutButton />
             </div>
+          <div className="w-full min-w-0">
+            <StudioNav isAdmin={isAdmin} />
           </div>
-          <StudioNav isAdmin={isAdmin} />
         </div>
       </header>
-      <main className="relative mx-auto max-w-6xl px-4 py-5 sm:px-6 sm:py-6">{children}</main>
+      <div className="lg:pl-60">
+        <main className="relative mx-auto max-w-6xl px-4 py-5 sm:px-6 sm:py-6">{children}</main>
+      </div>
       {isAdmin ? <LanguageFeedbackLayer /> : null}
     </div>
   );

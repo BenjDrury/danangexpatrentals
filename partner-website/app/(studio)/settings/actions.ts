@@ -9,13 +9,7 @@ import {
   type FacebookGroupOption,
 } from "@/lib/data/facebook-groups";
 import { disconnectCompanyIntegration } from "@/lib/data/integrations";
-import {
-  setCompanyShowOnSite,
-  stopUsingProfileAsCompany,
-  updateEstateCompany,
-  useProfileAsCompany as copyProfileToCompany,
-} from "@/lib/data/company";
-import { updatePartnerProfile, type PartnerProfileUpdate } from "@/lib/data/profile";
+import { setCompanyShowOnSite, updateEstateCompany } from "@/lib/data/company";
 import { createPartnerInvite, revokePartnerInvite } from "@/lib/data/team";
 
 export async function saveCompanySettings(input: {
@@ -36,8 +30,6 @@ export async function saveCompanySettings(input: {
     contactEmail: input.contactEmail ?? "",
   });
   if (result.error) return { error: result.error };
-  // Editing the company directly wins over following someone's profile.
-  await stopUsingProfileAsCompany(session.estateCompanyId);
 
   await captureServer(
     "partner_company_updated",
@@ -142,32 +134,6 @@ export async function revokeTeamInvite(
   await captureServer("team_invite_revoked", {}, session);
 
   revalidatePath("/settings", "layout");
-  return { ok: true };
-}
-
-export async function saveMyProfile(
-  input: PartnerProfileUpdate,
-  /** Leave undefined when the option is not offered. */
-  asCompany?: boolean,
-): Promise<{ error?: string; ok?: boolean }> {
-  const session = await requirePartner();
-  if (!session) return { error: "Unauthorized." };
-  // An admin viewing a company must never put their own profile on it.
-  const link = session.isAdmin ? undefined : asCompany;
-  const name = input.display_name?.trim() ?? "";
-  if (link && (!name || name.length > 120)) {
-    return { error: "Add your name (up to 120 characters) to use it as the company name." };
-  }
-  // Always the signed-in user's own row; RLS enforces the same.
-  const result = await updatePartnerProfile(session.user.id, input);
-  if (result.error) return { error: result.error };
-  if (link) {
-    const copied = await copyProfileToCompany(session.estateCompanyId, session.user.id, input);
-    if (copied.error) return { error: copied.error };
-  } else if (link === false) {
-    await stopUsingProfileAsCompany(session.estateCompanyId, session.user.id);
-  }
-  revalidatePath("/", "layout");
   return { ok: true };
 }
 

@@ -17,7 +17,6 @@ import {
 import { capture } from "@/lib/analytics";
 import { CompanySection, type CompanyView } from "./CompanySection";
 import { VisibilitySection } from "./VisibilitySection";
-import { ProfileSection, type ProfileView } from "./ProfileSection";
 
 export type SettingsSection = "company" | "team" | "facebook";
 
@@ -37,9 +36,7 @@ const FB_FLASH: Record<string, MessageKey> = {
 
 export function SettingsView({
   section,
-  profile,
   visibility,
-  companyFromProfile,
   company,
   facebook,
   oauthConfigured,
@@ -50,10 +47,7 @@ export function SettingsView({
   facebookGroups,
 }: {
   section: SettingsSection;
-  profile: ProfileView;
   visibility: { claimed: boolean; showOnSite: boolean } | null;
-  /** Whether the company follows my profile; null when the option is not offered. */
-  companyFromProfile: boolean | null;
   company: CompanyView;
   facebook: FacebookIntegrationView | null;
   oauthConfigured: boolean;
@@ -113,8 +107,7 @@ export function SettingsView({
 
       {section === "company" ? (
         <>
-          <ProfileSection profile={profile} companyFromProfile={companyFromProfile} />
-          {companyFromProfile ? null : <CompanySection company={company} />}
+          <CompanySection company={company} />
           {visibility ? <VisibilitySection {...visibility} /> : null}
         </>
       ) : null}

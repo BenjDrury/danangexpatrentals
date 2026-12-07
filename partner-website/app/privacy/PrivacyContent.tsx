@@ -99,7 +99,7 @@ function PrivacyEn() {
 
       <LegalSection title="3. Sharing">
         <p>
-          We use infrastructure providers (hosting, auth, database, email) to run
+          We use infrastructure providers (máy chủ, xác thực, cơ sở dữ liệu, email) to run
           the Studio. We do not sell partner account data. Within your company
           workspace, team members you invite can see shared listings and contacts.
           Admins of Da Nang Expat Rentals may access workspaces as needed for
@@ -167,7 +167,7 @@ function PrivacyEn() {
 function PrivacyVi() {
   return (
     <>
-      <LegalSection title="A. Imprint / thông tin nhà cung cấp">
+      <LegalSection title="A. Thông tin đơn vị cung cấp">
         <p>Nhà cung cấp Partner Studio và công cụ đối tác liên quan:</p>
         <dl className="space-y-3 rounded-soft border border-line bg-foam/60 px-5 py-5">
           <div>
@@ -205,9 +205,9 @@ function PrivacyVi() {
             href="https://danangexpatrentals.com/privacy"
             className="font-medium text-ocean transition hover:text-ocean-deep"
           >
-            Imprint & Quyền riêng tư
+            Thông tin pháp lý & Quyền riêng tư
           </a>{" "}
-          riêng cho lead từ khách.
+          riêng cho thông tin khách gửi đến.
         </p>
       </LegalSection>
 
@@ -215,20 +215,20 @@ function PrivacyVi() {
         <ul className="list-disc space-y-2 pl-5">
           <li>
             <span className="font-medium text-charcoal">Dữ liệu tài khoản:</span>{" "}
-            email, mật khẩu (đã hash bởi nhà cung cấp auth), tên hiển thị, vai trò,
+            email, mật khẩu (được đơn vị xác thực mã hóa một chiều), tên hiển thị, vai trò,
             liên kết công ty.
           </li>
           <li>
-            <span className="font-medium text-charcoal">Dữ liệu workspace:</span> tin
+            <span className="font-medium text-charcoal">Dữ liệu làm việc:</span> tin
             đăng, ảnh, ghi chú hoa hồng, trường liên hệ/CRM bạn nhập, lời mời nhóm.
           </li>
           <li>
-            <span className="font-medium text-charcoal">Tích hợp:</span> token và
-            metadata trang/nhóm khi bạn kết nối Facebook hoặc công cụ tương tự.
+            <span className="font-medium text-charcoal">Tích hợp:</span> mã truy cập
+            và thông tin trang/nhóm khi bạn kết nối Facebook hoặc công cụ tương tự.
           </li>
           <li>
-            <span className="font-medium text-charcoal">Nhật ký kỹ thuật:</span> log
-            bảo mật và hosting khi cần vận hành dịch vụ.
+            <span className="font-medium text-charcoal">Nhật ký kỹ thuật:</span> nhật ký
+            bảo mật và máy chủ khi cần vận hành dịch vụ.
           </li>
         </ul>
       </LegalSection>
@@ -236,7 +236,7 @@ function PrivacyVi() {
       <LegalSection title="2. Mục đích">
         <ul className="list-disc space-y-2 pl-5">
           <li>Cung cấp và bảo mật Partner Studio cho công ty bạn.</li>
-          <li>Hỗ trợ kết nối người thuê với tồn kho của bạn.</li>
+          <li>Hỗ trợ kết nối người thuê với các căn bạn cho thuê.</li>
           <li>Cho phép cộng tác nhóm và tích hợp đăng bài tuỳ chọn.</li>
           <li>Cải thiện sản phẩm và ngăn lạm dụng.</li>
           <li>Tuân thủ nghĩa vụ pháp lý khi có yêu cầu.</li>
@@ -245,10 +245,10 @@ function PrivacyVi() {
 
       <LegalSection title="3. Chia sẻ">
         <p>
-          Chúng tôi dùng nhà cung cấp hạ tầng (hosting, auth, database, email) để
+          Chúng tôi dùng nhà cung cấp hạ tầng (máy chủ, xác thực, cơ sở dữ liệu, email) để
           chạy Studio. Chúng tôi không bán dữ liệu tài khoản đối tác. Trong
-          workspace công ty, thành viên bạn mời có thể xem tin đăng và liên hệ
-          dùng chung. Admin của Da Nang Expat Rentals có thể truy cập workspace khi
+          không gian làm việc của công ty, thành viên bạn mời có thể xem tin đăng và liên hệ
+          dùng chung. Admin của Da Nang Expat Rentals có thể truy cập không gian đó khi
           cần hỗ trợ, duyệt, hoặc chống lạm dụng.
         </p>
       </LegalSection>
@@ -264,8 +264,8 @@ function PrivacyVi() {
 
       <LegalSection title="5. Lưu trữ">
         <p>
-          Dữ liệu tài khoản và workspace được giữ khi quan hệ đối tác còn hiệu lực
-          và thêm một thời gian hợp lý sau đó cho backup, tranh chấp hoặc nhu cầu
+          Dữ liệu tài khoản và dữ liệu làm việc được giữ khi quan hệ đối tác còn hiệu lực
+          và thêm một thời gian hợp lý sau đó để sao lưu, giải quyết tranh chấp hoặc nhu cầu
           pháp lý. Bạn có thể yêu cầu xoá dữ liệu tài khoản qua email.
         </p>
       </LegalSection>

@@ -163,7 +163,7 @@ function TermsVi() {
           </a>
           . Thông tin nhà cung cấp nằm trong{" "}
           <Link href="/privacy" className="font-medium text-ocean transition hover:text-ocean-deep">
-            Imprint & Quyền riêng tư
+            Thông tin pháp lý & Quyền riêng tư
           </Link>
           .
         </p>
@@ -191,7 +191,7 @@ function TermsVi() {
           <li>Bảo mật thông tin đăng nhập và dùng mật khẩu mạnh.</li>
           <li>Chỉ mời đồng nghiệp được uỷ quyền hành động cho công ty.</li>
           <li>
-            Bạn chịu trách nhiệm về hoạt động trong workspace công ty, gồm hành động
+            Bạn chịu trách nhiệm về hoạt động trong tài khoản công ty, gồm hành động
             của thành viên được mời.
           </li>
         </ul>
@@ -201,7 +201,7 @@ function TermsVi() {
         <p>Bạn cam kết tin đăng, ảnh, giá và mô tả là:</p>
         <ul className="list-disc space-y-2 pl-5">
           <li>Chính xác, không gây hiểu nhầm tại thời điểm đăng hoặc chia sẻ.</li>
-          <li>Hợp pháp để quảng cáo, và bạn có quyền dùng media đó.</li>
+          <li>Hợp pháp để quảng cáo, và bạn có quyền dùng hình ảnh đó.</li>
           <li>Được cập nhật kịp thời khi căn đã thuê, rút, hoặc thay đổi lớn.</li>
         </ul>
         <p>
@@ -212,11 +212,11 @@ function TermsVi() {
 
       <LegalSection title="6. Liên hệ và dữ liệu cá nhân">
         <p>
-          Nếu bạn lưu thông tin người thuê hoặc lead trong Partner Studio, chỉ dùng
+          Nếu bạn lưu thông tin người thuê hoặc khách quan tâm trong Partner Studio, chỉ dùng
           cho mục đích kinh doanh cho thuê hợp pháp, tuân thủ luật bảo vệ dữ liệu,
           và thông báo{" "}
           <Link href="/privacy" className="font-medium text-ocean transition hover:text-ocean-deep">
-            Imprint & Quyền riêng tư
+            Thông tin pháp lý & Quyền riêng tư
           </Link>
           . Không tải lên dữ liệu bạn không được phép xử lý.
         </p>
@@ -243,7 +243,7 @@ function TermsVi() {
           Phần mềm Studio, thương hiệu và hướng dẫn do chúng tôi xuất bản thuộc về
           chúng tôi (hoặc bên cấp phép). Nội dung tin đăng của bạn vẫn thuộc bạn;
           bạn cấp cho chúng tôi giấy phép lưu trữ, hiển thị và chia sẻ khi cần để
-          vận hành matching và tính năng đối tác.
+          vận hành việc ghép khách và các tính năng cho đối tác.
         </p>
       </LegalSection>
 

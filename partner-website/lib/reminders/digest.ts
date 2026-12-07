@@ -20,9 +20,9 @@ const COPY = {
     stop: "Stop these reminders",
   },
   vi: {
-    validity: (n: number) => `${n} tin đăng cần xác nhận còn trống`,
-    facebook: (n: number) => `${n} tin đăng nên đăng lên Facebook`,
-    hidden: (n: number) => `${n} tin đang bị ẩn trên trang web cho đến khi bạn xác nhận còn trống.`,
+    validity: (n: number) => `${n} tin cần bạn xác nhận còn trống`,
+    facebook: (n: number) => `${n} tin đã đến lúc đăng lên Facebook`,
+    hidden: (n: number) => `${n} tin đang bị ẩn trên trang web. Xác nhận còn trống để hiện lại.`,
     open: "Mở Partner Studio",
     stop: "Tắt nhắc việc",
   },

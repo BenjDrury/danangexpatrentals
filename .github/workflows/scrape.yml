@@ -1,0 +1,45 @@
+# Daily wake-up for the Facebook scrape. The script itself decides whether to spend anything:
+# it follows the on/off switch, interval and monthly budgets from Admin → Scraping.
+name: Scrape listings
+
+on:
+  schedule:
+    - cron: "17 1 * * *" # 08:17 in Da Nang
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "check = free setup test (alerts only); scrape = normal run"
+        type: choice
+        options: [check, scrape]
+        default: check
+
+permissions:
+  contents: read
+
+concurrency:
+  group: scrape
+
+jobs:
+  scrape:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+      SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+      APIFY_TOKEN: ${{ secrets.APIFY_TOKEN }}
+      OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+      RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+    steps:
+      - name: Check secrets are set
+        run: |
+          for name in SUPABASE_URL SUPABASE_SERVICE_ROLE_KEY APIFY_TOKEN OPENAI_API_KEY RESEND_API_KEY; do
+            [ -n "${!name}" ] || { echo "Missing repository secret: $name"; exit 1; }
+          done
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build --workspace=backend --workspace=types
+      - run: node scripts/run/apify-ingest.mjs ${{ inputs.mode == 'check' && '--alerts-only' || '' }}

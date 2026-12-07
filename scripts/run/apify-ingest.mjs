@@ -183,7 +183,7 @@ async function main() {
       .maybeSingle();
     if (last) {
       const ageDays = (Date.now() - new Date(last.started_at).getTime()) / 86_400_000;
-      if (ageDays < settings.interval_days - 0.05) {
+      if (ageDays < settings.interval_days - 0.25) {
         console.log(`Last run was ${ageDays.toFixed(1)} days ago; interval is ${settings.interval_days}. Nothing to do.`);
         return;
       }
@@ -351,12 +351,13 @@ async function main() {
   }
 }
 
-/** A failed alert never fails the scrape; unsent realtors are picked up next time. */
+/** Unsent realtors are picked up next time. The exit code makes a scheduled run report the failure. */
 async function alert(settings) {
   try {
     await sendListingAlerts({ supabase, settings, dryRun });
   } catch (e) {
     console.warn(`Alerts failed: ${e.message}`);
+    process.exitCode = 1;
   }
 }
 

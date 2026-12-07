@@ -37,6 +37,7 @@ export async function getLeadById(id: string): Promise<Lead | null> {
     apartment_id: s("apartment_id"),
     area_id: s("area_id"),
     source: String(r.source ?? "website"),
+    notes: s("notes"),
   };
 }
 

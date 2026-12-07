@@ -2,7 +2,12 @@
 
 import { useEffect, useState, useTransition } from "react";
 import { createPortal } from "react-dom";
-import { generateLeadEmailWithAi, sendLeadEmail } from "./leads/actions";
+import {
+  generateLeadEmailWithAi,
+  listLeadEmailDrafts,
+  sendLeadEmail,
+  type EmailDraft,
+} from "./leads/actions";
 
 function Spinner() {
   return (
@@ -38,10 +43,17 @@ export function SendEmailButton({
   buttonClassName: string;
 }) {
   const [open, setOpen] = useState(false);
-  const [subject, setSubject] = useState(initialSubject);
-  const [bodyText, setBodyText] = useState(text);
-  const [html, setHtml] = useState(initialHtml);
-  const [aiNote, setAiNote] = useState<string | null>(null);
+  // The plain template is always the first choice; AI versions are added after it.
+  const [drafts, setDrafts] = useState<EmailDraft[]>([]);
+  const [selected, setSelected] = useState("template");
+  const [subjects, setSubjects] = useState<Record<string, string>>({});
+  const [instructions, setInstructions] = useState("");
+  const draft = drafts.find((d) => d.id === selected);
+  const subject = subjects[selected] ?? draft?.subject ?? initialSubject;
+  const setSubject = (value: string) => setSubjects((s) => ({ ...s, [selected]: value }));
+  const bodyText = draft?.text ?? text;
+  const html = draft?.html ?? initialHtml;
+  const aiNote = draft?.summary ?? null;
   const [aiPending, startAi] = useTransition();
   const [status, setStatus] = useState<{ ok: boolean; msg: string } | null>(null);
   const [pending, start] = useTransition();
@@ -63,19 +75,31 @@ export function SendEmailButton({
     };
   }, [open]);
 
+  useEffect(() => {
+    if (!open || !leadId) return;
+    let cancelled = false;
+    void listLeadEmailDrafts(leadId).then((saved) => {
+      if (cancelled || !saved.length) return;
+      // Keep any version this window made that is not stored.
+      setDrafts((current) => [...saved, ...current.filter((c) => c.id.startsWith("unsaved-"))]);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [open, leadId]);
+
   function generate() {
     if (!leadId) return;
     setStatus(null);
     startAi(async () => {
-      const r = await generateLeadEmailWithAi(leadId);
+      const r = await generateLeadEmailWithAi(leadId, instructions);
       if (r.error !== undefined) {
         setStatus({ ok: false, msg: r.error });
         return;
       }
-      setSubject(r.subject);
-      setBodyText(r.text);
-      setHtml(r.html);
-      setAiNote(r.summary);
+      setDrafts((d) => [...d.filter((x) => x.id !== r.draft.id), r.draft]);
+      setSelected(r.draft.id);
+      if (!r.saved) setStatus({ ok: false, msg: "Written, but this version could not be saved." });
     });
   }
 
@@ -169,10 +193,35 @@ export function SendEmailButton({
               </div>
             </div>
 
+            {drafts.length ? (
+              <div className="flex gap-2 overflow-x-auto border-b border-line bg-foam px-5 py-2 text-xs">
+                {[{ id: "template", label: "Template", hint: "" }, ...drafts.map((d, i) => ({
+                  id: d.id,
+                  label: `Version ${i + 1} · ${new Date(d.createdAt).toLocaleString(undefined, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}`,
+                  hint: d.instructions ?? "",
+                }))].map((v) => (
+                  <button
+                    key={v.id}
+                    type="button"
+                    title={v.hint ? `Instructions: ${v.hint}` : undefined}
+                    onClick={() => setSelected(v.id)}
+                    className={`shrink-0 rounded-full border px-3 py-1 font-medium transition ${
+                      selected === v.id ? "border-ocean bg-ocean text-white" : "border-line bg-white text-muted hover:text-charcoal"
+                    }`}
+                  >
+                    {v.label}
+                  </button>
+                ))}
+              </div>
+            ) : null}
+
             {aiNote ? (
               <div className="flex items-start gap-2 border-b border-ocean/15 bg-ocean/5 px-5 py-2 text-xs text-ocean-deep">
                 <Sparkle />
-                <span className="leading-4">{aiNote}</span>
+                <span className="leading-4">
+                  {aiNote}
+                  {draft?.instructions ? <span className="block">Your instructions: {draft.instructions}</span> : null}
+                </span>
               </div>
             ) : null}
 
@@ -190,7 +239,21 @@ export function SendEmailButton({
               ) : null}
             </div>
 
-            <footer className="flex flex-wrap items-center gap-3 border-t border-line bg-white px-5 py-3.5">
+            {leadId ? (
+              <div className="border-t border-line bg-white px-5 pt-3">
+                <textarea
+                  value={instructions}
+                  onChange={(e) => setInstructions(e.target.value)}
+                  rows={2}
+                  maxLength={1500}
+                  placeholder="Instructions for the AI (optional), e.g. they work remotely, keep it short, only An Thuong…"
+                  aria-label="Instructions for the AI"
+                  className="w-full resize-y rounded-quieter border border-line bg-foam/60 px-3 py-2 text-sm text-charcoal outline-none focus:border-ocean"
+                />
+              </div>
+            ) : null}
+
+            <footer className={`flex flex-wrap items-center gap-3 bg-white px-5 py-3.5 ${leadId ? "" : "border-t border-line"}`}>
               {leadId ? (
                 <button
                   type="button"
@@ -199,7 +262,7 @@ export function SendEmailButton({
                   className="btn-secondary gap-2"
                 >
                   <Sparkle />
-                  {aiNote ? "Regenerate with AI" : "Write with AI"}
+                  {drafts.length ? "Write another version" : "Write with AI"}
                 </button>
               ) : null}
               <div className="ml-auto flex items-center gap-3">

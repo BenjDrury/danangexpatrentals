@@ -14,6 +14,8 @@ export type Lead = {
   apartment_id: string | null;
   area_id: string | null;
   source: string;
+  /** The renter's own words, when the request included them. */
+  notes?: string | null;
 };
 
 function mapLead(row: Record<string, unknown>): Lead {

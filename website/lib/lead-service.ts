@@ -67,7 +67,9 @@ export async function createLead(input: LeadInput): Promise<LeadResult> {
   };
 
   if (process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY) {
-    let { error } = await supabase.from("leads").insert(lead);
+    let { error } = await supabase.from("leads").insert({ ...lead, notes: input.notes || null });
+    // Never lose a lead over the optional notes column.
+    if (error) ({ error } = await supabase.from("leads").insert(lead));
     if (error && (apartmentId || areaId)) {
       const { apartment_id: _a, area_id: _b, ...legacyLead } = lead;
       const retry = await supabase.from("leads").insert(legacyLead);

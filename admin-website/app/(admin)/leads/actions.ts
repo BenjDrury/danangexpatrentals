@@ -69,14 +69,49 @@ export async function logLeadCommunication(input: {
   return { ok: true };
 }
 
-export async function generateLeadEmailWithAi(leadId: string): Promise<
-  | { error: string }
-  | { error?: undefined; subject: string; text: string; html: string; summary: string }
-> {
+export type EmailDraft = {
+  id: string;
+  createdAt: string;
+  subject: string;
+  text: string;
+  html: string;
+  instructions: string | null;
+  summary: string | null;
+};
+
+const DRAFT_COLUMNS = "id, created_at, subject, body, html, instructions, summary";
+
+function toDraft(r: Record<string, unknown>): EmailDraft {
+  return {
+    id: String(r.id),
+    createdAt: String(r.created_at),
+    subject: String(r.subject),
+    text: String(r.body),
+    html: String(r.html),
+    instructions: (r.instructions as string | null) ?? null,
+    summary: (r.summary as string | null) ?? null,
+  };
+}
+
+export async function listLeadEmailDrafts(leadId: string): Promise<EmailDraft[]> {
+  if (!(await requireAdmin())) return [];
+  const supabase = await createClient();
+  const { data } = await supabase
+    .from("lead_email_drafts")
+    .select(DRAFT_COLUMNS)
+    .eq("lead_id", leadId)
+    .order("created_at", { ascending: true });
+  return (data ?? []).map(toDraft);
+}
+
+export async function generateLeadEmailWithAi(
+  leadId: string,
+  instructions = ""
+): Promise<{ error: string } | { error?: undefined; draft: EmailDraft; saved: boolean }> {
   const admin = await requireAdmin();
   if (!admin) return { error: "Unauthorized." };
   try {
-    const r = await generateAiOutreach(leadId);
+    const r = await generateAiOutreach(leadId, instructions);
     const f = r.filters;
     const parts = [
       f.area_ids.length ? `areas: ${f.area_ids.join(", ")}` : null,
@@ -84,12 +119,26 @@ export async function generateLeadEmailWithAi(leadId: string): Promise<
       f.min_bedrooms ? `${f.min_bedrooms}+ bed` : null,
       f.keywords.length ? `must-have: ${f.keywords.join(", ")}` : null,
     ].filter(Boolean);
-    return {
+    const row = {
+      lead_id: leadId,
       subject: r.subject,
-      text: r.text,
+      body: r.text,
       html: r.html,
+      instructions: instructions.trim() || null,
       summary: `AI filters → ${parts.join(" · ") || "none"} (${r.matched} matching listings)`,
     };
+    const supabase = await createClient();
+    const { data, error } = await supabase
+      .from("lead_email_drafts")
+      .insert(row)
+      .select(DRAFT_COLUMNS)
+      .single();
+    // A failed save must not throw away text that was already paid for.
+    if (error || !data) {
+      const now = new Date().toISOString();
+      return { draft: toDraft({ ...row, id: `unsaved-${now}`, created_at: now }), saved: false };
+    }
+    return { draft: toDraft(data), saved: true };
   } catch (e) {
     return { error: e instanceof Error ? e.message : "AI generation failed." };
   }

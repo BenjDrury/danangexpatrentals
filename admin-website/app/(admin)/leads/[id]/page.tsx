@@ -68,6 +68,7 @@ export default async function LeadPage({ params }: { params: Promise<{ id: strin
     ["Area", lead.preferred_area || areaName],
     ["Listing", lead.apartment_id ? titles.get(lead.apartment_id) ?? "Specific listing" : "General search"],
     ["Source", lead.source],
+    ["Their notes", lead.notes],
   ];
 
   return (

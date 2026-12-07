@@ -1,10 +1,8 @@
 "use client";
 
-import { useMemo, useState } from "react";
 import type { PartnerApplication } from "@/lib/data/partner-applications";
 import { buildPartnerApplicationOutreach } from "@/lib/lead-outreach";
 import { ExpandableRow } from "@/components/ExpandableRow";
-import { SearchInput } from "@/components/SearchInput";
 import { fullDate, timeAgo } from "@/lib/format";
 import { ContactActions } from "../ContactActions";
 
@@ -32,32 +30,10 @@ export function PartnerApplicationsList({
 }: {
   applications: PartnerApplication[];
 }) {
-  const [query, setQuery] = useState("");
-  const filtered = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    if (!q) return applications;
-    return applications.filter((a) =>
-      [a.name, a.company_name, a.email, a.whatsapp, a.areas]
-        .filter(Boolean)
-        .join(" ")
-        .toLowerCase()
-        .includes(q)
-    );
-  }, [applications, query]);
-
-  if (applications.length === 0) {
-    return (
-      <p className="surface mt-8 px-5 py-10 text-center text-muted">
-        No applications yet. Submissions from the partner form will appear here.
-      </p>
-    );
-  }
-
   return (
-    <div className="mt-6 space-y-4">
-      <SearchInput value={query} onChange={setQuery} placeholder="Search by name, company, area…" />
+    <div className="mt-3">
       <ul className="space-y-2">
-        {filtered.map((app) => {
+        {applications.map((app) => {
           const outreach = buildPartnerApplicationOutreach(app);
           const fb = app.facebook_page ? facebookHref(app.facebook_page) : null;
           return (
@@ -102,13 +78,6 @@ export function PartnerApplicationsList({
           );
         })}
       </ul>
-      {filtered.length === 0 ? (
-        <p className="py-6 text-center text-sm text-muted">No applications match “{query}”.</p>
-      ) : (
-        <p className="text-xs text-muted">
-          {filtered.length} of {applications.length} application{applications.length === 1 ? "" : "s"}
-        </p>
-      )}
     </div>
   );
 }

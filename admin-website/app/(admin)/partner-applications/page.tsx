@@ -1,27 +1,25 @@
 import { getPartnerApplications } from "@/lib/data/partner-applications";
-import { createClient } from "@/lib/supabase/server";
-import { PartnerApplicationsList } from "./PartnerApplicationsList";
+import { getPartnerDirectory } from "@/lib/data/partner-directory";
+import { PartnersSearch } from "./PartnersSearch";
 import { WhatsAppInviteForm } from "./WhatsAppInviteForm";
 
 export default async function AdminPartnerApplicationsPage() {
-  const supabase = await createClient();
-  const [applications, { data: companyRows }] = await Promise.all([
+  const [applications, directory] = await Promise.all([
     getPartnerApplications(),
-    supabase.from("estate_companies").select("id, name").order("name"),
+    getPartnerDirectory(),
   ]);
-  const companies = (companyRows ?? []).map((c) => ({ id: String(c.id), name: String(c.name) }));
+  const companies = directory.map((c) => ({ id: c.id, name: c.name }));
 
   return (
     <div className="animate-fade-up">
-      <h1 className="page-title">Partner applications</h1>
+      <h1 className="page-title">Partners</h1>
       <p className="page-lead">
-        Applications from agents and owners via the public partner apply form.
-        Use WhatsApp or email to reply with a prefilled message.
+        Search every partner, realtor and application by any contact detail, or invite someone.
       </p>
 
       <WhatsAppInviteForm companies={companies} />
 
-      <PartnerApplicationsList applications={applications} />
+      <PartnersSearch companies={directory} applications={applications} />
     </div>
   );
 }

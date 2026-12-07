@@ -10,6 +10,7 @@
  *   npm run apify-ingest -- --dry-run --force  # fetch + print, write no posts
  *   npm run apify-ingest -- --structure-only --dry-run --n=3  # try OpenAI on 3 stored posts, save nothing
  *   npm run apify-ingest -- --no-structure     # fetch only, no OpenAI
+ *   npm run apify-ingest -- --alerts-only      # only email newly qualified realtors (add --dry-run to preview)
  *   npm run apify-ingest -- --dry-run --actor=thedoor \
  *       --group='https://www.facebook.com/groups/123/' --author=1000123 --limit=10 --max-cost=0.1
  *
@@ -34,6 +35,7 @@ import {
 } from "./lib/apify-actors.mjs";
 import { lookupCompanyId, structurePending } from "./lib/structure.mjs";
 import { downloadImage } from "./lib/photos.mjs";
+import { sendListingAlerts } from "./lib/listing-alerts.mjs";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const scriptsDir = join(__dirname, "..");
@@ -165,6 +167,7 @@ async function main() {
   const { settings, sources } = await loadConfig();
   const forced = force || flag("group");
 
+  if (flag("alerts-only") === true) return alert(settings);
   if (structureOnly) return runStructureOnly(settings);
 
   if (!forced && !settings.enabled) return logSkipped(settings.actor, "Scraping is disabled in Configuration.");
@@ -337,6 +340,7 @@ async function main() {
     if (settings.auto_structure && !noStructure && settings.max_structure_per_run > 0) {
       await structureAndLog(settings, runId);
     }
+    await alert(settings);
   } catch (e) {
     console.error("Run failed:", e.message);
     await supabase
@@ -344,6 +348,15 @@ async function main() {
       .update({ status: "failed", finished_at: new Date().toISOString(), cost_usd: cost, error: String(e.message).slice(0, 500) })
       .eq("id", runId);
     process.exitCode = 1;
+  }
+}
+
+/** A failed alert never fails the scrape; unsent realtors are picked up next time. */
+async function alert(settings) {
+  try {
+    await sendListingAlerts({ supabase, settings, dryRun });
+  } catch (e) {
+    console.warn(`Alerts failed: ${e.message}`);
   }
 }
 
@@ -384,6 +397,7 @@ async function runStructureOnly(settings) {
   try {
     await structureAndLog(settings, runRow.id);
     await supabase.from("scrape_runs").update({ status: "succeeded", finished_at: new Date().toISOString() }).eq("id", runRow.id);
+    await alert(settings);
   } catch (e) {
     console.error("Structuring failed:", e.message);
     await supabase.from("scrape_runs").update({ status: "failed", finished_at: new Date().toISOString(), error: String(e.message).slice(0, 500) }).eq("id", runRow.id);

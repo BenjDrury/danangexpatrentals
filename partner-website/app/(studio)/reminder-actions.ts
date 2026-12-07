@@ -18,6 +18,7 @@ export async function turnOnReminders(emailRaw: string, locale: string): Promise
   if (result.error) return result;
   await captureServer("task_reminders_enabled", {}, session);
   revalidatePath("/");
+  revalidatePath("/settings/reminders");
   return {};
 }
 
@@ -25,6 +26,9 @@ export async function turnOffReminders(): Promise<{ error?: string }> {
   const session = await requirePartner();
   if (!session) return { error: "Unauthorized." };
   const result = await disableReminder({ userId: session.user.id });
-  if (!result.error) revalidatePath("/");
+  if (!result.error) {
+    revalidatePath("/");
+    revalidatePath("/settings/reminders");
+  }
   return result;
 }

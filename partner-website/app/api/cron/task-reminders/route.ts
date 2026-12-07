@@ -23,7 +23,7 @@ export async function GET(request: NextRequest) {
 
   const { data: reminders, error } = await service
     .from("task_reminders")
-    .select("user_id, email, locale, unsubscribe_token, sent_keys, profiles ( role, estate_company_id )")
+    .select("user_id, email, locale, unsubscribe_token, sent_keys, last_sent_at, profiles ( role, estate_company_id )")
     .eq("enabled", true);
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
 
@@ -36,6 +36,11 @@ export async function GET(request: NextRequest) {
       | null;
     // Someone who left their company stops getting its tasks.
     if (profile?.role !== "partner" || !profile.estate_company_id) continue;
+
+    // A repeated cron run must not send a second email the same day.
+    if (reminder.last_sent_at && Date.now() - Date.parse(reminder.last_sent_at) < 20 * 60 * 60 * 1000) {
+      continue;
+    }
 
     const { data: listings, error: listingsError } = await service
       .from("apartments")
@@ -67,7 +72,11 @@ export async function GET(request: NextRequest) {
     sent++;
     await service
       .from("task_reminders")
-      .update({ sent_keys: keys, last_sent_at: new Date().toISOString() })
+      .update({
+        // Kept even when a task drops out for a while, so it is not announced again.
+        sent_keys: [...new Set([...known, ...keys])].slice(-1000),
+        last_sent_at: new Date().toISOString(),
+      })
       .eq("user_id", reminder.user_id);
   }
 

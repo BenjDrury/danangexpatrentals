@@ -4,7 +4,8 @@ import Link from "next/link";
 import { useOptimistic, useState, useTransition } from "react";
 import { listingPriceLabel } from "types";
 import type { HomeFeedItem, UpcomingTask } from "@/lib/listing-validity";
-import { ReminderOptIn, type ReminderView } from "./ReminderOptIn";
+import { ReminderEntry } from "./ReminderEntry";
+import type { ReminderView } from "./ReminderForm";
 import { confirmListingValidity } from "./listings/actions";
 import { useLocale } from "@/lib/i18n/LocaleProvider";
 import { capture } from "@/lib/analytics";
@@ -217,13 +218,16 @@ function FacebookRepostCard({
   );
 }
 
-function UpcomingList({ tasks }: { tasks: UpcomingTask[] }) {
+function UpcomingList({ tasks, action }: { tasks: UpcomingTask[]; action: React.ReactNode }) {
   const { t } = useLocale();
   return (
     <div className="space-y-2 pt-2">
-      <h3 className="text-sm font-semibold uppercase tracking-wide text-muted">
-        {t("feed.upcoming.title")}
-      </h3>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h3 className="text-sm font-semibold uppercase tracking-wide text-muted">
+          {t("feed.upcoming.title")}
+        </h3>
+        {action}
+      </div>
       <ul className="divide-y divide-line/80 rounded-lg border border-line/80 bg-white/70">
         {tasks.map((task) => (
           <li key={`${task.type}-${task.listingId}`}>
@@ -260,6 +264,9 @@ export function HomeView({ displayName, feed, upcoming, reminder, listingsEmpty,
     current.filter((i) => !(i.type === "validity" && i.listing.id === listingId))
   );
   const caughtUp = !listingsEmpty && visibleFeed.length === 0;
+  // Sits on the "Next up" line, or on the tasks heading when that list is not shown.
+  const showUpcoming = caughtUp && upcoming.length > 0;
+  const reminderEntry = reminder && !listingsEmpty ? <ReminderEntry {...reminder} /> : null;
 
   function resolveValidity(listingId: string, outcome: Outcome) {
     setError(null);
@@ -300,11 +307,14 @@ export function HomeView({ displayName, feed, upcoming, reminder, listingsEmpty,
           <h2 className="font-display text-lg font-semibold text-charcoal">
             {t("feed.title")}
           </h2>
-          {visibleFeed.length > 0 ? (
-            <span className="text-xs font-medium text-muted">
-              {t("feed.count", { count: visibleFeed.length })}
-            </span>
-          ) : null}
+          <div className="flex items-center gap-4">
+            {visibleFeed.length > 0 ? (
+              <span className="text-xs font-medium text-muted">
+                {t("feed.count", { count: visibleFeed.length })}
+              </span>
+            ) : null}
+            {showUpcoming ? null : reminderEntry}
+          </div>
         </div>
 
         {error ? (
@@ -355,9 +365,7 @@ export function HomeView({ displayName, feed, upcoming, reminder, listingsEmpty,
           </ul>
         )}
 
-        {caughtUp && upcoming.length > 0 ? <UpcomingList tasks={upcoming} /> : null}
-
-        {reminder && !listingsEmpty ? <ReminderOptIn {...reminder} /> : null}
+        {showUpcoming ? <UpcomingList tasks={upcoming} action={reminderEntry} /> : null}
       </section>
     </div>
   );

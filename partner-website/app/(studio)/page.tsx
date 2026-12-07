@@ -4,8 +4,7 @@ import { getCompanyName, getPartnerListings } from "@/lib/data/listings";
 import { buildHomeFeed, upcomingTasks } from "@/lib/listing-validity";
 import { getEstateCompany } from "@/lib/data/company";
 import { GOOD_SCORE, listingQuality } from "@/lib/listing-quality";
-import { getReminderEmail } from "@/lib/data/reminders";
-import { isWhatsAppLoginEmail } from "@/lib/whatsapp-account";
+import { getReminderView } from "@/lib/data/reminders";
 import { HomeView } from "./HomeView";
 
 export default async function HomePage() {
@@ -39,18 +38,7 @@ export default async function HomePage() {
     session.profile.display_name?.trim() || companyName || null;
   const feed = buildHomeFeed(listings, latestFacebook);
 
-  const reminderEmail = await getReminderEmail(session.user.id);
-  const loginEmail = session.user.email ?? "";
-  const reminder =
-    reminderEmail === undefined
-      ? null
-      : {
-          // Admins see what partners get, but cannot turn it on.
-          disabled: session.isAdmin,
-          email: reminderEmail,
-          suggestedEmail:
-            session.profile.contact_email || (isWhatsAppLoginEmail(loginEmail) ? "" : loginEmail),
-        };
+  const reminder = await getReminderView(session);
 
   return (
     <HomeView

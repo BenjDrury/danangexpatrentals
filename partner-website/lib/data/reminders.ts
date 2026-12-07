@@ -1,4 +1,6 @@
+import type { ReminderView } from "@/app/(studio)/ReminderForm";
 import { getServiceRoleClient } from "@/lib/supabase/server";
+import { isWhatsAppLoginEmail } from "@/lib/whatsapp-account";
 
 /** Reminders are only offered when an email can actually be sent. */
 function reminderClient() {
@@ -49,4 +51,21 @@ export async function disableReminder(
       ? await update.eq("user_id", by.userId)
       : await update.eq("unsubscribe_token", by.token);
   return error ? { error: "Could not turn reminders off. Try again." } : {};
+}
+
+/** Null while reminders are unavailable. */
+export async function getReminderView(session: {
+  isAdmin: boolean;
+  user: { id: string; email?: string };
+  profile: { contact_email?: string | null };
+}): Promise<ReminderView | null> {
+  const email = await getReminderEmail(session.user.id);
+  if (email === undefined) return null;
+  const loginEmail = session.user.email ?? "";
+  return {
+    email,
+    suggestedEmail:
+      session.profile.contact_email || (isWhatsAppLoginEmail(loginEmail) ? "" : loginEmail),
+    disabled: session.isAdmin,
+  };
 }

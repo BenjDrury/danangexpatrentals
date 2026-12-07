@@ -37,23 +37,25 @@ export function ReminderForm({
           else onSaved();
         });
       }}
-      className="space-y-2 text-sm"
+      className="space-y-4 text-sm"
     >
-      <label className="block">
+      <label className="block space-y-1.5">
         <span className="font-medium text-charcoal">{t("reminders.emailLabel")}</span>
         <input
           type="email"
           required
           autoFocus={Boolean(onCancel)}
           autoComplete="email"
+          placeholder="you@example.com"
+          data-lpignore="true"
           value={value}
           onChange={(e) => setValue(e.target.value)}
           className={inputClass}
         />
       </label>
-      <p className="text-xs text-muted">{t("reminders.hint")}</p>
+      <p className="text-xs leading-relaxed text-muted">{t("reminders.hint")}</p>
       {disabled ? (
-        <p className="rounded-quieter bg-admin-soft px-3 py-2 text-xs font-medium text-admin-deep">
+        <p className="text-xs font-semibold text-admin-deep">
           {t("reminders.adminOnlyView")}
         </p>
       ) : null}
@@ -62,15 +64,16 @@ export function ReminderForm({
           {error}
         </p>
       ) : null}
-      <div className="flex flex-wrap items-center gap-3">
-        <Button type="submit" size="sm" disabled={disabled || pending}>
-          {email ? t("reminders.update") : t("reminders.save")}
-        </Button>
+      {/* In the dialog the main button sits bottom right; in Settings it stays left. */}
+      <div className={`flex items-center gap-3 ${onCancel ? "justify-end pt-1" : ""}`}>
         {onCancel ? (
-          <button type="button" onClick={onCancel} className="text-muted">
+          <button type="button" onClick={onCancel} className="px-3 py-2 font-medium text-muted hover:text-charcoal">
             {t("reminders.cancel")}
           </button>
         ) : null}
+        <Button type="submit" size="md" disabled={disabled || pending}>
+          {email ? t("reminders.update") : t("reminders.save")}
+        </Button>
       </div>
     </form>
   );

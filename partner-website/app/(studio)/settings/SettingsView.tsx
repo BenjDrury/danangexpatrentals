@@ -82,13 +82,6 @@ export function SettingsView({
 
   return (
     <div className="space-y-6 animate-fade-up">
-      <div>
-        <h1 className="font-display text-2xl font-semibold text-charcoal">
-          {t("settings.title")}
-        </h1>
-        <p className="mt-1 max-w-xl text-sm text-muted">{t("settings.subtitle")}</p>
-      </div>
-
       {(flashText || message) && (
         <p
           className={`rounded-quieter px-4 py-3 text-sm ${

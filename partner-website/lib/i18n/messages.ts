@@ -171,7 +171,7 @@ const en = {
   "reminders.offer": "Get an email when a task is due.",
   "reminders.turnOn": "Email me reminders",
   "reminders.emailLabel": "Your email",
-  "reminders.hint": "Used only for your task reminders. At most one email a day, in the morning. Your sign-in stays the same.",
+  "reminders.hint": "Used only for your task reminders. Your sign-in stays the same.",
   "reminders.save": "Turn on reminders",
   "reminders.cancel": "Cancel",
   "reminders.on": "Reminders go to {email}.",
@@ -557,9 +557,6 @@ const en = {
   "guides.copyLink": "Copy link",
   "guides.copied": "Copied",
 
-  "settings.title": "Settings",
-  "settings.subtitle":
-    "Company details, team, and tools for sharing listings.",
 
   "settings.company.title": "Company",
   "settings.company.subtitle":
@@ -922,7 +919,7 @@ const vi: Record<MessageKey, string> = {
   "reminders.offer": "Nhận email khi có việc đến hạn.",
   "reminders.turnOn": "Nhắc tôi qua email",
   "reminders.emailLabel": "Email của bạn",
-  "reminders.hint": "Chỉ dùng để nhắc việc. Tối đa một email mỗi ngày, vào buổi sáng. Cách đăng nhập không đổi.",
+  "reminders.hint": "Chỉ dùng để nhắc việc. Cách đăng nhập không đổi.",
   "reminders.save": "Bật nhắc việc",
   "reminders.cancel": "Hủy",
   "reminders.on": "Nhắc việc gửi đến {email}.",
@@ -1308,9 +1305,6 @@ const vi: Record<MessageKey, string> = {
   "guides.copyLink": "Sao chép link",
   "guides.copied": "Đã copy",
 
-  "settings.title": "Cài đặt",
-  "settings.subtitle":
-    "Thông tin công ty, nhóm và công cụ chia sẻ tin đăng.",
 
   "settings.company.title": "Công ty",
   "settings.company.subtitle":

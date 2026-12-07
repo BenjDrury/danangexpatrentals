@@ -22,9 +22,6 @@ export function ReminderSettings({ reminder }: { reminder: ReminderView | null }
 
   return (
     <div className="space-y-6 animate-fade-up">
-      <div>
-        <h1 className="font-display text-2xl font-semibold text-charcoal">{t("settings.title")}</h1>
-      </div>
       <section className="space-y-4 rounded-soft border border-line/70 bg-white/70 p-5 sm:p-6">
         <div>
           <h2 className="font-display text-xl font-semibold text-charcoal">{t("reminders.title")}</h2>

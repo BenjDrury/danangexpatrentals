@@ -340,7 +340,7 @@ export async function structurePending({ supabase, settings, apiKey, maxCalls, d
     if (!x.is_listing) { stats.skipped++; await mark(raw, { structure_note: "skipped: not a listing (AI)" }); continue; }
 
     const attrs = cleanAttributes(x.attributes);
-    if (!raw.estate_company_id) raw.estate_company_id = await lookupCompanyId(supabase, raw.author_id);
+    if (!raw.estate_company_id) raw.estate_company_id = await lookupCompanyId(supabase, raw.author_id, raw.phones);
     const row = toApartmentRow(raw, x, areaIds, attrs);
     if (!row.area_id) {
       await mark(raw, { structure_note: "needs review: area not recognised" });
@@ -428,11 +428,47 @@ async function fillCompanyContact(supabase, raw) {
   if (Object.keys(patch).length) await supabase.from("estate_companies").update(patch).eq("id", raw.estate_company_id);
 }
 
-/** Look up (never create) the company for a Facebook author id. */
-export async function lookupCompanyId(supabase, authorId) {
-  if (!authorId) return null;
-  const { data } = await supabase.from("estate_companies").select("id").eq("facebook_id", authorId).maybeSingle();
-  return data?.id ?? null;
+/**
+ * Look up (never create) the company for a post's author. Realtors post from several
+ * Facebook profiles, so a profile we don't know yet joins the company with its phone number.
+ */
+export async function lookupCompanyId(supabase, authorId, phones = []) {
+  if (authorId) {
+    const own = await supabase.from("estate_companies").select("id").eq("facebook_id", authorId).maybeSingle();
+    if (own.error) throw new Error(`company lookup failed: ${own.error.message}`);
+    if (own.data) return own.data.id;
+    // A profile matched by phone before stays with that company, with or without a number this time.
+    const seen = await supabase.from("scrape_raw_posts").select("estate_company_id")
+      .eq("author_id", authorId).not("estate_company_id", "is", null).limit(1);
+    if (seen.error) throw new Error(`company lookup failed: ${seen.error.message}`);
+    if (seen.data.length) return seen.data[0].estate_company_id;
+  }
+  return lookupCompanyByPhone(supabase, phones);
+}
+
+/** Among companies sharing a number: one with a login first, then the one with most listings. */
+async function lookupCompanyByPhone(supabase, phones) {
+  if (!phones?.length) return null;
+  const list = phones.join(",");
+  const [companies, posts] = await Promise.all([
+    supabase.from("estate_companies").select("id").or(`contact_phone.in.(${list}),contact_whatsapp.in.(${list})`),
+    supabase.from("scrape_raw_posts").select("estate_company_id")
+      .overlaps("phones", phones).not("estate_company_id", "is", null).limit(500),
+  ]);
+  const error = companies.error || posts.error;
+  if (error) throw new Error(`company phone lookup failed: ${error.message}`);
+  const ids = [...new Set([...companies.data.map((c) => c.id), ...posts.data.map((r) => r.estate_company_id)])];
+  if (ids.length < 2) return ids[0] ?? null;
+
+  const ranked = await Promise.all(ids.map(async (id) => {
+    const [logins, listings] = await Promise.all([
+      supabase.from("profiles").select("id", { count: "exact", head: true }).eq("estate_company_id", id),
+      supabase.from("apartments").select("id", { count: "exact", head: true }).eq("estate_company_id", id),
+    ]);
+    return { id, logins: logins.count || 0, listings: listings.count || 0 };
+  }));
+  ranked.sort((a, b) => b.logins - a.logins || b.listings - a.listings || a.id.localeCompare(b.id));
+  return ranked[0].id;
 }
 
 /**

@@ -293,9 +293,9 @@ async function main() {
     const fresh = posts.filter((p) => !known.has(p.postId));
     let inserted = 0;
     for (const p of fresh) {
-      const companyId = await lookupCompanyId(supabase, p.authorId); // never created here
       const authorPicture = await storeAuthorPicture(p);
       const contacts = extractContacts(p.text);
+      const companyId = await lookupCompanyId(supabase, p.authorId, contacts.phones); // never created here
       const { error } = await supabase.from("scrape_raw_posts").insert({
         source: "facebook",
         post_id: p.postId,

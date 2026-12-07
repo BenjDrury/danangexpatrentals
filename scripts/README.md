@@ -129,4 +129,4 @@ npm run apify-ingest -- --dry-run --force # fetch and print, save no posts (stil
 npm run apify-ingest -- --dry-run --actor=thedoor --group='https://www.facebook.com/groups/ID/' --limit=10 --max-cost=0.1
 ```
 
-Cost safety: a run never starts once this month's logged spend reaches the budget; each run is capped with Apify's `maxTotalChargeUsd`. Posts are deduplicated on `(source, post_id)`, photos are copied into the `apartments` bucket (Facebook image links expire), phones are normalised to E.164, and one `estate_companies` row is created per Facebook author id.
+Cost safety: a run never starts once this month's logged spend reaches the budget; each run is capped with Apify's `maxTotalChargeUsd`. Posts are deduplicated on `(source, post_id)`, photos are copied into the `apartments` bucket (Facebook image links expire), phones are normalised to E.164, and one `estate_companies` row is created per realtor: a new Facebook profile that posts a phone number already on file joins that company.

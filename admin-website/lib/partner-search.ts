@@ -19,7 +19,8 @@ export function matchesContact(
   texts: (string | null | undefined)[],
   phones: (string | null | undefined)[]
 ): boolean {
-  const q = query.trim();
+  // Numbers copied from WhatsApp are wrapped in invisible direction marks.
+  const q = query.replace(/\p{Cf}/gu, "").trim();
   if (!q) return true;
   const variants = phoneVariants(q);
   if (variants.length) {

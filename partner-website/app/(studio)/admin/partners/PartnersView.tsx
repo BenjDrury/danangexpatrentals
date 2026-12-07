@@ -11,6 +11,7 @@ import {
   type FxRateState,
 } from "@/app/(studio)/admin/actions";
 import { CopyDeepLinkButton } from "@/components/CopyDeepLinkButton";
+import { matchesContact } from "@/lib/partner-search";
 import { useLocale } from "@/lib/i18n/LocaleProvider";
 import type { AdminPartnerRow } from "@/lib/data/partners";
 import type { LanguageFeedbackRow } from "@/lib/language-feedback";
@@ -507,31 +508,25 @@ export function PartnersView({
   const [inviteCompanyId, setInviteCompanyId] = useState<string | null>(null);
 
   const filtered = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    if (!q) return partners;
-    return partners.filter((p) => {
-      const haystack = [
-        p.profileId,
-        p.displayName,
-        p.email,
-        p.contactEmail,
-        p.phone,
-        p.whatsapp,
-        p.companyPhone,
-        p.companyWhatsapp,
-        p.companyEmail,
-        p.pendingInviteEmail,
-        p.estateCompanyId,
-        p.companyName,
-        String(p.listingCount),
-        p.hasLoggedIn ? "logged-in" : "never-logged-in",
-        p.email ? "has-email" : "no-email",
-      ]
-        .filter(Boolean)
-        .join(" ")
-        .toLowerCase();
-      return haystack.includes(q);
-    });
+    return partners.filter((p) =>
+      matchesContact(
+        query,
+        [
+          p.profileId,
+          p.displayName,
+          p.email,
+          p.contactEmail,
+          p.companyEmail,
+          p.pendingInviteEmail,
+          p.estateCompanyId,
+          p.companyName,
+          String(p.listingCount),
+          p.hasLoggedIn ? "logged-in" : "never-logged-in",
+          p.email ? "has-email" : "no-email",
+        ],
+        [p.phone, p.whatsapp, p.companyPhone, p.companyWhatsapp],
+      ),
+    );
   }, [partners, query]);
 
   return (

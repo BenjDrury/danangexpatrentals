@@ -18,6 +18,8 @@ export const UUID_RE =
 export type LeadInput = {
   email: string;
   whatsapp?: string | null;
+  zalo?: string | null;
+  preferred_contact?: "email" | "whatsapp" | "zalo" | null;
   budget_range?: string | null;
   move_date?: string | null;
   length_of_stay?: string | null;
@@ -52,7 +54,7 @@ export async function createLead(input: LeadInput): Promise<LeadResult> {
   const channel = input.channel ?? "website";
   const apartmentId = input.apartment_id ?? null;
   const areaId = input.area_id ?? null;
-  const { email, whatsapp, budget_range, move_date, length_of_stay, preferred_area } = input;
+  const { email, whatsapp, zalo, preferred_contact, budget_range, move_date, length_of_stay, preferred_area } = input;
 
   const lead = {
     budget_range: budget_range || null,
@@ -60,6 +62,8 @@ export async function createLead(input: LeadInput): Promise<LeadResult> {
     length_of_stay: length_of_stay || null,
     preferred_area: preferred_area || null,
     whatsapp: whatsapp || null,
+    zalo: zalo || null,
+    preferred_contact: preferred_contact || null,
     email,
     apartment_id: apartmentId,
     area_id: areaId,
@@ -71,7 +75,7 @@ export async function createLead(input: LeadInput): Promise<LeadResult> {
     // Never lose a lead over the optional notes column.
     if (error) ({ error } = await supabase.from("leads").insert(lead));
     if (error && (apartmentId || areaId)) {
-      const { apartment_id: _a, area_id: _b, ...legacyLead } = lead;
+      const { apartment_id: _a, area_id: _b, zalo: _z, preferred_contact: _p, ...legacyLead } = lead;
       const retry = await supabase.from("leads").insert(legacyLead);
       error = retry.error;
     }
@@ -104,6 +108,8 @@ export async function createLead(input: LeadInput): Promise<LeadResult> {
             : null,
           `Email: ${email}`,
           whatsapp ? `WhatsApp: ${whatsapp}` : null,
+          zalo ? `Zalo: ${zalo}` : null,
+          preferred_contact ? `Preferred contact: ${preferred_contact}` : null,
           `Budget: ${budget_range || "—"}`,
           `Move date: ${move_date || "—"}`,
           `Length of stay: ${length_of_stay || "—"}`,
@@ -127,6 +133,8 @@ export async function createLead(input: LeadInput): Promise<LeadResult> {
     has_move_date: !!move_date,
     has_email: true,
     has_whatsapp: !!whatsapp,
+    has_zalo: !!zalo,
+    preferred_contact: preferred_contact || null,
     has_apartment_id: !!apartmentId,
     has_area_id: !!areaId,
     has_notes: !!input.notes,

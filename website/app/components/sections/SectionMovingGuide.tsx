@@ -1,28 +1,39 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Section } from "./Section";
+import { T } from "@/components/T";
 import { CtaButton } from "../CtaButton";
 
 const HOME_TOPICS = [
   {
     href: "/moving-guide/daily-life",
-    title: "Daily life",
-    body: "Example day tours with photos — beach mornings, Hội An, Son Tra loops.",
+    title: <T en="Daily life" vi="Cuộc sống hằng ngày" />,
+    body: (
+      <T
+        en="Example day tours with photos — beach mornings, Hội An, Son Tra loops."
+        vi="Các lịch trình trong ngày kèm ảnh — buổi sáng ở biển, Hội An, vòng quanh Sơn Trà."
+      />
+    ),
   },
   {
     href: "/moving-guide/cost-of-living",
-    title: "Cost of living",
-    body: "Housing, food, transport, surf lessons — realistic example prices.",
+    title: <T en="Cost of living" vi="Chi phí sinh hoạt" />,
+    body: (
+      <T
+        en="Housing, food, transport, surf lessons — realistic example prices."
+        vi="Nhà ở, ăn uống, đi lại, học lướt sóng — mức giá tham khảo thực tế."
+      />
+    ),
   },
   {
     href: "/moving-guide/coworking",
-    title: "Coworking",
-    body: "Live registry of work spots and desk options.",
+    title: <T en="Coworking" vi="Không gian làm việc chung" />,
+    body: <T en="Live registry of work spots and desk options." vi="Danh sách cập nhật các địa điểm làm việc và chỗ ngồi." />,
   },
   {
     href: "/moving-guide/activities",
-    title: "Things to do",
-    body: "Surf, yoga, day trips, and food — with ballpark prices.",
+    title: <T en="Things to do" vi="Hoạt động & vui chơi" />,
+    body: <T en="Surf, yoga, day trips, and food — with ballpark prices." vi="Lướt sóng, yoga, đi chơi trong ngày và ẩm thực — kèm giá tham khảo." />,
   },
 ] as const;
 
@@ -41,12 +52,17 @@ export function SectionMovingGuide() {
             />
           </div>
           <div className="p-7 sm:p-9">
-            <p className="text-sm font-medium text-ocean">City guide</p>
+            <p className="text-sm font-medium text-ocean">
+              <T en="City guide" vi="Cẩm nang thành phố" />
+            </p>
             <h2 className="mt-2 font-display text-3xl font-semibold tracking-tight text-charcoal">
-              Living in Da Nang
+              <T en="Living in Da Nang" vi="Sống ở Đà Nẵng" />
             </h2>
             <p className="mt-3 text-base leading-relaxed text-muted">
-              Practical notes beyond the apartment — start with how daily life actually feels.
+              <T
+                en="Practical notes beyond the apartment — start with how daily life actually feels."
+                vi="Những ghi chú thực tế ngoài căn hộ — bắt đầu từ việc cuộc sống hằng ngày thực sự như thế nào."
+              />
             </p>
 
             <ul className="mt-7 divide-y divide-line border-y border-line">
@@ -72,7 +88,7 @@ export function SectionMovingGuide() {
 
             <div className="mt-7">
               <CtaButton href="/moving-guide/daily-life" variant="primary">
-                Explore daily life
+                <T en="Explore daily life" vi="Khám phá cuộc sống hằng ngày" />
               </CtaButton>
             </div>
           </div>

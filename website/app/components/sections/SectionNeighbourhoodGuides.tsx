@@ -1,32 +1,41 @@
 import Image from "next/image";
 import Link from "next/link";
+import type { ReactNode } from "react";
+import { T } from "@/components/T";
 import { Section } from "./Section";
 
 export type NeighbourhoodGuide = {
   id: string;
   name: string;
-  tagline: string;
-  description: string;
+  tagline: ReactNode;
+  description: ReactNode;
   image: string;
   /** Canonical area path; falls back to `/areas/{id}`. */
   href?: string;
 };
 
 type SectionNeighbourhoodGuidesProps = {
-  heading?: string;
-  description?: string;
+  heading?: ReactNode;
+  description?: ReactNode;
   guides: NeighbourhoodGuide[];
 };
 
 export function SectionNeighbourhoodGuides({
-  heading = "Neighbourhoods",
-  description = "A quick feel for the main areas — beach, cafés, city, or somewhere quieter.",
+  heading = <T en="Neighbourhoods" vi="Khu vực" />,
+  description = (
+    <T
+      en="A quick feel for the main areas — beach, cafés, city, or somewhere quieter."
+      vi="Cảm nhận nhanh về các khu vực chính — biển, quán cà phê, trung tâm hay nơi yên tĩnh hơn."
+    />
+  ),
   guides,
 }: SectionNeighbourhoodGuidesProps) {
   return (
     <Section bg="bg-sand/50">
       <div className="max-w-2xl">
-        <p className="text-sm font-medium text-ocean">Where to stay</p>
+        <p className="text-sm font-medium text-ocean">
+          <T en="Where to stay" vi="Nên ở đâu" />
+        </p>
         <h2 className="mt-2 font-display text-3xl font-semibold tracking-tight text-charcoal sm:text-4xl">
           {heading}
         </h2>
@@ -58,7 +67,7 @@ export function SectionNeighbourhoodGuides({
               </h3>
               <p className="mt-2 text-sm leading-relaxed text-muted">{guide.description}</p>
               <span className="mt-4 inline-flex text-sm font-semibold text-ocean">
-                Explore area →
+                <T en="Explore area" vi="Xem khu vực" /> →
               </span>
             </div>
           </Link>
@@ -70,7 +79,7 @@ export function SectionNeighbourhoodGuides({
           href="/areas"
           className="inline-flex rounded-xl border border-line bg-white px-5 py-3 text-sm font-semibold text-charcoal transition hover:bg-foam"
         >
-          Browse all neighbourhoods
+          <T en="Browse all neighbourhoods" vi="Xem tất cả khu vực" />
         </Link>
       </div>
     </Section>

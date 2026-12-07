@@ -2,6 +2,8 @@
 
 import { useActionState } from "react";
 import { capture } from "@/lib/analytics";
+import { T } from "@/components/T";
+import { usePick } from "@/components/useLang";
 import { submitLead, type LeadState } from "@/app/actions/lead";
 
 const initialState: LeadState = { ok: false, error: "" };
@@ -24,6 +26,7 @@ export function ConciergeForm({
   listingTitle,
   listingPriceLabel,
 }: ConciergeFormProps = {}) {
+  const t = usePick();
   const [state, formAction, isPending] = useActionState(
     async (_: LeadState, formData: FormData) => {
       const result = await submitLead(formData);
@@ -35,6 +38,8 @@ export function ConciergeForm({
           has_move_date: !!formData.get("move_date"),
           has_email: true,
           has_whatsapp: !!String(formData.get("whatsapp") || "").trim(),
+          has_zalo: !!String(formData.get("zalo") || "").trim(),
+          preferred_contact: String(formData.get("preferred_contact") || "") || null,
           has_apartment_id: !!formData.get("apartment_id"),
           has_area_id: !!formData.get("area_id"),
           source: initialApartmentId ? "concierge_form_listing" : "concierge_form",
@@ -54,12 +59,20 @@ export function ConciergeForm({
     return (
       <div className="rounded-soft bg-palm-soft px-6 py-10 text-center">
         <p className="font-display text-xl font-semibold text-charcoal">
-          Thanks — we’ll be in touch within 24 hours.
+          <T
+            en="Thanks — we’ll be in touch within 24 hours."
+            vi="Cảm ơn bạn — chúng tôi sẽ liên hệ trong vòng 24 giờ."
+          />
         </p>
         <p className="mt-2 text-muted">
-          {listingTitle
-            ? "Watch for an email about this apartment."
-            : "Watch for an email from us."}
+          {listingTitle ? (
+            <T
+              en="Watch for a message about this apartment."
+              vi="Hãy chú ý tin nhắn của chúng tôi về căn hộ này."
+            />
+          ) : (
+            <T en="Watch for a message from us." vi="Hãy chú ý tin nhắn từ chúng tôi." />
+          )}
         </p>
       </div>
     );
@@ -70,7 +83,7 @@ export function ConciergeForm({
       {listingTitle ? (
         <div className="rounded-quieter border border-ocean/20 bg-ocean/5 px-4 py-3">
           <p className="text-xs font-medium uppercase tracking-wide text-ocean">
-            Requesting this home
+            <T en="Requesting this home" vi="Bạn đang yêu cầu căn này" />
           </p>
           <p className="mt-1 font-medium text-charcoal">{listingTitle}</p>
           {listingPriceLabel || initialPreferredArea ? (
@@ -88,7 +101,7 @@ export function ConciergeForm({
       )}
       <div>
         <label htmlFor="email" className="mb-1.5 block text-sm font-medium text-charcoal">
-          Your email
+          <T en="Your email" vi="Email của bạn" />
         </label>
         <input
           type="email"
@@ -102,7 +115,10 @@ export function ConciergeForm({
       </div>
       <div>
         <label htmlFor="whatsapp" className="mb-1.5 block text-sm font-medium text-charcoal">
-          WhatsApp <span className="font-normal text-muted">(optional, faster reply)</span>
+          WhatsApp{" "}
+          <span className="font-normal text-muted">
+            <T en="(optional, faster reply)" vi="(không bắt buộc, phản hồi nhanh hơn)" />
+          </span>
         </label>
         <input
           type="tel"
@@ -113,61 +129,91 @@ export function ConciergeForm({
           autoComplete="tel"
         />
       </div>
+      <div>
+        <label htmlFor="zalo" className="mb-1.5 block text-sm font-medium text-charcoal">
+          Zalo{" "}
+          <span className="font-normal text-muted">
+            <T en="(optional)" vi="(không bắt buộc)" />
+          </span>
+        </label>
+        <input
+          type="tel"
+          id="zalo"
+          name="zalo"
+          placeholder="+84 912 345 678"
+          className={inputClass}
+        />
+      </div>
+      <div>
+        <label htmlFor="preferred_contact" className="mb-1.5 block text-sm font-medium text-charcoal">
+          <T en="Preferred way to reach you" vi="Bạn muốn được liên hệ qua" />
+        </label>
+        <select
+          id="preferred_contact"
+          name="preferred_contact"
+          defaultValue="whatsapp"
+          className={inputClass}
+        >
+          <option value="whatsapp">WhatsApp</option>
+          <option value="email">Email</option>
+          <option value="zalo">Zalo</option>
+        </select>
+      </div>
 
       <fieldset className="rounded-quieter border border-line/80 px-4 pb-4 pt-3">
         <legend className="px-1 text-xs font-medium uppercase tracking-wide text-muted">
-          Helps us match you (optional)
+          <T en="Helps us match you (optional)" vi="Giúp chúng tôi gợi ý phù hợp (không bắt buộc)" />
         </legend>
         <div className="grid gap-3 sm:grid-cols-2">
           {!listingTitle ? (
             <div>
               <label htmlFor="budget_range" className="mb-1.5 block text-sm font-medium text-charcoal">
-                Budget
+                <T en="Budget" vi="Ngân sách" />
               </label>
               <input
                 type="text"
                 id="budget_range"
                 name="budget_range"
-                placeholder="$300–500 / month"
+                placeholder={t("$300–500 / month", "7–12 triệu / tháng")}
                 className={inputClass}
               />
             </div>
           ) : null}
           <div>
             <label htmlFor="move_date" className="mb-1.5 block text-sm font-medium text-charcoal">
-              Move-in
+              <T en="Move-in" vi="Ngày dọn vào" />
             </label>
             <input
               type="text"
               id="move_date"
               name="move_date"
-              placeholder="ASAP, next month…"
+              placeholder={t("ASAP, next month…", "Càng sớm càng tốt, tháng sau…")}
               className={inputClass}
             />
           </div>
           <div>
             <label htmlFor="length_of_stay" className="mb-1.5 block text-sm font-medium text-charcoal">
-              Stay
+              <T en="Stay" vi="Thời gian thuê" />
             </label>
             <input
               type="text"
               id="length_of_stay"
               name="length_of_stay"
-              placeholder="3 months, 1 year…"
+              placeholder={t("3 months, 1 year…", "3 tháng, 1 năm…")}
               className={inputClass}
             />
           </div>
           {!listingTitle ? (
             <div>
               <label htmlFor="preferred_area" className="mb-1.5 block text-sm font-medium text-charcoal">
-                Neighbourhood
+                <T en="Neighbourhood" vi="Khu vực" />
               </label>
               <input
                 type="text"
                 id="preferred_area"
                 name="preferred_area"
                 defaultValue={initialPreferredArea}
-                placeholder="An Thuong, My Khe…"
+                placeholder={t("An Thuong, My Khe…", "An Thượng, Mỹ Khê…")}
                 className={inputClass}
               />
             </div>
@@ -185,14 +231,19 @@ export function ConciergeForm({
         disabled={isPending}
         className="mt-2 rounded-quieter bg-ocean px-6 py-3.5 text-base font-semibold text-white transition hover:bg-ocean-deep disabled:opacity-60"
       >
-        {isPending
-          ? "Sending…"
-          : listingTitle
-            ? "Send request"
-            : "Send me apartment options"}
+        {isPending ? (
+          <T en="Sending…" vi="Đang gửi…" />
+        ) : listingTitle ? (
+          <T en="Send request" vi="Gửi yêu cầu" />
+        ) : (
+          <T en="Send me apartment options" vi="Gửi cho tôi các căn phù hợp" />
+        )}
       </button>
       <p className="text-center text-sm text-muted">
-        We reply within 24h. No spam. No obligation.
+        <T
+          en="We reply within 24h. No spam. No obligation."
+          vi="Phản hồi trong 24 giờ. Không spam. Không ràng buộc."
+        />
       </p>
     </form>
   );

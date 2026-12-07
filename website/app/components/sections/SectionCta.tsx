@@ -1,15 +1,16 @@
 import Link from "next/link";
+import { T } from "@/components/T";
 import { CtaButton } from "../CtaButton";
 import { Section } from "./Section";
 
 type SectionCtaProps = {
   bg: string;
-  title: string;
+  title: React.ReactNode;
   subtitle: React.ReactNode;
-  primaryCta: { href: string; label: string };
-  secondaryCta?: { href: string; label: string };
+  primaryCta: { href: string; label: React.ReactNode };
+  secondaryCta?: { href: string; label: React.ReactNode };
   /** Optional WhatsApp link shown under the main buttons */
-  whatsapp?: { href: string; label?: string };
+  whatsapp?: { href: string; label?: React.ReactNode };
   /** Subtle link for agents / owners */
   partnersHref?: string;
 };
@@ -34,7 +35,9 @@ export function SectionCta({
   return (
     <Section bg={bg}>
       <div className="rounded-2xl border border-line bg-white px-6 py-12 text-center shadow-[0_10px_40px_rgba(42,42,40,0.05)] sm:px-10 sm:py-14">
-        <p className="text-sm font-medium text-ocean">Free matching</p>
+        <p className="text-sm font-medium text-ocean">
+          <T en="Free matching" vi="Tư vấn miễn phí" />
+        </p>
         <h2 className="mt-2 font-display text-3xl font-semibold tracking-tight text-charcoal sm:text-4xl text-balance">
           {title}
         </h2>
@@ -51,7 +54,7 @@ export function SectionCta({
         </div>
         {whatsapp && (
           <p className="mt-6 text-sm text-muted">
-            Prefer to chat?{" "}
+            <T en="Prefer to chat?" vi="Muốn nhắn tin?" />{" "}
             <Link
               href={whatsapp.href}
               target="_blank"
@@ -59,15 +62,15 @@ export function SectionCta({
               className="inline-flex items-center gap-1.5 font-medium text-ocean transition hover:text-ocean-deep"
             >
               <WhatsAppIcon className="h-3.5 w-3.5" />
-              {whatsapp.label ?? "Message on WhatsApp"}
+              {whatsapp.label ?? <T en="Message on WhatsApp" vi="Nhắn tin qua WhatsApp" />}
             </Link>
           </p>
         )}
         {partnersHref && (
           <p className="mt-4 text-xs text-muted/80">
-            Agent or owner?{" "}
+            <T en="Agent or owner?" vi="Môi giới hoặc chủ nhà?" />{" "}
             <Link href={partnersHref} className="underline decoration-line underline-offset-2 transition hover:text-charcoal">
-              Work with us
+              <T en="Work with us" vi="Hợp tác cùng chúng tôi" />
             </Link>
           </p>
         )}

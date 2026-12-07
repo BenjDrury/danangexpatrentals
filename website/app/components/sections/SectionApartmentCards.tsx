@@ -3,6 +3,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import { capture } from "@/lib/analytics";
+import type { ReactNode } from "react";
+import { T } from "@/components/T";
 import { CtaButton } from "../CtaButton";
 import { Section } from "./Section";
 
@@ -26,17 +28,17 @@ export type ApartmentCard = {
   title: string;
   price: string;
   location: string;
-  type?: string;
+  type?: ReactNode;
   features: string[];
   href?: string;
 };
 
 type SectionApartmentCardsProps = {
-  heading: string;
-  description?: string;
+  heading: ReactNode;
+  description?: ReactNode;
   cards: ApartmentCard[];
-  primaryCta?: { href: string; label: string };
-  secondaryCta?: { href: string; label: string };
+  primaryCta?: { href: string; label: ReactNode };
+  secondaryCta?: { href: string; label: ReactNode };
 };
 
 export function SectionApartmentCards({
@@ -49,7 +51,9 @@ export function SectionApartmentCards({
   return (
     <Section bg="bg-foam">
       <div className="max-w-2xl">
-        <p className="text-sm font-medium text-ocean">Verified homes</p>
+        <p className="text-sm font-medium text-ocean">
+          <T en="Verified homes" vi="Căn hộ đã kiểm tra" />
+        </p>
         <h2 className="mt-2 font-display text-3xl font-semibold tracking-tight text-charcoal sm:text-4xl">
           {heading}
         </h2>
@@ -124,8 +128,10 @@ export function SectionApartmentCards({
       ) : (
         <div className="mt-10 max-w-lg rounded-2xl border border-line bg-white px-6 py-8">
           <p className="text-base leading-relaxed text-muted">
-            No featured listings right now — browse the full list, or ask us to shortlist
-            options for you.
+            <T
+              en="No featured listings right now — browse the full list, or ask us to shortlist options for you."
+              vi="Hiện chưa có căn nổi bật — hãy xem toàn bộ danh sách, hoặc nhờ chúng tôi chọn lọc giúp bạn."
+            />
           </p>
         </div>
       )}

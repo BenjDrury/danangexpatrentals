@@ -16,6 +16,10 @@ function optionalAreaId(value: FormDataEntryValue | null): string | null {
   return trimmed.length > 0 && trimmed.length <= 64 ? trimmed : null;
 }
 
+function parseContact(value: FormDataEntryValue | null): "email" | "whatsapp" | "zalo" | null {
+  return value === "email" || value === "whatsapp" || value === "zalo" ? value : null;
+}
+
 export async function submitLead(formData: FormData): Promise<LeadState> {
   const email = (formData.get("email") as string)?.trim() || null;
   if (!email || !email.includes("@")) {
@@ -28,6 +32,8 @@ export async function submitLead(formData: FormData): Promise<LeadState> {
     length_of_stay: formData.get("length_of_stay") as string,
     preferred_area: (formData.get("preferred_area") as string) || null,
     whatsapp: (formData.get("whatsapp") as string)?.trim() || null,
+    zalo: (formData.get("zalo") as string)?.trim() || null,
+    preferred_contact: parseContact(formData.get("preferred_contact")),
     apartment_id: optionalUuid(formData.get("apartment_id")),
     area_id: optionalAreaId(formData.get("area_id")),
     channel: "website",

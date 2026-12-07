@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { T } from "@/components/T";
 import { Section } from "../components/sections";
 import { TrackedLink } from "../components/TrackedLink";
 import { CONTENT_CONTAINER, SECTION_PADDING } from "../lib/constants";
@@ -30,10 +31,10 @@ export default async function ApartmentsPage() {
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div>
               <h1 className="font-display text-2xl font-semibold tracking-tight text-charcoal sm:text-3xl">
-                Apartments in Da Nang
+                <T en="Apartments in Da Nang" vi="Căn hộ cho thuê tại Đà Nẵng" />
               </h1>
               <p className="mt-1 text-sm text-muted sm:text-base">
-                Verified homes with real photos and clear prices.
+                <T en="Verified homes with real photos and clear prices." vi="Nhà đã xác minh, ảnh thật, giá rõ ràng." />
               </p>
             </div>
             <TrackedLink
@@ -42,7 +43,7 @@ export default async function ApartmentsPage() {
               eventProps={{ source: "apartments_header" }}
               className="text-sm font-semibold text-ocean transition hover:text-ocean-deep"
             >
-              Get help finding one →
+              <T en="Get help finding one →" vi="Nhờ chúng tôi tìm giúp →" />
             </TrackedLink>
           </div>
         </div>
@@ -57,7 +58,7 @@ export default async function ApartmentsPage() {
       {apartmentTypes.length > 0 ? (
         <Section bg="bg-sand/40">
           <h2 className="font-display text-3xl font-semibold tracking-tight text-charcoal sm:text-4xl">
-            What we help you find
+            <T en="What we help you find" vi="Chúng tôi giúp bạn tìm gì" />
           </h2>
           <div className="mt-12 grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
             {apartmentTypes.map((card) => (
@@ -73,14 +74,14 @@ export default async function ApartmentsPage() {
             eventProps={{ source: "apartments_types" }}
             className="mt-12 inline-flex text-sm font-semibold text-ocean transition hover:text-ocean-deep"
           >
-            Tell us your budget — get matched →
+            <T en="Tell us your budget — get matched →" vi="Cho chúng tôi biết ngân sách — nhận gợi ý phù hợp →" />
           </TrackedLink>
         </Section>
       ) : null}
 
       <Section bg="bg-foam">
         <h2 className="font-display text-2xl font-semibold tracking-tight text-charcoal sm:text-3xl">
-          Useful next steps
+          <T en="Useful next steps" vi="Bước tiếp theo hữu ích" />
         </h2>
         <ul className="mt-8 divide-y divide-line border-y border-line max-w-2xl">
           <li>
@@ -90,7 +91,7 @@ export default async function ApartmentsPage() {
               eventProps={{ label: "Neighbourhoods", source: "apartments_related" }}
               className="flex justify-between gap-4 py-5 text-base font-semibold text-charcoal transition hover:text-ocean"
             >
-              Neighbourhood guides
+              <T en="Neighbourhood guides" vi="Cẩm nang khu vực" />
               <span aria-hidden>→</span>
             </TrackedLink>
           </li>
@@ -101,7 +102,7 @@ export default async function ApartmentsPage() {
               eventProps={{ label: "Cost of living", source: "apartments_related" }}
               className="flex justify-between gap-4 py-5 text-base font-semibold text-charcoal transition hover:text-ocean"
             >
-              Cost of living in Da Nang
+              <T en="Cost of living in Da Nang" vi="Chi phí sinh hoạt ở Đà Nẵng" />
               <span aria-hidden>→</span>
             </TrackedLink>
           </li>
@@ -112,7 +113,7 @@ export default async function ApartmentsPage() {
               eventProps={{ label: "Avoid scams", source: "apartments_related" }}
               className="flex justify-between gap-4 py-5 text-base font-semibold text-charcoal transition hover:text-ocean"
             >
-              How to avoid rental scams
+              <T en="How to avoid rental scams" vi="Cách tránh lừa đảo thuê nhà" />
               <span aria-hidden>→</span>
             </TrackedLink>
           </li>

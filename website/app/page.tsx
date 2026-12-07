@@ -1,4 +1,5 @@
 import { listingPriceLabel } from "types";
+import { T } from "@/components/T";
 import { WHATSAPP_URL } from "./lib/contact-links";
 import { getApartments, getAreas } from "@/lib/data";
 import { apartmentPath, areaDisplayName, areaPath } from "@/lib/area-utils";
@@ -19,36 +20,61 @@ const NEIGHBOURHOODS = [
   {
     id: "DN-A",
     name: "My An & An Thuong",
-    tagline: "Remote work friendly",
-    description: "Cafés, coworking, and an easy beach rhythm — a popular first base in Da Nang.",
+    tagline: <T en="Remote work friendly" vi="Phù hợp làm việc từ xa" />,
+    description: (
+      <T
+        en="Cafés, coworking, and an easy beach rhythm — a popular first base in Da Nang."
+        vi="Quán cà phê, không gian làm việc chung và nhịp sống gần biển thong thả — điểm dừng chân đầu tiên được nhiều người chọn ở Đà Nẵng."
+      />
+    ),
     image: "/danang-my-khe.jpg",
   },
   {
     id: "DN-B",
     name: "Son Tra",
-    tagline: "Beach lifestyle",
-    description: "Long stretches of sand, ocean mornings, and a calmer coastal pace.",
+    tagline: <T en="Beach lifestyle" vi="Cuộc sống bên biển" />,
+    description: (
+      <T
+        en="Long stretches of sand, ocean mornings, and a calmer coastal pace."
+        vi="Những bãi cát dài, buổi sáng bên biển và nhịp sống ven biển êm đềm hơn."
+      />
+    ),
     image: "/danang-my-khe-hotels.jpg",
   },
   {
     id: "DN-C",
     name: "Hai Chau",
-    tagline: "City living",
-    description: "Closer to the Han River, markets, and everyday Vietnamese city life.",
+    tagline: <T en="City living" vi="Cuộc sống đô thị" />,
+    description: (
+      <T
+        en="Closer to the Han River, markets, and everyday Vietnamese city life."
+        vi="Gần sông Hàn, chợ và nhịp sống thành phố hằng ngày của người Việt."
+      />
+    ),
     image: "/danang-dragon-bridge.jpeg",
   },
   {
     id: "DN-E",
     name: "FPT / Hoa Hai",
-    tagline: "Quieter stays",
-    description: "More space and a slower rhythm — nice for longer stays and families.",
+    tagline: <T en="Quieter stays" vi="Yên tĩnh hơn" />,
+    description: (
+      <T
+        en="More space and a slower rhythm — nice for longer stays and families."
+        vi="Rộng rãi hơn và nhịp sống chậm hơn — phù hợp ở lâu dài và gia đình."
+      />
+    ),
     image: "/danang-hands.jpg",
   },
 ];
 
-function bedroomLabel(bedrooms: number): string {
-  if (bedrooms === 0) return "Studio";
-  return `${bedrooms} bedroom${bedrooms !== 1 ? "s" : ""}`;
+function bedroomLabel(bedrooms: number) {
+  if (bedrooms === 0) return <T en="Studio" vi="Studio" />;
+  return (
+    <T
+      en={`${bedrooms} bedroom${bedrooms !== 1 ? "s" : ""}`}
+      vi={`${bedrooms} phòng ngủ`}
+    />
+  );
 }
 
 export default async function Home() {
@@ -83,50 +109,80 @@ export default async function Home() {
     <div className="bg-foam">
       <SectionHero
         variant="home"
-        title="Find your home in Da Nang"
-        subtitle="Verified apartments and honest neighbourhood guides — for a few months or a few years."
-        primaryCta={{ href: "/apartments", label: "Explore apartments" }}
-        secondaryCta={{ href: "/areas", label: "See neighbourhoods" }}
+        title={<T en="Find your home in Da Nang" vi="Tìm nhà của bạn tại Đà Nẵng" />}
+        subtitle={
+          <T
+            en="Verified apartments and honest neighbourhood guides — for a few months or a few years."
+            vi="Căn hộ đã kiểm tra và hướng dẫn khu vực trung thực — cho vài tháng hoặc vài năm."
+          />
+        }
+        primaryCta={{ href: "/apartments", label: <T en="Explore apartments" vi="Xem căn hộ" /> }}
+        secondaryCta={{ href: "/areas", label: <T en="See neighbourhoods" vi="Xem khu vực" /> }}
       />
 
       {cards.length > 0 ? (
         <SectionApartmentCards
-          heading="Apartments worth a look"
-          description="A few verified places to start with — real photos, clear prices, short and longer stays."
+          heading={<T en="Apartments worth a look" vi="Những căn hộ đáng xem" />}
+          description={
+            <T
+              en="A few verified places to start with — real photos, clear prices, short and longer stays."
+              vi="Một vài căn đã kiểm tra để bắt đầu — ảnh thật, giá rõ ràng, thuê ngắn hạn hay dài hạn đều được."
+            />
+          }
           cards={cards}
-          primaryCta={{ href: "/apartments", label: "Browse all apartments" }}
-          secondaryCta={{ href: "/contact", label: "Get help finding one" }}
+          primaryCta={{ href: "/apartments", label: <T en="Browse all apartments" vi="Xem tất cả căn hộ" /> }}
+          secondaryCta={{ href: "/contact", label: <T en="Get help finding one" vi="Nhờ chúng tôi tìm giúp" /> }}
         />
       ) : (
         <SectionApartmentCards
-          heading="Apartments worth a look"
-          description="New verified homes are added carefully. Tell us your budget and timing — we’ll shortlist options within 24 hours."
+          heading={<T en="Apartments worth a look" vi="Những căn hộ đáng xem" />}
+          description={
+            <T
+              en="New verified homes are added carefully. Tell us your budget and timing — we’ll shortlist options within 24 hours."
+              vi="Căn hộ mới được thêm vào một cách cẩn thận. Cho chúng tôi biết ngân sách và thời gian — chúng tôi sẽ chọn lọc phương án trong vòng 24 giờ."
+            />
+          }
           cards={[]}
-          primaryCta={{ href: "/apartments", label: "Browse apartments" }}
-          secondaryCta={{ href: "/contact", label: "Get matched" }}
+          primaryCta={{ href: "/apartments", label: <T en="Browse apartments" vi="Xem căn hộ" /> }}
+          secondaryCta={{ href: "/contact", label: <T en="Get matched" vi="Nhận gợi ý căn hộ" /> }}
         />
       )}
 
       <SectionNeighbourhoodGuides
-        heading="Find your neighbourhood"
-        description="Beach, cafés, city energy, or somewhere quieter — here’s a feel for the main areas."
+        heading={<T en="Find your neighbourhood" vi="Tìm khu vực phù hợp" />}
+        description={
+          <T
+            en="Beach, cafés, city energy, or somewhere quieter — here’s a feel for the main areas."
+            vi="Biển, quán cà phê, nhịp sống đô thị hay nơi yên tĩnh hơn — đây là cảm nhận về các khu vực chính."
+          />
+        }
         guides={guides}
       />
 
       <SectionTrustTeaser
-        heading="What you can expect from us"
-        description="We shortlist real apartments and help you understand the area — so choosing a place feels clearer."
-        linkLabel="How we work"
+        heading={<T en="What you can expect from us" vi="Bạn có thể trông đợi gì ở chúng tôi" />}
+        description={
+          <T
+            en="We shortlist real apartments and help you understand the area — so choosing a place feels clearer."
+            vi="Chúng tôi chọn lọc những căn hộ thật và giúp bạn hiểu rõ khu vực — để việc chọn nơi ở rõ ràng hơn."
+          />
+        }
+        linkLabel={<T en="How we work" vi="Cách chúng tôi làm việc" />}
       />
 
       <SectionMovingGuide />
 
       <SectionCta
         bg="bg-foam"
-        title="Tell us what you’re looking for"
-        subtitle="Share your budget and timing — we’ll send a few solid options within 24 hours."
-        primaryCta={{ href: "/contact", label: "Get matched" }}
-        secondaryCta={{ href: "/how-it-works", label: "How it works" }}
+        title={<T en="Tell us what you’re looking for" vi="Cho chúng tôi biết bạn cần gì" />}
+        subtitle={
+          <T
+            en="Share your budget and timing — we’ll send a few solid options within 24 hours."
+            vi="Chia sẻ ngân sách và thời gian của bạn — chúng tôi sẽ gửi vài lựa chọn phù hợp trong vòng 24 giờ."
+          />
+        }
+        primaryCta={{ href: "/contact", label: <T en="Get matched" vi="Nhận gợi ý căn hộ" /> }}
+        secondaryCta={{ href: "/how-it-works", label: <T en="How it works" vi="Cách hoạt động" /> }}
         whatsapp={WHATSAPP_URL ? { href: WHATSAPP_URL } : undefined}
         partnersHref="/partners"
       />

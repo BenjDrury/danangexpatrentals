@@ -487,7 +487,7 @@ export function FilterSidebar({ filters, onChange, defaults, currencyLabel = "US
         </div>
 
         <div className={group}>
-          <p className={heading}>Monthly budget ({currencyLabel})</p>
+          <p className={heading}>{t("Monthly budget", "Ngân sách hàng tháng")} ({currencyLabel})</p>
           <div className="flex items-center gap-2">
             <input
               type="number"

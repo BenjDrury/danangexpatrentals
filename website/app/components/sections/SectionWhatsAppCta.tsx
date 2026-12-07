@@ -1,11 +1,13 @@
 import Link from "next/link";
+import type { ReactNode } from "react";
+import { T } from "@/components/T";
 import { CONTENT_CONTAINER, SECTION_PADDING } from "@/app/lib/constants";
 
 type SectionWhatsAppCtaProps = {
-  title: string;
-  description: string;
+  title: ReactNode;
+  description: ReactNode;
   whatsappUrl: string | null;
-  buttonLabel?: string;
+  buttonLabel?: ReactNode;
 };
 
 function WhatsAppIcon({ className }: { className?: string }) {
@@ -20,7 +22,7 @@ export function SectionWhatsAppCta({
   title,
   description,
   whatsappUrl,
-  buttonLabel = "Chat on WhatsApp",
+  buttonLabel = <T en="Chat on WhatsApp" vi="Nhắn tin qua WhatsApp" />,
 }: SectionWhatsAppCtaProps) {
   if (!whatsappUrl) return null;
 

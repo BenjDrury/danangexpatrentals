@@ -7,6 +7,7 @@ import {
   sendMagicLoginEmail,
 } from "@/lib/email/auth-links";
 import { AUTH_RATE_LIMITED } from "@/lib/auth-errors";
+import { isWhatsAppLoginEmail } from "@/lib/whatsapp-account";
 
 function safeNext(next: string | null | undefined): string {
   if (!next) return "/";
@@ -25,7 +26,7 @@ export async function requestMagicLink(input: {
   next?: string;
 }): Promise<{ error?: string; ok?: boolean }> {
   const email = input.email.trim().toLowerCase();
-  if (!email || !email.includes("@")) {
+  if (!email || !email.includes("@") || isWhatsAppLoginEmail(email)) {
     return { error: "Enter a valid email address." };
   }
 

@@ -6,6 +6,7 @@ import {
   getPartnerAppUrl,
   sendPartnerInviteEmail,
 } from "@/lib/email/auth-links";
+import { displayLogin, isWhatsAppLoginEmail } from "@/lib/whatsapp-account";
 import { createClient, getServiceRoleClient } from "@/lib/supabase/server";
 
 export type TeamMember = {
@@ -108,10 +109,14 @@ export async function getCompanyTeam(
     members: (profiles ?? []).map((p) => ({
       profileId: p.id as string,
       displayName: (p.display_name as string | null) ?? null,
-      email: emailById.get(p.id as string) ?? null,
+      email: emailById.has(p.id as string)
+        ? displayLogin(emailById.get(p.id as string)!)
+        : null,
       role: p.role as "partner" | "admin",
     })),
-    invites: (invites ?? []).map(mapInviteRow),
+    invites: (invites ?? [])
+      .filter((i) => !isWhatsAppLoginEmail(String(i.email)))
+      .map(mapInviteRow),
   };
 }
 
@@ -147,7 +152,7 @@ export async function createPartnerInvite(
   if (!session) return { error: "Unauthorized." };
 
   const email = normalizeEmail(emailRaw);
-  if (!email || !email.includes("@")) {
+  if (!email || !email.includes("@") || isWhatsAppLoginEmail(email)) {
     return { error: "Enter a valid email address." };
   }
 
@@ -447,7 +452,8 @@ export async function createAccountAndAcceptInvite(params: {
       // An account that has already signed in is real: a bare invite link (which the inviter
       // can see) must not be able to reset its password. Invitees created by the invite email
       // itself have never signed in, so they can still set a password here.
-      if (found.last_sign_in_at) {
+      // WhatsApp invites can only be created by an admin, who uses them as the password reset.
+      if (found.last_sign_in_at && !isWhatsAppLoginEmail(email)) {
         return {
           error: "An account with this email already exists. Sign in to accept the invite.",
           email,

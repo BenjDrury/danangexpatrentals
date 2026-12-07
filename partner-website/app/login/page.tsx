@@ -1,5 +1,6 @@
 "use client";
 
+import { toLoginEmail } from "@/lib/whatsapp-account";
 import { useCallback, useEffect, useRef, useState, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import type { User } from "@supabase/supabase-js";
@@ -212,7 +213,7 @@ function LoginForm() {
 
     const supabase = createClient();
     const { data: signInData, error: signInError } = await supabase.auth.signInWithPassword({
-      email,
+      email: toLoginEmail(email),
       password,
     });
 
@@ -238,6 +239,11 @@ function LoginForm() {
     const trimmed = email.trim();
     if (!trimmed) {
       setError(t("login.magicLinkNeedEmail"));
+      return;
+    }
+
+    if (!trimmed.includes("@")) {
+      setError(t("login.whatsappNoMagicLink"));
       return;
     }
 
@@ -281,15 +287,15 @@ function LoginForm() {
     >
       <div>
         <label htmlFor="email" className="block text-sm font-medium text-charcoal">
-          {t("login.email")}
+          {t("login.emailOrWhatsApp")}
         </label>
         <input
           id="email"
-          type="email"
+          type="text"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           required
-          autoComplete="email"
+          autoComplete="username"
           className={inputClass}
         />
       </div>

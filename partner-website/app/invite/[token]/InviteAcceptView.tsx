@@ -7,6 +7,7 @@ import { createClient } from "@/lib/supabase/client";
 import { LangToggle } from "@/components/LangToggle";
 import { useLocale } from "@/lib/i18n/LocaleProvider";
 import type { PartnerInviteStatus } from "types";
+import { displayLogin, isWhatsAppLoginEmail } from "@/lib/whatsapp-account";
 import { acceptInviteAction, createAccountFromInviteAction } from "./actions";
 import { capture } from "@/lib/analytics";
 import { syncPostHogIdentity } from "@/lib/analytics-identity";
@@ -189,13 +190,15 @@ export function InviteAcceptView({
         {t("invite.subtitle", { company: companyLabel })}
       </p>
       <p className="mt-2 text-sm text-charcoal">
-        {t("invite.forEmail", { email: invite.email })}
+        {isWhatsAppLoginEmail(invite.email)
+          ? t("invite.forWhatsApp", { number: displayLogin(invite.email) })
+          : t("invite.forEmail", { email: invite.email })}
       </p>
 
       {isSignedIn ? (
         <div className="mt-8 space-y-4 rounded-soft border border-line/80 bg-white/80 p-7 shadow-[0_18px_50px_rgba(42,42,40,0.06)] backdrop-blur-sm">
           <p className="text-sm text-muted">
-            {t("invite.signedInAs", { email: userEmail ?? "—" })}
+            {t("invite.signedInAs", { email: userEmail ? displayLogin(userEmail) : "—" })}
           </p>
           {error && (
             <p className="text-sm text-red-700" role="alert">
@@ -243,11 +246,11 @@ export function InviteAcceptView({
             <form onSubmit={handleSignUp} className="space-y-4">
               <div>
                 <label className="block text-sm font-medium text-charcoal">
-                  {t("login.email")}
+                  {isWhatsAppLoginEmail(invite.email) ? "WhatsApp" : t("login.email")}
                 </label>
                 <input
-                  type="email"
-                  value={invite.email}
+                  type="text"
+                  value={displayLogin(invite.email)}
                   readOnly
                   className="mt-1.5 block w-full rounded-quieter border border-line bg-sand/50 px-3.5 py-2.5 text-muted"
                 />
@@ -298,11 +301,11 @@ export function InviteAcceptView({
             <form onSubmit={handleSignIn} className="space-y-4">
               <div>
                 <label className="block text-sm font-medium text-charcoal">
-                  {t("login.email")}
+                  {isWhatsAppLoginEmail(invite.email) ? "WhatsApp" : t("login.email")}
                 </label>
                 <input
-                  type="email"
-                  value={invite.email}
+                  type="text"
+                  value={displayLogin(invite.email)}
                   readOnly
                   className="mt-1.5 block w-full rounded-quieter border border-line bg-sand/50 px-3.5 py-2.5 text-muted"
                 />

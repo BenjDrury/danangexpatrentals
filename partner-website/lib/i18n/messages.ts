@@ -117,6 +117,8 @@ const en = {
   "login.tagline":
     "Sign in to manage your listings, nudge posts, and share living guides with clients.",
   "login.email": "Email",
+  "login.emailOrWhatsApp": "Email or WhatsApp number",
+  "login.whatsappNoMagicLink": "WhatsApp accounts sign in with a password. Message us for a new link.",
   "login.password": "Password",
   "login.submit": "Enter studio",
   "login.submitting": "Signing in…",
@@ -637,6 +639,7 @@ const en = {
   "invite.subtitle": "You’ve been invited to Partner Studio for {company}.",
   "invite.companyFallback": "this company",
   "invite.forEmail": "Invite for {email}",
+  "invite.forWhatsApp": "Invite for {number}",
   "invite.signedInAs": "Signed in as {email}",
   "invite.accept": "Accept invite",
   "invite.accepting": "Joining…",
@@ -782,6 +785,8 @@ const vi: Record<MessageKey, string> = {
   "login.tagline":
     "Đăng nhập để quản lý tin đăng, đăng lại bài và chia sẻ hướng dẫn sống với khách.",
   "login.email": "Email",
+  "login.emailOrWhatsApp": "Email hoặc số WhatsApp",
+  "login.whatsappNoMagicLink": "Tài khoản WhatsApp đăng nhập bằng mật khẩu. Nhắn cho chúng tôi để nhận liên kết mới.",
   "login.password": "Mật khẩu",
   "login.submit": "Vào studio",
   "login.submitting": "Đang đăng nhập…",
@@ -1302,6 +1307,7 @@ const vi: Record<MessageKey, string> = {
   "invite.subtitle": "Bạn được mời vào Partner Studio của {company}.",
   "invite.companyFallback": "công ty này",
   "invite.forEmail": "Lời mời cho {email}",
+  "invite.forWhatsApp": "Lời mời cho {number}",
   "invite.signedInAs": "Đang đăng nhập với {email}",
   "invite.accept": "Chấp nhận lời mời",
   "invite.accepting": "Đang tham gia…",

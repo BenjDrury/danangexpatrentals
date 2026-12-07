@@ -208,5 +208,15 @@
     "event_name": "partner_company_logo_removed",
     "event_description": "Partner removes the company logo in Settings before saving.",
     "file": "app/(studio)/settings/CompanySection.tsx"
+  },
+  {
+    "event_name": "deal_link_updated",
+    "event_description": "Partner changed a linked contact's role or stage",
+    "file": "app/(studio)/contacts/actions.ts"
+  },
+  {
+    "event_name": "partner_contacts_tour_completed",
+    "event_description": "Partner finished the Contacts walkthrough",
+    "file": "components/onboarding/ContactsTour.tsx"
   }
 ]

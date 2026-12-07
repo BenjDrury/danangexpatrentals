@@ -1,6 +1,7 @@
 import { requireStudioCompany } from "@/lib/auth";
 import { getPartnerContacts, getPartnerListings } from "@/lib/data/listings";
 import { createClient } from "@/lib/supabase/server";
+import type { DealRole } from "@/lib/deal-role";
 import { ContactsView } from "./ContactsView";
 
 type DealRow = {
@@ -8,6 +9,7 @@ type DealRow = {
   apartment_id: string | null;
   notes: string | null;
   stage: string;
+  role: DealRole;
 };
 
 export default async function ContactsPage() {
@@ -21,7 +23,7 @@ export default async function ContactsPage() {
   const supabase = await createClient();
   const { data: deals } = await supabase
     .from("partner_deals")
-    .select("contact_id, apartment_id, notes, stage")
+    .select("contact_id, apartment_id, notes, stage, role")
     .eq("estate_company_id", session.estateCompanyId)
     .order("updated_at", { ascending: false });
 

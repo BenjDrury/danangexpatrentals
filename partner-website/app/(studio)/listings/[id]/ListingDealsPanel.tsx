@@ -5,7 +5,8 @@ import { useActionState, useState, useTransition } from "react";
 import { CommissionFields } from "@/components/CommissionFields";
 import { Button, Section, inputClass } from "@/components/ui";
 import { useLocale } from "@/lib/i18n/LocaleProvider";
-import type { MessageKey } from "@/lib/i18n/messages";
+import { DealRoleStage } from "@/components/DealRoleStage";
+import { DEAL_ROLES, DEAL_ROLE_LABEL, defaultDealRole, type DealRole } from "@/lib/deal-role";
 import type { ListingDealRow, PartnerContact } from "@/lib/data/listings";
 import {
   connectContactToListing,
@@ -18,18 +19,6 @@ import {
   type DealActionState,
 } from "../../contacts/actions";
 
-const STAGE_KEYS: Record<string, MessageKey> = {
-  inquiry: "contacts.stage.inquiry",
-  viewing: "contacts.stage.viewing",
-  negotiation: "contacts.stage.negotiation",
-  won: "contacts.stage.won",
-  lost: "contacts.stage.lost",
-};
-
-function stageKey(stage: string): MessageKey {
-  return STAGE_KEYS[stage] ?? "contacts.stage.inquiry";
-}
-
 function whatsappHref(raw: string): string {
   const digits = raw.replace(/\D/g, "");
   return digits ? `https://wa.me/${digits}` : `https://wa.me/`;
@@ -38,7 +27,7 @@ function whatsappHref(raw: string): string {
 type Props = {
   listingId: string;
   deals: ListingDealRow[];
-  availableContacts: Pick<PartnerContact, "id" | "name">[];
+  availableContacts: Pick<PartnerContact, "id" | "name" | "kind">[];
 };
 
 function DealCommissionEditor({ deal }: { deal: ListingDealRow }) {
@@ -65,7 +54,11 @@ function DealCommissionEditor({ deal }: { deal: ListingDealRow }) {
               {t("commission.listingDefault")}
             </p>
           )}
-          <p className="mt-0.5 text-xs text-muted">{t(stageKey(deal.stage))}</p>
+          {isContact ? (
+            <div className="mt-1.5">
+              <DealRoleStage dealId={deal.id} role={deal.role} stage={deal.stage} />
+            </div>
+          ) : null}
           {isContact ? (
             <div className="mt-1.5 flex flex-wrap gap-x-3 gap-y-1 text-xs">
               {deal.contact_phone ? (
@@ -155,6 +148,11 @@ export function ListingDealsPanel({ listingId, deals, availableContacts }: Props
   const { t } = useLocale();
   const listingDefault = deals.find((d) => !d.contact_id) ?? null;
   const contactDeals = deals.filter((d) => d.contact_id);
+  const groups = [
+    { role: "owner", title: "deal.group.owner", empty: "deal.group.ownerEmpty" },
+    { role: "prospect", title: "deal.group.prospect", empty: "deal.group.prospectEmpty" },
+  ] as const;
+  const [role, setRole] = useState<DealRole>("prospect");
 
   const boundSaveDefault = saveListingExpectedCommission.bind(null, listingId);
   const [defaultState, defaultAction, defaultPending] = useActionState<
@@ -175,17 +173,29 @@ export function ListingDealsPanel({ listingId, deals, availableContacts }: Props
         description={t("workspace.contacts.tabHint")}
         bare
       >
-        {contactDeals.length > 0 ? (
-          <ul className="divide-y divide-line/80 border-y border-line/80">
-            {contactDeals.map((deal) => (
-              <DealCommissionEditor key={deal.id} deal={deal} />
-            ))}
-          </ul>
-        ) : (
-          <p className="rounded-lg border border-dashed border-line bg-white/50 px-4 py-5 text-sm text-muted">
-            {t("workspace.contacts.empty")}
-          </p>
-        )}
+        <div className="space-y-4">
+          {groups.map((group) => {
+            const rows = contactDeals.filter((d) => d.role === group.role);
+            return (
+              <div key={group.role}>
+                <h3 className="mb-1.5 text-sm font-semibold text-charcoal">
+                  {t(group.title)} · {rows.length}
+                </h3>
+                {rows.length > 0 ? (
+                  <ul className="divide-y divide-line/80 border-y border-line/80">
+                    {rows.map((deal) => (
+                      <DealCommissionEditor key={deal.id} deal={deal} />
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="rounded-lg border border-dashed border-line bg-white/50 px-4 py-4 text-sm text-muted">
+                    {t(group.empty)}
+                  </p>
+                )}
+              </div>
+            );
+          })}
+        </div>
 
         {availableContacts.length > 0 ? (
           <form
@@ -195,13 +205,36 @@ export function ListingDealsPanel({ listingId, deals, availableContacts }: Props
             <p className="text-sm font-medium text-charcoal">{t("commission.connectContact")}</p>
             <label className="block text-sm">
               <span className="sr-only">{t("commission.pickContact")}</span>
-              <select name="contact_id" required defaultValue="" className={inputClass}>
+              <select
+                name="contact_id"
+                required
+                defaultValue=""
+                onChange={(e) =>
+                  setRole(defaultDealRole(availableContacts.find((c) => c.id === e.target.value)?.kind))
+                }
+                className={inputClass}
+              >
                 <option value="" disabled>
                   {t("commission.pickContact")}
                 </option>
                 {availableContacts.map((c) => (
                   <option key={c.id} value={c.id}>
                     {c.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="block text-sm">
+              <span className="font-medium text-charcoal">{t("deal.role.label")}</span>
+              <select
+                name="role"
+                value={role}
+                onChange={(e) => setRole(e.target.value as DealRole)}
+                className={inputClass}
+              >
+                {DEAL_ROLES.map((r) => (
+                  <option key={r} value={r}>
+                    {t(DEAL_ROLE_LABEL[r])}
                   </option>
                 ))}
               </select>

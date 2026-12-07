@@ -38,6 +38,7 @@ export default async function ContactDetailPage({
       : null,
     status: d.apartment_id ? listingById[d.apartment_id]?.status ?? null : null,
     stage: d.stage,
+    role: d.role,
     notes: d.notes,
     expected_commission_usd: d.expected_commission_usd,
     expected_commission_pct: d.expected_commission_pct,

@@ -32,6 +32,7 @@ import {
   FACEBOOK_POST_MAX_PHOTOS,
   publishPagePost,
 } from "@/lib/facebook-publish";
+import { parseDealRole } from "@/lib/deal-role";
 
 export type ListingDealActionState = { error?: string; ok?: boolean };
 
@@ -1168,6 +1169,7 @@ export async function connectContactToListing(
       estate_company_id: session.estateCompanyId,
       contact_id: contactId,
       apartment_id: listingId,
+      role: parseDealRole(formData.get("role")) ?? "prospect",
       notes: commission.notes,
       expected_commission_usd: commission.expected_commission_usd,
       expected_commission_pct: commission.expected_commission_pct,

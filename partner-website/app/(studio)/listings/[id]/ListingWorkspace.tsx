@@ -42,7 +42,7 @@ type Props = {
   stale: boolean;
   isAdmin?: boolean;
   deals: ListingDealRow[];
-  availableContacts: Pick<PartnerContact, "id" | "name">[];
+  availableContacts: Pick<PartnerContact, "id" | "name" | "kind">[];
   areas: Pick<Area, "id" | "name">[];
   estateCompanyId: string;
   usdVndRate: number;

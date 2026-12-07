@@ -6,6 +6,13 @@ import { requirePartner } from "@/lib/auth";
 import { hasAnyCommission, parseCommissionFormData } from "@/lib/deal-commission";
 import { createClient } from "@/lib/supabase/server";
 import { parseContactKind } from "@/lib/contact-kind";
+import {
+  defaultDealRole,
+  parseDealRole,
+  parseDealStage,
+  type DealRole,
+  type DealStage,
+} from "@/lib/deal-role";
 import { captureServer } from "@/lib/analytics-server";
 
 export type ContactFormState = {
@@ -84,6 +91,7 @@ export async function createContact(
       estate_company_id: session.estateCompanyId,
       contact_id: contact.id,
       apartment_id: apartmentId,
+      role: defaultDealRole(kind),
       notes: commission.notes,
       expected_commission_usd: commission.expected_commission_usd,
       expected_commission_pct: commission.expected_commission_pct,
@@ -250,6 +258,7 @@ export async function connectListing(
     estate_company_id: session.estateCompanyId,
     contact_id: contactId,
     apartment_id: apartmentId,
+    role: parseDealRole(formData.get("role")) ?? "prospect",
     notes: commission.notes,
     expected_commission_usd: commission.expected_commission_usd,
     expected_commission_pct: commission.expected_commission_pct,
@@ -327,6 +336,43 @@ export async function updateDealCommission(
     contactId: deal.contact_id,
     apartmentId: deal.apartment_id,
   });
+  return { ok: true };
+}
+
+export async function updateDealLink(
+  dealId: string,
+  change: { role?: DealRole; stage?: DealStage }
+): Promise<DealActionState> {
+  const session = await requirePartner();
+  if (!session) return { error: "Unauthorized." };
+
+  const role = parseDealRole(change.role);
+  const stage = parseDealStage(change.stage);
+  if (!dealId?.trim() || (!role && !stage)) return { error: "Nothing to save." };
+
+  const supabase = await createClient();
+  const { data: deal, error } = await supabase
+    .from("partner_deals")
+    .update({
+      ...(role ? { role } : {}),
+      ...(stage ? { stage } : {}),
+      updated_at: new Date().toISOString(),
+    })
+    .eq("id", dealId)
+    .eq("estate_company_id", session.estateCompanyId)
+    .select("contact_id, apartment_id")
+    .maybeSingle();
+
+  if (error) return { error: error.message };
+  if (!deal) return { error: "Deal not found." };
+
+  await captureServer(
+    "deal_link_updated",
+    { deal_id: dealId, role, stage, contact_id: deal.contact_id, listing_id: deal.apartment_id },
+    session,
+  );
+
+  revalidateDealPaths({ contactId: deal.contact_id, apartmentId: deal.apartment_id });
   return { ok: true };
 }
 

@@ -1,5 +1,6 @@
 import { formatUsd, type Area, type Apartment } from "types";
 import type { ContactKind } from "@/lib/contact-kind";
+import type { DealRole } from "@/lib/deal-role";
 import { createClient } from "@/lib/supabase/server";
 
 export async function getPartnerListings(estateCompanyId: string): Promise<Apartment[]> {
@@ -188,6 +189,7 @@ export type PartnerDeal = {
   apartment_id: string | null;
   notes: string | null;
   stage: string;
+  role: DealRole;
   expected_commission_usd: number | null;
   expected_commission_pct: number | null;
   updated_at?: string;
@@ -241,7 +243,7 @@ export async function getContactDeals(
   const { data, error } = await supabase
     .from("partner_deals")
     .select(
-      "id, contact_id, apartment_id, notes, stage, expected_commission_usd, expected_commission_pct, updated_at"
+      "id, contact_id, apartment_id, notes, stage, role, expected_commission_usd, expected_commission_pct, updated_at"
     )
     .eq("estate_company_id", estateCompanyId)
     .eq("contact_id", contactId)
@@ -270,6 +272,7 @@ type ListingDealQueryRow = {
   apartment_id: string | null;
   notes: string | null;
   stage: string;
+  role: DealRole;
   expected_commission_usd: number | null;
   expected_commission_pct: number | null;
   updated_at: string | null;
@@ -286,7 +289,7 @@ export async function getListingDeals(
   const { data, error } = await supabase
     .from("partner_deals")
     .select(
-      "id, contact_id, apartment_id, notes, stage, expected_commission_usd, expected_commission_pct, updated_at, partner_contacts ( id, name, phone, whatsapp, email )"
+      "id, contact_id, apartment_id, notes, stage, role, expected_commission_usd, expected_commission_pct, updated_at, partner_contacts ( id, name, phone, whatsapp, email )"
     )
     .eq("estate_company_id", estateCompanyId)
     .eq("apartment_id", apartmentId)
@@ -303,6 +306,7 @@ export async function getListingDeals(
       apartment_id: row.apartment_id,
       notes: row.notes,
       stage: row.stage,
+      role: row.role,
       expected_commission_usd:
         row.expected_commission_usd != null ? Number(row.expected_commission_usd) : null,
       expected_commission_pct:

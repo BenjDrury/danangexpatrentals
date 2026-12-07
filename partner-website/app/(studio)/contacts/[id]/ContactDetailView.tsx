@@ -6,7 +6,8 @@ import { formatUsd, type Apartment } from "types";
 import { CommissionFields } from "@/components/CommissionFields";
 import { StatusChip } from "@/components/StatusChip";
 import { useLocale } from "@/lib/i18n/LocaleProvider";
-import type { MessageKey } from "@/lib/i18n/messages";
+import { DealRoleStage } from "@/components/DealRoleStage";
+import { DEAL_ROLES, DEAL_ROLE_LABEL, defaultDealRole, type DealRole } from "@/lib/deal-role";
 import {
   connectListing,
   disconnectDeal,
@@ -26,6 +27,7 @@ type ConnectedListing = {
   title: string | null;
   status: Apartment["status"] | null;
   stage: string;
+  role: DealRole;
   notes: string | null;
   expected_commission_usd: number | null;
   expected_commission_pct: number | null;
@@ -44,18 +46,6 @@ type Props = {
   connected: ConnectedListing[];
   availableListings: Pick<Apartment, "id" | "title">[];
 };
-
-const STAGE_KEYS: Record<string, MessageKey> = {
-  inquiry: "contacts.stage.inquiry",
-  viewing: "contacts.stage.viewing",
-  negotiation: "contacts.stage.negotiation",
-  won: "contacts.stage.won",
-  lost: "contacts.stage.lost",
-};
-
-function stageKey(stage: string): MessageKey {
-  return STAGE_KEYS[stage] ?? "contacts.stage.inquiry";
-}
 
 function ConnectedDealRow({
   contactId,
@@ -92,7 +82,9 @@ function ConnectedDealRow({
           )}
           <div className="mt-1.5 flex flex-wrap items-center gap-2 text-sm text-muted">
             {row.status && <StatusChip status={row.status} />}
-            <span>{t(stageKey(row.stage))}</span>
+            {row.apartmentId ? (
+              <DealRoleStage dealId={row.dealId} role={row.role} stage={row.stage} />
+            ) : null}
             {row.expected_commission_usd != null && Number(row.expected_commission_usd) > 0 ? (
               <span>· {formatUsd(Number(row.expected_commission_usd))}</span>
             ) : null}
@@ -252,7 +244,7 @@ export function ContactDetailView({ contact, connected, availableListings }: Pro
           <h2 className="font-display text-xl font-semibold text-charcoal">
             {t("contacts.connectedListings")}
           </h2>
-          <p className="mt-1 text-sm text-muted">{t(contact.kind === "owner" ? "contacts.connectedHintOwner" : "contacts.connectedHint")}</p>
+          <p className="mt-1 text-sm text-muted">{t("contacts.connectedHint")}</p>
         </div>
 
         {connected.length === 0 ? (
@@ -295,6 +287,21 @@ export function ContactDetailView({ contact, connected, availableListings }: Pro
                 {connecting ? t("contacts.connecting") : t("contacts.connect")}
               </button>
             </div>
+            <label className="block text-sm">
+              <span className="font-medium text-charcoal">{t("deal.role.label")}</span>
+              <select
+                key={contact.kind ?? "untagged"}
+                name="role"
+                defaultValue={defaultDealRole(contact.kind)}
+                className={inputClass}
+              >
+                {DEAL_ROLES.map((r) => (
+                  <option key={r} value={r}>
+                    {t(DEAL_ROLE_LABEL[r])}
+                  </option>
+                ))}
+              </select>
+            </label>
             <CommissionFields compact />
             {connectState.error && (
               <p className="text-sm text-red-700" role="alert">

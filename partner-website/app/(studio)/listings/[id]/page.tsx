@@ -57,7 +57,7 @@ export default async function ListingDetailPage({
   );
   const availableContacts = contacts
     .filter((c) => !linkedContactIds.has(c.id))
-    .map((c) => ({ id: c.id, name: c.name }));
+    .map((c) => ({ id: c.id, name: c.name, kind: c.kind }));
 
   return (
     <Suspense fallback={null}>

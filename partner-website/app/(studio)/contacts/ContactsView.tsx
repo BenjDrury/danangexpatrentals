@@ -8,6 +8,8 @@ import { useLocale } from "@/lib/i18n/LocaleProvider";
 import { inputClass } from "@/components/ui";
 import { CONTACT_KINDS, CONTACT_KIND_LABEL, type ContactKind } from "@/lib/contact-kind";
 import { matchesContact } from "@/lib/contact-search";
+import { DEAL_ROLE_LABEL, type DealRole } from "@/lib/deal-role";
+import { ContactsTour } from "@/components/onboarding/ContactsTour";
 
 type Contact = {
   id: string;
@@ -24,6 +26,7 @@ type DealRow = {
   apartment_id: string | null;
   notes: string | null;
   stage: string;
+  role: DealRole;
 };
 
 type Props = {
@@ -69,15 +72,18 @@ export function ContactsView({
           <h1 className="font-display text-2xl font-semibold text-charcoal">{t("contacts.title")}</h1>
           <p className="mt-1 max-w-xl text-sm text-muted">{t("contacts.subtitle")}</p>
         </div>
-        {!adding && (
-          <button
-            type="button"
-            onClick={() => setAdding(true)}
-            className="rounded-md bg-ocean px-3.5 py-2 text-sm font-semibold text-white transition hover:bg-ocean-deep"
-          >
-            {t("contacts.add")}
-          </button>
-        )}
+        <div className="flex flex-wrap items-center gap-3">
+          <ContactsTour />
+          {!adding && (
+            <button
+              type="button"
+              onClick={() => setAdding(true)}
+              className="rounded-md bg-ocean px-3.5 py-2 text-sm font-semibold text-white transition hover:bg-ocean-deep"
+            >
+              {t("contacts.add")}
+            </button>
+          )}
+        </div>
       </div>
 
       {adding && (
@@ -167,6 +173,7 @@ export function ContactsView({
                   )}
                   {deal && (
                     <p className="mt-2 text-sm text-ocean">
+                      {deal.apartment_id ? `${t(DEAL_ROLE_LABEL[deal.role])}: ` : ""}
                       {deal.apartment_id
                         ? listingTitle[deal.apartment_id] ?? t("contacts.linkedListing")
                         : t("contacts.inquiry")}

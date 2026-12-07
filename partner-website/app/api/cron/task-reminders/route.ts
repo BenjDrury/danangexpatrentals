@@ -1,0 +1,75 @@
+import { NextResponse, type NextRequest } from "next/server";
+import type { Apartment } from "types";
+import { buildHomeFeed } from "@/lib/listing-validity";
+import { renderReminder, taskKey } from "@/lib/reminders/digest";
+import { sendTransactionalEmail } from "@/lib/email/resend";
+import { getServiceRoleClient } from "@/lib/supabase/server";
+
+export const dynamic = "force-dynamic";
+export const maxDuration = 60;
+
+/** Daily (see vercel.json): emails each subscriber once when new tasks have come due. */
+export async function GET(request: NextRequest) {
+  const secret = process.env.CRON_SECRET;
+  if (!secret || request.headers.get("authorization") !== `Bearer ${secret}`) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+  const service = getServiceRoleClient();
+  if (!service) return NextResponse.json({ error: "Missing service role" }, { status: 500 });
+
+  const appUrl = (
+    process.env.NEXT_PUBLIC_PARTNER_URL || "https://partner.danangexpatrentals.com"
+  ).replace(/\/$/, "");
+
+  const { data: reminders, error } = await service
+    .from("task_reminders")
+    .select("user_id, email, locale, unsubscribe_token, sent_keys, profiles ( role, estate_company_id )")
+    .eq("enabled", true);
+  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+
+  let sent = 0;
+  let failed = 0;
+  for (const reminder of reminders ?? []) {
+    const raw = reminder.profiles as unknown;
+    const profile = (Array.isArray(raw) ? raw[0] : raw) as
+      | { role: string; estate_company_id: string | null }
+      | null;
+    // Someone who left their company stops getting its tasks.
+    if (profile?.role !== "partner" || !profile.estate_company_id) continue;
+
+    const { data: listings, error: listingsError } = await service
+      .from("apartments")
+      .select("*")
+      .eq("estate_company_id", profile.estate_company_id);
+    if (listingsError) {
+      failed++;
+      continue;
+    }
+
+    const items = buildHomeFeed((listings ?? []) as Apartment[]);
+    const keys = items.map(taskKey);
+    const known = new Set(reminder.sent_keys as string[]);
+    if (!keys.some((key) => !known.has(key))) continue;
+
+    const result = await sendTransactionalEmail({
+      to: reminder.email,
+      ...renderReminder({
+        items,
+        locale: reminder.locale,
+        appUrl,
+        unsubscribeUrl: `${appUrl}/reminders/unsubscribe?token=${reminder.unsubscribe_token}`,
+      }),
+    });
+    if (result.error) {
+      failed++;
+      continue;
+    }
+    sent++;
+    await service
+      .from("task_reminders")
+      .update({ sent_keys: keys, last_sent_at: new Date().toISOString() })
+      .eq("user_id", reminder.user_id);
+  }
+
+  return NextResponse.json({ sent, failed });
+}

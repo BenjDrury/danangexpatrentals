@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useOptimistic, useState, useTransition } from "react";
 import { listingPriceLabel } from "types";
 import type { HomeFeedItem, UpcomingTask } from "@/lib/listing-validity";
+import { ReminderOptIn, type ReminderView } from "./ReminderOptIn";
 import { confirmListingValidity } from "./listings/actions";
 import { useLocale } from "@/lib/i18n/LocaleProvider";
 import { capture } from "@/lib/analytics";
@@ -16,6 +17,7 @@ type Props = {
   displayName: string | null;
   feed: HomeFeedItem[];
   upcoming: UpcomingTask[];
+  reminder: ReminderView | null;
   listingsEmpty: boolean;
   onboarding: OnboardingSummary;
 };
@@ -248,7 +250,7 @@ function UpcomingList({ tasks }: { tasks: UpcomingTask[] }) {
   );
 }
 
-export function HomeView({ displayName, feed, upcoming, listingsEmpty, onboarding }: Props) {
+export function HomeView({ displayName, feed, upcoming, reminder, listingsEmpty, onboarding }: Props) {
   const { t } = useLocale();
   const name = displayName?.trim() || t("home.thereFallback");
   const [, startTransition] = useTransition();
@@ -354,6 +356,8 @@ export function HomeView({ displayName, feed, upcoming, listingsEmpty, onboardin
         )}
 
         {caughtUp && upcoming.length > 0 ? <UpcomingList tasks={upcoming} /> : null}
+
+        {reminder && !listingsEmpty ? <ReminderOptIn {...reminder} /> : null}
       </section>
     </div>
   );

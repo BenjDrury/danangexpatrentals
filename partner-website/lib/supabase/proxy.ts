@@ -53,7 +53,10 @@ function isPublicPath(pathname: string): boolean {
     pathname === "/unauthorized" ||
     pathname.startsWith("/invite/") ||
     pathname === "/terms" ||
-    pathname === "/privacy"
+    pathname === "/privacy" ||
+    pathname === "/reminders/unsubscribe" ||
+    // Checks its own secret.
+    pathname.startsWith("/api/cron/")
   );
 }
 

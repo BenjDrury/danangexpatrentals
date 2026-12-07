@@ -110,7 +110,7 @@ export function SendEmailButton({
     start(async () => {
       const res = await sendLeadEmail({ logTo, to: email, subject, text: bodyText, html });
       setStatus(
-        res.ok ? { ok: true, msg: "Email sent and added to the timeline." } : { ok: false, msg: res.error ?? "Failed to send." }
+        res.ok ? { ok: true, msg: res.warning ?? "Email sent and added to the timeline." } : { ok: false, msg: res.error ?? "Failed to send." }
       );
     });
   }

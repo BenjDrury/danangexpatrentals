@@ -15,7 +15,7 @@ export async function sendLeadEmail(input: {
   subject: string;
   text: string;
   html: string;
-}): Promise<{ ok?: true; error?: string }> {
+}): Promise<{ ok?: true; error?: string; warning?: string }> {
   const admin = await requireAdmin();
   if (!admin) return { error: "Unauthorized." };
   const to = input.to.trim();

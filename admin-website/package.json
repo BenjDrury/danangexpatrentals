@@ -13,6 +13,7 @@
     "@supabase/supabase-js": "^2.47.0",
     "backend": "*",
     "dotenv": "^16.6.1",
+    "imapflow": "^2.12.2",
     "next": "^15.0.0",
     "nodemailer": "^6.10.1",
     "react": "^19.0.0",

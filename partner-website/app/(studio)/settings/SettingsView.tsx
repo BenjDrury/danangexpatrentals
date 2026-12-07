@@ -36,6 +36,7 @@ const FB_FLASH: Record<string, MessageKey> = {
 export function SettingsView({
   profile,
   visibility,
+  companyFromProfile,
   company,
   facebook,
   oauthConfigured,
@@ -47,6 +48,8 @@ export function SettingsView({
 }: {
   profile: ProfileView;
   visibility: { claimed: boolean; showOnSite: boolean } | null;
+  /** Whether the company follows my profile; null when the option is not offered. */
+  companyFromProfile: boolean | null;
   company: CompanyView;
   facebook: FacebookIntegrationView | null;
   oauthConfigured: boolean;
@@ -104,9 +107,9 @@ export function SettingsView({
         </p>
       )}
 
-      <ProfileSection profile={profile} />
+      <ProfileSection profile={profile} companyFromProfile={companyFromProfile} />
 
-      <CompanySection company={company} />
+      {companyFromProfile ? null : <CompanySection company={company} />}
 
       {visibility ? <VisibilitySection {...visibility} /> : null}
 

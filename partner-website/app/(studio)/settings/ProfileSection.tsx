@@ -21,11 +21,18 @@ export type ProfileView = {
 const input =
   "mt-1.5 block w-full rounded-quieter border border-line bg-foam/60 px-3.5 py-2.5 text-charcoal outline-none transition focus:border-ocean focus:ring-2 focus:ring-ocean/20";
 
-export function ProfileSection({ profile }: { profile: ProfileView }) {
+export function ProfileSection({
+  profile,
+  companyFromProfile,
+}: {
+  profile: ProfileView;
+  companyFromProfile: boolean | null;
+}) {
   const { t } = useLocale();
   const router = useRouter();
   const fileRef = useRef<HTMLInputElement>(null);
   const [form, setForm] = useState(profile);
+  const [asCompany, setAsCompany] = useState(companyFromProfile ?? false);
   const [uploading, setUploading] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -55,14 +62,17 @@ export function ProfileSection({ profile }: { profile: ProfileView }) {
     setError(null);
     setMessage(null);
     start(async () => {
-      const r = await saveMyProfile({
-        display_name: form.displayName,
-        avatar_url: form.avatarUrl,
-        phone: form.phone,
-        whatsapp: form.whatsapp,
-        contact_email: form.contactEmail,
-        bio: form.bio,
-      });
+      const r = await saveMyProfile(
+        {
+          display_name: form.displayName,
+          avatar_url: form.avatarUrl,
+          phone: form.phone,
+          whatsapp: form.whatsapp,
+          contact_email: form.contactEmail,
+          bio: form.bio,
+        },
+        companyFromProfile === null ? undefined : asCompany,
+      );
       if (r.error) return setError(r.error);
       setMessage(t("profile.saved"));
       capture("partner_profile_updated", { has_avatar: Boolean(form.avatarUrl) });
@@ -123,6 +133,20 @@ export function ProfileSection({ profile }: { profile: ProfileView }) {
           {t("profile.bio")}
           <textarea rows={3} maxLength={500} value={form.bio} onChange={(e) => set("bio", e.target.value)} className={input} />
         </label>
+        {companyFromProfile !== null ? (
+          <label className="flex items-start gap-3 rounded-quieter border border-line/70 bg-foam/60 p-3.5">
+            <input
+              type="checkbox"
+              checked={asCompany}
+              onChange={(e) => setAsCompany(e.target.checked)}
+              className="mt-0.5 h-4 w-4 accent-ocean"
+            />
+            <span>
+              <span className="block text-sm font-medium text-charcoal">{t("profile.asCompany")}</span>
+              <span className="mt-0.5 block text-xs text-muted">{t("profile.asCompanyHint")}</span>
+            </span>
+          </label>
+        ) : null}
         {error ? <p className="text-sm text-coral-deep" role="alert">{error}</p> : null}
         {message ? <p className="text-sm text-palm" role="status">{message}</p> : null}
         <Button type="submit" size="sm" disabled={pending || uploading}>

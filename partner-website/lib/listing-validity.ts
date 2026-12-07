@@ -147,3 +147,28 @@ export function buildHomeFeed(
 
   return items;
 }
+
+export type UpcomingTask = {
+  type: HomeFeedItem["type"];
+  listingId: string;
+  title: string;
+  dueInDays: number;
+};
+
+/** The soonest tasks that are not due yet, for an otherwise empty Home feed. */
+export function upcomingTasks(listings: Apartment[], limit = 3): UpcomingTask[] {
+  const tasks: UpcomingTask[] = [];
+  for (const listing of listings) {
+    if (listing.status && listing.status !== "available") continue;
+    const base = { listingId: listing.id, title: listing.title };
+    const checked = daysSinceValidityCheck(listing);
+    if (checked != null && checked < VALIDITY_FEED_DAYS) {
+      tasks.push({ ...base, type: "validity", dueInDays: VALIDITY_FEED_DAYS - checked });
+    }
+    const posted = daysSinceFacebookPost(listing);
+    if (posted != null && posted < FACEBOOK_REPOST_DAYS) {
+      tasks.push({ ...base, type: "facebook_repost", dueInDays: FACEBOOK_REPOST_DAYS - posted });
+    }
+  }
+  return tasks.sort((a, b) => a.dueInDays - b.dueInDays).slice(0, limit);
+}

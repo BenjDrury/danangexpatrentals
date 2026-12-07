@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useOptimistic, useState, useTransition } from "react";
 import { listingPriceLabel } from "types";
-import type { HomeFeedItem } from "@/lib/listing-validity";
+import type { HomeFeedItem, UpcomingTask } from "@/lib/listing-validity";
 import { confirmListingValidity } from "./listings/actions";
 import { useLocale } from "@/lib/i18n/LocaleProvider";
 import { capture } from "@/lib/analytics";
@@ -15,6 +15,7 @@ import { GettingStarted, type OnboardingSummary } from "@/components/onboarding/
 type Props = {
   displayName: string | null;
   feed: HomeFeedItem[];
+  upcoming: UpcomingTask[];
   listingsEmpty: boolean;
   onboarding: OnboardingSummary;
 };
@@ -214,7 +215,40 @@ function FacebookRepostCard({
   );
 }
 
-export function HomeView({ displayName, feed, listingsEmpty, onboarding }: Props) {
+function UpcomingList({ tasks }: { tasks: UpcomingTask[] }) {
+  const { t } = useLocale();
+  return (
+    <div className="space-y-2 pt-2">
+      <h3 className="text-sm font-semibold uppercase tracking-wide text-muted">
+        {t("feed.upcoming.title")}
+      </h3>
+      <ul className="divide-y divide-line/80 rounded-lg border border-line/80 bg-white/70">
+        {tasks.map((task) => (
+          <li key={`${task.type}-${task.listingId}`}>
+            <Link
+              href={`/listings/${task.listingId}${task.type === "facebook_repost" ? "?tab=promote" : ""}`}
+              className="flex items-center justify-between gap-3 px-4 py-3 transition hover:bg-foam/60"
+            >
+              <span className="min-w-0">
+                <span className="block truncate text-sm font-semibold text-charcoal">{task.title}</span>
+                <span className="block text-xs text-muted">
+                  {t(task.type === "validity" ? "feed.upcoming.validity" : "feed.upcoming.facebook")}
+                </span>
+              </span>
+              <span className="shrink-0 text-xs font-medium text-muted">
+                {task.dueInDays <= 1
+                  ? t("feed.upcoming.tomorrow")
+                  : t("feed.upcoming.inDays", { days: task.dueInDays })}
+              </span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+export function HomeView({ displayName, feed, upcoming, listingsEmpty, onboarding }: Props) {
   const { t } = useLocale();
   const name = displayName?.trim() || t("home.thereFallback");
   const [, startTransition] = useTransition();
@@ -318,6 +352,8 @@ export function HomeView({ displayName, feed, listingsEmpty, onboarding }: Props
             })}
           </ul>
         )}
+
+        {caughtUp && upcoming.length > 0 ? <UpcomingList tasks={upcoming} /> : null}
       </section>
     </div>
   );

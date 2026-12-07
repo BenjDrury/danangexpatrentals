@@ -160,6 +160,11 @@ const en = {
 
   "feed.title": "Your tasks",
   "feed.count": "{count} to review",
+  "feed.upcoming.title": "Next up",
+  "feed.upcoming.validity": "Confirm it is still available",
+  "feed.upcoming.facebook": "Post on Facebook again",
+  "feed.upcoming.tomorrow": "Tomorrow",
+  "feed.upcoming.inDays": "In {days} days",
   "feed.caughtUpTitle": "You’re caught up",
   "feed.caughtUpBody":
     "No listings need a validity check right now. Browse your places anytime, or add a new one when you’re ready.",
@@ -907,6 +912,11 @@ const vi: Record<MessageKey, string> = {
 
   "feed.title": "Việc cần làm",
   "feed.count": "{count} cần xem",
+  "feed.upcoming.title": "Sắp tới",
+  "feed.upcoming.validity": "Xác nhận tin vẫn còn trống",
+  "feed.upcoming.facebook": "Đăng lại lên Facebook",
+  "feed.upcoming.tomorrow": "Ngày mai",
+  "feed.upcoming.inDays": "{days} ngày nữa",
   "feed.caughtUpTitle": "Bạn đã xong hết",
   "feed.caughtUpBody":
     "Không có tin nào cần xác nhận tính hợp lệ lúc này. Xem danh sách bất cứ lúc nào, hoặc thêm tin mới khi sẵn sàng.",

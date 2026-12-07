@@ -1,7 +1,7 @@
 import { requireStudioCompany } from "@/lib/auth";
 import { getLatestFacebookPublishByListingIds } from "@/lib/data/facebook-posts";
 import { getCompanyName, getPartnerListings } from "@/lib/data/listings";
-import { buildHomeFeed } from "@/lib/listing-validity";
+import { buildHomeFeed, upcomingTasks } from "@/lib/listing-validity";
 import { getEstateCompany } from "@/lib/data/company";
 import { GOOD_SCORE, listingQuality } from "@/lib/listing-quality";
 import { HomeView } from "./HomeView";
@@ -41,6 +41,7 @@ export default async function HomePage() {
     <HomeView
       displayName={display}
       feed={feed}
+      upcoming={upcomingTasks(listings)}
       listingsEmpty={listings.length === 0}
       onboarding={onboarding}
     />

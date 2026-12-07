@@ -2,22 +2,22 @@ import { requireStudioCompany } from "@/lib/auth";
 import { getLatestFacebookPublishByListingIds } from "@/lib/data/facebook-posts";
 import { getCompanyName, getPartnerListings } from "@/lib/data/listings";
 import { buildHomeFeed } from "@/lib/listing-validity";
-import { getPartnerProfile } from "@/lib/data/profile";
+import { getEstateCompany } from "@/lib/data/company";
 import { GOOD_SCORE, listingQuality } from "@/lib/listing-quality";
 import { HomeView } from "./HomeView";
 
 export default async function HomePage() {
   const session = await requireStudioCompany();
 
-  const [companyName, listings, profile] = await Promise.all([
+  const [companyName, listings, company] = await Promise.all([
     getCompanyName(session.estateCompanyId),
     getPartnerListings(session.estateCompanyId),
-    getPartnerProfile(session.user.id),
+    getEstateCompany(session.estateCompanyId),
   ]);
 
   const active = listings.filter((l) => l.status !== "rented");
   const onboarding = {
-    hasContact: Boolean(profile?.whatsapp || profile?.phone || profile?.contact_email),
+    hasContact: Boolean(company?.contactWhatsapp || company?.contactPhone || company?.contactEmail),
     listingCount: active.length,
     weak: active
       .map((l) => ({ id: l.id, title: l.title, score: listingQuality(l).score }))

@@ -16,8 +16,10 @@ import {
 } from "./actions";
 import { capture } from "@/lib/analytics";
 import { CompanySection, type CompanyView } from "./CompanySection";
-import { ProfileSection, type ProfileView } from "./ProfileSection";
 import { VisibilitySection } from "./VisibilitySection";
+import { ProfileSection, type ProfileView } from "./ProfileSection";
+
+export type SettingsSection = "company" | "team" | "facebook";
 
 export type FacebookIntegrationView = {
   status: "connected" | "disconnected";
@@ -34,6 +36,7 @@ const FB_FLASH: Record<string, MessageKey> = {
 };
 
 export function SettingsView({
+  section,
   profile,
   visibility,
   companyFromProfile,
@@ -46,6 +49,7 @@ export function SettingsView({
   missingServiceRole,
   facebookGroups,
 }: {
+  section: SettingsSection;
   profile: ProfileView;
   visibility: { claimed: boolean; showOnSite: boolean } | null;
   /** Whether the company follows my profile; null when the option is not offered. */
@@ -107,12 +111,15 @@ export function SettingsView({
         </p>
       )}
 
-      <ProfileSection profile={profile} companyFromProfile={companyFromProfile} />
+      {section === "company" ? (
+        <>
+          <ProfileSection profile={profile} companyFromProfile={companyFromProfile} />
+          {companyFromProfile ? null : <CompanySection company={company} />}
+          {visibility ? <VisibilitySection {...visibility} /> : null}
+        </>
+      ) : null}
 
-      {companyFromProfile ? null : <CompanySection company={company} />}
-
-      {visibility ? <VisibilitySection {...visibility} /> : null}
-
+      {section === "team" ? (
       <section className="space-y-5">
         <div>
           <h2 className="font-display text-xl font-semibold text-charcoal">
@@ -313,7 +320,10 @@ export function SettingsView({
           </div>
         )}
       </section>
+      ) : null}
 
+      {section === "facebook" ? (
+        <>
       <section className="space-y-5">
         <div>
           <h2 className="font-display text-xl font-semibold text-charcoal">
@@ -497,7 +507,10 @@ export function SettingsView({
           </li>
         </ul>
       </section>
+        </>
+      ) : null}
 
+      {section === "company" ? (
       <section className="space-y-5">
         <div>
           <h2 className="font-display text-xl font-semibold text-charcoal">
@@ -532,6 +545,7 @@ export function SettingsView({
           </li>
         </ul>
       </section>
+      ) : null}
     </div>
   );
 }

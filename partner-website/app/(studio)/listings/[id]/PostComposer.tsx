@@ -86,7 +86,7 @@ export function PostComposer({
           </Button>
           {!facebookConnected ? (
             <p className="text-sm text-muted">
-              <Link href="/settings" className="text-ocean underline-offset-2 hover:underline">
+              <Link href="/settings/facebook" className="text-ocean underline-offset-2 hover:underline">
                 {t("composer.fb.goSettings")}
               </Link>
               {" · "}

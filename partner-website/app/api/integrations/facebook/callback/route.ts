@@ -17,7 +17,7 @@ import {
 export const dynamic = "force-dynamic";
 
 function settingsRedirect(request: Request, fb: string) {
-  const url = new URL("/settings", request.url);
+  const url = new URL("/settings/facebook", request.url);
   url.searchParams.set("fb", fb);
   const res = NextResponse.redirect(url);
   res.cookies.set(FACEBOOK_OAUTH_STATE_COOKIE, "", { path: "/", maxAge: 0 });

@@ -21,7 +21,7 @@ export async function GET(request: Request) {
   }
 
   if (!isFacebookOAuthConfigured()) {
-    const settings = new URL("/settings", request.url);
+    const settings = new URL("/settings/facebook", request.url);
     settings.searchParams.set("fb", "not_configured");
     return NextResponse.redirect(settings);
   }

@@ -51,7 +51,7 @@ export async function saveCompanySettings(input: {
     session,
   );
 
-  revalidatePath("/settings");
+  revalidatePath("/settings", "layout");
   revalidatePath("/", "layout");
   return { ok: true };
 }
@@ -65,7 +65,7 @@ export async function disconnectFacebook(): Promise<{ error?: string; ok?: boole
 
   await captureServer("facebook_integration_disconnected", {}, session);
 
-  revalidatePath("/settings");
+  revalidatePath("/settings", "layout");
   return { ok: true };
 }
 
@@ -80,7 +80,7 @@ export async function addFacebookGroup(
 
   await captureServer("facebook_group_added", {}, session);
 
-  revalidatePath("/settings");
+  revalidatePath("/settings", "layout");
   revalidatePath("/listings", "layout");
   return { ok: true, group: result.group };
 }
@@ -96,7 +96,7 @@ export async function removeFacebookGroup(
 
   await captureServer("facebook_group_removed", {}, session);
 
-  revalidatePath("/settings");
+  revalidatePath("/settings", "layout");
   return { ok: true };
 }
 
@@ -120,7 +120,7 @@ export async function inviteTeamMember(
     emailed: Boolean(result.emailed),
   }, session);
 
-  revalidatePath("/settings");
+  revalidatePath("/settings", "layout");
   return {
     inviteUrl: result.inviteUrl,
     loginUrl: result.loginUrl,
@@ -141,7 +141,7 @@ export async function revokeTeamInvite(
 
   await captureServer("team_invite_revoked", {}, session);
 
-  revalidatePath("/settings");
+  revalidatePath("/settings", "layout");
   return { ok: true };
 }
 
@@ -176,6 +176,6 @@ export async function saveShowOnSite(show: boolean): Promise<{ error?: string; o
   if (!session?.isAdmin) return { error: "Unauthorized." };
   const result = await setCompanyShowOnSite(session.estateCompanyId, show);
   if (result.error) return { error: result.error };
-  revalidatePath("/settings");
+  revalidatePath("/settings", "layout");
   return { ok: true };
 }

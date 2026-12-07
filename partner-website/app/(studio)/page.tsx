@@ -39,12 +39,14 @@ export default async function HomePage() {
     session.profile.display_name?.trim() || companyName || null;
   const feed = buildHomeFeed(listings, latestFacebook);
 
-  const reminderEmail = session.isAdmin ? undefined : await getReminderEmail(session.user.id);
+  const reminderEmail = await getReminderEmail(session.user.id);
   const loginEmail = session.user.email ?? "";
   const reminder =
     reminderEmail === undefined
       ? null
       : {
+          // Admins see what partners get, but cannot turn it on.
+          disabled: session.isAdmin,
           email: reminderEmail,
           suggestedEmail:
             session.profile.contact_email || (isWhatsAppLoginEmail(loginEmail) ? "" : loginEmail),

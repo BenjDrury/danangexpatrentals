@@ -5,9 +5,9 @@ import { useLocale } from "@/lib/i18n/LocaleProvider";
 import { Button, inputClass } from "@/components/ui";
 import { turnOffReminders, turnOnReminders } from "./reminder-actions";
 
-export type ReminderView = { email: string | null; suggestedEmail: string };
+export type ReminderView = { email: string | null; suggestedEmail: string; disabled: boolean };
 
-export function ReminderOptIn({ email, suggestedEmail }: ReminderView) {
+export function ReminderOptIn({ email, suggestedEmail, disabled }: ReminderView) {
   const { t, locale } = useLocale();
   const [editing, setEditing] = useState(false);
   const [value, setValue] = useState(email ?? suggestedEmail);
@@ -24,6 +24,21 @@ export function ReminderOptIn({ email, suggestedEmail }: ReminderView) {
   }
 
   const linkClass = "font-semibold text-ocean hover:text-ocean-deep disabled:opacity-50";
+
+  if (disabled) {
+    return (
+      <div className="rounded-lg border border-admin/35 bg-admin-soft px-4 py-3 text-sm">
+        <p className="text-[10px] font-bold uppercase tracking-wider text-admin-deep">{t("admin.badge")}</p>
+        <div className="mt-1 flex flex-wrap items-center justify-between gap-2">
+          <span className="text-charcoal">{t("reminders.offer")}</span>
+          <button type="button" disabled className="cursor-not-allowed font-semibold text-muted opacity-60">
+            {t("reminders.turnOn")}
+          </button>
+        </div>
+        <p className="mt-1 text-xs text-muted">{t("reminders.adminOnlyView")}</p>
+      </div>
+    );
+  }
 
   return (
     <div className="rounded-lg border border-line/80 bg-white/70 px-4 py-3 text-sm">

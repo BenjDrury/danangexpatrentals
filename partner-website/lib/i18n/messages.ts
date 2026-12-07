@@ -160,6 +160,7 @@ const en = {
 
   "feed.title": "Your tasks",
   "feed.count": "{count} to review",
+  "reminders.adminOnlyView": "Only partners can turn this on.",
   "reminders.offer": "Get an email when a task is due.",
   "reminders.turnOn": "Remind me",
   "reminders.emailLabel": "Your email",
@@ -904,6 +905,7 @@ const vi: Record<MessageKey, string> = {
 
   "feed.title": "Việc cần làm",
   "feed.count": "{count} cần xem",
+  "reminders.adminOnlyView": "Chỉ đối tác mới bật được.",
   "reminders.offer": "Nhận email khi có việc đến hạn.",
   "reminders.turnOn": "Nhắc tôi",
   "reminders.emailLabel": "Email của bạn",

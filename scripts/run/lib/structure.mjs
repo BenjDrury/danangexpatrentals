@@ -446,7 +446,7 @@ export async function lookupCompanyId(supabase, authorId, phones = []) {
   return lookupCompanyByPhone(supabase, phones);
 }
 
-/** Among companies sharing a number: one with a login first, then the one with most listings. */
+/** Among companies sharing a number: one with a login first, then an invited one, then most listings. */
 async function lookupCompanyByPhone(supabase, phones) {
   if (!phones?.length) return null;
   const list = phones.join(",");
@@ -461,13 +461,14 @@ async function lookupCompanyByPhone(supabase, phones) {
   if (ids.length < 2) return ids[0] ?? null;
 
   const ranked = await Promise.all(ids.map(async (id) => {
-    const [logins, listings] = await Promise.all([
+    const [logins, invites, listings] = await Promise.all([
       supabase.from("profiles").select("id", { count: "exact", head: true }).eq("estate_company_id", id),
+      supabase.from("partner_invites").select("id", { count: "exact", head: true }).eq("estate_company_id", id).eq("status", "pending"),
       supabase.from("apartments").select("id", { count: "exact", head: true }).eq("estate_company_id", id),
     ]);
-    return { id, logins: logins.count || 0, listings: listings.count || 0 };
+    return { id, logins: logins.count || 0, invites: invites.count || 0, listings: listings.count || 0 };
   }));
-  ranked.sort((a, b) => b.logins - a.logins || b.listings - a.listings || a.id.localeCompare(b.id));
+  ranked.sort((a, b) => b.logins - a.logins || b.invites - a.invites || b.listings - a.listings || a.id.localeCompare(b.id));
   return ranked[0].id;
 }
 

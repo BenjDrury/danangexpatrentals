@@ -366,6 +366,16 @@ export async function createAdminPartnerInvite(input: {
     result.emailError = emailed.error;
   } else {
     result.emailed = true;
+    // Shows up in the admin app's communication history (without the login link).
+    await service.from("partner_communications").insert({
+      estate_company_id: companyId,
+      email,
+      contact_name: companyName,
+      channel: "email",
+      direction: "outbound",
+      source: "sent",
+      body: `Partner Studio invite email for ${companyName}.`,
+    });
   }
 
   return result;

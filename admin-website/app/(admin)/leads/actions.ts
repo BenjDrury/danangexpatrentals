@@ -2,13 +2,15 @@
 
 import { revalidatePath } from "next/cache";
 import { requireAdmin } from "@/lib/auth";
+import type { CommTarget } from "@/lib/comm-target";
+import { logOutgoingMessage } from "../comms-actions";
 import { createClient } from "@/lib/supabase/server";
 import { sendSmtpEmail } from "@/lib/email/smtp";
 import { generateAiOutreach } from "@/lib/email/ai-outreach";
 
 export async function sendLeadEmail(input: {
-  /** When set, the sent email is logged on the lead's communication timeline. */
-  leadId?: string;
+  /** Whose history gets the sent email. */
+  logTo: CommTarget;
   to: string;
   subject: string;
   text: string;
@@ -25,17 +27,14 @@ export async function sendLeadEmail(input: {
     text: input.text,
     html: input.html,
   });
-  if (res.ok && input.leadId) {
-    const supabase = await createClient();
-    await supabase.from("lead_communications").insert({
-      lead_id: input.leadId,
+  if (res.ok) {
+    await logOutgoingMessage({
+      target: input.logTo,
       channel: "email",
-      direction: "outbound",
-      counterparty: "lead",
+      source: "sent",
       subject: input.subject,
       body: input.text,
     });
-    revalidatePath(`/leads/${input.leadId}`);
   }
   return res;
 }

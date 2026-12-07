@@ -50,6 +50,7 @@ export function PartnerApplicationsList({
                   message={outreach.body}
                   emailSubject={outreach.subject}
                   emailHtml={outreach.html}
+                  logTo={{ phone: app.whatsapp, email: app.email, name: app.name }}
                 />
               }
               details={[

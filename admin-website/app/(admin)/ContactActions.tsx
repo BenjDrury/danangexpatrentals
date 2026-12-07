@@ -1,4 +1,8 @@
+"use client";
+
+import type { CommTarget } from "@/lib/comm-target";
 import { mailtoHref, whatsappHref } from "@/lib/contact-links";
+import { logOutgoingMessage } from "./comms-actions";
 import { SendEmailButton } from "./SendEmailButton";
 
 function MailIcon({ className }: { className?: string }) {
@@ -39,6 +43,8 @@ type ContactActionsProps = {
   emailHtml?: string;
   /** Enables the manual AI writer in the email preview. */
   aiLeadId?: string;
+  /** Whose history gets the message when a button is used. */
+  logTo: CommTarget;
   className?: string;
 };
 
@@ -49,6 +55,7 @@ export function ContactActions({
   emailSubject,
   emailHtml,
   aiLeadId,
+  logTo,
   className = "",
 }: ContactActionsProps) {
   const wa = whatsapp ? whatsappHref(whatsapp, message) : null;
@@ -58,11 +65,21 @@ export function ContactActions({
 
   if (!wa && !mail) return null;
 
+  const log = (channel: "whatsapp" | "email") =>
+    void logOutgoingMessage({
+      target: logTo,
+      channel,
+      source: "opened",
+      subject: channel === "email" ? emailSubject : undefined,
+      body: message,
+    });
+
   return (
     <div className={`flex items-center gap-2 ${className}`.trim()}>
       {wa ? (
         <a
           href={wa}
+          onClick={() => log("whatsapp")}
           target="_blank"
           rel="noopener noreferrer"
           className={actionClass}
@@ -79,11 +96,13 @@ export function ContactActions({
           text={message}
           html={emailHtml}
           leadId={aiLeadId}
+          logTo={logTo}
           buttonClassName={actionClass}
         />
       ) : mail ? (
         <a
           href={mail}
+          onClick={() => log("email")}
           className={actionClass}
           title="Open email with prefilled message"
           aria-label="Email with prefilled message"

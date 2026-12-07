@@ -8,6 +8,7 @@ import {
   sendLeadEmail,
   type EmailDraft,
 } from "./leads/actions";
+import type { CommTarget } from "@/lib/comm-target";
 
 function Spinner() {
   return (
@@ -32,6 +33,7 @@ export function SendEmailButton({
   text,
   html: initialHtml,
   leadId,
+  logTo,
   buttonClassName,
 }: {
   email: string;
@@ -40,6 +42,7 @@ export function SendEmailButton({
   html: string;
   /** When set, shows a manual "Write with AI" button for this lead. */
   leadId?: string;
+  logTo: CommTarget;
   buttonClassName: string;
 }) {
   const [open, setOpen] = useState(false);
@@ -105,7 +108,7 @@ export function SendEmailButton({
 
   function send() {
     start(async () => {
-      const res = await sendLeadEmail({ leadId, to: email, subject, text: bodyText, html });
+      const res = await sendLeadEmail({ logTo, to: email, subject, text: bodyText, html });
       setStatus(
         res.ok ? { ok: true, msg: "Email sent and added to the timeline." } : { ok: false, msg: res.error ?? "Failed to send." }
       );

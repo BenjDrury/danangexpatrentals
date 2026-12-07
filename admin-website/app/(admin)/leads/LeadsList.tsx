@@ -86,6 +86,7 @@ export function LeadsList({
                   emailSubject={outreach.subject}
                   emailHtml={outreach.html}
                   aiLeadId={lead.id}
+                  logTo={{ leadId: lead.id }}
                 />
                 </div>
               }

@@ -15,7 +15,7 @@ export async function createWhatsAppInvite(input: {
   newCompanyName?: string;
   whatsapp: string;
 }): Promise<
-  { error: string } | { error?: undefined; url: string; digits: string; company: string }
+  { error: string } | { error?: undefined; url: string; digits: string; company: string; companyId: string }
 > {
   const admin = await requireAdmin();
   if (!admin) return { error: "Unauthorized." };
@@ -66,5 +66,5 @@ export async function createWhatsAppInvite(input: {
   });
   if (error) return { error: error.message };
 
-  return { url: `${PARTNER_URL}/invite/${token}`, digits, company };
+  return { url: `${PARTNER_URL}/invite/${token}`, digits, company, companyId };
 }

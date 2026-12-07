@@ -84,6 +84,7 @@ export default async function LeadPage({ params }: { params: Promise<{ id: strin
             emailSubject={outreach.subject}
             emailHtml={outreach.html}
             aiLeadId={lead.id}
+            logTo={{ leadId: lead.id }}
           />
         </div>
       </div>
@@ -120,7 +121,7 @@ export default async function LeadPage({ params }: { params: Promise<{ id: strin
             {leadComms.length ? (
               <ul className="space-y-2">{leadComms.map((c) => <Entry key={c.id} c={c} />)}</ul>
             ) : (
-              <p className="text-sm text-muted">Nothing yet. Emails sent from here are logged automatically.</p>
+              <p className="text-sm text-muted">Nothing yet. WhatsApp and email messages started here are logged automatically.</p>
             )}
           </section>
           <section>

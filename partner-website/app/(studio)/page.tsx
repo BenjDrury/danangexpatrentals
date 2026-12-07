@@ -2,15 +2,28 @@ import { requireStudioCompany } from "@/lib/auth";
 import { getLatestFacebookPublishByListingIds } from "@/lib/data/facebook-posts";
 import { getCompanyName, getPartnerListings } from "@/lib/data/listings";
 import { buildHomeFeed } from "@/lib/listing-validity";
+import { getPartnerProfile } from "@/lib/data/profile";
+import { GOOD_SCORE, listingQuality } from "@/lib/listing-quality";
 import { HomeView } from "./HomeView";
 
 export default async function HomePage() {
   const session = await requireStudioCompany();
 
-  const [companyName, listings] = await Promise.all([
+  const [companyName, listings, profile] = await Promise.all([
     getCompanyName(session.estateCompanyId),
     getPartnerListings(session.estateCompanyId),
+    getPartnerProfile(session.user.id),
   ]);
+
+  const active = listings.filter((l) => l.status !== "rented");
+  const onboarding = {
+    hasContact: Boolean(profile?.whatsapp || profile?.phone || profile?.contact_email),
+    listingCount: active.length,
+    weak: active
+      .map((l) => ({ id: l.id, title: l.title, score: listingQuality(l).score }))
+      .filter((l) => l.score < GOOD_SCORE)
+      .sort((a, b) => a.score - b.score),
+  };
 
   const availableIds = listings
     .filter((l) => !l.status || l.status === "available")
@@ -29,6 +42,7 @@ export default async function HomePage() {
       displayName={display}
       feed={feed}
       listingsEmpty={listings.length === 0}
+      onboarding={onboarding}
     />
   );
 }

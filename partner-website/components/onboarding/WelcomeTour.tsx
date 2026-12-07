@@ -1,0 +1,92 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
+import { useLocale } from "@/lib/i18n/LocaleProvider";
+import { capture } from "@/lib/analytics";
+import { Button } from "@/components/ui";
+
+const SEEN_KEY = "ps_tour_seen_v1";
+const STEPS = ["more", "rank", "filters", "fresh"] as const;
+
+/** Opens by itself on the first visit; the Home button reopens it any time. */
+export function WelcomeTour() {
+  const { t } = useLocale();
+  const [step, setStep] = useState<number | null>(null);
+
+  useEffect(() => {
+    try {
+      if (!window.localStorage.getItem(SEEN_KEY)) setStep(0);
+    } catch {
+      // Storage blocked: the button still works.
+    }
+  }, []);
+
+  function close() {
+    setStep(null);
+    try {
+      window.localStorage.setItem(SEEN_KEY, "1");
+    } catch {}
+  }
+
+  const current = step == null ? null : STEPS[step];
+  const last = step === STEPS.length - 1;
+
+  return (
+    <>
+      <button
+        type="button"
+        onClick={() => setStep(0)}
+        className="text-sm font-semibold text-ocean hover:text-ocean-deep"
+      >
+        {t("tour.open")}
+      </button>
+      {current && step != null
+        ? createPortal(
+            <div className="fixed inset-0 z-[100] flex items-center justify-center bg-charcoal/60 p-4 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="tour-title">
+              <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl">
+                <p className="text-xs font-semibold uppercase tracking-wide text-muted">
+                  {t("tour.step", { n: step + 1, total: STEPS.length })}
+                </p>
+                <h2 id="tour-title" className="mt-2 font-display text-2xl font-semibold text-charcoal">
+                  {t(`tour.${current}.title`)}
+                </h2>
+                <p className="mt-3 min-h-[6rem] text-sm leading-relaxed text-muted">
+                  {t(`tour.${current}.body`)}
+                </p>
+                <div className="mt-2 flex gap-1.5" aria-hidden>
+                  {STEPS.map((s, i) => (
+                    <span key={s} className={`h-1.5 flex-1 rounded-full ${i <= step ? "bg-ocean" : "bg-sand"}`} />
+                  ))}
+                </div>
+                <div className="mt-5 flex items-center justify-between gap-3">
+                  <button type="button" onClick={close} className="text-sm font-medium text-muted hover:text-charcoal">
+                    {t("tour.skip")}
+                  </button>
+                  <div className="flex gap-2">
+                    {step > 0 ? (
+                      <Button type="button" variant="secondary" size="sm" onClick={() => setStep(step - 1)}>
+                        {t("tour.back")}
+                      </Button>
+                    ) : null}
+                    <Button
+                      type="button"
+                      size="sm"
+                      onClick={() => {
+                        if (!last) return setStep(step + 1);
+                        capture("partner_tour_completed");
+                        close();
+                      }}
+                    >
+                      {last ? t("tour.done") : t("tour.next")}
+                    </Button>
+                  </div>
+                </div>
+              </div>
+            </div>,
+            document.body,
+          )
+        : null}
+    </>
+  );
+}

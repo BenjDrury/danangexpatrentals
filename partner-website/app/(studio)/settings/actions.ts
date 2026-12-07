@@ -9,7 +9,8 @@ import {
   type FacebookGroupOption,
 } from "@/lib/data/facebook-groups";
 import { disconnectCompanyIntegration } from "@/lib/data/integrations";
-import { updateEstateCompany } from "@/lib/data/company";
+import { setCompanyShowOnSite, updateEstateCompany } from "@/lib/data/company";
+import { updatePartnerProfile, type PartnerProfileUpdate } from "@/lib/data/profile";
 import { createPartnerInvite, revokePartnerInvite } from "@/lib/data/team";
 
 export async function saveCompanySettings(input: {
@@ -133,6 +134,27 @@ export async function revokeTeamInvite(
 
   await captureServer("team_invite_revoked", {}, session);
 
+  revalidatePath("/settings");
+  return { ok: true };
+}
+
+export async function saveMyProfile(
+  input: PartnerProfileUpdate,
+): Promise<{ error?: string; ok?: boolean }> {
+  const session = await requirePartner();
+  if (!session) return { error: "Unauthorized." };
+  // Always the signed-in user's own row; RLS enforces the same.
+  const result = await updatePartnerProfile(session.user.id, input);
+  if (result.error) return { error: result.error };
+  revalidatePath("/", "layout");
+  return { ok: true };
+}
+
+export async function saveShowOnSite(show: boolean): Promise<{ error?: string; ok?: boolean }> {
+  const session = await requirePartner();
+  if (!session) return { error: "Unauthorized." };
+  const result = await setCompanyShowOnSite(session.estateCompanyId, show);
+  if (result.error) return { error: result.error };
   revalidatePath("/settings");
   return { ok: true };
 }

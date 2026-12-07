@@ -78,3 +78,29 @@ export async function updateEstateCompany(
 
   return { company: mapCompany(data as Record<string, unknown>) };
 }
+
+/** Kept separate so Settings still loads if the columns are not there yet. */
+export async function getCompanyVisibility(
+  estateCompanyId: string,
+): Promise<{ claimed: boolean; showOnSite: boolean } | null> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("estate_companies")
+    .select("claimed_at, show_on_site")
+    .eq("id", estateCompanyId)
+    .maybeSingle();
+  if (error || !data) return null;
+  return { claimed: Boolean(data.claimed_at), showOnSite: Boolean(data.show_on_site) };
+}
+
+export async function setCompanyShowOnSite(
+  estateCompanyId: string,
+  showOnSite: boolean,
+): Promise<{ error?: string }> {
+  const supabase = await createClient();
+  const { error } = await supabase
+    .from("estate_companies")
+    .update({ show_on_site: showOnSite })
+    .eq("id", estateCompanyId);
+  return error ? { error: error.message } : {};
+}

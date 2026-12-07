@@ -16,6 +16,8 @@ import {
 } from "./actions";
 import { capture } from "@/lib/analytics";
 import { CompanySection, type CompanyView } from "./CompanySection";
+import { ProfileSection, type ProfileView } from "./ProfileSection";
+import { VisibilitySection } from "./VisibilitySection";
 
 export type FacebookIntegrationView = {
   status: "connected" | "disconnected";
@@ -32,6 +34,8 @@ const FB_FLASH: Record<string, MessageKey> = {
 };
 
 export function SettingsView({
+  profile,
+  visibility,
   company,
   facebook,
   oauthConfigured,
@@ -41,6 +45,8 @@ export function SettingsView({
   missingServiceRole,
   facebookGroups,
 }: {
+  profile: ProfileView;
+  visibility: { claimed: boolean; showOnSite: boolean } | null;
   company: CompanyView;
   facebook: FacebookIntegrationView | null;
   oauthConfigured: boolean;
@@ -98,7 +104,11 @@ export function SettingsView({
         </p>
       )}
 
+      <ProfileSection profile={profile} />
+
       <CompanySection company={company} />
+
+      {visibility ? <VisibilitySection {...visibility} /> : null}
 
       <section className="space-y-5">
         <div>

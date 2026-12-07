@@ -8,6 +8,7 @@ import { StatusChip } from "@/components/StatusChip";
 import { Button, PageHeader, Section, Tabs } from "@/components/ui";
 import { isListingLiveStatus } from "@/lib/listing-status";
 import { useLocale } from "@/lib/i18n/LocaleProvider";
+import { ListingQualityPanel } from "@/components/onboarding/ListingQualityPanel";
 import type { ListingDealRow, PartnerContact } from "@/lib/data/listings";
 import type { FacebookGroupOption } from "@/lib/data/facebook-groups";
 import type { ListingFacebookBatchSummary } from "@/lib/data/facebook-posts";
@@ -202,6 +203,7 @@ export function ListingWorkspace({
         {tab === "overview" ? (
           <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_22rem]">
             <div className="space-y-4">
+              <ListingQualityPanel listing={listing} onFix={setTab} />
               {isStale || bump ? (
                 <Section
                   title={isStale ? t("listings.stale") : t("listings.needsBump")}

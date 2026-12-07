@@ -21,6 +21,8 @@ export default async function StudioLayout({
 
   if (studio.estateCompanyId) {
     const supabase = await createClient();
+    // First visit by a real partner marks the company as claimed (verified). No-op afterwards.
+    if (!studio.isAdmin) await supabase.rpc("claim_my_company");
     const { data: company } = await supabase
       .from("estate_companies")
       .select("name, page_url, page_followers, facebook_id")

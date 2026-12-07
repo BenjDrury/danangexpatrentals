@@ -290,9 +290,18 @@ export const getApartmentsPaginated = cache(async function getApartmentsPaginate
   }
 });
 
-export type PublicRealtor = { id: string; name: string; has_logo: boolean; listing_count: number };
+export type PublicRealtor = {
+  id: string;
+  name: string;
+  has_logo: boolean;
+  listing_count: number;
+  /** Claimed in Partner Studio and chosen to be shown. */
+  verified: boolean;
+  /** Only ever a picture the seller uploaded themselves. */
+  photo_url: string | null;
+};
 
-/** Name, whether a picture exists, and listing count only. Pictures and contact details stay private. */
+/** Public seller card data. Contact details are never included; scraped pictures are never exposed. */
 export const getPublicRealtor = cache(async function getPublicRealtor(
   id: string | null | undefined
 ): Promise<PublicRealtor | null> {
@@ -302,7 +311,7 @@ export const getPublicRealtor = cache(async function getPublicRealtor(
     if (!supabase) return null;
     const { data } = await supabase
       .from("public_realtors")
-      .select("id, name, has_logo, listing_count")
+      .select("id, name, has_logo, listing_count, verified, photo_url")
       .eq("id", id)
       .maybeSingle();
     return (data as PublicRealtor | null) ?? null;

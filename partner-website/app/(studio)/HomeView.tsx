@@ -9,11 +9,14 @@ import { useLocale } from "@/lib/i18n/LocaleProvider";
 import { capture } from "@/lib/analytics";
 import { ListingImage } from "@/components/ListingImage";
 import { Button, PageHeader } from "@/components/ui";
+import { WelcomeTour } from "@/components/onboarding/WelcomeTour";
+import { GettingStarted, type OnboardingSummary } from "@/components/onboarding/GettingStarted";
 
 type Props = {
   displayName: string | null;
   feed: HomeFeedItem[];
   listingsEmpty: boolean;
+  onboarding: OnboardingSummary;
 };
 
 type Outcome = "available" | "reserved" | "rented";
@@ -211,7 +214,7 @@ function FacebookRepostCard({
   );
 }
 
-export function HomeView({ displayName, feed, listingsEmpty }: Props) {
+export function HomeView({ displayName, feed, listingsEmpty, onboarding }: Props) {
   const { t } = useLocale();
   const name = displayName?.trim() || t("home.thereFallback");
   const [, startTransition] = useTransition();
@@ -242,14 +245,19 @@ export function HomeView({ displayName, feed, listingsEmpty }: Props) {
           title={t("home.welcome", { name })}
           subtitle={t("home.intro")}
           actions={
-            !listingsEmpty ? (
-              <Button href="/listings" variant="secondary" size="sm">
-                {t("home.viewListings")}
-              </Button>
-            ) : null
+            <div className="flex flex-wrap items-center gap-3">
+              <WelcomeTour />
+              {!listingsEmpty ? (
+                <Button href="/listings" variant="secondary" size="sm">
+                  {t("home.viewListings")}
+                </Button>
+              ) : null}
+            </div>
           }
         />
       </section>
+
+      <GettingStarted summary={onboarding} />
 
       <section className="animate-fade-up-delay space-y-3">
         <div className="flex flex-wrap items-baseline justify-between gap-2">

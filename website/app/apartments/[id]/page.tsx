@@ -318,11 +318,16 @@ export default async function ApartmentPage({ params }: Props) {
             {realtor && (
               <div className="mt-6 flex items-center gap-3 rounded-quieter border border-charcoal/10 bg-white p-4">
                 <span
-                  title={realtor.has_logo ? "Profile photo is shown once the realtor joins / Ảnh đại diện sẽ hiển thị khi môi giới tham gia" : undefined}
+                  title={!realtor.verified && realtor.has_logo ? "Profile photo is shown once the realtor joins / Ảnh đại diện sẽ hiển thị khi môi giới tham gia" : undefined}
                   className="relative flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-ocean/10 text-lg font-semibold text-ocean"
                 >
-                  {realtor.name.trim().charAt(0).toUpperCase()}
-                  {realtor.has_logo && (
+                  {realtor.photo_url ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={realtor.photo_url} alt="" className="h-full w-full rounded-full object-cover" />
+                  ) : (
+                    realtor.name.trim().charAt(0).toUpperCase()
+                  )}
+                  {!realtor.verified && realtor.has_logo && (
                     <span className="absolute -bottom-0.5 -right-0.5 flex h-5 w-5 items-center justify-center rounded-full bg-white text-charcoal/60 shadow ring-1 ring-charcoal/10" aria-label="Photo locked / Ảnh bị khóa">
                       <svg viewBox="0 0 24 24" className="h-3 w-3" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="5" y="11" width="14" height="9" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></svg>
                     </span>
@@ -330,7 +335,17 @@ export default async function ApartmentPage({ params }: Props) {
                 </span>
                 <div className="min-w-0">
                   <p className="text-xs uppercase tracking-wide text-charcoal/50"><T en="Listed by" vi="Đăng bởi" /></p>
-                  <p className="truncate font-semibold text-charcoal">{realtor.name}</p>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <p className="min-w-0 truncate font-semibold text-charcoal">{realtor.name}</p>
+                    {realtor.verified && (
+                      <span className="inline-flex items-center gap-1 rounded-full bg-ocean/10 px-2 py-0.5 text-xs font-semibold text-ocean">
+                        <svg viewBox="0 0 20 20" className="h-3.5 w-3.5" fill="currentColor" aria-hidden>
+                          <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.7-9.3a1 1 0 00-1.4-1.4L9 10.6 7.7 9.3a1 1 0 00-1.4 1.4l2 2a1 1 0 001.4 0l4-4z" clipRule="evenodd" />
+                        </svg>
+                        <T en="Verified seller" vi="Đã xác minh" />
+                      </span>
+                    )}
+                  </div>
                   <p className="text-xs text-charcoal/60">
                     <T
                       en={`${realtor.listing_count} ${realtor.listing_count === 1 ? "listing" : "listings"} on Da Nang Expat Rentals`}

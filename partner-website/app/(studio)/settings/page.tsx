@@ -1,5 +1,6 @@
 import { requireStudioCompany } from "@/lib/auth";
-import { getEstateCompany } from "@/lib/data/company";
+import { getCompanyVisibility, getEstateCompany } from "@/lib/data/company";
+import { getPartnerProfile } from "@/lib/data/profile";
 import { listCompanyFacebookGroups } from "@/lib/data/facebook-groups";
 import { getCompanyIntegration } from "@/lib/data/integrations";
 import { getCompanyTeam } from "@/lib/data/team";
@@ -13,15 +14,27 @@ export default async function SettingsPage({
 }) {
   const session = await requireStudioCompany();
   const params = await searchParams;
-  const [company, integration, team, facebookGroups] = await Promise.all([
+  const [company, integration, team, facebookGroups, profile, visibility] = await Promise.all([
     getEstateCompany(session.estateCompanyId),
     getCompanyIntegration(session.estateCompanyId, "facebook"),
     getCompanyTeam(session.estateCompanyId),
     listCompanyFacebookGroups(session.estateCompanyId),
+    getPartnerProfile(session.user.id),
+    getCompanyVisibility(session.estateCompanyId),
   ]);
 
   return (
     <SettingsView
+      profile={{
+        userId: session.user.id,
+        displayName: profile?.display_name ?? "",
+        avatarUrl: profile?.avatar_url ?? "",
+        phone: profile?.phone ?? "",
+        whatsapp: profile?.whatsapp ?? "",
+        contactEmail: profile?.contact_email ?? "",
+        bio: profile?.bio ?? "",
+      }}
+      visibility={visibility}
       company={{
         id: session.estateCompanyId,
         name: company?.name?.trim() || "",

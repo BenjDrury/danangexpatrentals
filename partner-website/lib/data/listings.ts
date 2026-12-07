@@ -1,4 +1,5 @@
 import { formatUsd, type Area, type Apartment } from "types";
+import type { ContactKind } from "@/lib/contact-kind";
 import { createClient } from "@/lib/supabase/server";
 
 export async function getPartnerListings(estateCompanyId: string): Promise<Apartment[]> {
@@ -172,6 +173,7 @@ export async function getCompanyName(estateCompanyId: string): Promise<string | 
 }
 
 export type PartnerContact = {
+  kind: ContactKind | null;
   id: string;
   name: string;
   phone: string | null;
@@ -205,7 +207,7 @@ export async function getPartnerContacts(estateCompanyId: string): Promise<Partn
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("partner_contacts")
-    .select("id, name, phone, whatsapp, email, notes")
+    .select("id, name, phone, whatsapp, email, notes, kind")
     .eq("estate_company_id", estateCompanyId)
     .order("created_at", { ascending: false });
   if (error || !data) return [];
@@ -221,7 +223,7 @@ export async function getPartnerContact(
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("partner_contacts")
-    .select("id, name, phone, whatsapp, email, notes")
+    .select("id, name, phone, whatsapp, email, notes, kind")
     .eq("id", id)
     .eq("estate_company_id", estateCompanyId)
     .maybeSingle();

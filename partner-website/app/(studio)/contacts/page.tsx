@@ -34,12 +34,21 @@ export default async function ContactsPage() {
 
   const listingTitle = Object.fromEntries(listings.map((l) => [l.id, l.title]));
 
+  // Every linked listing is searchable, not only the latest one shown on the row.
+  const linkedTitles: Record<string, string> = {};
+  for (const d of (deals ?? []) as DealRow[]) {
+    if (d.contact_id && d.apartment_id && listingTitle[d.apartment_id]) {
+      linkedTitles[d.contact_id] = `${linkedTitles[d.contact_id] ?? ""} ${listingTitle[d.apartment_id]}`;
+    }
+  }
+
   return (
     <ContactsView
       contacts={contacts}
       listings={listings.map((l) => ({ id: l.id, title: l.title }))}
       dealsByContact={dealsByContact}
       listingTitle={listingTitle}
+      linkedTitles={linkedTitles}
     />
   );
 }

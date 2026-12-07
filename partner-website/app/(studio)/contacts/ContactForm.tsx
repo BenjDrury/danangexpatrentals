@@ -7,6 +7,8 @@ import { createContact, type ContactFormState } from "./actions";
 import { useLocale } from "@/lib/i18n/LocaleProvider";
 import { CommissionFields } from "@/components/CommissionFields";
 import { inputClass } from "@/components/ui";
+import type { ContactKind } from "@/lib/contact-kind";
+import { KindField } from "./KindField";
 
 export { inputClass } from "@/components/ui";
 
@@ -15,9 +17,10 @@ const initial: ContactFormState = {};
 type Props = {
   listings: Pick<Apartment, "id" | "title">[];
   onCancel?: () => void;
+  defaultKind?: ContactKind;
 };
 
-export function ContactForm({ listings, onCancel }: Props) {
+export function ContactForm({ listings, onCancel, defaultKind = "renter" }: Props) {
   const [state, formAction, pending] = useActionState(createContact, initial);
   const formRef = useRef<HTMLFormElement>(null);
   const { t } = useLocale();
@@ -41,6 +44,7 @@ export function ContactForm({ listings, onCancel }: Props) {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2">
+        <KindField defaultKind={defaultKind} />
         <label className="block text-sm sm:col-span-2">
           <span className="font-medium text-charcoal">{t("contacts.name")}</span>
           <input name="name" required className={inputClass} placeholder="Alex" />

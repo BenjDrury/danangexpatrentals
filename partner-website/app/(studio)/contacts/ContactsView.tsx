@@ -5,6 +5,9 @@ import Link from "next/link";
 import type { Apartment } from "types";
 import { ContactForm } from "./ContactForm";
 import { useLocale } from "@/lib/i18n/LocaleProvider";
+import { inputClass } from "@/components/ui";
+import { CONTACT_KINDS, CONTACT_KIND_LABEL, type ContactKind } from "@/lib/contact-kind";
+import { matchesContact } from "@/lib/contact-search";
 
 type Contact = {
   id: string;
@@ -13,6 +16,7 @@ type Contact = {
   whatsapp?: string | null;
   email?: string | null;
   notes?: string | null;
+  kind: ContactKind | null;
 };
 
 type DealRow = {
@@ -27,16 +31,36 @@ type Props = {
   listings: Pick<Apartment, "id" | "title">[];
   dealsByContact: Record<string, DealRow>;
   listingTitle: Record<string, string>;
+  linkedTitles: Record<string, string>;
 };
+
+type Filter = "all" | ContactKind | "untagged";
 
 export function ContactsView({
   contacts,
   listings,
   dealsByContact,
   listingTitle,
+  linkedTitles,
 }: Props) {
   const { t } = useLocale();
   const [adding, setAdding] = useState(false);
+  const [filter, setFilter] = useState<Filter>("all");
+  const [query, setQuery] = useState("");
+
+  // Counts follow the search, so each tab says what it would show.
+  const found = contacts.filter((c) => matchesContact(c, linkedTitles[c.id], query));
+  const inFilter = (c: Contact, f: Filter) =>
+    f === "all" || (f === "untagged" ? !c.kind : c.kind === f);
+  const shown = found.filter((c) => inFilter(c, filter));
+  const filters: Filter[] = ["all", ...CONTACT_KINDS];
+  if (filter === "untagged" || contacts.some((c) => !c.kind)) filters.push("untagged");
+  const filterLabel = (f: Filter) =>
+    f === "all"
+      ? t("contacts.filter.all")
+      : f === "untagged"
+        ? t("contacts.filter.untagged")
+        : t(CONTACT_KIND_LABEL[f]);
 
   return (
     <div className="space-y-5 animate-fade-up">
@@ -56,7 +80,43 @@ export function ContactsView({
         )}
       </div>
 
-      {adding && <ContactForm listings={listings} onCancel={() => setAdding(false)} />}
+      {adding && (
+        <ContactForm
+          listings={listings}
+          defaultKind={filter === "owner" ? "owner" : "renter"}
+          onCancel={() => setAdding(false)}
+        />
+      )}
+
+      {contacts.length > 0 && (
+        <div className="space-y-3">
+          <input
+            type="search"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder={t("contacts.search")}
+            aria-label={t("contacts.search")}
+            className={inputClass}
+          />
+          <div className="flex flex-wrap gap-2">
+            {filters.map((f) => (
+              <button
+                key={f}
+                type="button"
+                aria-pressed={filter === f}
+                onClick={() => setFilter(f)}
+                className={`rounded-full border px-3.5 py-1.5 text-sm font-medium transition ${
+                  filter === f
+                    ? "border-ocean bg-ocean text-white"
+                    : "border-line bg-white text-charcoal hover:border-ocean/40"
+                }`}
+              >
+                {filterLabel(f)} · {found.filter((c) => inFilter(c, f)).length}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
 
       {contacts.length === 0 ? (
         <div className="rounded-soft border border-dashed border-line bg-white/50 px-6 py-12 text-center">
@@ -71,9 +131,13 @@ export function ContactsView({
             </button>
           )}
         </div>
+      ) : shown.length === 0 ? (
+        <p className="rounded-soft border border-dashed border-line bg-white/50 px-6 py-10 text-center text-muted">
+          {t("contacts.noMatch")}
+        </p>
       ) : (
         <ul className="divide-y divide-line/80 border-y border-line/80">
-          {contacts.map((c) => {
+          {shown.map((c) => {
             const deal = dealsByContact[c.id];
             return (
               <li key={c.id}>
@@ -83,6 +147,15 @@ export function ContactsView({
                 >
                   <p className="font-display text-lg font-semibold text-charcoal group-hover:text-ocean">
                     {c.name}
+                    {c.kind && (
+                      <span
+                        className={`ml-2 inline-block rounded-full px-2.5 py-0.5 align-middle font-sans text-xs font-semibold ${
+                          c.kind === "owner" ? "bg-palm-soft text-palm" : "bg-sand text-charcoal"
+                        }`}
+                      >
+                        {t(CONTACT_KIND_LABEL[c.kind])}
+                      </span>
+                    )}
                   </p>
                   <div className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted">
                     {c.phone && <span>{c.phone}</span>}

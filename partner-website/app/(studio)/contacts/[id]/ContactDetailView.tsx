@@ -16,6 +16,8 @@ import {
   type DealActionState,
 } from "../actions";
 import { inputClass } from "../ContactForm";
+import { KindField } from "../KindField";
+import type { ContactKind } from "@/lib/contact-kind";
 import { DeleteContactButton } from "./DeleteContactButton";
 
 type ConnectedListing = {
@@ -37,6 +39,7 @@ type Props = {
     whatsapp: string | null;
     email: string | null;
     notes: string | null;
+    kind: ContactKind | null;
   };
   connected: ConnectedListing[];
   availableListings: Pick<Apartment, "id" | "title">[];
@@ -191,6 +194,7 @@ export function ContactDetailView({ contact, connected, availableListings }: Pro
       <form action={saveAction} className="space-y-3 rounded-lg border border-line/80 bg-white/75 p-4">
         <h2 className="font-display text-base font-semibold text-charcoal">{t("contacts.details")}</h2>
         <div className="grid gap-3 sm:grid-cols-2">
+          <KindField defaultKind={contact.kind} />
           <label className="block text-sm sm:col-span-2">
             <span className="font-medium text-charcoal">{t("contacts.name")}</span>
             <input name="name" required defaultValue={contact.name} className={inputClass} />
@@ -248,7 +252,7 @@ export function ContactDetailView({ contact, connected, availableListings }: Pro
           <h2 className="font-display text-xl font-semibold text-charcoal">
             {t("contacts.connectedListings")}
           </h2>
-          <p className="mt-1 text-sm text-muted">{t("contacts.connectedHint")}</p>
+          <p className="mt-1 text-sm text-muted">{t(contact.kind === "owner" ? "contacts.connectedHintOwner" : "contacts.connectedHint")}</p>
         </div>
 
         {connected.length === 0 ? (

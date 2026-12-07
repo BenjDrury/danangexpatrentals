@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { requirePartner } from "@/lib/auth";
 import { hasAnyCommission, parseCommissionFormData } from "@/lib/deal-commission";
 import { createClient } from "@/lib/supabase/server";
+import { parseContactKind } from "@/lib/contact-kind";
 import { captureServer } from "@/lib/analytics-server";
 
 export type ContactFormState = {
@@ -51,6 +52,7 @@ export async function createContact(
   const whatsapp = String(formData.get("whatsapp") ?? "").trim() || null;
   const email = String(formData.get("email") ?? "").trim() || null;
   const notes = String(formData.get("notes") ?? "").trim() || null;
+  const kind = parseContactKind(formData.get("kind"));
   const apartmentId = String(formData.get("apartment_id") ?? "").trim() || null;
   const commission = parseCommissionFormData(formData);
   if ("error" in commission) return { error: commission.error };
@@ -65,6 +67,7 @@ export async function createContact(
       whatsapp,
       email,
       notes,
+      kind,
     })
     .select("id")
     .single();
@@ -95,6 +98,7 @@ export async function createContact(
     "contact_created",
     {
       contact_id: contact.id,
+      kind,
       has_listing: Boolean(apartmentId),
       has_commission: hasAnyCommission(commission),
     },
@@ -121,6 +125,7 @@ export async function updateContact(
   const whatsapp = String(formData.get("whatsapp") ?? "").trim() || null;
   const email = String(formData.get("email") ?? "").trim() || null;
   const notes = String(formData.get("notes") ?? "").trim() || null;
+  const kind = parseContactKind(formData.get("kind"));
 
   const supabase = await createClient();
   const owned = await assertContactOwned(supabase, session.estateCompanyId, contactId);
@@ -134,6 +139,7 @@ export async function updateContact(
       whatsapp,
       email,
       notes,
+      kind,
       updated_at: new Date().toISOString(),
     })
     .eq("id", contactId)

@@ -41,7 +41,7 @@ export function CompanyInvite({ companyId, number }: { companyId: string; number
         </button>
         {error ? <span className="text-sm text-coral-deep">{error}</span> : null}
       </div>
-      {invite ? <InviteResult invite={invite} /> : null}
+      {invite ? <InviteResult key={invite.url} invite={invite} name={invite.company} /> : null}
     </div>
   );
 }

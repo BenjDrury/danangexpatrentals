@@ -254,7 +254,7 @@ export const GUIDE_VI_A: GuideVi = {
         ],
       },
       {
-        text: "Khi bạn đã rõ ngày tháng và ngân sách, chúng tôi có thể gợi ý những căn hộ đã xác minh phù hợp với thời gian bạn muốn ở — dù là vài tháng hay lâu hơn.",
+        text: "Khi bạn đã rõ ngày tháng và ngân sách, chúng tôi có thể gợi ý những căn hộ phù hợp với thời gian bạn muốn ở — dù là vài tháng hay lâu hơn.",
       },
     ],
   },

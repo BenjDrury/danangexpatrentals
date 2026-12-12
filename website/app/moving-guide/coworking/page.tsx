@@ -42,8 +42,8 @@ export default async function CoworkingRegistryPage() {
 
         <p className="mt-6 max-w-2xl text-base leading-relaxed text-muted">
           <T
-            en="Entries come from our database and will grow as we verify more spots. Prices are approximate — always confirm with the venue."
-            vi="Các mục lấy từ cơ sở dữ liệu của chúng tôi và sẽ tăng thêm khi chúng tôi xác minh thêm địa điểm. Giá chỉ mang tính tham khảo — hãy luôn xác nhận với địa điểm."
+            en="Entries come from our database and will grow as we add more spots. Prices are approximate — always confirm with the venue."
+            vi="Các mục lấy từ cơ sở dữ liệu của chúng tôi và sẽ tăng thêm khi chúng tôi bổ sung thêm địa điểm. Giá chỉ mang tính tham khảo — hãy luôn xác nhận với địa điểm."
           />
         </p>
 

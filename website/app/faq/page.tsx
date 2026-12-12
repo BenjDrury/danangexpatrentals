@@ -10,7 +10,7 @@ import { buildPageMetadata, faqPageJsonLd } from "@/lib/seo";
 export const metadata: Metadata = buildPageMetadata({
   title: "FAQ — Renting in Da Nang",
   description:
-    "Answers about fees, short and long stays, remote booking, verification, neighbourhoods, and how matching works with Da Nang Expat Rentals.",
+    "Answers about fees, short and long stays, remote booking, availability checks, neighbourhoods, and how matching works with Da Nang Expat Rentals.",
   path: "/faq",
   markdownPath: "/md/page/faq",
 });

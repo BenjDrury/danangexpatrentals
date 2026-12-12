@@ -32,3 +32,7 @@ Always judge progress on the **non-branded** tag. The blended figure (about 22%)
 - Off-site mentions: see `docs/outreach-drafts.md`. This is the biggest lever for non-branded visibility.
 - "Verified" wording: imported listings come from public posts. Either write down what we really check, or soften the wording.
 - Property management: AI answers ask about it; we don't offer it. Decide whether to.
+
+## Claims about listings
+
+Listings are imported from public posts and are not checked in advance. Do not call them "verified". Say what happens: availability is confirmed with the agent when someone asks about a home. The "Verified seller" badge is only for realtors flagged `verified`.

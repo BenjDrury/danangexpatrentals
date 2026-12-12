@@ -147,7 +147,7 @@ export default function MovingGuidePage() {
 
           <div className="mt-14 text-center">
             <p className="text-lg text-muted">
-              <T en="Looking for a place to stay? We’ll help you find a verified home." vi="Bạn đang tìm nơi ở? Chúng tôi sẽ giúp bạn tìm một căn nhà đã được xác minh." />
+              <T en="Looking for a place to stay? We’ll help you find a home." vi="Bạn đang tìm nơi ở? Chúng tôi sẽ giúp bạn tìm một căn nhà." />
             </p>
             <div className="mt-6 flex flex-wrap justify-center gap-3">
               <CtaButton href="/contact" variant="primary">

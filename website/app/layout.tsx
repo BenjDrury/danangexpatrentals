@@ -45,7 +45,7 @@ export const metadata: Metadata = {
     "Da Nang rentals",
     "expat housing Da Nang",
     "Da Nang long term rental",
-    "verified apartments Vietnam",
+    "apartment rentals Vietnam",
   ],
   authors: [{ name: SITE_NAME }],
   creator: SITE_NAME,

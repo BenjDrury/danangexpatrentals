@@ -153,7 +153,7 @@ export default async function AreasPage() {
             <T en="Ready to look at homes?" vi="Sẵn sàng xem nhà chưa?" />
           </h2>
           <p className="mt-3 text-muted">
-            <T en="Browse verified apartments, or tell us your budget and we’ll shortlist options." vi="Xem các căn hộ đã kiểm tra, hoặc cho chúng tôi biết ngân sách để chúng tôi chọn lọc giúp bạn." />
+            <T en="Browse apartments, or tell us your budget and we’ll shortlist options." vi="Xem các căn hộ, hoặc cho chúng tôi biết ngân sách để chúng tôi chọn lọc giúp bạn." />
           </p>
           <div className="mt-8 flex flex-wrap justify-center gap-3">
             <TrackedLink

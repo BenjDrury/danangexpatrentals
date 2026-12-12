@@ -13,7 +13,7 @@ export const SITE_FAQS: { question: string; answer: string }[] = [
   {
     question: "Can I book an apartment before I arrive?",
     answer:
-      "Yes. We help many people secure a place remotely. We verify availability and can arrange viewings by video or in person once you’re in Da Nang.",
+      "Yes. We help many people secure a place remotely. We confirm availability and can arrange viewings by video or in person once you’re in Da Nang.",
   },
   {
     question: "How quickly will I get apartment options?",
@@ -21,9 +21,9 @@ export const SITE_FAQS: { question: string; answer: string }[] = [
       "After you tell us your budget, timing, and area preferences, we usually send a shortlist within 24 hours.",
   },
   {
-    question: "Are the apartments verified?",
+    question: "Are the listings checked?",
     answer:
-      "We work with English-friendly agents and check real availability before we send options. Listings on the site are also re-checked for validity so outdated homes don’t stay public.",
+      "Not in advance. Listings on the site come from public posts by agents and owners, so some may already be rented or out of date. We confirm availability with the agent when you ask about a home. See the apartment and check the owner before you pay anything.",
   },
   {
     question: "What if I don’t like the options you send?",
@@ -38,7 +38,7 @@ export const SITE_FAQS: { question: string; answer: string }[] = [
   {
     question: "How do I get started?",
     answer:
-      "Browse apartments and neighbourhood guides on the site, or use Get matched to share your budget and dates — we’ll reply with verified options.",
+      "Browse apartments and neighbourhood guides on the site, or use Get matched to share your budget and dates — we’ll reply with matching options.",
   },
 ];
 
@@ -65,9 +65,9 @@ export const SITE_FAQS_VI: { question: string; answer: string }[] = [
       "Sau khi bạn cho biết ngân sách, thời gian và khu vực mong muốn, thường trong vòng 24 giờ chúng tôi gửi danh sách chọn lọc.",
   },
   {
-    question: "Căn hộ có được kiểm tra thật không?",
+    question: "Tin đăng có được kiểm tra không?",
     answer:
-      "Chúng tôi làm việc với môi giới nói được tiếng Anh và xác nhận nhà còn trống trước khi gửi. Các tin trên website cũng được kiểm tra lại định kỳ để nhà đã cho thuê không còn hiển thị.",
+      "Không kiểm tra trước. Tin trên website lấy từ bài đăng công khai của môi giới và chủ nhà, nên một số căn có thể đã cho thuê hoặc thông tin đã cũ. Khi bạn hỏi về một căn, chúng tôi xác nhận tình trạng còn trống với môi giới. Hãy xem nhà và kiểm tra chủ nhà trước khi trả bất kỳ khoản nào.",
   },
   {
     question: "Nếu mình không thích các lựa chọn thì sao?",
@@ -82,6 +82,6 @@ export const SITE_FAQS_VI: { question: string; answer: string }[] = [
   {
     question: "Mình bắt đầu thế nào?",
     answer:
-      "Xem căn hộ và hướng dẫn khu vực ngay trên website, hoặc dùng mục nhận gợi ý để cho biết ngân sách và thời gian — chúng tôi sẽ trả lời kèm các căn đã kiểm tra.",
+      "Xem căn hộ và hướng dẫn khu vực ngay trên website, hoặc dùng mục nhận gợi ý để cho biết ngân sách và thời gian — chúng tôi sẽ trả lời kèm các căn phù hợp.",
   },
 ];

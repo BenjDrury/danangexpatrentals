@@ -6,7 +6,7 @@ export const SITE_TAGLINE = "Find your home in Da Nang";
 export const PRODUCTION_SITE_URL = "https://danangexpatrentals.com";
 
 export const DEFAULT_DESCRIPTION =
-  "Verified apartments, honest neighbourhood guides, and friendly help finding a place to stay in Da Nang — short-term or long-term.";
+  "Apartments for rent, honest neighbourhood guides, and friendly help finding a place to stay in Da Nang — short-term or long-term.";
 
 /** Default social/SEO preview image (`public/og-default.jpg`, 1200×630). */
 export const DEFAULT_OG_IMAGE_PATH = "/og-default.jpg";

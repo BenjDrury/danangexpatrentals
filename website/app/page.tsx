@@ -112,8 +112,8 @@ export default async function Home() {
         title={<T en="Find your home in Da Nang" vi="Tìm nhà của bạn tại Đà Nẵng" />}
         subtitle={
           <T
-            en="Verified apartments and honest neighbourhood guides — for a few months or a few years."
-            vi="Căn hộ đã kiểm tra và hướng dẫn khu vực trung thực — cho vài tháng hoặc vài năm."
+            en="Apartments for rent and honest neighbourhood guides — for a few months or a few years."
+            vi="Căn hộ cho thuê và hướng dẫn khu vực trung thực — cho vài tháng hoặc vài năm."
           />
         }
         primaryCta={{ href: "/apartments", label: <T en="Explore apartments" vi="Xem căn hộ" /> }}
@@ -125,8 +125,8 @@ export default async function Home() {
           heading={<T en="Apartments worth a look" vi="Những căn hộ đáng xem" />}
           description={
             <T
-              en="A few verified places to start with — real photos, clear prices, short and longer stays."
-              vi="Một vài căn đã kiểm tra để bắt đầu — ảnh thật, giá rõ ràng, thuê ngắn hạn hay dài hạn đều được."
+              en="A few places to start with — photos, asking prices, short and longer stays."
+              vi="Một vài căn để bắt đầu — có ảnh và giá chào thuê, thuê ngắn hạn hay dài hạn đều được."
             />
           }
           cards={cards}
@@ -138,7 +138,7 @@ export default async function Home() {
           heading={<T en="Apartments worth a look" vi="Những căn hộ đáng xem" />}
           description={
             <T
-              en="New verified homes are added carefully. Tell us your budget and timing — we’ll shortlist options within 24 hours."
+              en="New homes are added regularly. Tell us your budget and timing — we’ll shortlist options within 24 hours."
               vi="Căn hộ mới được thêm vào một cách cẩn thận. Cho chúng tôi biết ngân sách và thời gian — chúng tôi sẽ chọn lọc phương án trong vòng 24 giờ."
             />
           }

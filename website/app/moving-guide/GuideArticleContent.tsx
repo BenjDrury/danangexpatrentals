@@ -457,7 +457,7 @@ export function GuideArticleContent({
           {article.showListings && listings && listings.length > 0 && (
             <div className="mt-14">
               <h2 className="font-display text-xl font-semibold text-charcoal sm:text-2xl">
-                <T en="Verified apartments available now" vi="Căn hộ đã xác minh đang có sẵn" />
+                <T en="Latest apartment listings" vi="Tin căn hộ mới nhất" />
               </h2>
               <ul className="mt-5 grid gap-4 sm:grid-cols-3">
                 {listings.map((apt) => (
@@ -542,7 +542,7 @@ export function GuideArticleContent({
               <T en="Looking for a place to stay?" vi="Bạn đang tìm nơi ở?" />
             </p>
             <p className="mt-2 text-muted">
-              <T en="We’ll match you with verified apartments around how you actually want to live." vi="Chúng tôi sẽ gợi ý những căn hộ đã xác minh phù hợp với cách bạn thực sự muốn sống." />
+              <T en="We’ll match you with apartments around how you actually want to live." vi="Chúng tôi sẽ gợi ý những căn hộ phù hợp với cách bạn thực sự muốn sống." />
             </p>
             <div className="mt-6 flex flex-wrap justify-center gap-3">
               <CtaButton href="/contact" variant="primary">

@@ -5,21 +5,21 @@ import { Section } from "./Section";
 
 const TRUST_POINTS = [
   {
-    title: <T en="Verified listings" vi="Tin đăng đã kiểm tra" />,
+    title: <T en="Availability checks" vi="Kiểm tra còn trống" />,
     body: (
       <T
-        en="Every apartment we share has been checked for availability and basic accuracy."
-        vi="Mỗi căn hộ chúng tôi giới thiệu đều đã được kiểm tra tình trạng còn trống và thông tin cơ bản."
+        en="Ask about a home and we confirm with the agent that it is still available."
+        vi="Bạn hỏi về căn nào, chúng tôi xác nhận với môi giới xem căn đó còn trống không."
       />
     ),
     icon: "1",
   },
   {
-    title: <T en="Honest photos" vi="Hình ảnh thật" />,
+    title: <T en="Listing photos" vi="Ảnh từ tin đăng" />,
     body: (
       <T
-        en="You see the place as it is — not heavily staged marketing images."
-        vi="Bạn thấy căn hộ đúng như thực tế — không phải ảnh quảng cáo chỉnh sửa quá đà."
+        en="Photos come from the agent’s or owner’s own post. View the place before you pay."
+        vi="Ảnh lấy từ bài đăng của môi giới hoặc chủ nhà. Hãy xem nhà trước khi trả tiền."
       />
     ),
     icon: "2",

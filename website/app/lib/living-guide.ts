@@ -387,7 +387,7 @@ export const GUIDE_ARTICLES: GuideArticle[] = [
       },
       {
         type: "paragraph",
-        text: "When you’re ready on dates and budget, we can match you with verified apartments that fit how long you want to stay — whether that’s a few months or longer.",
+        text: "When you’re ready on dates and budget, we can match you with apartments that fit how long you want to stay — whether that’s a few months or longer.",
       },
     ],
   },
@@ -682,7 +682,7 @@ export const GUIDE_ARTICLES: GuideArticle[] = [
         title: "4. Shortlist and ask the same questions",
         text: "For each place, ask: monthly rent and what currency it’s paid in, deposit amount, minimum lease, whether utilities are billed at cost or a fixed rate, what furniture and appliances are included, and whether the owner can register your temporary residence. Putting answers side by side makes the best option obvious. Our listings show the deposit, agency fee, and minimum lease up front so you can compare quickly.",
         href: "/apartments",
-        linkLabel: "Browse verified apartments",
+        linkLabel: "Browse apartments",
       },
       {
         type: "paragraph",
@@ -750,7 +750,7 @@ export const GUIDE_ARTICLES: GuideArticle[] = [
         type: "tips",
         title: "Next step",
         items: [
-          "Tell us your budget, dates, and what you want weeks in Da Nang to feel like — we’ll shortlist verified places.",
+          "Tell us your budget, dates, and what you want weeks in Da Nang to feel like — we’ll shortlist places.",
           "Compare areas first if you’re not sure where to base yourself.",
         ],
       },
@@ -782,7 +782,7 @@ export const GUIDE_ARTICLES: GuideArticle[] = [
         title: "Option 2: Listing sites built for foreign renters",
         text: "Sites and agencies built for foreign renters make comparison easy: English descriptions, clear terms, and help with paperwork. Prices can include a service margin, so compare against what you see elsewhere. Look for sites that show verified details such as deposit, minimum lease, and recent availability checks.",
         href: "/apartments",
-        linkLabel: "Browse our verified apartments",
+        linkLabel: "Browse our apartments",
       },
       {
         type: "paragraph",
@@ -846,7 +846,7 @@ export const GUIDE_ARTICLES: GuideArticle[] = [
         title: "Next step",
         items: [
           "Start with the neighbourhood that suits your life, then look at what’s available there.",
-          "Tell us your budget and dates and we’ll send a shortlist of verified places.",
+          "Tell us your budget and dates and we’ll send a shortlist of places.",
         ],
       },
     ],

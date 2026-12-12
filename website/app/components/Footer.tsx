@@ -45,8 +45,8 @@ export function Footer({ whatsappUrl }: { whatsappUrl: string | null }) {
             </p>
             <p className="mt-4 max-w-sm text-base leading-relaxed text-muted">
               <T
-                en="Helping expats and remote workers find a place to stay in Da Nang — verified apartments, honest area guides, and friendly support."
-                vi="Giúp người nước ngoài và người làm việc từ xa tìm chỗ ở tại Đà Nẵng — căn hộ đã kiểm tra, hướng dẫn khu vực trung thực và hỗ trợ thân thiện."
+                en="Helping expats and remote workers find a place to stay in Da Nang — apartments for rent, honest area guides, and friendly support."
+                vi="Giúp người nước ngoài và người làm việc từ xa tìm chỗ ở tại Đà Nẵng — căn hộ cho thuê, hướng dẫn khu vực trung thực và hỗ trợ thân thiện."
               />
             </p>
           </div>

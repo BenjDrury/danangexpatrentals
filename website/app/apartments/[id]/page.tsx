@@ -48,7 +48,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       : `${apartment.bedrooms} bed${apartment.bedrooms !== 1 ? "s" : ""}`;
   const description =
     apartment.description?.trim() ||
-    `${apartment.title} in ${areaName}. ${priceLabel}. ${bedLabel}. Verified listing for expats in Da Nang.`;
+    `${apartment.title} in ${areaName}. ${priceLabel}. ${bedLabel}. For rent to expats in Da Nang.`;
   const path = apartmentPath(apartment);
   const image =
     apartment.main_image?.trim() ||

@@ -7,14 +7,14 @@ import { buildPageMetadata } from "@/lib/seo";
 export const metadata: Metadata = buildPageMetadata({
   title: "Why Foreigners Trust Us",
   description:
-    "We verify apartments, work with English-friendly agents, and give honest pricing guidance. Find out why expats trust us to find rentals in Da Nang.",
+    "We confirm availability when you ask, work with English-friendly agents, and give honest pricing guidance. Find out why expats trust us to find rentals in Da Nang.",
   path: "/why-us",
 });
 
 const POINTS = [
   {
-    en: { t: "Verified apartments", b: "We don't just forward listing links. We check with agents that the place is still available and that it's real. No fake photos or \"already rented\" surprises." },
-    vi: { t: "Căn hộ đã được kiểm tra", b: "Chúng tôi không chỉ chuyển link tin đăng. Chúng tôi hỏi lại môi giới xem nhà còn trống không và có thật không — không ảnh giả, không bất ngờ kiểu \"vừa có người thuê\"." },
+    en: { t: "Availability checks", b: "We don't just forward listing links. When you ask about a home, we check with the agent that it is still available. Listings come from public posts, so see the place before you pay." },
+    vi: { t: "Kiểm tra còn trống", b: "Chúng tôi không chỉ chuyển link tin đăng. Khi bạn hỏi về một căn, chúng tôi hỏi lại môi giới xem nhà còn trống không. Tin lấy từ bài đăng công khai, nên hãy xem nhà trước khi trả tiền." },
   },
   {
     en: { t: "English-friendly agents", b: "We work with agents who can communicate in English. You get clear answers about contracts, deposits, and what's included — without the language stress." },
@@ -50,8 +50,8 @@ export default function WhyUsPage() {
         <h2 className="text-2xl font-semibold text-charcoal sm:text-3xl"><T en="Why we built this" vi="Vì sao chúng tôi làm điều này" /></h2>
         <p className="mt-6 text-charcoal/80">
           <T
-            en="Renting in Da Nang as a foreigner often means: Facebook groups full of outdated listings, agents who don't speak clear English, prices that jump for foreigners, and real scam risk when you try to book before arriving. We got tired of watching people waste time and money — so we started checking availability ourselves and only sending options we've verified with agents we know."
-            vi="Thuê nhà ở Đà Nẵng khi là người nước ngoài thường nghĩa là: các nhóm Facebook đầy tin đã cũ, môi giới nói tiếng Anh khó hiểu, giá bị đẩy lên khi thấy là người nước ngoài, và nguy cơ lừa đảo thật sự khi đặt nhà trước lúc đến. Chúng tôi chán cảnh nhìn mọi người mất thời gian và tiền bạc, nên chúng tôi tự kiểm tra xem nhà còn trống không và chỉ gửi những lựa chọn đã xác nhận với các môi giới mà chúng tôi biết."
+            en="Renting in Da Nang as a foreigner often means: Facebook groups full of outdated listings, agents who don't speak clear English, prices that jump for foreigners, and real scam risk when you try to book before arriving. We got tired of watching people waste time and money — so we built one place to compare homes, and we check availability with the agent when you ask about one."
+            vi="Thuê nhà ở Đà Nẵng khi là người nước ngoài thường nghĩa là: các nhóm Facebook đầy tin đã cũ, môi giới nói tiếng Anh khó hiểu, giá bị đẩy lên khi thấy là người nước ngoài, và nguy cơ lừa đảo thật sự khi đặt nhà trước lúc đến. Chúng tôi chán cảnh nhìn mọi người mất thời gian và tiền bạc, nên chúng tôi gom tin vào một nơi để dễ so sánh, và hỏi môi giới xem nhà còn trống không khi bạn quan tâm."
           />
         </p>
       </Section>

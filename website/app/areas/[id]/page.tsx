@@ -39,7 +39,7 @@ function buildMetaDescription(area: {
     area.who?.trim() ? `Best for ${area.who.trim()}` : null,
   ].filter(Boolean);
   return truncateMeta(
-    `${label}: ${parts.join(". ")} Verified listings, English-friendly agents. Get matched in 24h.`
+    `${label}: ${parts.join(". ")} English-friendly agents. Get matched in 24h.`
   );
 }
 

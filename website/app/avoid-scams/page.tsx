@@ -20,7 +20,7 @@ import { breadcrumbJsonLd, buildPageMetadata, faqPageJsonLd } from "@/lib/seo";
 export const metadata: Metadata = buildPageMetadata({
   title: "Avoid apartment scams in Da Nang",
   description:
-    "Fake listings, deposit traps, agent markups, and remote booking risks in Da Nang. How we verify apartments and protect you.",
+    "Fake listings, deposit traps, agent markups, and remote booking risks in Da Nang. How to check a listing before you pay.",
   path: "/avoid-scams",
   image: "/danang-hero-bg.jpg",
   markdownPath: "/md/page/avoid-scams",
@@ -193,14 +193,14 @@ export default function AvoidScamsPage() {
       <Section bg="bg-white">
         <div className="mx-auto max-w-2xl rounded-soft border-2 border-ocean/30 bg-palm-soft/50 p-10 text-center">
           <h2 className="text-2xl font-semibold text-charcoal">
-            <T en="That's why we verify apartments manually" vi="Vì vậy chúng tôi kiểm tra căn hộ thủ công" />
+            <T en="How we help" vi="Chúng tôi hỗ trợ thế nào" />
           </h2>
           <p className="mt-6 text-charcoal/80">
-            <T en="We don't just forward listing links. We check with agents that the place is still available and real. We work with people we know, and we give you honest pricing guidance. Less scam risk, less stress." vi="Chúng tôi không chỉ chuyển link tin đăng. Chúng tôi hỏi môi giới xem nhà còn trống và có thật không, làm việc với những người chúng tôi biết, và góp ý giá thật lòng. Ít rủi ro lừa đảo hơn, đỡ căng thẳng hơn." />
+            <T en="We don't just forward listing links. When you ask about a home, we check with the agent that it is still available, and we give you honest pricing guidance. We don’t verify ownership, so make the checks above before you pay. Less scam risk, less stress." vi="Chúng tôi không chỉ chuyển link tin đăng. Khi bạn hỏi về một căn, chúng tôi hỏi môi giới xem nhà còn trống không và góp ý giá thật lòng. Chúng tôi không xác minh quyền sở hữu, nên hãy kiểm tra như hướng dẫn ở trên trước khi trả tiền. Ít rủi ro lừa đảo hơn, đỡ căng thẳng hơn." />
           </p>
           <div className="mt-8 flex flex-wrap justify-center gap-4">
             <CtaButton href="/contact" variant="primary">
-              <T en="Get verified apartment options" vi="Nhận gợi ý căn hộ đã kiểm tra" />
+              <T en="Get apartment options" vi="Nhận gợi ý căn hộ" />
             </CtaButton>
             <CtaButton href="/apartments" variant="secondary">
               <T en="Browse apartments" vi="Xem căn hộ" />

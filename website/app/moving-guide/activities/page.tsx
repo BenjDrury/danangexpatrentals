@@ -42,8 +42,8 @@ export default async function ActivitiesRegistryPage() {
 
         <p className="mt-6 max-w-2xl text-base leading-relaxed text-muted">
           <T
-            en="Pulled from our database so we can keep adding verified options. Treat prices as orientation, not quotes."
-            vi="Lấy từ cơ sở dữ liệu của chúng tôi để có thể liên tục bổ sung các lựa chọn đã xác minh. Hãy coi giá chỉ là để định hướng, không phải báo giá."
+            en="Pulled from our database so we can keep adding options. Treat prices as orientation, not quotes."
+            vi="Lấy từ cơ sở dữ liệu của chúng tôi để có thể liên tục bổ sung các lựa chọn. Hãy coi giá chỉ là để định hướng, không phải báo giá."
           />
         </p>
 

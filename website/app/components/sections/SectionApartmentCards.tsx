@@ -52,7 +52,7 @@ export function SectionApartmentCards({
     <Section bg="bg-foam">
       <div className="max-w-2xl">
         <p className="text-sm font-medium text-ocean">
-          <T en="Verified homes" vi="Căn hộ đã kiểm tra" />
+          <T en="Homes for rent" vi="Căn hộ cho thuê" />
         </p>
         <h2 className="mt-2 font-display text-3xl font-semibold tracking-tight text-charcoal sm:text-4xl">
           {heading}

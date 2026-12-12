@@ -49,9 +49,9 @@ function buildLinks(areaId?: string, areaName?: string, areaHref?: string): Guid
     {
       href: "/apartments",
       title: "All apartments",
-      body: "Browse verified homes across Da Nang — real photos and clear prices.",
+      body: "Browse homes across Da Nang, with photos and asking prices.",
       titleVi: "Tất cả căn hộ",
-      bodyVi: "Xem các căn đã được xác minh khắp Đà Nẵng — ảnh thật, giá rõ ràng.",
+      bodyVi: "Xem các căn khắp Đà Nẵng, có ảnh và giá chào thuê.",
     },
     {
       href: "/moving-guide/daily-life",
@@ -70,9 +70,9 @@ function buildLinks(areaId?: string, areaName?: string, areaHref?: string): Guid
     {
       href: "/avoid-scams",
       title: "Avoid rental scams",
-      body: "What to watch for when renting in Da Nang — and how we verify listings.",
+      body: "What to watch for when renting in Da Nang — and how to check a listing.",
       titleVi: "Tránh lừa đảo khi thuê nhà",
-      bodyVi: "Những dấu hiệu cần lưu ý khi thuê nhà ở Đà Nẵng — và cách chúng tôi xác minh tin đăng.",
+      bodyVi: "Những dấu hiệu cần lưu ý khi thuê nhà ở Đà Nẵng — và cách kiểm tra tin đăng.",
     },
   );
 

@@ -9,7 +9,7 @@ import { buildPageMetadata, faqPageJsonLd } from "@/lib/seo";
 export const metadata: Metadata = buildPageMetadata({
   title: "How It Works",
   description:
-    "Find out how we match you with verified apartments in Da Nang. Tell us your budget and timing — we check real availability and send options within 24 hours.",
+    "Find out how we match you with apartments in Da Nang. Tell us your budget and timing — we check real availability and send options within 24 hours.",
   path: "/how-it-works",
   markdownPath: "/md/page/how-it-works",
 });

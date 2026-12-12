@@ -19,7 +19,7 @@ export function GET() {
       "/api/listings": {
         get: {
           operationId: "searchListings",
-          summary: "Search current verified listings",
+          summary: "Search current listings",
           description: "Use this to find a listing `id` or `url` before sending an apartment-specific request.",
           parameters: [
             { name: "area", in: "query", schema: { type: "string" }, description: "Area slug, id or name, e.g. my-khe" },

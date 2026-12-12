@@ -158,8 +158,8 @@ export function ApartmentsBrowse({ apartments, areas }: Props) {
               />
             ) : filtered.length === apartments.length ? (
               <T
-                en={`${filtered.length} verified listing${filtered.length === 1 ? "" : "s"}`}
-                vi={`${filtered.length} căn đã xác minh`}
+                en={`${filtered.length} listing${filtered.length === 1 ? "" : "s"}`}
+                vi={`${filtered.length} căn`}
               />
             ) : (
               <T
@@ -279,8 +279,8 @@ export function ApartmentsBrowse({ apartments, areas }: Props) {
         <div className="mt-12 rounded-2xl border border-line bg-foam/60 px-6 py-14 text-center">
           <p className="mx-auto max-w-lg text-lg text-muted">
             <T
-              en="No public listings yet. Tell us your budget and dates — we’ll send verified options within 24 hours."
-              vi="Chưa có tin đăng công khai. Hãy cho chúng tôi biết ngân sách và thời gian — chúng tôi sẽ gửi các lựa chọn đã xác minh trong 24 giờ."
+              en="No public listings yet. Tell us your budget and dates — we’ll send matching options within 24 hours."
+              vi="Chưa có tin đăng công khai. Hãy cho chúng tôi biết ngân sách và thời gian — chúng tôi sẽ gửi các lựa chọn phù hợp trong 24 giờ."
             />
           </p>
           <TrackedLink

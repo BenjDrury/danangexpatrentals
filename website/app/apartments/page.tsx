@@ -11,9 +11,9 @@ import { ApartmentsBrowse } from "./ApartmentsBrowse";
 export const revalidate = 60;
 
 export const metadata: Metadata = buildPageMetadata({
-  title: "Verified apartments in Da Nang",
+  title: "Apartments for rent in Da Nang",
   description:
-    "Curated, verified apartments in Da Nang for expats and remote workers. Transparent prices, real photos, honest neighbourhood guidance.",
+    "Apartments for rent in Da Nang for expats and remote workers. Asking prices, listing photos, honest neighbourhood guidance.",
   path: "/apartments",
 });
 
@@ -34,7 +34,7 @@ export default async function ApartmentsPage() {
                 <T en="Apartments in Da Nang" vi="Căn hộ cho thuê tại Đà Nẵng" />
               </h1>
               <p className="mt-1 text-sm text-muted sm:text-base">
-                <T en="Verified homes with real photos and clear prices." vi="Nhà đã xác minh, ảnh thật, giá rõ ràng." />
+                <T en="Homes with photos and asking prices." vi="Nhà có ảnh và giá chào thuê." />
               </p>
             </div>
             <TrackedLink

@@ -12,7 +12,7 @@ import { T } from "@/components/T";
 export const metadata: Metadata = buildPageMetadata({
   title: "Get matched",
   description:
-    "Tell us your budget and timing. We’ll send verified apartment options in Da Nang within 24 hours — short stays or longer.",
+    "Tell us your budget and timing. We’ll send apartment options in Da Nang within 24 hours — short stays or longer.",
   path: "/contact",
 });
 
@@ -76,8 +76,8 @@ export default async function ContactPage({ searchParams }: Props) {
                 <p className="mt-2 text-muted leading-relaxed">
                   {isListingRequest ? (
                     <T
-                      en="You’re asking about a specific verified listing. We’ll confirm availability and next steps."
-                      vi="Bạn đang hỏi về một căn cụ thể đã được kiểm tra. Chúng tôi sẽ xác nhận tình trạng còn trống và các bước tiếp theo."
+                      en="You’re asking about a specific listing. We’ll confirm availability and next steps."
+                      vi="Bạn đang hỏi về một căn cụ thể. Chúng tôi sẽ xác nhận tình trạng còn trống và các bước tiếp theo."
                     />
                   ) : (
                     <T
@@ -118,8 +118,8 @@ export default async function ContactPage({ searchParams }: Props) {
                     />
                   ) : (
                     <T
-                      en="We reply within 24 hours with a shortlist of verified options — never a flood of random listings."
-                      vi="Chúng tôi phản hồi trong vòng 24 giờ với danh sách chọn lọc các căn đã kiểm tra — không phải hàng loạt tin đăng ngẫu nhiên."
+                      en="We reply within 24 hours with a shortlist of matching options — never a flood of random listings."
+                      vi="Chúng tôi phản hồi trong vòng 24 giờ với danh sách chọn lọc các căn phù hợp — không phải hàng loạt tin đăng ngẫu nhiên."
                     />
                   )}
                 </p>

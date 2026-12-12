@@ -45,7 +45,7 @@ export const GUIDE_VI_B: GuideVi = {
       {
         title: "4. Lập danh sách rút gọn và hỏi cùng một bộ câu hỏi",
         text: "Với mỗi căn, hãy hỏi: tiền thuê hằng tháng và trả bằng loại tiền nào, số tiền cọc, thời hạn thuê tối thiểu, điện nước tính theo giá thực tế hay giá cố định, nội thất và thiết bị nào được bao gồm, và chủ nhà có thể đăng ký tạm trú cho bạn không. Đặt các câu trả lời cạnh nhau sẽ cho thấy lựa chọn tốt nhất. Các tin đăng của chúng tôi hiển thị sẵn tiền cọc, phí môi giới và thời hạn thuê tối thiểu để bạn so sánh nhanh.",
-        linkLabel: "Xem các căn hộ đã xác minh",
+        linkLabel: "Xem các căn hộ",
       },
       {
         title: "5. Xem nhà — trực tiếp hoặc qua video trực tiếp",
@@ -103,7 +103,7 @@ export const GUIDE_VI_B: GuideVi = {
       {
         title: "Bước tiếp theo",
         items: [
-          "Hãy cho chúng tôi biết ngân sách, thời gian và cảm giác bạn muốn có trong những tuần ở Đà Nẵng — chúng tôi sẽ lọc ra những nơi đã xác minh.",
+          "Hãy cho chúng tôi biết ngân sách, thời gian và cảm giác bạn muốn có trong những tuần ở Đà Nẵng — chúng tôi sẽ lọc ra những nơi phù hợp.",
           "Hãy so sánh các khu vực trước nếu bạn chưa chắc nên chọn ở đâu.",
         ],
       },
@@ -129,7 +129,7 @@ export const GUIDE_VI_B: GuideVi = {
       {
         title: "Cách 2: Trang tin dành cho người nước ngoài thuê nhà",
         text: "Các trang và đơn vị dành cho người nước ngoài thuê nhà giúp so sánh dễ dàng: mô tả bằng tiếng Anh, điều khoản rõ ràng và hỗ trợ giấy tờ. Giá có thể đã gồm phần phí dịch vụ, vì vậy hãy so với những gì bạn thấy ở nơi khác. Hãy chọn những trang hiển thị thông tin đã xác minh như tiền cọc, thời hạn thuê tối thiểu và kiểm tra tình trạng còn trống gần đây.",
-        linkLabel: "Xem các căn hộ đã xác minh của chúng tôi",
+        linkLabel: "Xem các căn hộ của chúng tôi",
       },
       {
         title: "Cách 3: Làm việc với môi giới địa phương",
@@ -186,7 +186,7 @@ export const GUIDE_VI_B: GuideVi = {
         title: "Bước tiếp theo",
         items: [
           "Bắt đầu từ khu vực phù hợp với cuộc sống của bạn, rồi xem ở đó có những gì.",
-          "Hãy cho chúng tôi biết ngân sách và thời gian, chúng tôi sẽ gửi danh sách rút gọn các căn đã xác minh.",
+          "Hãy cho chúng tôi biết ngân sách và thời gian, chúng tôi sẽ gửi danh sách rút gọn các căn phù hợp.",
         ],
       },
     ],

@@ -14,7 +14,7 @@ export function AreaTrustFooter({ area }: AreaTrustFooterProps) {
       <div className="flex flex-col gap-4 border-t border-line pt-8 sm:flex-row sm:items-start sm:justify-between">
         <div className="max-w-xl">
           <p className="text-sm leading-relaxed text-muted">
-            Verified listings, transparent USD pricing, English-friendly partners.
+            Asking prices in USD, English-friendly partners.
             {hasSnapshot && (
               <>
                 {" "}

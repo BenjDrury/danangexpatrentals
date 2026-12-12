@@ -57,6 +57,8 @@ type BuildPageMetadataOptions = {
   imageAlt?: string;
   type?: "website" | "article";
   noIndex?: boolean;
+  /** Markdown twin of the page, advertised with rel="alternate". */
+  markdownPath?: string;
   /** When true, allow following links but do not index (e.g. paginated lists). */
   noIndexFollow?: boolean;
 };
@@ -74,6 +76,7 @@ export function buildPageMetadata({
   type = "website",
   noIndex,
   noIndexFollow,
+  markdownPath,
 }: BuildPageMetadataOptions): Metadata {
   const desc = truncateMeta(description);
   const imageUrl = absoluteUrl(
@@ -89,7 +92,13 @@ export function buildPageMetadata({
   return {
     title,
     description: desc,
-    alternates: canonical ? { canonical } : undefined,
+    alternates:
+      canonical || markdownPath
+        ? {
+            ...(canonical ? { canonical } : {}),
+            ...(markdownPath ? { types: { "text/markdown": markdownPath } } : {}),
+          }
+        : undefined,
     robots,
     openGraph: {
       title: socialTitle,
@@ -161,6 +170,7 @@ export function articleJsonLd({
     },
     publisher: {
       "@type": "Organization",
+      "@id": `${getSiteUrl()}/#organization`,
       name: SITE_NAME,
       url: getSiteUrl(),
       logo: {

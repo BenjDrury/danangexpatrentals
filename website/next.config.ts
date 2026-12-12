@@ -70,6 +70,14 @@ async function seoRedirects(): Promise<
   }
 }
 
+/** Pages with a Markdown twin at /md/page/<name> (see lib/page-markdown.ts). */
+const MARKDOWN_PAGES = [
+  ["/", "home"],
+  ["/avoid-scams", "avoid-scams"],
+  ["/how-it-works", "how-it-works"],
+  ["/faq", "faq"],
+] as const;
+
 const nextConfig: NextConfig = {
   experimental: {
     staleTimes: { dynamic: 30, static: 180 },
@@ -106,6 +114,11 @@ const nextConfig: NextConfig = {
           ];
         }),
         // Content negotiation: Accept: text/markdown on the normal URL
+        ...MARKDOWN_PAGES.map(([source, name]) => ({
+          source,
+          has: [{ type: "header" as const, key: "accept", value: "(.*)text/markdown(.*)" }],
+          destination: `/md/page/${name}`,
+        })),
         {
           source: "/moving-guide/:slug",
           has: [{ type: "header", key: "accept", value: "(.*)text/markdown(.*)" }],
@@ -131,6 +144,13 @@ const nextConfig: NextConfig = {
   },
   async headers() {
     return [
+      ...MARKDOWN_PAGES.map(([source, name]) => ({
+        source,
+        headers: [
+          { key: "Vary", value: "Accept" },
+          { key: "Link", value: `</md/page/${name}>; rel="alternate"; type="text/markdown"` },
+        ],
+      })),
       { source: "/moving-guide/:slug", headers: [{ key: "Vary", value: "Accept" }] },
       { source: "/chu-nha", headers: [{ key: "Vary", value: "Accept" }] },
       { source: "/landlords", headers: [{ key: "Vary", value: "Accept" }] },

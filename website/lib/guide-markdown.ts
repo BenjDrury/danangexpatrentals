@@ -1,5 +1,19 @@
 import type { GuideArticle, GuideBlock } from "@/app/lib/living-guide";
 import { absoluteUrl, SITE_NAME } from "@/lib/seo";
+import { GUIDE_ANSWERS } from "@/app/lib/guide-answers";
+import { rentDate, type AreaRents } from "@/lib/area-rents";
+
+export function rentsToMarkdown(r: AreaRents): string {
+  if (!r.rows.length) return "";
+  const cell = (c: AreaRents["rows"][number]["cells"][number]) => (c ? `${c.price} (${c.n})` : "—");
+  return [
+    "## Monthly asking rents by area",
+    `| Area | Studio | 1 bedroom | 2 bedrooms |\n|---|---|---|---|\n${r.rows
+      .map((row) => `| [${row.name}](${absoluteUrl(row.path)}) | ${row.cells.map(cell).join(" | ")} |`)
+      .join("\n")}`,
+    `Median asking rent in VND from listings live on ${SITE_NAME} on ${rentDate(r.date)}; number of listings in brackets. Advertised prices, not signed rents.`,
+  ].join("\n\n");
+}
 
 function blockToMd(b: GuideBlock): string {
   switch (b.type) {
@@ -35,13 +49,13 @@ function blockToMd(b: GuideBlock): string {
   }
 }
 
-export function guideToMarkdown(a: GuideArticle): string {
+export function guideToMarkdown(a: GuideArticle, rents?: AreaRents): string {
   const url = absoluteUrl(`/moving-guide/${a.slug}`);
   return [
     `# ${a.title}`,
     `> ${a.summary}`,
     `Source: ${SITE_NAME} — ${url}${a.updated ? ` — Updated ${a.updated}` : ""}`,
-    ...a.blocks.map(blockToMd).filter(Boolean),
+    ...[GUIDE_ANSWERS[a.slug]?.en, ...a.blocks.map(blockToMd), rents ? rentsToMarkdown(rents) : ""].filter(Boolean),
     `---\nFind verified apartments in Da Nang: ${absoluteUrl("/apartments")}`,
   ].join("\n\n") + "\n";
 }

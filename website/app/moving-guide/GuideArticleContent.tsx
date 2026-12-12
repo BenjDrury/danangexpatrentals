@@ -9,6 +9,9 @@ import { T } from "@/components/T";
 import { getGuideVi, type GuideArticleVi } from "@/app/lib/living-guide.vi";
 import { CtaButton } from "@/app/components/CtaButton";
 import { Section } from "@/app/components/sections";
+import { GUIDE_ANSWERS } from "@/app/lib/guide-answers";
+import { AreaRentTable } from "@/app/moving-guide/AreaRentTable";
+import type { AreaRents } from "@/lib/area-rents";
 
 /** Bilingual string: English always, Vietnamese when a translation exists. */
 function V({ en, vi }: { en: string; vi?: string }) {
@@ -89,9 +92,7 @@ function SectionTitle({ title, vi }: { title: string; vi?: string }) {
   return (
     <h2 className="flex items-center gap-3 font-display text-xl font-semibold tracking-tight text-charcoal sm:text-2xl">
       {m ? (
-        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-ocean font-display text-base font-semibold text-white" aria-hidden>
-          {m[1]}
-        </span>
+        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-ocean font-display text-base font-semibold text-white before:content-[attr(data-n)]" aria-hidden data-n={m[1]} />
       ) : (
         <span className="h-6 w-1.5 shrink-0 rounded-full bg-ocean" aria-hidden />
       )}
@@ -180,12 +181,11 @@ function Block({ block, vb }: { block: GuideBlock; vb?: VB }) {
               {block.steps.map((step, i) => (
                 <li key={i} className="flex gap-3 text-sm leading-relaxed text-muted">
                   <span
-                    className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full font-display text-xs font-semibold text-white"
+                    className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full font-display text-xs font-semibold text-white before:content-[attr(data-n)]"
                     style={{ backgroundColor: "#2f6f7e" }}
                     aria-hidden
-                  >
-                    {i + 1}
-                  </span>
+                    data-n={i + 1}
+                  />
                   <span className="pt-0.5"><V en={step} vi={vb?.steps?.[i]} /></span>
                 </li>
               ))}
@@ -251,9 +251,7 @@ function Block({ block, vb }: { block: GuideBlock; vb?: VB }) {
             <ol className="mt-6 space-y-3">
               {block.items.map((item, i) => (
                 <li key={item} className="flex gap-4 rounded-2xl border border-line bg-white p-4 shadow-[0_6px_24px_rgba(42,42,40,0.04)]">
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-ocean font-display text-sm font-semibold text-white" aria-hidden>
-                    {i + 1}
-                  </span>
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-ocean font-display text-sm font-semibold text-white before:content-[attr(data-n)]" aria-hidden data-n={i + 1} />
                   <span className="pt-1 text-base leading-relaxed text-charcoal/80"><V en={item} vi={vb?.items?.[i]} /></span>
                 </li>
               ))}
@@ -324,7 +322,9 @@ export function GuideArticleContent({
   related,
   platformAreas,
   listings,
+  rents,
 }: {
+  rents?: AreaRents;
   article: GuideArticle;
   related: GuideArticle[];
   listings?: Apartment[];
@@ -338,6 +338,7 @@ export function GuideArticleContent({
     );
     return idx >= 0 ? (vi.blocks[idx] as { title?: string } | undefined)?.title : undefined;
   };
+  const answer = GUIDE_ANSWERS[article.slug];
   return (
     <>
       <header className="relative isolate flex min-h-[340px] items-end overflow-hidden bg-charcoal sm:min-h-[440px]">
@@ -437,6 +438,11 @@ export function GuideArticleContent({
           )}
 
           <div className="min-w-0 max-w-2xl">
+            {answer && (
+              <p className="mb-10 rounded-2xl border border-ocean/30 bg-white p-5 text-base leading-relaxed text-charcoal/85 sm:p-6">
+                <T en={answer.en} vi={answer.vi} />
+              </p>
+            )}
             {article.blocks.map((block, i) => {
               const title = (block as { title?: string }).title;
               return (
@@ -445,6 +451,8 @@ export function GuideArticleContent({
                 </div>
               );
             })}
+
+          {rents && <AreaRentTable rents={rents} />}
 
           {article.showListings && listings && listings.length > 0 && (
             <div className="mt-14">

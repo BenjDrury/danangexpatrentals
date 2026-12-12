@@ -4,6 +4,7 @@ import Link from "next/link";
 import { capture } from "@/lib/analytics";
 import { TrackedLink } from "./TrackedLink";
 import { T } from "@/components/T";
+import { useLang } from "@/components/useLang";
 
 function WhatsAppIcon({ className }: { className?: string }) {
   return (
@@ -17,24 +18,22 @@ const linkClass = "text-muted transition hover:text-charcoal";
 
 /** Owner-section link: each language points at its own page (Vietnamese and English are separate URLs). */
 function OwnerLink({ label, enHref, viHref, en, vi }: { label: string; enHref: string; viHref: string; en: string; vi: string }) {
+  const isVi = useLang() === "vi";
   return (
-    <>
-      <span data-l="en">
-        <TrackedLink href={enHref} event="footer_link_clicked" eventProps={{ label, lang: "en" }} className={linkClass}>
-          {en}
-        </TrackedLink>
-      </span>
-      <span data-l="vi" lang="vi">
-        <TrackedLink href={viHref} event="footer_link_clicked" eventProps={{ label, lang: "vi" }} className={linkClass}>
-          {vi}
-        </TrackedLink>
-      </span>
-    </>
+    <TrackedLink
+      href={isVi ? viHref : enHref}
+      event="footer_link_clicked"
+      eventProps={{ label, lang: isVi ? "vi" : "en" }}
+      className={linkClass}
+    >
+      <T en={en} vi={vi} />
+    </TrackedLink>
   );
 }
 
 export function Footer({ whatsappUrl }: { whatsappUrl: string | null }) {
   const currentYear = new Date().getFullYear();
+  const isVi = useLang() === "vi";
 
   return (
     <footer className="border-t border-line bg-sand/40">
@@ -198,6 +197,14 @@ export function Footer({ whatsappUrl }: { whatsappUrl: string | null }) {
               <li>
                 <OwnerLink label="Landlord guides" enHref="/landlords/guides" viHref="/chu-nha/huong-dan" en="Landlord guides" vi="Cẩm nang chủ nhà" />
               </li>
+                {/* Crawlable route to the Vietnamese owner hub from the English HTML. */}
+                {!isVi && (
+                  <li>
+                    <Link href="/chu-nha" hrefLang="vi" lang="vi" className={linkClass}>
+                      Dành cho chủ nhà (tiếng Việt)
+                    </Link>
+                  </li>
+                )}
             </ul>
           </div>
         </div>

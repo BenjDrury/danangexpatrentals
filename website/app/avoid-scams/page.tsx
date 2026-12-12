@@ -4,6 +4,17 @@ import Link from "next/link";
 import { Section } from "../components/sections";
 import { CtaButton } from "../components/CtaButton";
 import { T } from "@/components/T";
+import {
+  CHANNELS,
+  CHECK_OWNER,
+  FAQS,
+  FAQS_VI,
+  IF_PAID,
+  RED_FLAGS,
+  SAFE_STEPS,
+  SUMMARY,
+  WATCH_ITEMS,
+} from "@/app/lib/scam-content";
 import { breadcrumbJsonLd, buildPageMetadata, faqPageJsonLd } from "@/lib/seo";
 
 export const metadata: Metadata = buildPageMetadata({
@@ -12,79 +23,8 @@ export const metadata: Metadata = buildPageMetadata({
     "Fake listings, deposit traps, agent markups, and remote booking risks in Da Nang. How we verify apartments and protect you.",
   path: "/avoid-scams",
   image: "/danang-hero-bg.jpg",
+  markdownPath: "/md/page/avoid-scams",
 });
-
-const WATCH_ITEMS = [
-  {
-    icon: "🏷️",
-    en: { t: "Fake or outdated listings", b: "Photos and descriptions that don't match the place, or listings that are already rented. Often copied from other sites. Always verify current availability with the agent or a trusted middleman before you pay anything." },
-    vi: { t: "Tin giả hoặc tin đã cũ", b: "Ảnh và mô tả không giống thực tế, hoặc nhà đã có người thuê. Tin thường bị sao chép từ nơi khác. Hãy luôn xác nhận nhà còn trống với môi giới hoặc người trung gian đáng tin trước khi trả bất cứ khoản nào." },
-  },
-  {
-    icon: "💸",
-    en: { t: "Deposit traps", b: "Being asked for a large deposit before you've seen the place or signed a contract. Or deposits that disappear if you back out. Legitimate agents and landlords usually have clear terms. Don't send money without a written agreement and, ideally, having seen the apartment (or a video tour)." },
-    vi: { t: "Bẫy tiền cọc", b: "Bị yêu cầu cọc số tiền lớn khi chưa xem nhà hay ký hợp đồng, hoặc tiền cọc mất luôn nếu bạn đổi ý. Môi giới và chủ nhà đàng hoàng thường có điều khoản rõ ràng. Đừng chuyển tiền khi chưa có thỏa thuận bằng văn bản, và tốt nhất là đã xem nhà (hoặc xem qua video)." },
-  },
-  {
-    icon: "📈",
-    en: { t: "Agent markups for foreigners", b: "Some agents quote higher prices to foreigners. Get a sense of typical rents for the area (we share this when we send options) and ask what's included. A trusted contact who knows local pricing helps." },
-    vi: { t: "Môi giới báo giá cao hơn cho người nước ngoài", b: "Một số môi giới nói giá cao hơn khi thấy khách là người nước ngoài. Hãy nắm mặt bằng giá của khu vực (chúng tôi chia sẻ khi gửi gợi ý) và hỏi rõ giá đã bao gồm những gì. Có người quen hiểu giá địa phương sẽ rất giúp ích." },
-  },
-  {
-    icon: "✈️",
-    en: { t: "Remote booking risks", b: "Booking from abroad is convenient but riskier if you're dealing with strangers. Use someone who verifies availability and the agent, and who communicates clearly in English. Avoid paying big sums before you have a contract and a way to verify the place exists." },
-    vi: { t: "Rủi ro khi đặt nhà từ xa", b: "Đặt nhà từ nước ngoài thì tiện nhưng rủi ro hơn nếu làm việc với người lạ. Hãy nhờ người kiểm tra giúp nhà còn trống và môi giới là thật, và giao tiếp rõ ràng bằng tiếng Anh. Tránh chuyển số tiền lớn khi chưa có hợp đồng và chưa có cách xác minh căn nhà có thật." },
-  },
-];
-
-const RED_FLAGS = [
-  { en: "Pressure to pay a “holding” or “booking” fee before you’ve viewed the place.", vi: "Bị thúc ép trả phí “giữ chỗ” hoặc “đặt cọc” khi bạn chưa xem nhà." },
-  { en: "The person won’t do a live video call or let you see the apartment in person.", vi: "Người kia không chịu gọi video trực tiếp, cũng không cho bạn đến xem nhà." },
-  { en: "The name on the lease doesn’t match the name on the bank account you’re asked to pay.", vi: "Tên trên hợp đồng không khớp với tên chủ tài khoản ngân hàng bạn được bảo chuyển tiền." },
-  { en: "No proof the person owns the apartment or has written authority to rent it out.", vi: "Không có giấy tờ chứng minh người đó sở hữu căn hộ hoặc được ủy quyền cho thuê bằng văn bản." },
-  { en: "A price far below similar places in the same area.", vi: "Giá thấp hơn hẳn các căn tương tự trong cùng khu vực." },
-  { en: "Several months’ rent demanded upfront with no written agreement.", vi: "Đòi trả trước nhiều tháng tiền thuê mà không có thỏa thuận bằng văn bản." },
-];
-
-const SAFE_STEPS = [
-  { en: { t: "See it first", b: "Visit in person, or do a live video walk-through at a time you choose." }, vi: { t: "Xem nhà trước", b: "Đến xem trực tiếp, hoặc gọi video xem nhà ở thời điểm bạn chọn." } },
-  { en: { t: "Check who you’re dealing with", b: "Ask for proof of ownership or the owner’s written authority, and match names." }, vi: { t: "Biết rõ bạn đang làm việc với ai", b: "Yêu cầu giấy tờ sở hữu hoặc ủy quyền của chủ nhà bằng văn bản, và đối chiếu tên." } },
-  { en: { t: "Read the lease", b: "Agree the deposit, refund terms, and what’s included in writing before paying." }, vi: { t: "Đọc kỹ hợp đồng", b: "Thống nhất tiền cọc, điều kiện hoàn cọc và những gì đã bao gồm bằng văn bản trước khi trả tiền." } },
-  { en: { t: "Pay safely", b: "Pay only the party named on the lease, by bank transfer, and keep the receipt." }, vi: { t: "Thanh toán an toàn", b: "Chỉ trả cho bên có tên trong hợp đồng, bằng chuyển khoản ngân hàng, và giữ lại biên lai." } },
-];
-
-const IF_PAID = [
-  { en: "Stop sending money, and don’t pay any “recovery” or “release” fees.", vi: "Dừng chuyển tiền, và đừng trả bất kỳ khoản phí “lấy lại tiền” hay “giải tỏa” nào." },
-  { en: "Save every message, receipt, and bank record.", vi: "Lưu lại mọi tin nhắn, biên lai và sao kê ngân hàng." },
-  { en: "Contact your bank straight away to ask about tracing the transfer.", vi: "Liên hệ ngân hàng ngay để hỏi về việc truy soát giao dịch." },
-  { en: "Report it to the local police.", vi: "Trình báo công an địa phương." },
-  { en: "Warn the group or site where you found the listing.", vi: "Cảnh báo nhóm hoặc trang nơi bạn thấy tin đăng." },
-];
-
-const FAQS = [
-  {
-    question: "What is the most common rental scam in Da Nang?",
-    answer:
-      "Fake or copied listings that ask for a deposit or “holding” fee before you’ve seen the apartment. Never pay before you’ve viewed the place and checked who you’re paying.",
-  },
-  {
-    question: "Is it safe to rent an apartment before I arrive?",
-    answer:
-      "It can be, with care: do a live video viewing, check ownership, read the lease, and pay only the party named on it. If in doubt, book a short stay first and sign once you’re in Da Nang.",
-  },
-  {
-    question: "Should I pay a deposit before signing a lease?",
-    answer:
-      "Only after you’ve seen the apartment and agreed the terms in writing. Be cautious of any request for money before a lease exists.",
-  },
-];
-
-const FAQS_VI = [
-  { question: "Chiêu lừa thuê nhà phổ biến nhất ở Đà Nẵng là gì?", answer: "Tin giả hoặc tin sao chép, đòi bạn cọc hay “giữ chỗ” khi chưa xem căn hộ. Đừng bao giờ trả tiền trước khi xem nhà và biết rõ mình đang trả cho ai." },
-  { question: "Thuê nhà trước khi đến Đà Nẵng có an toàn không?", answer: "Có thể, nếu bạn cẩn thận: xem nhà qua video trực tiếp, kiểm tra quyền sở hữu, đọc kỹ hợp đồng và chỉ trả cho bên có tên trong hợp đồng. Nếu còn lo, hãy thuê ngắn hạn trước và ký hợp đồng dài khi đã đến nơi." },
-  { question: "Có nên đặt cọc trước khi ký hợp đồng không?", answer: "Chỉ sau khi bạn đã xem nhà và thỏa thuận các điều khoản bằng văn bản. Hãy thận trọng với mọi yêu cầu chuyển tiền khi chưa có hợp đồng." },
-];
-
 
 export default function AvoidScamsPage() {
   const jsonLd = [
@@ -127,6 +67,9 @@ export default function AvoidScamsPage() {
 
       <Section bg="bg-foam">
         <div className="mx-auto max-w-5xl">
+          <p className="mb-12 rounded-2xl border border-ocean/30 bg-white p-6 text-lg leading-relaxed text-charcoal/85">
+            <T en={SUMMARY.en} vi={SUMMARY.vi} />
+          </p>
           <h2 className="font-display text-2xl font-semibold tracking-tight text-charcoal sm:text-3xl">
             <T en="What to watch out for" vi="Những điều cần cảnh giác" />
           </h2>
@@ -181,6 +124,26 @@ export default function AvoidScamsPage() {
 
       <Section bg="bg-foam">
         <div className="mx-auto max-w-5xl">
+          <h2 className="font-display text-xl font-semibold text-charcoal sm:text-2xl"><T en="How to check a landlord or agent in Da Nang" vi="Cách kiểm tra chủ nhà hoặc môi giới ở Đà Nẵng" /></h2>
+          <ul className="mt-5 space-y-3 rounded-2xl border border-line bg-white p-6 sm:p-8">
+            {CHECK_OWNER.map((c) => (
+              <li key={c.en} className="flex gap-3 leading-relaxed text-charcoal/80">
+                <span className="text-ocean" aria-hidden>✓</span>
+                <span><T en={c.en} vi={c.vi} /></span>
+              </li>
+            ))}
+          </ul>
+
+          <h2 className="mt-14 font-display text-xl font-semibold text-charcoal sm:text-2xl"><T en="Where you find the listing changes the risk" vi="Nguồn tin khác nhau, rủi ro khác nhau" /></h2>
+          <dl className="mb-14 mt-5 grid gap-4 sm:grid-cols-2">
+            {CHANNELS.map((c) => (
+              <div key={c.en.t} className="rounded-2xl border border-line bg-white p-5">
+                <dt className="font-medium text-charcoal"><T en={c.en.t} vi={c.vi.t} /></dt>
+                <dd className="mt-2 text-sm leading-relaxed text-charcoal/75"><T en={c.en.b} vi={c.vi.b} /></dd>
+              </div>
+            ))}
+          </dl>
+
           <div className="rounded-2xl border border-line bg-white p-6 sm:p-8">
             <h2 className="font-display text-xl font-semibold text-charcoal sm:text-2xl"><T en="If you’ve already sent money" vi="Nếu bạn đã lỡ chuyển tiền" /></h2>
             <ol className="mt-5 list-decimal space-y-2 pl-5 leading-relaxed text-charcoal/80 marker:font-semibold marker:text-ocean">
@@ -189,6 +152,11 @@ export default function AvoidScamsPage() {
               ))}
             </ol>
           </div>
+
+          <p className="mt-5 text-sm leading-relaxed text-muted">
+            <T en="Vietnam’s police emergency number is 113. General warning signs of fake rental listings are also described by the " vi="Số khẩn cấp của công an là 113. Các dấu hiệu chung của tin cho thuê giả cũng được mô tả bởi " />
+            <a className="underline" href="https://consumer.ftc.gov/articles/rental-listing-scams" target="_blank" rel="noopener noreferrer">US Federal Trade Commission</a>.
+          </p>
 
           <h2 className="mt-14 font-display text-xl font-semibold text-charcoal sm:text-2xl"><T en="Common questions" vi="Câu hỏi thường gặp" /></h2>
           <div className="mt-5 space-y-3">

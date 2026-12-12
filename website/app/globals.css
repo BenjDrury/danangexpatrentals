@@ -189,9 +189,10 @@ select:focus-visible {
   border-color: var(--ocean) !important;
 }
 
-/* ---- Language: both languages are in the HTML, `html[lang]` picks one ---- */
-html:not([lang="vi"]) [data-l="vi"] { display: none !important; }
-html[lang="vi"] [data-l="en"] { display: none !important; }
+/* ---- Language: HTML is English; <T> swaps to Vietnamese after hydration ---- */
+/* Hide not-yet-swapped English for Vietnamese visitors; reveal after 3s if JS never runs. */
+html[lang="vi"] [data-t] { animation: t-reveal 0s linear 3s both; }
+@keyframes t-reveal { from { visibility: hidden; } to { visibility: visible; } }
 
 .lang-btn { color: #6b6a66; background: transparent; }
 .lang-btn:hover { color: #2a2a28; }

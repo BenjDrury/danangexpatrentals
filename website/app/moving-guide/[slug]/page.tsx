@@ -14,6 +14,10 @@ import {
   faqPageJsonLd,
 } from "@/lib/seo";
 import { GuideArticleContent } from "../GuideArticleContent";
+import { GUIDES_WITH_RENTS } from "@/app/lib/guide-answers";
+import { getAreaRents } from "@/lib/area-rents";
+
+export const revalidate = 3600;
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -98,6 +102,8 @@ export default async function LivingGuideArticlePage({ params }: Props) {
         }))
       : undefined;
 
+  const rents = GUIDES_WITH_RENTS.includes(slug) ? await getAreaRents() : undefined;
+
   return (
     <div className="min-h-screen bg-foam">
       {jsonLd.map((ld, i) => (
@@ -112,6 +118,7 @@ export default async function LivingGuideArticlePage({ params }: Props) {
         related={related}
         platformAreas={platformAreas}
         listings={listings}
+        rents={rents}
       />
     </div>
   );

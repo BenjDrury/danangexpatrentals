@@ -12,6 +12,7 @@ export const metadata: Metadata = buildPageMetadata({
   description:
     "Answers about fees, short and long stays, remote booking, verification, neighbourhoods, and how matching works with Da Nang Expat Rentals.",
   path: "/faq",
+  markdownPath: "/md/page/faq",
 });
 
 export default function FaqPage() {

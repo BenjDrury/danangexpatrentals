@@ -4,10 +4,19 @@ import { useSyncExternalStore } from "react";
 
 export type Lang = "en" | "vi";
 
+// One shared observer: a guide page renders hundreds of <T> strings.
+const listeners = new Set<() => void>();
+let observer: MutationObserver | null = null;
+
 function subscribe(onChange: () => void) {
-  const observer = new MutationObserver(onChange);
-  observer.observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
-  return () => observer.disconnect();
+  listeners.add(onChange);
+  if (!observer) {
+    observer = new MutationObserver(() => listeners.forEach((l) => l()));
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
+  }
+  return () => {
+    listeners.delete(onChange);
+  };
 }
 
 /** Current UI language. Use for attributes (placeholder, aria-label, <option>) where <T> can't be used. */

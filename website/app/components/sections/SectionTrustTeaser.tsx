@@ -51,7 +51,6 @@ type SectionTrustTeaserProps = {
   description?: ReactNode;
   linkHref?: string;
   linkLabel?: ReactNode;
-  testimonials?: { quote: string; author: string }[];
 };
 
 export function SectionTrustTeaser({

@@ -206,7 +206,7 @@ export default function AvoidScamsPage() {
               <T en="Browse apartments" vi="Xem căn hộ" />
             </CtaButton>
             <CtaButton href="/why-us" variant="secondary">
-              <T en="Why trust us" vi="Vì sao nên tin chúng tôi" />
+              <T en="Why use us" vi="Vì sao chọn chúng tôi" />
             </CtaButton>
           </div>
         </div>

@@ -5,9 +5,9 @@ import { T } from "@/components/T";
 import { buildPageMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = buildPageMetadata({
-  title: "Why Foreigners Trust Us",
+  title: "Why Use Us to Rent in Da Nang",
   description:
-    "We confirm availability when you ask, work with English-friendly agents, and give honest pricing guidance. Find out why expats trust us to find rentals in Da Nang.",
+    "We confirm availability when you ask, work with English-friendly agents, and give honest pricing guidance. See how we help expats find rentals in Da Nang.",
   path: "/why-us",
 });
 
@@ -30,19 +30,12 @@ const POINTS = [
   },
 ];
 
-const QUOTES = [
-  { en: "Found my apartment within 3 days after arriving. No runaround.", vi: "Mình tìm được căn hộ chỉ 3 ngày sau khi đến. Không bị loay hoay.", author: "Mark", country: "UK", sit: { en: "First time in Da Nang", vi: "Lần đầu đến Đà Nẵng" } },
-  { en: "Way easier than dealing with random Facebook agents. They actually checked what was available.", vi: "Dễ hơn hẳn việc làm việc với các môi giới ngẫu nhiên trên Facebook. Họ thật sự kiểm tra xem nhà nào còn trống.", author: "Lisa", country: "Germany", sit: { en: "Remote worker", vi: "Làm việc từ xa" } },
-  { en: "I was booking from abroad — they verified the place and the agent spoke English. Huge relief.", vi: "Mình đặt từ nước ngoài — họ kiểm tra căn nhà và môi giới nói được tiếng Anh. Nhẹ cả người.", author: "James", country: "Australia", sit: { en: "Booked before arrival", vi: "Đặt trước khi đến" } },
-  { en: "Fair pricing and no pressure. Got a 1BR near the beach for what they said.", vi: "Giá hợp lý, không bị thúc ép. Mình thuê được căn 1 phòng ngủ gần biển đúng như giá họ nói.", author: "Sarah", country: "Canada", sit: { en: "6-month stay", vi: "Thuê 6 tháng" } },
-];
-
 export default function WhyUsPage() {
   return (
     <div className="min-h-screen bg-foam">
       <SectionHero
         variant="page"
-        title={<T en="Why foreigners trust us to find apartments in Da Nang" vi="Vì sao người nước ngoài tin chúng tôi khi tìm nhà ở Đà Nẵng" />}
+        title={<T en="Why use us to find an apartment in Da Nang" vi="Vì sao nên tìm nhà ở Đà Nẵng qua chúng tôi" />}
         subtitle={<T en="We built this because we saw how hard it was for expats to rent here. Here's what we do differently." vi="Chúng tôi làm trang này vì thấy việc thuê nhà ở đây khó khăn thế nào với người nước ngoài. Đây là điều chúng tôi làm khác đi." />}
       />
 
@@ -68,20 +61,7 @@ export default function WhyUsPage() {
         </div>
       </Section>
 
-      <Section bg="bg-foam">
-        <h2 className="text-2xl font-semibold text-charcoal sm:text-3xl"><T en="What expats say" vi="Người nước ngoài nói gì" /></h2>
-        <div className="mt-10 grid gap-8 sm:grid-cols-2">
-          {QUOTES.map((q) => (
-            <blockquote key={q.author} className="rounded-soft border border-line bg-white p-8">
-              <p className="text-charcoal/80">&ldquo;<T en={q.en} vi={q.vi} />&rdquo;</p>
-              <footer className="mt-4 font-medium text-charcoal">— {q.author}, {q.country}</footer>
-              <p className="mt-1 text-sm text-muted"><T en={q.sit.en} vi={q.sit.vi} /></p>
-            </blockquote>
-          ))}
-        </div>
-      </Section>
-
-      <Section bg="bg-white" className="text-center">
+      <Section bg="bg-foam" className="text-center">
         <p className="text-lg text-charcoal/80"><T en="Ready to find your place?" vi="Sẵn sàng tìm nơi ở của bạn?" /></p>
         <div className="mt-6 flex flex-wrap justify-center gap-4">
           <CtaButton href="/contact" variant="primary"><T en="Get apartment matches" vi="Nhận gợi ý căn hộ" /></CtaButton>

@@ -13,7 +13,7 @@ export const SITE_FAQS: { question: string; answer: string }[] = [
   {
     question: "Can I book an apartment before I arrive?",
     answer:
-      "Yes. We help many people secure a place remotely. We confirm availability and can arrange viewings by video or in person once you’re in Da Nang.",
+      "Yes, you can secure a place remotely. We confirm availability and can arrange viewings by video or in person once you’re in Da Nang.",
   },
   {
     question: "How quickly will I get apartment options?",
@@ -57,7 +57,7 @@ export const SITE_FAQS_VI: { question: string; answer: string }[] = [
   {
     question: "Mình có thể đặt nhà trước khi đến không?",
     answer:
-      "Được. Nhiều bạn đã chốt chỗ ở từ xa. Chúng tôi kiểm tra nhà còn trống và có thể sắp xếp xem nhà qua video, hoặc trực tiếp khi bạn đã đến Đà Nẵng.",
+      "Được, bạn có thể chốt chỗ ở từ xa. Chúng tôi kiểm tra nhà còn trống và có thể sắp xếp xem nhà qua video, hoặc trực tiếp khi bạn đã đến Đà Nẵng.",
   },
   {
     question: "Bao lâu thì mình nhận được gợi ý căn hộ?",

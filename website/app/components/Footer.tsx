@@ -121,7 +121,7 @@ export function Footer({ whatsappUrl }: { whatsappUrl: string | null }) {
                   eventProps={{ label: "Why trust us" }}
                   className={linkClass}
                 >
-                  <T en="Why trust us" vi="Vì sao nên tin chúng tôi" />
+                  <T en="Why use us" vi="Vì sao chọn chúng tôi" />
                 </TrackedLink>
               </li>
               <li>

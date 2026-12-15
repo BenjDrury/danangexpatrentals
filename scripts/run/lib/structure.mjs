@@ -233,7 +233,7 @@ function toApartmentRow(raw, x, areaIds, attrs) {
 /**
  * @returns {Promise<{ structured:number, duplicates:number, skipped:number, openaiCost:number, stoppedBy:string|null }>}
  */
-export async function structurePending({ supabase, settings, apiKey, maxCalls, dryRun = false, log = console.log }) {
+export async function structurePending({ supabase, settings, apiKey, maxCalls, dryRun = false, deadline = null, log = console.log }) {
   const stats = { structured: 0, duplicates: 0, skipped: 0, openaiCost: 0, stoppedBy: null };
   const budget = Number(settings.openai_monthly_budget_usd);
   let spentMonth = await openaiSpentThisMonth(supabase);
@@ -268,6 +268,7 @@ export async function structurePending({ supabase, settings, apiKey, maxCalls, d
 
   for (const raw of pending || []) {
     if (calls >= maxCalls) { stats.stoppedBy = "per-run limit"; break; }
+    if (deadline && Date.now() > deadline) { stats.stoppedBy = "time limit (rest next run)"; break; }
     if (spentMonth >= budget) { stats.stoppedBy = "monthly OpenAI budget"; break; }
 
     const reason = rejectPostReason(raw.body, seen);

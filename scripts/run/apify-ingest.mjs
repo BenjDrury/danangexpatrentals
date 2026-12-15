@@ -76,15 +76,36 @@ function die(msg) {
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
+const STARTED_AT = Date.now();
+// GitHub cancels the job at 90 min; stop structuring well before that so the run is logged and the rest waits for next time.
+const STRUCTURE_DEADLINE = STARTED_AT + 70 * 60 * 1000;
+
+/** fetch that retries network errors and 429/5xx, so one blip does not kill a run (or orphan a paid Apify run). */
+async function fetchRetry(url, init = {}, tries = 5) {
+  for (let i = 1; ; i++) {
+    try {
+      const res = await fetch(url, { ...init, signal: AbortSignal.timeout(60_000) });
+      if ((res.status === 429 || res.status >= 500) && i < tries) {
+        await sleep(2000 * 2 ** (i - 1));
+        continue;
+      }
+      return res;
+    } catch (e) {
+      if (i >= tries) throw e;
+      await sleep(2000 * 2 ** (i - 1));
+    }
+  }
+}
+
 async function apify(path, init = {}) {
-  const res = await fetch(`https://api.apify.com/v2${path}`, {
+  const res = await fetchRetry(`https://api.apify.com/v2${path}`, {
     ...init,
     headers: {
       Authorization: `Bearer ${apifyToken}`,
       "Content-Type": "application/json",
       ...(init.headers || {}),
     },
-  });
+  }, init.method === "POST" ? 1 : 5);
   if (!res.ok) throw new Error(`Apify ${res.status} ${path}: ${(await res.text()).slice(0, 300)}`);
   return res.json();
 }
@@ -245,7 +266,7 @@ async function main() {
 
     }
 
-    const itemsRes = await fetch(
+    const itemsRes = await fetchRetry(
       `https://api.apify.com/v2/datasets/${run.defaultDatasetId}/items?clean=true&format=json`,
       { headers: { Authorization: `Bearer ${apifyToken}` } }
     );
@@ -369,6 +390,7 @@ async function structureAndLog(settings, runId) {
     apiKey: process.env.OPENAI_API_KEY,
     maxCalls: n,
     dryRun,
+    deadline: STRUCTURE_DEADLINE,
   });
   console.log(
     `Structuring: ${st.structured} listing(s), ${st.duplicates} duplicate(s) refreshed, ${st.skipped} skipped · OpenAI $${st.openaiCost.toFixed(4)}` +

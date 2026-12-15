@@ -1,3 +1,4 @@
+import { ScrollToEnd } from "./ScrollToEnd";
 import { SyncMailboxButton } from "./SyncMailboxButton";
 import Link from "next/link";
 import { getInboxThreads, type InboxMessage } from "@/lib/data/inbox";
@@ -67,7 +68,7 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
           />
         </div>
 
-        <div className={`surface flex min-h-[28rem] flex-col ${selected ? "" : "hidden lg:flex"}`}>
+        <div className={`surface flex h-[calc(100dvh-9rem)] min-h-[28rem] flex-col overflow-hidden lg:sticky lg:top-4 ${selected ? "" : "hidden lg:flex"}`}>
           {selected ? (
             <>
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line/70 px-4 py-3">
@@ -93,7 +94,7 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
                   ) : null}
                 </div>
               </div>
-              <div className="flex-1 space-y-2 overflow-y-auto bg-foam/50 px-4 py-4">
+              <ScrollToEnd watch={`${selected.key}:${selected.messages.length}`} className="min-h-0 flex-1 space-y-2 overflow-y-auto bg-foam/50 px-4 py-4">
                 {selected.messages.map((m, i) => (
                   <div key={m.id} className="space-y-2">
                     {i === 0 || dayLabel(selected.messages[i - 1].at) !== dayLabel(m.at) ? (
@@ -104,7 +105,7 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
                     <Bubble m={m} />
                   </div>
                 ))}
-              </div>
+              </ScrollToEnd>
               <ThreadComposer threadKey={selected.key} />
             </>
           ) : (

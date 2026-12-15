@@ -9,6 +9,30 @@ import { customerStatusLabel, realtorStatusLabel } from "@/lib/pipeline";
 
 type Item = Omit<InboxThread, "messages"> & { count: number };
 
+/** One colour per pipeline state, so a chat's status reads at a glance. */
+const STATUS_STYLE: Record<string, string> = {
+  // leads
+  open: "bg-ocean/10 text-ocean",
+  waiting_realtor: "bg-amber-100 text-amber-800",
+  closed: "bg-emerald-100 text-emerald-800",
+  // realtors
+  active: "bg-ocean/10 text-ocean",
+  waiting_reply: "bg-amber-100 text-amber-800",
+  login_offered: "bg-violet-100 text-violet-800",
+  logged_in: "bg-emerald-100 text-emerald-800",
+  // both
+  lost: "bg-line/70 text-muted line-through",
+};
+
+function StatusPill({ t }: { t: Item }) {
+  const status = t.status ?? (t.kind === "lead" ? "open" : "active");
+  return (
+    <span className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold ${STATUS_STYLE[status] ?? "bg-line/60 text-muted"}`}>
+      {t.kind === "lead" ? customerStatusLabel(status) : realtorStatusLabel(status)}
+    </span>
+  );
+}
+
 export function ThreadList({ threads, activeKey }: { threads: Item[]; activeKey: string | null }) {
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<"all" | "partner" | "lead">("all");
@@ -55,27 +79,19 @@ export function ThreadList({ threads, activeKey }: { threads: Item[]; activeKey:
                 href={`/inbox?t=${encodeURIComponent(t.key)}`}
                 className={`block px-4 py-3 transition hover:bg-ocean/5 ${t.key === activeKey ? "bg-ocean/10" : ""}`}
               >
-                <div className="flex items-baseline justify-between gap-2">
-                  <p className="truncate text-sm font-semibold text-charcoal">{t.title}</p>
-                  <span className="shrink-0 text-[11px] text-muted">{timeAgo(t.lastAt)}</span>
+                <div className="flex items-center justify-between gap-2">
+                  <p className={`truncate text-sm font-semibold ${t.active ? "text-charcoal" : "text-muted"}`}>{t.title}</p>
+                  <div className="flex shrink-0 items-center gap-2">
+                    <StatusPill t={t} />
+                    <span className="text-[11px] text-muted">{timeAgo(t.lastAt)}</span>
+                  </div>
                 </div>
                 <p className="mt-0.5 truncate text-xs text-muted">
                   {t.lastDirection === "outbound" ? "You: " : t.lastDirection === "internal" ? "Note: " : ""}
                   {t.lastPreview}
                 </p>
-                <p className="mt-1 flex items-center gap-1.5 text-[11px] text-muted/80">
-                  <span>
-                    {t.kind === "lead" ? "Lead" : "Realtor"} · {t.channels.join(", ")} · {t.count}
-                  </span>
-                  {(t.kind === "lead" ? t.status !== "open" : t.status !== "active") ? (
-                    <span
-                      className={`rounded-full px-1.5 py-px font-medium ${
-                        t.active ? "bg-ocean/10 text-ocean" : "bg-line/60 text-muted"
-                      }`}
-                    >
-                      {t.kind === "lead" ? customerStatusLabel(t.status) : realtorStatusLabel(t.status)}
-                    </span>
-                  ) : null}
+                <p className="mt-1 text-[11px] text-muted/80">
+                  {t.kind === "lead" ? "Lead" : "Realtor"} · {t.channels.join(", ")} · {t.count}
                 </p>
               </Link>
             </li>

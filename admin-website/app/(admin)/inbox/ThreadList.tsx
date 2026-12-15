@@ -22,7 +22,7 @@ export function ThreadList({ threads, activeKey }: { threads: Item[]; activeKey:
   }, [threads, query, filter]);
 
   return (
-    <div className="space-y-3">
+    <div className="flex flex-col gap-3 lg:h-full">
       <SearchInput value={query} onChange={setQuery} placeholder="Search chats…" />
       <div className="flex gap-1.5 text-xs">
         {(["all", "partner", "lead"] as const).map((f) => (
@@ -40,7 +40,7 @@ export function ThreadList({ threads, activeKey }: { threads: Item[]; activeKey:
       {shown.length === 0 ? (
         <p className="surface px-4 py-8 text-center text-sm text-muted">No chats yet.</p>
       ) : (
-        <ul className="surface max-h-[70vh] divide-y divide-line/70 overflow-y-auto">
+        <ul className="surface max-h-[70vh] divide-y lg:max-h-none lg:min-h-0 lg:flex-1 divide-line/70 overflow-y-auto">
           {shown.map((t) => (
             <li key={t.key}>
               <Link

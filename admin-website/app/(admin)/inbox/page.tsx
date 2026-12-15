@@ -49,26 +49,24 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
   const selected = threads.find((x) => x.key === t) ?? null;
 
   return (
-    <div className="animate-fade-up">
-      <h1 className="page-title">Inbox</h1>
-      <p className="page-lead">
-        Every chat we have logged, with realtors, partners and leads, newest first. WhatsApp and email you open from the
-        admin are logged automatically; paste a chat or add a message by hand for the rest. Sync email adds mail from your
-        mailbox to or from addresses we already know.
-      </p>
-      <div className="mt-3">
+    <div className="animate-fade-up flex flex-col lg:h-[calc(100dvh-4rem)]">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 className="page-title">Inbox</h1>
+          <p className="mt-1 text-sm text-muted">All chats with realtors and leads.</p>
+        </div>
         <SyncMailboxButton />
       </div>
 
-      <div className="mt-6 grid gap-4 lg:grid-cols-[22rem_minmax(0,1fr)]">
-        <div className={selected ? "hidden lg:block" : ""}>
+      <div className="mt-4 grid gap-4 lg:min-h-0 lg:flex-1 lg:grid-cols-[22rem_minmax(0,1fr)] lg:grid-rows-[minmax(0,1fr)]">
+        <div className={`lg:min-h-0 ${selected ? "hidden lg:block" : ""}`}>
           <ThreadList
             activeKey={selected?.key ?? null}
             threads={threads.map(({ messages, ...rest }) => ({ ...rest, count: messages.length }))}
           />
         </div>
 
-        <div className={`surface flex h-[calc(100dvh-9rem)] min-h-[28rem] flex-col overflow-hidden lg:sticky lg:top-4 ${selected ? "" : "hidden lg:flex"}`}>
+        <div className={`surface flex h-[calc(100dvh-9rem)] min-h-[28rem] flex-col overflow-hidden lg:h-auto lg:min-h-0 ${selected ? "" : "hidden lg:flex"}`}>
           {selected ? (
             <>
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line/70 px-4 py-3">

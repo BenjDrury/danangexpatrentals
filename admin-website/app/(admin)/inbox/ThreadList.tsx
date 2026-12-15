@@ -43,10 +43,10 @@ export function ThreadList({ threads, activeKey }: { threads: Item[]; activeKey:
     return threads.filter(
       (t) =>
         (filter === "all" || t.kind === filter) &&
-        (!activeOnly || t.active || t.key === activeKey) &&
+        (!activeOnly || t.active) &&
         (!q || [t.title, t.phone, t.email, t.lastPreview].filter(Boolean).join(" ").toLowerCase().includes(q))
     );
-  }, [threads, query, filter, activeOnly, activeKey]);
+  }, [threads, query, filter, activeOnly]);
   const hidden = threads.filter((t) => !t.active).length;
 
   return (

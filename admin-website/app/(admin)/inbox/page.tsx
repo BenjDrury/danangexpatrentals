@@ -76,6 +76,12 @@ function emptyRealtorThread(key: string, ctx: RealtorContext): InboxThread {
 
 export default async function InboxPage({ searchParams }: { searchParams: Promise<{ t?: string; draft?: string }> }) {
   const { t, draft } = await searchParams;
+  // Renters with no activity for 30 days become lost (see supabase/56-auto-statuses.sql).
+  {
+    const { createClient } = await import("@/lib/supabase/server");
+    const supabase = await createClient();
+    await supabase.rpc("expire_stale_customers", { p_days: 30 });
+  }
   const threads = await getInboxThreads();
   let selected = threads.find((x) => x.key === t) ?? null;
 

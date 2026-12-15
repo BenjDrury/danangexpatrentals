@@ -1,91 +1,99 @@
 "use client";
 
-import { useState, useTransition } from "react";
-import { parseWhatsAppChat } from "@/lib/whatsapp-chat-parse";
-import { importChat, logThreadMessage } from "./actions";
+import { useEffect, useRef, useState, useTransition } from "react";
+import { logThreadMessage } from "./actions";
 
+type Direction = "outbound" | "inbound" | "internal";
+const DIRECTIONS: { v: Direction; label: string }[] = [
+  { v: "outbound", label: "I sent" },
+  { v: "inbound", label: "They replied" },
+  { v: "internal", label: "Note" },
+];
+
+/** Logs a message into the thread: what we sent, what they replied, or a note to self. */
 export function ThreadComposer({ threadKey, initialBody = "" }: { threadKey: string; initialBody?: string }) {
   const [body, setBody] = useState(initialBody);
-  const [direction, setDirection] = useState<"outbound" | "inbound" | "internal">("outbound");
+  const [direction, setDirection] = useState<Direction>("outbound");
   const [channel, setChannel] = useState("whatsapp");
-  const [chat, setChat] = useState("");
-  const [me, setMe] = useState("Benjamin Drury");
   const [status, setStatus] = useState<string | null>(null);
   const [pending, start] = useTransition();
+  const ref = useRef<HTMLTextAreaElement>(null);
 
-  const log = () =>
+  // Grow with the text, up to a limit.
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    el.style.height = "auto";
+    el.style.height = `${Math.min(el.scrollHeight, 220)}px`;
+  }, [body]);
+
+  const log = () => {
+    if (!body.trim() || pending) return;
     start(async () => {
       const res = await logThreadMessage({ key: threadKey, channel: direction === "internal" ? "note" : channel, direction, body });
       if (res.error) return setStatus(res.error);
-      setStatus("Logged.");
+      setStatus(null);
       setBody("");
     });
-
-  const runImport = () =>
-    start(async () => {
-      const parsed = parseWhatsAppChat(chat, me);
-      if (parsed.length === 0) return setStatus("Could not read any messages. Paste the chat as copied from WhatsApp.");
-      const res = await importChat({
-        key: threadKey,
-        messages: parsed.map(({ at, direction, body }) => ({ at, direction, body })),
-      });
-      if (res.error) return setStatus(res.error);
-      setStatus(`Imported ${res.added} new message${res.added === 1 ? "" : "s"}${res.skipped ? `, ${res.skipped} were already here` : ""}.`);
-      setChat("");
-    });
+  };
 
   return (
-    <div className="space-y-3 border-t border-line/70 px-4 py-3">
-      <div className="flex flex-wrap items-end gap-2">
+    <div className="border-t border-line/70 bg-white/80 px-3 py-2.5 sm:px-4">
+      <div className="mb-2 flex flex-wrap items-center gap-2">
+        <div className="flex rounded-quieter bg-sand/60 p-0.5 text-[11px] font-medium">
+          {DIRECTIONS.map((d) => (
+            <button
+              key={d.v}
+              type="button"
+              onClick={() => setDirection(d.v)}
+              className={`rounded-[0.4rem] px-2.5 py-1 transition ${
+                direction === d.v ? "bg-white text-charcoal shadow-sm" : "text-muted hover:text-charcoal"
+              }`}
+            >
+              {d.label}
+            </button>
+          ))}
+        </div>
+        {direction !== "internal" ? (
+          <select
+            aria-label="Channel"
+            className="rounded-quieter border border-line bg-white px-2 py-1 text-[11px] font-medium text-charcoal outline-none focus:border-ocean"
+            value={channel}
+            onChange={(e) => setChannel(e.target.value)}
+          >
+            <option value="whatsapp">WhatsApp</option>
+            <option value="email">Email</option>
+            <option value="zalo">Zalo</option>
+            <option value="phone">Phone</option>
+          </select>
+        ) : null}
+        {status ? <span className="text-[11px] text-red-600">{status}</span> : null}
+      </div>
+      <div className="flex items-end gap-2">
         <textarea
-          className="field-input !mt-0 min-h-[2.75rem] flex-1 text-sm"
-          rows={initialBody ? 7 : 2}
+          ref={ref}
+          rows={1}
           value={body}
           onChange={(e) => setBody(e.target.value)}
-          placeholder="Log a message: paste what you sent or what they replied"
+          onKeyDown={(e) => {
+            if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) {
+              e.preventDefault();
+              log();
+            }
+          }}
+          placeholder={
+            direction === "internal"
+              ? "Write a note for yourself…"
+              : direction === "inbound"
+                ? "Paste what they replied…"
+                : "Paste what you sent…"
+          }
+          className="max-h-[220px] min-h-[2.5rem] flex-1 resize-none rounded-quieter border border-line bg-foam/60 px-3 py-2 text-sm text-charcoal outline-none transition placeholder:text-muted/70 focus:border-ocean focus:ring-2 focus:ring-ocean/15"
         />
-        <div className="flex flex-col gap-1.5">
-          <select className="field-select !py-1.5" value={direction} onChange={(e) => setDirection(e.target.value as typeof direction)}>
-            <option value="outbound">I sent</option>
-            <option value="inbound">They replied</option>
-            <option value="internal">Note to self</option>
-          </select>
-          {direction !== "internal" ? (
-            <select className="field-select !py-1.5" value={channel} onChange={(e) => setChannel(e.target.value)}>
-              <option value="whatsapp">WhatsApp</option>
-              <option value="email">Email</option>
-              <option value="zalo">Zalo</option>
-              <option value="phone">Phone</option>
-            </select>
-          ) : null}
-        </div>
-        <button className="btn-primary" onClick={log} disabled={pending || !body.trim()}>
-          Log
+        <button type="button" className="btn-primary !px-4 !py-2" onClick={log} disabled={pending || !body.trim()} title="Log (⌘↵)">
+          {pending ? "…" : "Log"}
         </button>
       </div>
-
-      <details>
-        <summary className="cursor-pointer text-xs font-medium text-ocean">Paste a whole WhatsApp chat</summary>
-        <div className="mt-2 space-y-2">
-          <textarea
-            className="field-input !mt-0 min-h-[8rem] text-xs"
-            value={chat}
-            onChange={(e) => setChat(e.target.value)}
-            placeholder={"[15.12.26, 11:42:40] Name: message\n[15.12.26, 11:44:28] You: reply"}
-          />
-          <div className="flex flex-wrap items-end gap-2">
-            <label className="text-xs font-medium text-charcoal">
-              Your name in the chat
-              <input className="field-input !mt-1 !py-1.5 text-sm" value={me} onChange={(e) => setMe(e.target.value)} />
-            </label>
-            <button className="btn-secondary" onClick={runImport} disabled={pending || !chat.trim()}>
-              Import chat
-            </button>
-            <p className="text-xs text-muted">Times are read in this browser's time zone. Re-importing skips messages already logged.</p>
-          </div>
-        </div>
-      </details>
-      {status ? <p className="text-xs text-muted">{status}</p> : null}
     </div>
   );
 }

@@ -11,10 +11,10 @@ export function PipelineStatus({ kind, id, value }: { kind: "customer" | "realto
   const [pending, start] = useTransition();
   const options = kind === "customer" ? CUSTOMER_STATUSES : REALTOR_STATUSES;
   return (
-    <label className="flex items-center gap-2 text-xs text-muted">
+    <label className="block text-[11px] font-medium text-muted">
       {kind === "customer" ? "Lead status" : "Realtor status"}
       <select
-        className="field-select !mt-0 !w-auto !py-1.5 !text-xs"
+        className="field-select mt-1 w-full !bg-white !py-2"
         value={current}
         disabled={pending}
         onChange={(e) => {
@@ -37,7 +37,8 @@ export function PipelineStatus({ kind, id, value }: { kind: "customer" | "realto
           </option>
         ))}
       </select>
-      {error ? <span className="text-red-600">{error}</span> : null}
+      {pending ? <span className="mt-1 block text-muted">Saving…</span> : null}
+      {error ? <span className="mt-1 block text-red-600">{error}</span> : null}
     </label>
   );
 }

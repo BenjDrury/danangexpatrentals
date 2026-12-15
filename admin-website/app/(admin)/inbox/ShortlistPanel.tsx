@@ -47,40 +47,43 @@ export function ShortlistPanel({
   return (
     <div className="space-y-2">
       {items.length === 0 ? (
-        <p className="text-xs text-muted">No listings yet. Add one below to forward this renter to its realtor.</p>
+        <p className="text-xs text-muted">No listings yet. Add one to forward this renter to its realtor.</p>
       ) : (
-        <ul className="space-y-1.5">
+        <ul className="space-y-2">
           {items.map((i) => (
-            <li key={i.apartmentId} className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-quieter border border-line/70 bg-white px-3 py-2 text-xs">
-              <div className="min-w-0 flex-1">
-                <a href={i.url} target="_blank" rel="noopener noreferrer" className="block truncate font-medium text-charcoal hover:text-ocean">
-                  {i.title}
-                </a>
-                <p className="truncate text-muted">
-                  {[i.priceDisplay, i.companyName ?? "No realtor", i.listingStatus === "draft" ? "draft" : null, i.source === "manual" ? "added by us" : "requested"]
-                    .filter(Boolean)
-                    .join(" · ")}
-                </p>
+            <li key={i.apartmentId} className="rounded-quieter border border-line/70 bg-white px-3 py-2.5 text-xs">
+              <div className="flex items-start gap-2">
+                <div className="min-w-0 flex-1">
+                  <a href={i.url} target="_blank" rel="noopener noreferrer" className="line-clamp-2 font-medium text-charcoal hover:text-ocean">
+                    {i.title}
+                  </a>
+                  <p className="mt-0.5 truncate text-muted">
+                    {[i.priceDisplay, i.companyName ?? "No realtor", i.listingStatus === "draft" ? "draft" : null].filter(Boolean).join(" · ")}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  title="Remove from this renter's list"
+                  disabled={pending}
+                  onClick={() => change(i.apartmentId, false)}
+                  className="-mr-1 -mt-0.5 px-1 text-base leading-none text-muted hover:text-red-600"
+                >
+                  ×
+                </button>
               </div>
-              {i.chatHref ? (
-                <Link href={i.chatHref} className="btn-secondary !px-2.5 !py-1 !text-xs">
-                  Realtor chat
-                </Link>
-              ) : null}
-              {i.forwardHref ? (
-                <Link href={i.forwardHref} className="btn-primary !px-2.5 !py-1 !text-xs">
-                  {i.chatHref ? "Forward lead" : "Start chat"}
-                </Link>
-              ) : null}
-              <button
-                type="button"
-                title="Remove from this renter's list"
-                disabled={pending}
-                onClick={() => change(i.apartmentId, false)}
-                className="px-1 text-base leading-none text-muted hover:text-red-600"
-              >
-                ×
-              </button>
+              <div className="mt-2 flex items-center gap-1.5">
+                {i.chatHref ? (
+                  <Link href={i.chatHref} className="btn-secondary !px-2.5 !py-1 !text-[11px]">
+                    Realtor chat
+                  </Link>
+                ) : null}
+                {i.forwardHref ? (
+                  <Link href={i.forwardHref} className="btn-primary !px-2.5 !py-1 !text-[11px]">
+                    {i.chatHref ? "Forward lead" : "Start chat"}
+                  </Link>
+                ) : null}
+                <span className="ml-auto text-[10px] text-muted">{i.source === "manual" ? "added by us" : "requested"}</span>
+              </div>
             </li>
           ))}
         </ul>

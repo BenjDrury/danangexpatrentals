@@ -1,55 +1,78 @@
-import { ScrollToEnd } from "./ScrollToEnd";
-import { SyncMailboxButton } from "./SyncMailboxButton";
 import Link from "next/link";
 import { getInboxThreads, type InboxMessage, type InboxThread } from "@/lib/data/inbox";
 import { getCustomerShortlist, getListingOptions, getRealtorContext, type RealtorContext } from "@/lib/data/inbox-context";
 import { isRealtorActive } from "@/lib/pipeline";
-import { PipelineStatus } from "./PipelineStatus";
-import { ShortlistPanel, type ShortlistRow } from "./ShortlistPanel";
 import { fullDate } from "@/lib/format";
+import { ChatLayout } from "./ChatLayout";
+import { ImportChat } from "./ImportChat";
+import { PipelineStatus } from "./PipelineStatus";
+import { ScrollToEnd } from "./ScrollToEnd";
+import { ShortlistPanel, type ShortlistRow } from "./ShortlistPanel";
+import { SyncMailboxButton } from "./SyncMailboxButton";
 import { ThreadComposer } from "./ThreadComposer";
 import { ThreadList } from "./ThreadList";
+import { Avatar, StatusPill } from "./ui";
 
 export const dynamic = "force-dynamic";
+export const maxDuration = 60;
 
 const CHANNEL_LABEL: Record<string, string> = { whatsapp: "WhatsApp", email: "Email", zalo: "Zalo", phone: "Phone", note: "Note", website: "Website form" };
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const inboxHref = (key: string, draft?: string) =>
+  `/inbox?t=${encodeURIComponent(key)}${draft ? `&draft=${encodeURIComponent(draft)}` : ""}`;
 
 function dayLabel(iso: string) {
-  return new Date(iso).toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short", year: "numeric" });
+  const d = new Date(iso);
+  const today = new Date();
+  const yesterday = new Date(Date.now() - 86_400_000);
+  if (d.toDateString() === today.toDateString()) return "Today";
+  if (d.toDateString() === yesterday.toDateString()) return "Yesterday";
+  return d.toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short", year: d.getFullYear() === today.getFullYear() ? undefined : "numeric" });
 }
+const time = (iso: string) => new Date(iso).toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" });
 
 function Bubble({ m }: { m: InboxMessage }) {
+  if (m.direction === "internal") {
+    return (
+      <div className="flex justify-center px-6">
+        <p className="max-w-[90%] whitespace-pre-wrap rounded-full bg-sand/70 px-3 py-1 text-center text-[11px] leading-relaxed text-muted">
+          {m.body} <span className="text-muted/70">· {time(m.at)}</span>
+        </p>
+      </div>
+    );
+  }
   const out = m.direction === "outbound";
-  const internal = m.direction === "internal";
   return (
-    <div className={`flex ${internal ? "justify-center" : out ? "justify-end" : "justify-start"}`}>
+    <div className={`flex ${out ? "justify-end" : "justify-start"}`}>
       <div
-        className={`max-w-[85%] whitespace-pre-wrap break-words rounded-2xl px-3.5 py-2 text-sm leading-relaxed sm:max-w-[70%] ${
-          internal
-            ? "border border-dashed border-line bg-foam text-muted"
-            : out
-              ? "rounded-br-md bg-ocean/90 text-white"
-              : "rounded-bl-md border border-line bg-white text-charcoal"
+        className={`max-w-[85%] whitespace-pre-wrap break-words rounded-2xl px-3.5 py-2 text-sm leading-relaxed shadow-sm sm:max-w-[68%] ${
+          out ? "rounded-br-md bg-ocean text-white" : "rounded-bl-md border border-line/80 bg-white text-charcoal"
         }`}
       >
         {m.subject ? <p className="mb-1 font-semibold">{m.subject}</p> : null}
         {m.body}
-        <p className={`mt-1 text-[11px] ${out ? "text-white/70" : "text-muted"}`}>
+        <p className={`mt-1 text-right text-[10px] ${out ? "text-white/70" : "text-muted"}`}>
           {CHANNEL_LABEL[m.channel] ?? m.channel}
           {m.note === "opened" ? " · opened in app" : m.note === "whatsapp_import" ? " · imported" : m.note && m.note !== "sent" ? ` · ${m.note}` : ""}
           {" · "}
-          {new Date(m.at).toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" })}
+          {time(m.at)}
         </p>
       </div>
     </div>
   );
 }
 
-export const maxDuration = 60;
-
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const inboxHref = (key: string, draft?: string) =>
-  `/inbox?t=${encodeURIComponent(key)}${draft ? `&draft=${encodeURIComponent(draft)}` : ""}`;
+function Section({ title, children, aside }: { title: string; children: React.ReactNode; aside?: React.ReactNode }) {
+  return (
+    <section className="border-b border-line/70 px-4 py-4">
+      <div className="mb-2.5 flex items-center justify-between gap-2">
+        <h3 className="text-[11px] font-semibold uppercase tracking-wide text-muted">{title}</h3>
+        {aside}
+      </div>
+      {children}
+    </section>
+  );
+}
 
 /** A realtor we have not talked to yet still gets a (empty) chat, so we can start one. */
 function emptyRealtorThread(key: string, ctx: RealtorContext): InboxThread {
@@ -116,131 +139,217 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
       forwardHref: i.companyId ? inboxHref(existing ?? `c:${i.companyId}`, i.forwardMessage) : null,
     };
   });
-  const openDemand = realtor?.listings.filter((l) => l.openCustomerIds.length > 0).length ?? 0;
+  const hotListings = realtor?.listings.filter((l) => l.openCustomerIds.length > 0) ?? [];
+  const otherListings = realtor?.listings.filter((l) => l.openCustomerIds.length === 0) ?? [];
   const waText = draft ? `?text=${encodeURIComponent(draft)}` : "";
+  const request = selected?.kind === "lead" ? selected.subtitle?.replace(/^Lead(\s·\s)?/, "") : null;
 
   return (
-    <div className="animate-fade-up flex flex-col lg:h-[calc(100dvh-4rem)]">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="page-title">Inbox</h1>
-          <p className="mt-1 text-sm text-muted">All chats with realtors and leads.</p>
+    <div className="-mx-4 -mb-6 -mt-6 flex h-[calc(100dvh-5.5rem)] flex-col sm:-mx-6 sm:-mt-8 lg:fixed lg:inset-y-0 lg:left-60 lg:right-0 lg:m-0 lg:h-auto">
+      <div className="flex items-center justify-between gap-3 border-b border-line/70 bg-foam/90 px-4 py-3 lg:px-5">
+        <div className="flex items-baseline gap-3">
+          <h1 className="font-display text-xl font-semibold text-charcoal">Inbox</h1>
+          <p className="hidden text-xs text-muted sm:block">Realtors and leads in one place</p>
         </div>
         <SyncMailboxButton />
       </div>
 
-      <div className="mt-4 grid gap-4 lg:min-h-0 lg:flex-1 lg:grid-cols-[22rem_minmax(0,1fr)] lg:grid-rows-[minmax(0,1fr)]">
-        <div className={`lg:min-h-0 ${selected ? "hidden lg:block" : ""}`}>
-          <ThreadList
-            activeKey={selected?.key ?? null}
-            threads={threads.map(({ messages, ...rest }) => ({ ...rest, count: messages.length }))}
-          />
-        </div>
+      <div className="flex min-h-0 flex-1">
+        <aside className={`${selected ? "hidden lg:flex" : "flex"} w-full flex-col border-line/70 bg-foam/60 lg:w-[21rem] lg:shrink-0 lg:border-r`}>
+          <ThreadList activeKey={selected?.key ?? null} threads={threads.map(({ messages, ...rest }) => ({ ...rest, count: messages.length }))} />
+        </aside>
 
-        <div className={`surface flex h-[calc(100dvh-9rem)] min-h-[28rem] flex-col overflow-hidden lg:h-auto lg:min-h-0 ${selected ? "" : "hidden lg:flex"}`}>
+        <section className={`${selected ? "flex" : "hidden lg:flex"} min-w-0 flex-1`}>
           {selected ? (
-            <>
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line/70 px-4 py-3">
-                <div className="min-w-0">
-                  <Link href="/inbox" className="text-xs text-ocean hover:underline lg:hidden">
-                    ← All chats
+            <ChatLayout
+              header={
+                <div className="flex min-w-0 items-center gap-2.5">
+                  <Link href="/inbox" className="-ml-1 rounded-full p-1 text-lg leading-none text-muted hover:bg-sand/60 hover:text-charcoal lg:hidden" aria-label="Back to chats">
+                    ←
                   </Link>
-                  <p className="truncate font-semibold text-charcoal">{selected.title}</p>
-                  <p className="text-xs text-muted">
-                    {[selected.subtitle, selected.phone ? `+${selected.phone}` : null, selected.email].filter(Boolean).join(" · ")}
-                  </p>
+                  <Avatar name={selected.title} kind={selected.kind} size="sm" />
+                  <div className="min-w-0">
+                    <div className="flex min-w-0 items-center gap-2">
+                      <p className="truncate font-semibold text-charcoal">{selected.title}</p>
+                      <StatusPill kind={selected.kind} status={selected.status} />
+                    </div>
+                    <p className="truncate text-[11px] text-muted">
+                      {[selected.kind === "lead" ? "Lead" : "Realtor", selected.phone ? `+${selected.phone}` : null, selected.email !== selected.title ? selected.email : null]
+                        .filter(Boolean)
+                        .join(" · ")}
+                    </p>
+                  </div>
                 </div>
-                <div className="flex gap-2 text-xs">
+              }
+              actions={
+                <>
                   {selected.phone ? (
-                    <a className={`${draft ? "btn-primary" : "btn-secondary"} !px-3 !py-1.5 !text-xs`} href={`https://wa.me/${selected.phone}${waText}`} target="_blank" rel="noopener noreferrer">
+                    <a
+                      className={`${draft ? "btn-primary" : "btn-secondary"} !px-2.5 !py-1.5 !text-xs`}
+                      href={`https://wa.me/${selected.phone}${waText}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
                       {draft ? "Send in WhatsApp" : "WhatsApp"}
                     </a>
                   ) : null}
-                  {selected.leadId ? (
-                    <Link className="btn-secondary !px-3 !py-1.5 !text-xs" href={`/leads/${selected.leadId}`}>
-                      Open lead
-                    </Link>
+                  {selected.email ? (
+                    <a className="btn-secondary hidden !px-2.5 !py-1.5 !text-xs sm:inline-flex" href={`mailto:${selected.email}`}>
+                      Email
+                    </a>
                   ) : null}
-                </div>
-                <div className="flex w-full flex-wrap gap-x-4 gap-y-1">
-                  {selected.customerId ? <PipelineStatus key={`c${selected.customerId}`} kind="customer" id={selected.customerId} value={selected.customerStatus ?? "open"} /> : null}
-                  {selected.companyId ? <PipelineStatus key={`r${selected.companyId}`} kind="realtor" id={selected.companyId} value={realtor?.status ?? "active"} /> : null}
-                  {realtor?.hasPlatformAccount ? <span className="self-center text-xs text-palm">Has a platform account</span> : null}
-                </div>
-              </div>
-              {customerId ? (
-                <details open className="max-h-[40%] shrink-0 overflow-y-auto border-b border-line/70 bg-sand/30 px-4 py-2">
-                  <summary className="cursor-pointer text-xs font-semibold text-charcoal">
-                    Listings they’re looking at ({shortlistRows.length})
-                  </summary>
-                  <div className="mt-2">
-                    <ShortlistPanel key={customerId} customerId={customerId} items={shortlistRows} options={listingOptions} />
-                  </div>
-                </details>
-              ) : null}
-              {realtor ? (
-                <details open={openDemand > 0} className="max-h-[40%] shrink-0 overflow-y-auto border-b border-line/70 bg-sand/30 px-4 py-2">
-                  <summary className="cursor-pointer text-xs font-semibold text-charcoal">
-                    Their listings ({realtor.listings.length}){openDemand ? ` · ${openDemand} with open requests` : ""}
-                  </summary>
-                  <ul className="mt-2 space-y-1.5">
-                    {realtor.listings.slice(0, 100).map((l) => {
-                      const hot = l.openCustomerIds.length > 0;
-                      return (
-                        <li
-                          key={l.apartmentId}
-                          className={`rounded-quieter border px-3 py-2 text-xs ${hot ? "border-amber-300 bg-amber-50" : "border-line/70 bg-white"}`}
-                        >
-                          <div className="flex items-center gap-2">
-                            <a href={l.url} target="_blank" rel="noopener noreferrer" className="min-w-0 flex-1 truncate font-medium text-charcoal hover:text-ocean">
-                              {l.title}
+                </>
+              }
+              messages={
+                <ScrollToEnd watch={`${selected.key}:${selected.messages.length}`} className="min-h-0 flex-1 space-y-2 overflow-y-auto bg-foam/50 px-3 py-4 sm:px-5">
+                  {selected.messages.length === 0 ? (
+                    <p className="mx-auto mt-10 max-w-xs text-center text-sm text-muted">
+                      {draft ? "A message is ready below. Send it in WhatsApp, then log it here." : "No messages yet."}
+                    </p>
+                  ) : null}
+                  {selected.messages.map((m, i) => (
+                    <div key={m.id} className="space-y-2">
+                      {i === 0 || dayLabel(selected.messages[i - 1].at) !== dayLabel(m.at) ? (
+                        <div className="sticky top-0 z-10 flex justify-center py-1">
+                          <span className="rounded-full bg-white/90 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-muted shadow-sm" title={fullDate(m.at)}>
+                            {dayLabel(m.at)}
+                          </span>
+                        </div>
+                      ) : null}
+                      <Bubble m={m} />
+                    </div>
+                  ))}
+                </ScrollToEnd>
+              }
+              composer={<ThreadComposer key={`${selected.key}|${draft ?? ""}`} threadKey={selected.key} initialBody={draft ?? ""} />}
+              details={
+                <>
+                  <Section title="Status">
+                    <div className="space-y-3">
+                      {selected.customerId ? (
+                        <PipelineStatus key={`c${selected.customerId}`} kind="customer" id={selected.customerId} value={selected.customerStatus ?? "open"} />
+                      ) : null}
+                      {selected.companyId ? (
+                        <PipelineStatus key={`r${selected.companyId}`} kind="realtor" id={selected.companyId} value={realtor?.status ?? "active"} />
+                      ) : null}
+                      {realtor?.hasPlatformAccount ? <p className="text-[11px] font-medium text-palm">✓ Has a platform account</p> : null}
+                      {!selected.customerId && !selected.companyId ? <p className="text-xs text-muted">This contact isn’t linked to a lead or realtor yet.</p> : null}
+                    </div>
+                  </Section>
+
+                  <Section
+                    title="Contact"
+                    aside={
+                      selected.leadId ? (
+                        <Link href={`/leads/${selected.leadId}`} className="text-[11px] font-medium text-ocean hover:underline">
+                          Open lead →
+                        </Link>
+                      ) : null
+                    }
+                  >
+                    <dl className="space-y-1.5 text-xs">
+                      {selected.phone ? (
+                        <div className="flex justify-between gap-3">
+                          <dt className="text-muted">Phone</dt>
+                          <dd>
+                            <a href={`https://wa.me/${selected.phone}`} target="_blank" rel="noopener noreferrer" className="text-ocean hover:underline">
+                              +{selected.phone}
                             </a>
-                            <span className="shrink-0 text-muted">
-                              {[l.priceDisplay, l.listingStatus === "draft" ? "draft" : null].filter(Boolean).join(" · ")}
-                            </span>
-                            {hot ? (
-                              <span className="shrink-0 rounded-full bg-amber-200 px-2 py-0.5 font-semibold text-amber-900">
-                                {l.openCustomerIds.length} open request{l.openCustomerIds.length === 1 ? "" : "s"}
-                              </span>
-                            ) : null}
-                          </div>
-                          {hot ? (
-                            <div className="mt-1 flex flex-wrap gap-1.5">
-                              {l.openCustomerIds.map((cid) => {
-                                const ct = threadByCustomer.get(cid);
-                                return ct ? (
-                                  <Link key={cid} href={inboxHref(ct.key)} className="rounded-full border border-line bg-white px-2 py-0.5 text-ocean hover:border-ocean">
-                                    {ct.title}
-                                  </Link>
-                                ) : null;
-                              })}
-                            </div>
-                          ) : null}
-                        </li>
-                      );
-                    })}
-                    {realtor.listings.length === 0 ? <li className="text-xs text-muted">No listings.</li> : null}
-                  </ul>
-                </details>
-              ) : null}
-              <ScrollToEnd watch={`${selected.key}:${selected.messages.length}`} className="min-h-0 flex-1 space-y-2 overflow-y-auto bg-foam/50 px-4 py-4">
-                {selected.messages.map((m, i) => (
-                  <div key={m.id} className="space-y-2">
-                    {i === 0 || dayLabel(selected.messages[i - 1].at) !== dayLabel(m.at) ? (
-                      <p className="py-1 text-center text-[11px] font-medium uppercase tracking-wide text-muted" title={fullDate(m.at)}>
-                        {dayLabel(m.at)}
-                      </p>
-                    ) : null}
-                    <Bubble m={m} />
-                  </div>
-                ))}
-              </ScrollToEnd>
-              <ThreadComposer key={`${selected.key}|${draft ?? ""}`} threadKey={selected.key} initialBody={draft ?? ""} />
-            </>
+                          </dd>
+                        </div>
+                      ) : null}
+                      {selected.email ? (
+                        <div className="flex justify-between gap-3">
+                          <dt className="text-muted">Email</dt>
+                          <dd className="min-w-0 truncate">
+                            <a href={`mailto:${selected.email}`} className="text-ocean hover:underline">
+                              {selected.email}
+                            </a>
+                          </dd>
+                        </div>
+                      ) : null}
+                      <div className="flex justify-between gap-3">
+                        <dt className="text-muted">Messages</dt>
+                        <dd className="text-charcoal">{selected.messages.length}</dd>
+                      </div>
+                    </dl>
+                    {request ? <p className="mt-3 whitespace-pre-wrap rounded-quieter bg-white px-3 py-2 text-xs leading-relaxed text-charcoal">{request}</p> : null}
+                  </Section>
+
+                  {customerId ? (
+                    <Section title={`Looking at (${shortlistRows.length})`}>
+                      <ShortlistPanel key={customerId} customerId={customerId} items={shortlistRows} options={listingOptions} />
+                    </Section>
+                  ) : null}
+
+                  {realtor ? (
+                    <Section title={`Their listings (${realtor.listings.length})`}>
+                      {hotListings.length ? (
+                        <ul className="mb-3 space-y-2">
+                          {hotListings.map((l) => (
+                            <li key={l.apartmentId} className="rounded-quieter border border-amber-300 bg-amber-50 px-3 py-2.5 text-xs">
+                              <a href={l.url} target="_blank" rel="noopener noreferrer" className="line-clamp-2 font-medium text-charcoal hover:text-ocean">
+                                {l.title}
+                              </a>
+                              <p className="mt-0.5 flex items-center gap-2 text-muted">
+                                <span className="truncate">{[l.priceDisplay, l.listingStatus === "draft" ? "draft" : null].filter(Boolean).join(" · ")}</span>
+                                <span className="ml-auto shrink-0 rounded-full bg-amber-200 px-2 py-0.5 text-[10px] font-semibold text-amber-900">
+                                  {l.openCustomerIds.length} open
+                                </span>
+                              </p>
+                              <div className="mt-2 flex flex-wrap gap-1.5">
+                                {l.openCustomerIds.map((cid) => {
+                                  const ct = threadByCustomer.get(cid);
+                                  return ct ? (
+                                    <Link key={cid} href={inboxHref(ct.key)} className="max-w-full truncate rounded-full border border-line bg-white px-2 py-0.5 text-[11px] text-ocean hover:border-ocean">
+                                      {ct.title}
+                                    </Link>
+                                  ) : null;
+                                })}
+                              </div>
+                            </li>
+                          ))}
+                        </ul>
+                      ) : (
+                        <p className="mb-2 text-xs text-muted">No open requests on their listings.</p>
+                      )}
+                      {otherListings.length ? (
+                        <details className="group">
+                          <summary className="cursor-pointer text-[11px] font-medium text-ocean">
+                            {hotListings.length ? `${otherListings.length} other listings` : `Show ${otherListings.length} listings`}
+                          </summary>
+                          <ul className="mt-2 divide-y divide-line/60 rounded-quieter border border-line/70 bg-white">
+                            {otherListings.slice(0, 150).map((l) => (
+                              <li key={l.apartmentId} className="flex items-center gap-2 px-3 py-1.5 text-xs">
+                                <a href={l.url} target="_blank" rel="noopener noreferrer" className="min-w-0 flex-1 truncate text-charcoal hover:text-ocean">
+                                  {l.title}
+                                </a>
+                                <span className="shrink-0 text-[10px] text-muted">{l.listingStatus === "draft" ? "draft" : l.priceDisplay}</span>
+                              </li>
+                            ))}
+                          </ul>
+                        </details>
+                      ) : null}
+                    </Section>
+                  ) : null}
+
+                  <Section title="Import a WhatsApp chat">
+                    <ImportChat threadKey={selected.key} />
+                  </Section>
+                </>
+              }
+            />
           ) : (
-            <p className="m-auto px-6 text-center text-sm text-muted">Pick a chat on the left.</p>
+            <div className="m-auto max-w-sm px-6 text-center">
+              <p className="font-display text-lg font-semibold text-charcoal">Pick a chat</p>
+              <p className="mt-1 text-sm text-muted">
+                {threads.filter((x) => x.active && x.lastDirection === "inbound").length
+                  ? `${threads.filter((x) => x.active && x.lastDirection === "inbound").length} chats are waiting for your reply. Use “Needs reply” on the left.`
+                  : "Nobody is waiting on a reply right now."}
+              </p>
+            </div>
           )}
-        </div>
+        </section>
       </div>
     </div>
   );

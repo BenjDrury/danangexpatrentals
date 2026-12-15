@@ -319,6 +319,13 @@ export async function getInboxThreads(): Promise<InboxThread[]> {
   const list = mergeSamePerson([...threads.values()], idents);
   for (const t of list) {
     t.messages.sort((a, b) => a.at.localeCompare(b.at));
+    // Status notes are bookkeeping: the list shows and sorts by the last real message.
+    const real = [...t.messages].reverse().find((m) => m.direction !== "internal") ?? t.messages[t.messages.length - 1];
+    if (real) {
+      t.lastAt = real.at;
+      t.lastPreview = preview(real.body);
+      t.lastDirection = real.direction;
+    }
     t.customerStatus = t.customerId ? customerStatus.get(t.customerId) || "open" : null;
     if (t.kind === "lead") {
       t.status = t.customerStatus || "open";

@@ -2,7 +2,7 @@ import { customerStatusLabel, realtorStatusLabel } from "@/lib/pipeline";
 
 /** Shared, non-interactive bits of the inbox (used by server and client components). */
 
-const STATUS_STYLE: Record<string, string> = {
+export const STATUS_STYLE: Record<string, string> = {
   open: "bg-ocean/10 text-ocean",
   waiting_realtor: "bg-amber-100 text-amber-800",
   closed: "bg-emerald-100 text-emerald-800",
@@ -30,7 +30,7 @@ function initials(name: string) {
 }
 
 export function Avatar({ name, kind, size = "md" }: { name: string; kind: "lead" | "partner"; size?: "sm" | "md" }) {
-  const dim = size === "sm" ? "size-8 text-[11px]" : "size-10 text-xs";
+  const dim = size === "sm" ? "size-8 text-[11px]" : "size-9 text-[11px]";
   return (
     <span
       aria-hidden
@@ -45,4 +45,25 @@ export function Avatar({ name, kind, size = "md" }: { name: string; kind: "lead"
 
 export function KindLabel({ kind }: { kind: "lead" | "partner" }) {
   return <span>{kind === "lead" ? "Lead" : "Realtor"}</span>;
+}
+
+const STATUS_TEXT: Record<string, string> = {
+  open: "text-muted",
+  active: "text-muted",
+  waiting_realtor: "text-amber-700",
+  waiting_reply: "text-amber-700",
+  login_offered: "text-violet-700",
+  logged_in: "text-emerald-700",
+  closed: "text-emerald-700",
+  lost: "text-muted/70 line-through",
+};
+
+/** Quiet status: coloured text only, for dense lists. */
+export function StatusText({ kind, status }: { kind: "lead" | "partner"; status: string | null }) {
+  const s = status ?? (kind === "lead" ? "open" : "active");
+  return (
+    <span className={`shrink-0 text-[11px] font-medium ${STATUS_TEXT[s] ?? "text-muted"}`}>
+      {kind === "lead" ? customerStatusLabel(s) : realtorStatusLabel(s)}
+    </span>
+  );
 }

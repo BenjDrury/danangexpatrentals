@@ -21,11 +21,10 @@ export function ChatLayout({
   composer: ReactNode;
   details: ReactNode;
 }) {
-  // null = default (open on extra-wide screens, closed otherwise).
-  const [open, setOpen] = useState<boolean | null>(null);
+  // Closed until asked for; the choice is remembered.
+  const [open, setOpen] = useState(false);
   useEffect(() => {
-    const v = localStorage.getItem(KEY);
-    if (v === "1" || v === "0") setOpen(v === "1");
+    setOpen(localStorage.getItem(KEY) === "1");
   }, []);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && window.innerWidth < 1280 && setOpen(false);
@@ -33,11 +32,10 @@ export function ChatLayout({
     return () => window.removeEventListener("keydown", onKey);
   }, []);
   const toggle = () => {
-    const isOpen = open ?? window.innerWidth >= 1280;
-    localStorage.setItem(KEY, isOpen ? "0" : "1");
-    setOpen(!isOpen);
+    localStorage.setItem(KEY, open ? "0" : "1");
+    setOpen(!open);
   };
-  const shown = open === null ? "hidden xl:flex" : open ? "flex" : "hidden";
+  const shown = open ? "flex" : "hidden";
 
   return (
     <div className="relative flex h-full min-h-0 min-w-0 flex-1">
@@ -49,8 +47,9 @@ export function ChatLayout({
             <button
               type="button"
               onClick={toggle}
-              className="btn-secondary !px-2.5 !py-1.5 !text-xs"
+              className={`${open ? "btn-primary" : "btn-secondary"} !px-2.5 !py-1.5 !text-xs`}
               aria-label="Show or hide details"
+              aria-pressed={open}
               title="Details: status, listings, contact"
             >
               <svg viewBox="0 0 20 20" className="size-4" fill="none" stroke="currentColor" strokeWidth="1.7">

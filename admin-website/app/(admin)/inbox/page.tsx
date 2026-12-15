@@ -149,7 +149,6 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
       <div className="flex items-center justify-between gap-3 border-b border-line/70 bg-foam/90 px-4 py-3 lg:px-5">
         <div className="flex items-baseline gap-3">
           <h1 className="font-display text-xl font-semibold text-charcoal">Inbox</h1>
-          <p className="hidden text-xs text-muted sm:block">Realtors and leads in one place</p>
         </div>
         <SyncMailboxButton />
       </div>
@@ -171,7 +170,13 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
                   <div className="min-w-0">
                     <div className="flex min-w-0 items-center gap-2">
                       <p className="truncate font-semibold text-charcoal">{selected.title}</p>
-                      <StatusPill kind={selected.kind} status={selected.status} />
+                      {selected.kind === "lead" && selected.customerId ? (
+                        <PipelineStatus compact key={`hc${selected.customerId}`} kind="customer" id={selected.customerId} value={selected.customerStatus ?? "open"} />
+                      ) : selected.kind === "partner" && selected.companyId ? (
+                        <PipelineStatus compact key={`hr${selected.companyId}`} kind="realtor" id={selected.companyId} value={realtor?.status ?? "active"} />
+                      ) : (
+                        <StatusPill kind={selected.kind} status={selected.status} />
+                      )}
                     </div>
                     <p className="truncate text-[11px] text-muted">
                       {[selected.kind === "lead" ? "Lead" : "Realtor", selected.phone ? `+${selected.phone}` : null, selected.email !== selected.title ? selected.email : null]
@@ -333,9 +338,14 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
                     </Section>
                   ) : null}
 
-                  <Section title="Import a WhatsApp chat">
-                    <ImportChat threadKey={selected.key} />
-                  </Section>
+                  <details className="group px-4 py-4">
+                    <summary className="cursor-pointer list-none text-[11px] font-semibold uppercase tracking-wide text-muted hover:text-charcoal">
+                      <span className="mr-1 inline-block transition group-open:rotate-90">›</span> Import a WhatsApp chat
+                    </summary>
+                    <div className="mt-3">
+                      <ImportChat threadKey={selected.key} />
+                    </div>
+                  </details>
                 </>
               }
             />

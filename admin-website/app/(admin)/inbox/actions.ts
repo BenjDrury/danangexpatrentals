@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { requireAdmin } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
+import { readMailbox } from "@/lib/email/mailbox-sync";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const CHANNELS = ["whatsapp", "email", "zalo", "phone", "note"] as const;
@@ -121,4 +122,39 @@ export async function importChat(input: {
   }
   revalidatePath("/inbox");
   return { ok: true, added: fresh.length, skipped: msgs.length - fresh.length };
+}
+
+/** Pulls emails to/from addresses we already know out of the mailbox (INBOX + Sent) into the inbox. */
+export async function syncMailbox(): Promise<{ ok: true; added: number; scanned: number } | { ok: false; error: string }> {
+  if (!(await requireAdmin())) return { ok: false, error: "Not allowed." };
+  const supabase = await createClient();
+  const [leads, companies, comms, latest] = await Promise.all([
+    supabase.from("leads").select("email").not("email", "is", null).limit(10000),
+    supabase.from("estate_companies").select("contact_email").not("contact_email", "is", null).limit(10000),
+    supabase.from("partner_communications").select("email").not("email", "is", null).limit(10000),
+    supabase.from("mailbox_messages").select("sent_at").order("sent_at", { ascending: false }).limit(1).maybeSingle(),
+  ]);
+  const known = new Set<string>();
+  for (const r of [...(leads.data ?? []), ...(comms.data ?? [])]) {
+    const e = String((r as { email?: string }).email ?? "").trim().toLowerCase();
+    if (e.includes("@")) known.add(e);
+  }
+  for (const r of companies.data ?? []) {
+    const e = String((r as { contact_email?: string }).contact_email ?? "").trim().toLowerCase();
+    if (e.includes("@")) known.add(e);
+  }
+  const DAY = 86_400_000;
+  const last = latest.data?.sent_at ? new Date(String(latest.data.sent_at)).getTime() : null;
+  const since = new Date(last ? last - 2 * DAY : Date.now() - 90 * DAY);
+  try {
+    const { rows, scanned } = await readMailbox(known, since);
+    if (rows.length) {
+      const { error } = await supabase.from("mailbox_messages").upsert(rows, { onConflict: "message_id", ignoreDuplicates: true });
+      if (error) return { ok: false, error: error.message };
+    }
+    revalidatePath("/inbox");
+    return { ok: true, added: rows.length, scanned };
+  } catch (e) {
+    return { ok: false, error: e instanceof Error ? e.message : "Could not read the mailbox." };
+  }
 }

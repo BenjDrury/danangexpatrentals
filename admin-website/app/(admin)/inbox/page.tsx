@@ -1,3 +1,4 @@
+import { SyncMailboxButton } from "./SyncMailboxButton";
 import Link from "next/link";
 import { getInboxThreads, type InboxMessage } from "@/lib/data/inbox";
 import { fullDate } from "@/lib/format";
@@ -39,6 +40,8 @@ function Bubble({ m }: { m: InboxMessage }) {
   );
 }
 
+export const maxDuration = 60;
+
 export default async function InboxPage({ searchParams }: { searchParams: Promise<{ t?: string }> }) {
   const { t } = await searchParams;
   const threads = await getInboxThreads();
@@ -49,8 +52,12 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
       <h1 className="page-title">Inbox</h1>
       <p className="page-lead">
         Every chat we have logged, with realtors, partners and leads, newest first. WhatsApp and email you open from the
-        admin are logged automatically; paste a chat or add a message by hand for the rest.
+        admin are logged automatically; paste a chat or add a message by hand for the rest. Sync email adds mail from your
+        mailbox to or from addresses we already know.
       </p>
+      <div className="mt-3">
+        <SyncMailboxButton />
+      </div>
 
       <div className="mt-6 grid gap-4 lg:grid-cols-[22rem_minmax(0,1fr)]">
         <div className={selected ? "hidden lg:block" : ""}>

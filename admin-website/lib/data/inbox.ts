@@ -103,7 +103,7 @@ type ThreadBase = Omit<InboxThread, "lastAt" | "lastPreview" | "lastDirection" |
 export async function getInboxThreads(): Promise<InboxThread[]> {
   if (!(await requireAdmin())) return [];
   const supabase = await createClient();
-  const [partner, lead, allLeads] = await Promise.all([
+  const [partner, lead, allLeads, mailbox] = await Promise.all([
     supabase
       .from("partner_communications")
       .select("id, created_at, estate_company_id, phone, email, contact_name, channel, direction, source, subject, body")
@@ -119,8 +119,14 @@ export async function getInboxThreads(): Promise<InboxThread[]> {
       .select("id, created_at, email, whatsapp, zalo, preferred_contact, budget_range, move_date, length_of_stay, preferred_area, apartment_id")
       .order("created_at", { ascending: false })
       .limit(4000),
+    supabase
+      .from("mailbox_messages")
+      .select("id, sent_at, direction, from_email, to_emails, subject, body")
+      .order("sent_at", { ascending: false })
+      .limit(4000),
   ]);
   const requestRows = (allLeads.data ?? []) as Row[];
+  const mailRows = (mailbox.data ?? []) as Row[];
   const pRows = (partner.data ?? []) as Row[];
   const lRows = (lead.data ?? []) as Row[];
 
@@ -255,6 +261,42 @@ export async function getInboxThreads(): Promise<InboxThread[]> {
         body: String(r.body ?? ""),
         subject: str(r.subject),
         note: r.counterparty === "realtor" ? str(r.realtor_name) || "Realtor" : null,
+      }
+    );
+  }
+
+  // Mailbox emails (INBOX + Sent) to or from an address we know. Emails we sent from the admin are already
+  // logged, so a mailbox copy with the same recipient and subject within 10 minutes is skipped.
+  const known = new Set<string>();
+  for (const set of idents.values()) for (const id of set) if (id.startsWith("e:")) known.add(id.slice(2));
+  const logged: { email: string; subject: string; at: number }[] = [];
+  for (const r of pRows) if (r.channel === "email" && r.direction === "outbound" && str(r.email))
+    logged.push({ email: String(r.email).toLowerCase(), subject: (str(r.subject) ?? "").trim().toLowerCase(), at: Date.parse(String(r.created_at)) });
+  for (const r of lRows) {
+    const le = str(leadMap.get(String(r.lead_id))?.email);
+    if (r.channel === "email" && r.direction === "outbound" && le)
+      logged.push({ email: le.toLowerCase(), subject: (str(r.subject) ?? "").trim().toLowerCase(), at: Date.parse(String(r.created_at)) });
+  }
+  for (const r of mailRows) {
+    const out = r.direction === "outbound";
+    const toList = Array.isArray(r.to_emails) ? (r.to_emails as string[]) : [];
+    const other = out ? toList.find((a) => known.has(a)) : str(r.from_email)?.toLowerCase();
+    if (!other || !known.has(other)) continue;
+    const at = Date.parse(String(r.sent_at));
+    const subject = (str(r.subject) ?? "").trim().toLowerCase();
+    if (out && logged.some((x) => x.email === other && x.subject === subject && Math.abs(x.at - at) < 600_000)) continue;
+    const key = `e:${other}`;
+    addIdents(key, emailId(other));
+    add(
+      { key, kind: "partner", title: other, subtitle: "Contact", phone: null, email: other, leadId: null },
+      {
+        id: `mail:${r.id}`,
+        at: String(r.sent_at),
+        channel: "email",
+        direction: out ? "outbound" : "inbound",
+        body: String(r.body ?? ""),
+        subject: str(r.subject),
+        note: "mailbox",
       }
     );
   }

@@ -14,6 +14,7 @@
     "backend": "*",
     "dotenv": "^16.6.1",
     "imapflow": "^2.12.2",
+    "mailparser": "^3.15.5",
     "next": "^15.0.0",
     "nodemailer": "^6.10.1",
     "react": "^19.0.0",
@@ -22,6 +23,7 @@
     "types": "*"
   },
   "devDependencies": {
+    "@types/mailparser": "^3.9.0",
     "@types/node": "^22.0.0",
     "@types/nodemailer": "^6.4.24",
     "@types/react": "^19.0.0",

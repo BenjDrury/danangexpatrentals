@@ -5,6 +5,7 @@ import { capture } from "@/lib/analytics";
 import { T } from "@/components/T";
 import { usePick } from "@/components/useLang";
 import { submitLead, type LeadState } from "@/app/actions/lead";
+import { useSavedRequestDetails } from "@/app/hooks/useSavedRequestDetails";
 
 const initialState: LeadState = { ok: false, error: "" };
 
@@ -27,10 +28,12 @@ export function ConciergeForm({
   listingPriceLabel,
 }: ConciergeFormProps = {}) {
   const t = usePick();
+  const { saved, loaded, save } = useSavedRequestDetails();
   const [state, formAction, isPending] = useActionState(
     async (_: LeadState, formData: FormData) => {
       const result = await submitLead(formData);
       if (result.ok) {
+        save(formData);
         capture("lead_submitted", {
           budget_range: String(formData.get("budget_range") || "") || null,
           length_of_stay: String(formData.get("length_of_stay") || "") || null,
@@ -79,7 +82,7 @@ export function ConciergeForm({
   }
 
   return (
-    <form action={formAction} className="flex flex-col gap-5">
+    <form key={loaded ? "saved" : "initial"} action={formAction} className="flex flex-col gap-5">
       {listingTitle ? (
         <div className="rounded-quieter border border-ocean/20 bg-ocean/5 px-4 py-3">
           <p className="text-xs font-medium uppercase tracking-wide text-ocean">
@@ -111,6 +114,7 @@ export function ConciergeForm({
           placeholder="you@example.com"
           className={inputClass}
           autoComplete="email"
+          defaultValue={saved.email}
         />
       </div>
       <div>
@@ -127,6 +131,7 @@ export function ConciergeForm({
           placeholder="+84 912 345 678"
           className={inputClass}
           autoComplete="tel"
+          defaultValue={saved.whatsapp}
         />
       </div>
       <div>
@@ -140,6 +145,7 @@ export function ConciergeForm({
           type="tel"
           id="zalo"
           name="zalo"
+          defaultValue={saved.zalo}
           placeholder="+84 912 345 678"
           className={inputClass}
         />
@@ -151,7 +157,7 @@ export function ConciergeForm({
         <select
           id="preferred_contact"
           name="preferred_contact"
-          defaultValue="whatsapp"
+          defaultValue={saved.preferred_contact ?? "whatsapp"}
           className={inputClass}
         >
           <option value="whatsapp">WhatsApp</option>
@@ -174,6 +180,7 @@ export function ConciergeForm({
                 type="text"
                 id="budget_range"
                 name="budget_range"
+                defaultValue={saved.budget_range}
                 placeholder={t("$300–500 / month", "7–12 triệu / tháng")}
                 className={inputClass}
               />
@@ -187,6 +194,7 @@ export function ConciergeForm({
               type="text"
               id="move_date"
               name="move_date"
+              defaultValue={saved.move_date}
               placeholder={t("ASAP, next month…", "Càng sớm càng tốt, tháng sau…")}
               className={inputClass}
             />
@@ -199,6 +207,7 @@ export function ConciergeForm({
               type="text"
               id="length_of_stay"
               name="length_of_stay"
+              defaultValue={saved.length_of_stay}
               placeholder={t("3 months, 1 year…", "3 tháng, 1 năm…")}
               className={inputClass}
             />

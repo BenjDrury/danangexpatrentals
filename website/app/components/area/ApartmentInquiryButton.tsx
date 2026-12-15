@@ -5,6 +5,7 @@ import { createPortal } from "react-dom";
 import { capture } from "@/lib/analytics";
 import { usePick } from "@/components/useLang";
 import { submitLead, type LeadState } from "@/app/actions/lead";
+import { useSavedRequestDetails } from "@/app/hooks/useSavedRequestDetails";
 
 const initialState: LeadState = { ok: false, error: "" };
 
@@ -135,10 +136,12 @@ function InquiryForm({
   onDone: () => void;
 }) {
   const t = usePick();
+  const { saved, loaded, save } = useSavedRequestDetails();
   const [state, formAction, isPending] = useActionState(
     async (_: LeadState, formData: FormData) => {
       const result = await submitLead(formData);
       if (result.ok) {
+        save(formData);
         capture("lead_submitted", {
           budget_range: null,
           length_of_stay: String(formData.get("length_of_stay") || "") || null,
@@ -182,7 +185,7 @@ function InquiryForm({
   }
 
   return (
-    <form action={formAction} className="flex flex-col gap-4">
+    <form key={loaded ? "saved" : "initial"} action={formAction} className="flex flex-col gap-4">
       <p className="text-sm leading-relaxed text-muted">
         {t("Leave your email and we’ll confirm availability within 24 hours.", "Để lại email, chúng tôi sẽ xác nhận căn còn trống hay không trong vòng 24 giờ.")}
       </p>
@@ -212,6 +215,7 @@ function InquiryForm({
           className={inputClass}
           autoComplete="email"
           autoFocus
+          defaultValue={saved.email}
         />
       </div>
 
@@ -226,6 +230,7 @@ function InquiryForm({
           placeholder="+84 912 345 678"
           className={inputClass}
           autoComplete="tel"
+          defaultValue={saved.whatsapp}
         />
       </div>
 
@@ -238,6 +243,7 @@ function InquiryForm({
             type="text"
             id="inquiry_move_date"
             name="move_date"
+            defaultValue={saved.move_date}
             placeholder={t("ASAP, next month…", "Càng sớm càng tốt, tháng sau…")}
             className={inputClass}
           />
@@ -253,6 +259,7 @@ function InquiryForm({
             type="text"
             id="inquiry_length_of_stay"
             name="length_of_stay"
+            defaultValue={saved.length_of_stay}
             placeholder={t("3 months, 1 year…", "3 tháng, 1 năm…")}
             className={inputClass}
           />

@@ -1,0 +1,209 @@
+"use client";
+
+import { useState, useTransition } from "react";
+import { whatsappHref } from "@/lib/contact-links";
+import { timeAgo } from "@/lib/format";
+import type { TaskView } from "@/lib/data/tasks";
+import { logOutgoingMessage } from "../comms-actions";
+import { addTask, deleteTask, setTaskDone } from "./actions";
+
+export function AddTaskForm() {
+  const [title, setTitle] = useState("");
+  const [due, setDue] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [pending, start] = useTransition();
+
+  return (
+    <form
+      className="surface flex flex-wrap items-end gap-3 px-4 py-4"
+      onSubmit={(e) => {
+        e.preventDefault();
+        start(async () => {
+          const res = await addTask({ title, dueAt: due || undefined });
+          if (res.error) return setError(res.error);
+          setError(null);
+          setTitle("");
+          setDue("");
+        });
+      }}
+    >
+      <label className="min-w-[14rem] flex-1 text-sm font-medium text-charcoal">
+        New task
+        <input className="field-input" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="e.g. Call the owner about the viewing" />
+      </label>
+      <label className="text-sm font-medium text-charcoal">
+        Due
+        <input className="field-input" type="date" value={due} onChange={(e) => setDue(e.target.value)} />
+      </label>
+      <button className="btn-primary" disabled={pending || !title.trim()}>
+        Add
+      </button>
+      {error ? <p className="w-full text-sm text-coral">{error}</p> : null}
+    </form>
+  );
+}
+
+export function TaskCard({ task, compact = false }: { task: TaskView; compact?: boolean }) {
+  const [variant, setVariant] = useState<"first" | "followup">(task.suggested);
+  const [text, setText] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [copied, setCopied] = useState(false);
+  const [pending, start] = useTransition();
+
+  const message = text ?? task.messages?.[variant] ?? "";
+  const r = task.realtor;
+  const wa = r?.whatsapp && message ? whatsappHref(r.whatsapp, message) : null;
+  const done = !!task.doneAt;
+
+  const toggleDone = () =>
+    start(async () => {
+      const res = await setTaskDone(task.id, !done);
+      setError(res.error ?? null);
+    });
+
+  if (compact) {
+    return (
+      <li className="flex items-center justify-between gap-3 text-sm text-muted">
+        <span className="truncate line-through">{task.title}</span>
+        <button className="shrink-0 text-xs text-ocean hover:underline" onClick={toggleDone} disabled={pending}>
+          Reopen
+        </button>
+      </li>
+    );
+  }
+
+  return (
+    <li className="surface px-4 py-4 sm:px-5">
+      <div className="flex flex-wrap items-start justify-between gap-2">
+        <div className="min-w-0">
+          <p className="font-semibold text-charcoal">{task.title}</p>
+          <p className="mt-0.5 text-xs text-muted">
+            {timeAgo(task.createdAt)}
+            {task.dueAt ? ` · due ${new Date(task.dueAt).toLocaleDateString()}` : ""}
+          </p>
+        </div>
+        <div className="flex shrink-0 gap-2">
+          <button className="btn-secondary !px-3 !py-1.5 !text-xs" onClick={toggleDone} disabled={pending}>
+            Mark done
+          </button>
+          {task.kind === "custom" ? (
+            <button
+              className="btn-secondary !px-3 !py-1.5 !text-xs"
+              onClick={() => start(async () => setError((await deleteTask(task.id)).error ?? null))}
+              disabled={pending}
+            >
+              Delete
+            </button>
+          ) : null}
+        </div>
+      </div>
+
+      {task.notes ? <p className="mt-2 text-sm text-muted">{task.notes}</p> : null}
+
+      {task.lead ? (
+        <p className="mt-2 text-sm text-muted">
+          Lead:{" "}
+          <a className="text-ocean hover:underline" href={`/leads/${task.lead.id}`}>
+            {task.lead.email ?? "open"}
+          </a>
+          {[task.lead.moveDate && `move ${task.lead.moveDate}`, task.lead.budget && `budget ${task.lead.budget}`, task.lead.area]
+            .filter(Boolean)
+            .map((s) => ` · ${s}`)
+            .join("")}
+        </p>
+      ) : null}
+
+      {task.apartment ? (
+        <p className="mt-1 text-sm text-muted">
+          Listing:{" "}
+          <a className="text-ocean hover:underline" href={task.apartment.url} target="_blank" rel="noopener noreferrer">
+            {task.apartment.title}
+          </a>
+          {task.apartment.price ? ` · ${task.apartment.price}` : ""}
+        </p>
+      ) : null}
+
+      {r ? (
+        <p className="mt-1 text-sm text-muted">
+          Realtor: <span className="font-medium text-charcoal">{r.name}</span>
+          {r.phone ? ` · ${r.phone}` : ""}
+          {" · "}
+          {r.messageCount > 0
+            ? `${r.messageCount} messages so far${r.repliedBefore ? ", they have replied" : ", no reply yet"}`
+            : "never contacted"}
+          {r.pageUrl ? (
+            <>
+              {" · "}
+              <a className="text-ocean hover:underline" href={r.pageUrl} target="_blank" rel="noopener noreferrer">
+                Facebook
+              </a>
+            </>
+          ) : null}
+        </p>
+      ) : null}
+
+      {task.messages && !done ? (
+        <div className="mt-3 space-y-2">
+          <div className="flex gap-1.5 text-xs">
+            {(["first", "followup"] as const).map((v) => (
+              <button
+                key={v}
+                type="button"
+                onClick={() => {
+                  setVariant(v);
+                  setText(null);
+                }}
+                className={`rounded-full border px-3 py-1 font-medium transition ${
+                  variant === v ? "border-ocean bg-ocean/10 text-ocean" : "border-line text-muted hover:text-charcoal"
+                }`}
+              >
+                {v === "first" ? "First contact" : "Follow-up"}
+                {v === task.suggested ? " · suggested" : ""}
+              </button>
+            ))}
+          </div>
+          <textarea
+            className="field-input min-h-[10rem] text-sm"
+            value={message}
+            onChange={(e) => setText(e.target.value)}
+            aria-label="Message to the realtor"
+          />
+          <div className="flex flex-wrap gap-2">
+            {wa && r ? (
+              <a
+                href={wa}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn-primary"
+                onClick={() =>
+                  void logOutgoingMessage({
+                    target: { companyId: r.id, phone: r.whatsapp, name: r.name },
+                    channel: "whatsapp",
+                    source: "opened",
+                    body: message,
+                  })
+                }
+              >
+                Open WhatsApp
+              </a>
+            ) : (
+              <span className="text-sm text-muted">No WhatsApp number for this realtor. Copy the message and use Facebook.</span>
+            )}
+            <button
+              type="button"
+              className="btn-secondary"
+              onClick={async () => {
+                await navigator.clipboard.writeText(message);
+                setCopied(true);
+                setTimeout(() => setCopied(false), 1500);
+              }}
+            >
+              {copied ? "Copied" : "Copy message"}
+            </button>
+          </div>
+        </div>
+      ) : null}
+      {error ? <p className="mt-2 text-sm text-coral">{error}</p> : null}
+    </li>
+  );
+}

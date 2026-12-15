@@ -9,6 +9,7 @@ import { captureServer } from "@/lib/analytics-server";
 import { WHATSAPP_URL } from "@/app/lib/contact-links";
 import { apartmentPath } from "@/lib/area-utils";
 import { absoluteUrl } from "@/lib/seo";
+import { sendLeadAutoReply } from "@/lib/lead-auto-reply";
 
 const resend = new Resend(process.env.RESEND_API_KEY);
 
@@ -56,7 +57,10 @@ export async function createLead(input: LeadInput): Promise<LeadResult> {
   const areaId = input.area_id ?? null;
   const { email, whatsapp, zalo, preferred_contact, budget_range, move_date, length_of_stay, preferred_area } = input;
 
+  // Set here (not by the database) so the auto-reply can log itself against this lead.
+  const leadId = crypto.randomUUID();
   const lead = {
+    id: leadId,
     budget_range: budget_range || null,
     move_date: move_date || null,
     length_of_stay: length_of_stay || null,
@@ -125,6 +129,18 @@ export async function createLead(input: LeadInput): Promise<LeadResult> {
       console.error("Resend notification error:", e);
     }
   }
+
+  // Same email the admin lead page suggests, sent to whoever made the request.
+  await sendLeadAutoReply({
+    id: leadId,
+    email,
+    budget_range: budget_range || null,
+    move_date: move_date || null,
+    length_of_stay: length_of_stay || null,
+    preferred_area: preferred_area || null,
+    apartment_id: apartmentId,
+    area_id: areaId,
+  });
 
   await captureServer("lead_submitted_server", {
     budget_range: budget_range || null,

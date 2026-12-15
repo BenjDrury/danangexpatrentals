@@ -33,13 +33,77 @@ const str = (v: unknown) => (typeof v === "string" && v ? v : null);
 
 const preview = (body: string) => body.replace(/\s+/g, " ").trim().slice(0, 110);
 
+/** Digits only, with Vietnamese "0912…" and "+84 912…" treated as the same number. */
+function phoneId(raw: string | null | undefined): string | null {
+  if (!raw) return null;
+  let d = raw.replace(/\D/g, "");
+  if (d.startsWith("00")) d = d.slice(2);
+  if (d.startsWith("0") && d.length >= 9 && d.length <= 11) d = `84${d.slice(1)}`;
+  return d.length >= 8 ? `p:${d}` : null;
+}
+const emailId = (raw: string | null | undefined) => (raw && raw.includes("@") ? `e:${raw.trim().toLowerCase()}` : null);
+
+/**
+ * Threads that share a phone number or email address are the same person talking to us on several
+ * channels or through several requests, so they become one thread. The primary thread (a realtor
+ * company first, else the newest lead) keeps its key so replies still go to the right place.
+ */
+function mergeSamePerson(all: InboxThread[], idents: Map<string, Set<string>>): InboxThread[] {
+  const parent = new Map<string, string>();
+  const find = (k: string): string => {
+    const p = parent.get(k) ?? k;
+    if (p === k) return k;
+    const r = find(p);
+    parent.set(k, r);
+    return r;
+  };
+  const owner = new Map<string, string>(); // identifier -> first thread key that had it
+  for (const t of all) {
+    parent.set(t.key, find(t.key));
+    for (const id of idents.get(t.key) ?? []) {
+      const o = owner.get(id);
+      if (o === undefined) owner.set(id, t.key);
+      else parent.set(find(t.key), find(o));
+    }
+  }
+  const groups = new Map<string, InboxThread[]>();
+  for (const t of all) {
+    const g = groups.get(find(t.key)) ?? [];
+    g.push(t);
+    groups.set(find(t.key), g);
+  }
+  const out: InboxThread[] = [];
+  for (const g of groups.values()) {
+    if (g.length === 1) {
+      out.push(g[0]);
+      continue;
+    }
+    const byRecent = [...g].sort((a, b) => b.lastAt.localeCompare(a.lastAt));
+    const primary = byRecent.find((t) => t.key.startsWith("c:")) ?? byRecent.find((t) => t.leadId) ?? byRecent[0];
+    const latest = byRecent[0];
+    const merged: InboxThread = {
+      ...primary,
+      phone: primary.phone ?? g.find((t) => t.phone)?.phone ?? null,
+      email: primary.email ?? g.find((t) => t.email)?.email ?? null,
+      leadId: primary.leadId ?? byRecent.find((t) => t.leadId)?.leadId ?? null,
+      lastAt: latest.lastAt,
+      lastPreview: latest.lastPreview,
+      lastDirection: latest.lastDirection,
+      channels: [...new Set(g.flatMap((t) => t.channels))],
+      messages: g.flatMap((t) => t.messages),
+    };
+    out.push(merged);
+  }
+  return out;
+}
+
 type ThreadBase = Omit<InboxThread, "lastAt" | "lastPreview" | "lastDirection" | "channels" | "messages">;
 
 /** Every thread we have logged anything for, newest activity first. */
 export async function getInboxThreads(): Promise<InboxThread[]> {
   if (!(await requireAdmin())) return [];
   const supabase = await createClient();
-  const [partner, lead] = await Promise.all([
+  const [partner, lead, allLeads] = await Promise.all([
     supabase
       .from("partner_communications")
       .select("id, created_at, estate_company_id, phone, email, contact_name, channel, direction, source, subject, body")
@@ -50,24 +114,38 @@ export async function getInboxThreads(): Promise<InboxThread[]> {
       .select("id, created_at, lead_id, channel, direction, counterparty, realtor_name, subject, body")
       .order("created_at", { ascending: false })
       .limit(4000),
+    supabase
+      .from("leads")
+      .select("id, created_at, email, whatsapp, zalo, preferred_contact, budget_range, move_date, length_of_stay, preferred_area, apartment_id")
+      .order("created_at", { ascending: false })
+      .limit(4000),
   ]);
+  const requestRows = (allLeads.data ?? []) as Row[];
   const pRows = (partner.data ?? []) as Row[];
   const lRows = (lead.data ?? []) as Row[];
 
   const companyIds = [...new Set(pRows.map((r) => str(r.estate_company_id)).filter((v): v is string => !!v))];
-  const leadIds = [...new Set(lRows.map((r) => str(r.lead_id)).filter((v): v is string => !!v))];
-  const [companies, leads] = await Promise.all([
+  const aptIds = [...new Set(requestRows.map((r) => str(r.apartment_id)).filter((v): v is string => !!v))];
+  const [companies, apartments] = await Promise.all([
     companyIds.length
       ? supabase.from("estate_companies").select("id, name, contact_phone, contact_whatsapp, contact_email").in("id", companyIds)
       : { data: [] as Row[] },
-    leadIds.length
-      ? supabase.from("leads").select("id, email, whatsapp, preferred_area").in("id", leadIds)
+    aptIds.length
+      ? supabase.from("apartments").select("id, title").in("id", aptIds)
       : { data: [] as Row[] },
   ]);
+  const aptTitle = new Map(((apartments.data ?? []) as Row[]).map((a) => [String(a.id), str(a.title)]));
   const coMap = new Map(((companies.data ?? []) as Row[]).map((c) => [String(c.id), c]));
-  const leadMap = new Map(((leads.data ?? []) as Row[]).map((l) => [String(l.id), l]));
+  const leadMap = new Map(requestRows.map((l) => [String(l.id), l]));
 
   const threads = new Map<string, InboxThread>();
+  /** Every phone / email seen for a thread, used afterwards to merge threads of the same person. */
+  const idents = new Map<string, Set<string>>();
+  const addIdents = (key: string, ...vals: (string | null | undefined)[]) => {
+    const set = idents.get(key) ?? new Set<string>();
+    for (const v of vals) if (v) set.add(v);
+    idents.set(key, set);
+  };
   const add = (base: ThreadBase, m: InboxMessage) => {
     let t = threads.get(base.key);
     if (!t) {
@@ -92,6 +170,7 @@ export async function getInboxThreads(): Promise<InboxThread[]> {
     const co = companyId ? coMap.get(companyId) : undefined;
     const key = companyId ? `c:${companyId}` : phone ? `p:${phone}` : email ? `e:${email}` : `x:${r.id}`;
     const coPhone = str(co?.contact_whatsapp) || str(co?.contact_phone);
+    addIdents(key, phoneId(phone), phoneId(coPhone), phoneId(str(co?.contact_phone)), emailId(email), emailId(str(co?.contact_email)));
     add(
       {
         key,
@@ -114,9 +193,50 @@ export async function getInboxThreads(): Promise<InboxThread[]> {
     );
   }
 
+  /** The form submission itself is the first thing they said to us. */
+  const requestBody = (l: Row) => {
+    const apt = str(l.apartment_id) ? aptTitle.get(String(l.apartment_id)) : null;
+    const lines = [
+      apt ? `Requesting: ${apt}` : "Apartment request",
+      str(l.preferred_area) && `Area: ${str(l.preferred_area)}`,
+      str(l.budget_range) && `Budget: ${str(l.budget_range)}`,
+      str(l.move_date) && `Move-in: ${str(l.move_date)}`,
+      str(l.length_of_stay) && `Stay: ${str(l.length_of_stay)}`,
+      str(l.whatsapp) && `WhatsApp: ${str(l.whatsapp)}`,
+      str(l.zalo) && `Zalo: ${str(l.zalo)}`,
+      str(l.preferred_contact) && `Prefers: ${str(l.preferred_contact)}`,
+    ];
+    return lines.filter(Boolean).join("\n");
+  };
+  for (const l of requestRows) {
+    const leadId = String(l.id);
+    addIdents(`l:${leadId}`, phoneId(str(l.whatsapp)), phoneId(str(l.zalo)), emailId(str(l.email)));
+    add(
+      {
+        key: `l:${leadId}`,
+        kind: "lead",
+        title: str(l.email) || str(l.whatsapp) || "Lead",
+        subtitle: str(l.preferred_area) ? `Lead · ${str(l.preferred_area)}` : "Lead",
+        phone: str(l.whatsapp)?.replace(/\D/g, "") || null,
+        email: str(l.email),
+        leadId,
+      },
+      {
+        id: `req:${leadId}`,
+        at: String(l.created_at),
+        channel: "website",
+        direction: "inbound",
+        body: requestBody(l),
+        subject: "Request from website form",
+        note: null,
+      }
+    );
+  }
+
   for (const r of lRows) {
     const leadId = String(r.lead_id);
     const l = leadMap.get(leadId);
+    addIdents(`l:${leadId}`, phoneId(str(l?.whatsapp)), phoneId(str(l?.zalo)), emailId(str(l?.email)));
     add(
       {
         key: `l:${leadId}`,
@@ -139,7 +259,7 @@ export async function getInboxThreads(): Promise<InboxThread[]> {
     );
   }
 
-  const list = [...threads.values()];
+  const list = mergeSamePerson([...threads.values()], idents);
   for (const t of list) t.messages.sort((a, b) => a.at.localeCompare(b.at));
   return list.sort((a, b) => b.lastAt.localeCompare(a.lastAt));
 }

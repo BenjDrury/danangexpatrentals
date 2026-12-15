@@ -1,0 +1,215 @@
+import { getServiceRoleClient } from "@/lib/supabase/server";
+import { isWhatsAppLoginEmail } from "@/lib/whatsapp-account";
+
+/**
+ * What a realtor may know about a lead: area, budget and dates only. Never a name, email,
+ * phone, WhatsApp or Zalo. Da Nang Expat Rentals stays in the middle.
+ */
+export type PartnerLead = {
+  id: string;
+  createdAt: string;
+  /** "own": asked about one of this company's listings. "similar": wants an area the company lists in. */
+  kind: "own" | "similar";
+  areaId: string | null;
+  areaName: string | null;
+  /** Free text from the renter, stripped of anything that looks like a contact detail. */
+  wanted: string | null;
+  budget: string | null;
+  moveDate: string | null;
+  stay: string | null;
+  /** The company's listing the renter asked about. */
+  apartment: { id: string; title: string } | null;
+  /** One of the company's live listings in the same area. */
+  matchingListing: { id: string; title: string } | null;
+  reply: { message: string; createdAt: string } | null;
+};
+
+const OPEN_STATUSES = ["open", "waiting_realtor"];
+
+/** Renters sometimes type their number or email into a free-text field. */
+export function scrubContact(text: string | null | undefined, max = 220): string | null {
+  const cleaned = (text ?? "")
+    .replace(/[^\s@]+@[^\s@]+\.[^\s@]+/g, "…")
+    .replace(/\+?\d[\d\s().-]{7,}\d/g, "…")
+    .replace(/\s+/g, " ")
+    .trim();
+  if (!cleaned) return null;
+  return cleaned.length > max ? `${cleaned.slice(0, max - 1)}…` : cleaned;
+}
+
+/** Many renters type their area instead of picking one. Words that point to an area. */
+const AREA_WORDS: Record<string, string[]> = {
+  "DN-A": ["an thuong", "my khe", "my an", "ngu hanh son"],
+  "DN-B": ["son tra", "phuoc my", "man thai"],
+  "DN-C": ["hai chau", "han market", "han river", "dragon bridge"],
+  "HA-A": ["hoi an old town", "old town"],
+  "HA-B": ["an bang", "cam an"],
+};
+
+export function areaFromText(text: string | null | undefined): string | null {
+  const t = (text ?? "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/đ/g, "d");
+  if (!t) return null;
+  for (const [id, words] of Object.entries(AREA_WORDS)) {
+    if (words.some((w) => t.includes(w))) return id;
+  }
+  return null;
+}
+
+type LeadRow = {
+  id: string;
+  created_at: string;
+  area_id: string | null;
+  preferred_area: string | null;
+  budget_range: string | null;
+  move_date: string | null;
+  length_of_stay: string | null;
+  apartment_id: string | null;
+  customer_id: string | null;
+};
+
+/** Open leads that concern this company, newest first. Empty when the server is not configured. */
+export async function getLeadsForCompany(companyId: string): Promise<PartnerLead[]> {
+  const service = getServiceRoleClient();
+  if (!service) return [];
+
+  const [{ data: mine }, { data: areaRows }] = await Promise.all([
+    service.from("apartments").select("id, title, area_id, status").eq("estate_company_id", companyId),
+    service.from("areas").select("id, name"),
+  ]);
+  const listings = (mine ?? []) as { id: string; title: string; area_id: string | null; status: string | null }[];
+  if (!listings.length) return [];
+  const ownIds = new Set(listings.map((l) => l.id));
+  const liveAreas = new Map<string, { id: string; title: string }>();
+  for (const l of listings) {
+    if ((l.status ?? "available") === "available" && l.area_id && !liveAreas.has(l.area_id)) {
+      liveAreas.set(l.area_id, { id: l.id, title: l.title });
+    }
+  }
+  const areaName = new Map((areaRows ?? []).map((a) => [a.id as string, a.name as string]));
+
+  const since = new Date(Date.now() - 120 * 24 * 3600 * 1000).toISOString();
+  const { data: leadRows } = await service
+    .from("leads")
+    .select("id, created_at, area_id, preferred_area, budget_range, move_date, length_of_stay, apartment_id, customer_id")
+    .gte("created_at", since)
+    .order("created_at", { ascending: false })
+    .limit(500);
+  const leads = (leadRows ?? []) as LeadRow[];
+
+  // A lead about someone else's listing counts for the area that listing is in.
+  const otherIds = [...new Set(leads.map((l) => l.apartment_id).filter((id): id is string => !!id && !ownIds.has(id)))];
+  const otherArea = new Map<string, string | null>();
+  if (otherIds.length) {
+    const { data } = await service.from("apartments").select("id, area_id").in("id", otherIds);
+    for (const a of data ?? []) otherArea.set(a.id as string, (a.area_id as string | null) ?? null);
+  }
+
+  const customerIds = [...new Set(leads.map((l) => l.customer_id).filter((id): id is string => !!id))];
+  const status = new Map<string, string>();
+  if (customerIds.length) {
+    const { data } = await service.from("customers").select("id, status").in("id", customerIds);
+    for (const c of data ?? []) status.set(c.id as string, c.status as string);
+  }
+
+  const out: PartnerLead[] = [];
+  for (const l of leads) {
+    const st = l.customer_id ? status.get(l.customer_id) : "open";
+    if (!OPEN_STATUSES.includes(st ?? "open")) continue;
+    const own = !!l.apartment_id && ownIds.has(l.apartment_id);
+    const area =
+      l.area_id ?? (l.apartment_id ? otherArea.get(l.apartment_id) ?? null : null) ?? areaFromText(l.preferred_area);
+    const ownListing = own ? listings.find((x) => x.id === l.apartment_id)! : null;
+    const effectiveArea = area ?? ownListing?.area_id ?? null;
+    if (!own && !(effectiveArea && liveAreas.has(effectiveArea))) continue;
+    out.push({
+      id: l.id,
+      createdAt: l.created_at,
+      kind: own ? "own" : "similar",
+      areaId: effectiveArea,
+      areaName: effectiveArea ? areaName.get(effectiveArea) ?? null : null,
+      wanted: scrubContact(l.preferred_area),
+      budget: scrubContact(l.budget_range, 80),
+      moveDate: scrubContact(l.move_date, 80),
+      stay: scrubContact(l.length_of_stay, 80),
+      apartment: ownListing ? { id: ownListing.id, title: ownListing.title } : null,
+      matchingListing: effectiveArea ? liveAreas.get(effectiveArea) ?? null : null,
+      reply: null,
+    });
+  }
+
+  const ownLeadIds = out.filter((l) => l.kind === "own").map((l) => l.id);
+  if (ownLeadIds.length) {
+    const { data } = await service
+      .from("lead_viewing_replies")
+      .select("lead_id, message, created_at")
+      .eq("estate_company_id", companyId)
+      .in("lead_id", ownLeadIds)
+      .order("created_at", { ascending: false });
+    for (const r of data ?? []) {
+      const lead = out.find((x) => x.id === r.lead_id);
+      if (lead && !lead.reply) lead.reply = { message: r.message as string, createdAt: r.created_at as string };
+    }
+  }
+
+  // Their own listing first, then the rest by date.
+  return out.sort((a, b) => (a.kind === b.kind ? 0 : a.kind === "own" ? -1 : 1));
+}
+
+/* ---------------- email alert preferences ---------------- */
+
+export type AlertPrefs = {
+  email: string | null;
+  notifyOwn: boolean;
+  notifySimilar: boolean;
+};
+
+export async function getAlertPrefs(userId: string): Promise<AlertPrefs> {
+  const service = getServiceRoleClient();
+  const { data } = service
+    ? await service
+        .from("partner_lead_alerts")
+        .select("email, notify_own, notify_similar")
+        .eq("user_id", userId)
+        .maybeSingle()
+    : { data: null };
+  return {
+    email: (data?.email as string | null) ?? null,
+    notifyOwn: data?.notify_own ?? true,
+    notifySimilar: data?.notify_similar ?? true,
+  };
+}
+
+export async function saveAlertPrefs(
+  userId: string,
+  prefs: { email: string | null; notifyOwn: boolean; notifySimilar: boolean; locale: string },
+): Promise<{ error?: string }> {
+  const service = getServiceRoleClient();
+  if (!service) return { error: "Alerts are not available right now." };
+  const { error } = await service.from("partner_lead_alerts").upsert({
+    user_id: userId,
+    email: prefs.email,
+    locale: prefs.locale === "vi" ? "vi" : "en",
+    notify_own: prefs.notifyOwn,
+    notify_similar: prefs.notifySimilar,
+    updated_at: new Date().toISOString(),
+  });
+  return error ? { error: "Could not save. Try again." } : {};
+}
+
+/** Where alerts go: the address they chose, else their contact email, else a real login email. */
+export function pickAlertEmail(input: {
+  chosen: string | null;
+  contactEmail: string | null | undefined;
+  loginEmail: string | null | undefined;
+}): string | null {
+  const candidates = [input.chosen, input.contactEmail, input.loginEmail];
+  for (const c of candidates) {
+    const email = c?.trim().toLowerCase();
+    if (email && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) && !isWhatsAppLoginEmail(email)) return email;
+  }
+  return null;
+}

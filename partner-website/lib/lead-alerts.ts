@@ -1,0 +1,174 @@
+import { getLeadsForCompany, pickAlertEmail, type PartnerLead } from "@/lib/data/leads";
+import { sendTransactionalEmail } from "@/lib/email/resend";
+import { getServiceRoleClient } from "@/lib/supabase/server";
+
+const MAX_AGE_DAYS = 14;
+
+const esc = (v: string) => v.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+
+const COPY = {
+  en: {
+    ownIntro: (title: string) =>
+      `Someone is interested in your listing "${title}". Da Nang Expat Rentals has already reached out to them and is waiting to confirm details.`,
+    ownAsk: "Please tell us when viewings could happen, and whether a video viewing would work too. You can answer in your own words on the platform.",
+    similarIntro: (n: number) =>
+      n === 1 ? "1 person is looking in an area where you have a listing." : `${n} people are looking in areas where you have listings.`,
+    similarAsk: "If one of your apartments fits, open the request and message us on WhatsApp.",
+    area: "Area", budget: "Budget", moving: "Moving in", stay: "Stay", wanted: "Looking for",
+    open: "Open the request", stop: "Stop these emails",
+    subjectOwn: (title: string) => `Someone is interested in "${title}"`,
+    subjectSimilar: (n: number) => (n === 1 ? "A new request near your listing" : `${n} new requests near your listings`),
+  },
+  vi: {
+    ownIntro: (title: string) =>
+      `Có khách quan tâm đến tin "${title}" của bạn. Da Nang Expat Rentals đã liên hệ với khách và đang chờ xác nhận chi tiết.`,
+    ownAsk: "Vui lòng cho chúng tôi biết khi nào có thể xem nhà, và có thể xem nhà qua video không. Bạn có thể trả lời tự do trên nền tảng.",
+    similarIntro: (n: number) =>
+      n === 1 ? "Có 1 khách đang tìm ở khu vực bạn có tin đăng." : `Có ${n} khách đang tìm ở các khu vực bạn có tin đăng.`,
+    similarAsk: "Nếu căn hộ của bạn phù hợp, hãy mở yêu cầu và nhắn cho chúng tôi qua WhatsApp.",
+    area: "Khu vực", budget: "Ngân sách", moving: "Dọn vào", stay: "Thời gian ở", wanted: "Nhu cầu",
+    open: "Mở yêu cầu", stop: "Tắt các email này",
+    subjectOwn: (title: string) => `Có khách quan tâm đến "${title}"`,
+    subjectSimilar: (n: number) => `${n} yêu cầu mới gần tin đăng của bạn`,
+  },
+};
+
+function detailLines(lead: PartnerLead, c: (typeof COPY)["en"]): string[] {
+  return [
+    lead.areaName && `${c.area}: ${lead.areaName}`,
+    lead.wanted && lead.kind === "similar" && `${c.wanted}: ${lead.wanted}`,
+    lead.budget && `${c.budget}: ${lead.budget}`,
+    lead.moveDate && `${c.moving}: ${lead.moveDate}`,
+    lead.stay && `${c.stay}: ${lead.stay}`,
+  ].filter((x): x is string => !!x);
+}
+
+export function renderLeadAlert(input: {
+  own: PartnerLead[];
+  similar: PartnerLead[];
+  locale: string;
+  leadsUrl: string;
+  unsubscribeUrl: string;
+}): { subject: string; text: string; html: string } {
+  const c = input.locale === "vi" ? COPY.vi : COPY.en;
+  const text: string[] = [];
+  const html: string[] = [];
+
+  for (const lead of input.own) {
+    const title = lead.apartment?.title ?? "";
+    const lines = detailLines(lead, c);
+    text.push(c.ownIntro(title), ...lines.map((l) => `- ${l}`), "", c.ownAsk, "");
+    html.push(
+      `<p style="margin:0 0 8px;font-size:16px">${esc(c.ownIntro(title))}</p>`,
+      `<ul style="margin:0 0 8px;padding-left:18px">${lines.map((l) => `<li>${esc(l)}</li>`).join("")}</ul>`,
+      `<p style="margin:0 0 16px">${esc(c.ownAsk)}</p>`,
+    );
+  }
+  if (input.similar.length) {
+    text.push(c.similarIntro(input.similar.length));
+    html.push(`<p style="margin:0 0 8px;font-size:16px">${esc(c.similarIntro(input.similar.length))}</p>`);
+    const items = input.similar.map((l) => detailLines(l, c).join(" · "));
+    text.push(...items.map((l) => `- ${l}`), "", c.similarAsk, "");
+    html.push(
+      `<ul style="margin:0 0 8px;padding-left:18px">${items.map((l) => `<li>${esc(l)}</li>`).join("")}</ul>`,
+      `<p style="margin:0 0 16px">${esc(c.similarAsk)}</p>`,
+    );
+  }
+
+  const subject = input.own.length
+    ? c.subjectOwn(input.own[0].apartment?.title ?? "")
+    : c.subjectSimilar(input.similar.length);
+  return {
+    subject,
+    text: [...text, `${c.open}: ${input.leadsUrl}`, "", "Benji", "", `${c.stop}: ${input.unsubscribeUrl}`].join("\n"),
+    html: `<div style="font-family:Arial,sans-serif;color:#2b2b2b;max-width:520px">
+${html.join("\n")}
+<p style="margin-top:20px"><a href="${esc(input.leadsUrl)}" style="display:inline-block;background:#2f6f7e;color:#fff;padding:10px 18px;border-radius:8px;text-decoration:none">${esc(c.open)}</a></p>
+<p>Benji</p>
+<p style="font-size:12px;color:#777"><a href="${esc(input.unsubscribeUrl)}" style="color:#777">${esc(c.stop)}</a></p>
+</div>`,
+  };
+}
+
+/**
+ * Emails each partner once per lead. `kinds` says what may go out now: the instant trigger sends only
+ * "own" for one new lead; the daily job sends both. Skips anyone who turned that kind off, anyone
+ * without a real email, and anything older than two weeks.
+ */
+export async function runLeadAlerts(opts: { kinds: ("own" | "similar")[]; leadId?: string }) {
+  const service = getServiceRoleClient();
+  if (!service) return { sent: 0, failed: 0, skipped: 0, error: "Missing service role" };
+  const appUrl = (process.env.NEXT_PUBLIC_PARTNER_URL || "https://partner.danangexpatrentals.com").replace(/\/$/, "");
+
+  const { data: profiles } = await service
+    .from("profiles")
+    .select("id, estate_company_id, contact_email")
+    .eq("role", "partner")
+    .not("estate_company_id", "is", null);
+  const people = (profiles ?? []) as { id: string; estate_company_id: string; contact_email: string | null }[];
+  if (!people.length) return { sent: 0, failed: 0, skipped: 0 };
+
+  const ids = people.map((p) => p.id);
+  const [{ data: prefRows }, { data: doneRows }] = await Promise.all([
+    service.from("partner_lead_alerts").select("user_id, email, locale, notify_own, notify_similar, unsubscribe_token").in("user_id", ids),
+    service.from("partner_lead_notified").select("user_id, lead_id, kind").in("user_id", ids),
+  ]);
+  const prefs = new Map((prefRows ?? []).map((r) => [r.user_id as string, r]));
+  const done = new Set((doneRows ?? []).map((r) => `${r.user_id}:${r.lead_id}:${r.kind}`));
+  const cutoff = Date.now() - MAX_AGE_DAYS * 24 * 3600 * 1000;
+
+  const byCompany = new Map<string, PartnerLead[]>();
+  let sent = 0, failed = 0, skipped = 0;
+
+  for (const person of people) {
+    const pref = prefs.get(person.id);
+    const wantOwn = (pref?.notify_own ?? true) && opts.kinds.includes("own");
+    const wantSimilar = (pref?.notify_similar ?? true) && opts.kinds.includes("similar");
+    if (!wantOwn && !wantSimilar) { skipped++; continue; }
+
+    if (!byCompany.has(person.estate_company_id)) {
+      byCompany.set(person.estate_company_id, await getLeadsForCompany(person.estate_company_id));
+    }
+    const fresh = (byCompany.get(person.estate_company_id) ?? []).filter(
+      (l) =>
+        new Date(l.createdAt).getTime() >= cutoff &&
+        (!opts.leadId || l.id === opts.leadId) &&
+        !done.has(`${person.id}:${l.id}:${l.kind}`) &&
+        (l.kind === "own" ? wantOwn : wantSimilar),
+    );
+    if (!fresh.length) continue;
+
+    const { data: authUser } = await service.auth.admin.getUserById(person.id);
+    const to = pickAlertEmail({
+      chosen: (pref?.email as string | null) ?? null,
+      contactEmail: person.contact_email,
+      loginEmail: authUser?.user?.email,
+    });
+    if (!to) { skipped++; continue; }
+
+    let token = pref?.unsubscribe_token as string | undefined;
+    if (!token) {
+      const { data: created } = await service
+        .from("partner_lead_alerts")
+        .upsert({ user_id: person.id }, { onConflict: "user_id" })
+        .select("unsubscribe_token")
+        .single();
+      token = created?.unsubscribe_token as string | undefined;
+    }
+
+    const message = renderLeadAlert({
+      own: fresh.filter((l) => l.kind === "own"),
+      similar: fresh.filter((l) => l.kind === "similar"),
+      locale: (pref?.locale as string) ?? "en",
+      leadsUrl: `${appUrl}/leads`,
+      unsubscribeUrl: `${appUrl}/alerts/unsubscribe?token=${token ?? ""}`,
+    });
+    const result = await sendTransactionalEmail({ to, ...message });
+    if (result.error) { failed++; continue; }
+    sent++;
+    await service
+      .from("partner_lead_notified")
+      .upsert(fresh.map((l) => ({ user_id: person.id, lead_id: l.id, kind: l.kind })), { onConflict: "user_id,lead_id,kind", ignoreDuplicates: true });
+  }
+  return { sent, failed, skipped };
+}

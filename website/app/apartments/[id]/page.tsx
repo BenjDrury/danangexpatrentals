@@ -167,7 +167,8 @@ export default async function ApartmentPage({ params }: Props) {
             <h1 className="text-3xl font-semibold tracking-tight text-charcoal sm:text-4xl">
               {apartment.title}
             </h1>
-            {apartment.source_url && (
+            {/* Once the realtor has signed in and claimed their account, the scraped-from-Facebook note goes away. */}
+            {apartment.source_url && !realtor?.verified && (
               <p className="mt-2 text-sm leading-snug text-charcoal/60">
                 <T
                   en={`Sourced from ${realtor ? `${realtor.name}’s` : "the realtor’s"} public Facebook post.`}

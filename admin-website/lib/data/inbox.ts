@@ -1,5 +1,6 @@
 import { createClient } from "@/lib/supabase/server";
 import { requireAdmin } from "@/lib/auth";
+import { emailId, phoneId } from "@/lib/contact-identity";
 
 export type InboxMessage = {
   id: string;
@@ -32,16 +33,6 @@ type Row = Record<string, unknown>;
 const str = (v: unknown) => (typeof v === "string" && v ? v : null);
 
 const preview = (body: string) => body.replace(/\s+/g, " ").trim().slice(0, 110);
-
-/** Digits only, with Vietnamese "0912…" and "+84 912…" treated as the same number. */
-function phoneId(raw: string | null | undefined): string | null {
-  if (!raw) return null;
-  let d = raw.replace(/\D/g, "");
-  if (d.startsWith("00")) d = d.slice(2);
-  if (d.startsWith("0") && d.length >= 9 && d.length <= 11) d = `84${d.slice(1)}`;
-  return d.length >= 8 ? `p:${d}` : null;
-}
-const emailId = (raw: string | null | undefined) => (raw && raw.includes("@") ? `e:${raw.trim().toLowerCase()}` : null);
 
 /**
  * Threads that share a phone number or email address are the same person talking to us on several

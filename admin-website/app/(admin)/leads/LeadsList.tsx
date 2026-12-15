@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import type { Lead } from "@/lib/data/leads";
+import { groupLeads, type Customer } from "@/lib/data/customers";
 import {
   buildLeadOutreach,
   type OutreachApartment,
@@ -24,18 +25,20 @@ export function LeadsList({
 }) {
   const [query, setQuery] = useState("");
   const areasById = useMemo(() => new Map(areas.map((a) => [a.id, a.name])), [areas]);
+  const customers = useMemo(() => groupLeads(leads), [leads]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
-    if (!q) return leads;
-    return leads.filter((l) =>
-      [l.email, l.whatsapp, l.preferred_area, l.budget_range, l.source]
+    if (!q) return customers;
+    return customers.filter((c) =>
+      c.requests
+        .flatMap((l) => [l.email, l.whatsapp, l.zalo, l.preferred_area, l.budget_range, l.source])
         .filter(Boolean)
         .join(" ")
         .toLowerCase()
         .includes(q)
     );
-  }, [leads, query]);
+  }, [customers, query]);
 
   if (leads.length === 0) {
     return (
@@ -45,72 +48,81 @@ export function LeadsList({
     );
   }
 
+  const describe = (lead: Lead) => {
+    const listing = lead.apartment_id ? apartments.find((a) => a.id === lead.apartment_id) : null;
+    const areaLabel =
+      lead.preferred_area?.trim() || (lead.area_id ? areasById.get(lead.area_id) : null) || null;
+    const summary = [
+      listing ? listing.title : lead.apartment_id ? "Specific listing" : "General search",
+      areaLabel,
+      lead.budget_range?.trim(),
+      lead.move_date?.trim() && `move-in ${lead.move_date.trim()}`,
+      lead.length_of_stay?.trim() && `stay ${lead.length_of_stay.trim()}`,
+    ]
+      .filter(Boolean)
+      .join(" · ");
+    return { summary };
+  };
+
+  const row = (c: Customer) => {
+    const lead = c.requests[0];
+    const outreach = buildLeadOutreach(lead, apartments, areas);
+    const n = c.requests.length;
+    return (
+      <ExpandableRow
+        key={c.id}
+        title={
+          <>
+            {c.email || c.whatsapp || "Lead"}
+            {n > 1 ? (
+              <span className="ml-2 rounded-full bg-ocean/10 px-2 py-0.5 text-xs font-medium text-ocean">
+                {n} requests
+              </span>
+            ) : null}
+          </>
+        }
+        meta={`${timeAgo(c.lastAt)} · ${describe(lead).summary}`}
+        actions={
+          <div className="flex items-center gap-3">
+            <Link href={`/leads/${c.id}`} className="text-sm font-medium text-ocean hover:underline">
+              Open
+            </Link>
+            <ContactActions
+              whatsapp={c.whatsapp}
+              email={c.email}
+              message={outreach.body}
+              emailSubject={outreach.subject}
+              emailHtml={outreach.html}
+              aiLeadId={lead.id}
+              logTo={{ leadId: lead.id }}
+            />
+          </div>
+        }
+        details={[
+          { label: "Email", value: c.email },
+          { label: "WhatsApp", value: c.whatsapp },
+          { label: "Zalo", value: c.zalo },
+          { label: "Prefers", value: lead.preferred_contact?.trim() },
+          { label: "First request", value: n > 1 ? fullDate(c.firstAt) : null },
+          ...c.requests.map((r, i) => ({
+            label: n > 1 ? `Request ${n - i} · ${fullDate(r.created_at)}` : `Received · ${fullDate(r.created_at)}`,
+            value: `${describe(r).summary}${r.source && r.source !== "website" ? ` (${r.source})` : ""}`,
+          })),
+        ]}
+      />
+    );
+  };
+
   return (
     <div className="mt-6 space-y-4">
       <SearchInput value={query} onChange={setQuery} placeholder="Search by email, phone, area…" />
-      <ul className="space-y-2">
-        {filtered.map((lead) => {
-          const outreach = buildLeadOutreach(lead, apartments, areas);
-          const listing = lead.apartment_id
-            ? apartments.find((a) => a.id === lead.apartment_id)
-            : null;
-          const areaLabel =
-            lead.preferred_area?.trim() ||
-            (lead.area_id ? areasById.get(lead.area_id) : null) ||
-            null;
-          const summary = [
-            listing ? listing.title : lead.apartment_id ? "Specific listing" : "General search",
-            areaLabel,
-            lead.budget_range?.trim(),
-          ]
-            .filter(Boolean)
-            .join(" · ");
-
-          return (
-            <ExpandableRow
-              key={lead.id}
-              title={lead.email || lead.whatsapp || "Lead"}
-              meta={`${timeAgo(lead.created_at)} · ${summary}`}
-              actions={
-                <div className="flex items-center gap-3">
-                <Link
-                  href={`/leads/${lead.id}`}
-                  className="text-sm font-medium text-ocean hover:underline"
-                >
-                  Open
-                </Link>
-                <ContactActions
-                  whatsapp={lead.whatsapp}
-                  email={lead.email}
-                  message={outreach.body}
-                  emailSubject={outreach.subject}
-                  emailHtml={outreach.html}
-                  aiLeadId={lead.id}
-                  logTo={{ leadId: lead.id }}
-                />
-                </div>
-              }
-              details={[
-                { label: "Received", value: fullDate(lead.created_at) },
-                { label: "Email", value: lead.email?.trim() },
-                { label: "Prefers", value: lead.preferred_contact?.trim() },
-                { label: "WhatsApp", value: lead.whatsapp?.trim() },
-                { label: "Zalo", value: lead.zalo?.trim() },
-                { label: "Budget", value: lead.budget_range?.trim() },
-                { label: "Move date", value: lead.move_date?.trim() },
-                { label: "Stay", value: lead.length_of_stay?.trim() },
-                { label: "Area", value: areaLabel },
-                { label: "Source", value: lead.source?.trim() },
-              ]}
-            />
-          );
-        })}
-      </ul>
+      <ul className="space-y-2">{filtered.map(row)}</ul>
       {filtered.length === 0 ? (
         <p className="py-6 text-center text-sm text-muted">No leads match “{query}”.</p>
       ) : (
         <p className="text-xs text-muted">
-          {filtered.length} of {leads.length} lead{leads.length === 1 ? "" : "s"}
+          {filtered.length} of {customers.length} customer{customers.length === 1 ? "" : "s"} · {leads.length} request
+          {leads.length === 1 ? "" : "s"}
         </p>
       )}
     </div>

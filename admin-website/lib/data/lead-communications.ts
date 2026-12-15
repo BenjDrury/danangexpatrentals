@@ -43,13 +43,13 @@ export async function getLeadById(id: string): Promise<Lead | null> {
 
 /** Returns `missingTable: true` until supabase/43-lead-communications.sql has been run. */
 export async function getLeadCommunications(
-  leadId: string
+  leadIds: string | string[]
 ): Promise<{ items: LeadCommunication[]; missingTable: boolean }> {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("lead_communications")
     .select("id, created_at, channel, direction, counterparty, realtor_name, apartment_id, subject, body")
-    .eq("lead_id", leadId)
+    .in("lead_id", Array.isArray(leadIds) ? leadIds : [leadIds])
     .order("created_at", { ascending: false });
   if (error) return { items: [], missingTable: true };
   return { items: (data ?? []) as LeadCommunication[], missingTable: false };

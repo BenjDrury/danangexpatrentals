@@ -33,22 +33,23 @@ function mapLead(row: Record<string, unknown>): Lead {
     apartment_id: (row.apartment_id as string | null) ?? null,
     area_id: (row.area_id as string | null) ?? null,
     source: String(row.source ?? "website"),
+    notes: (row.notes as string | null) ?? null,
   };
 }
 
+/** Number of potential customers (requests from the same email / phone count once). */
 export async function getLeadsCount(): Promise<number> {
   const supabase = await createClient();
-  const { count, error } = await supabase
-    .from("leads")
-    .select("id", { count: "exact", head: true });
-  if (error) return 0;
-  return count ?? 0;
+  const { data, error } = await supabase.from("leads").select("id, created_at, email, whatsapp, zalo");
+  if (error || !data) return 0;
+  const { groupLeads } = await import("./customers");
+  return groupLeads(data.map((r) => mapLead(r as Record<string, unknown>))).length;
 }
 
 export async function getLeads(): Promise<Lead[]> {
   const supabase = await createClient();
   const fullSelect =
-    "id, created_at, budget_range, move_date, length_of_stay, preferred_area, whatsapp, zalo, preferred_contact, email, apartment_id, area_id, source";
+    "id, created_at, budget_range, move_date, length_of_stay, preferred_area, whatsapp, zalo, preferred_contact, email, apartment_id, area_id, source, notes";
   const midSelect =
     "id, created_at, budget_range, move_date, length_of_stay, preferred_area, whatsapp, email, apartment_id, area_id, source";
   const baseSelect =

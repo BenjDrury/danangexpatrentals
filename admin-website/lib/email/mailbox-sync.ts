@@ -15,17 +15,41 @@ export type MailboxRow = {
 const MAX_PER_SYNC = 300;
 const MAX_BODY = 8000;
 
+/** Lines that start the quoted history of a reply, in the formats mail clients use. */
+const QUOTE_START = [
+  /^\s*Replying to .{3,200} on .{5,80}$/i, // PrivateEmail / Spacemail webmail
+  /^\s*On .{5,200}wrote:\s*$/i, // Gmail, Apple Mail (English)
+  /^\s*Le .{5,200}a écrit\s*:\s*$/i, // French
+  /^\s*Am .{5,200}schrieb .{1,200}:\s*$/i, // German
+  /^\s*El .{5,200}escribió:\s*$/i, // Spanish
+  /^\s*Il .{5,200}ha scritto:\s*$/i, // Italian
+  /^\s*Op .{5,200}schreef .{1,200}:\s*$/i, // Dutch
+  /^\s*-{2,}\s*(Original Message|Forwarded message)\s*-{2,}/i,
+  /^\s*_{10,}\s*$/, // Outlook separator before the From:/Sent: block
+];
+
 /** Drops the quoted history so a thread shows what was actually said in each message. */
-function cleanBody(text: string): string {
+export function cleanBody(text: string): string {
   const lines = text.replace(/\r\n/g, "\n").split("\n");
+  // "On … wrote:" is sometimes wrapped onto two lines.
+  const joined = (i: number) => `${lines[i]} ${lines[i + 1] ?? ""}`;
+  // A From: line with To:/Sent:/Date:/Subject: in the next few non-empty lines is a quoted header block.
+  const headerBlock = (i: number) =>
+    /^\s*From:\s.+/i.test(lines[i]) &&
+    lines
+      .slice(i + 1, i + 9)
+      .filter((l) => l.trim())
+      .slice(0, 3)
+      .some((l) => /^\s*(To|Sent|Date|Subject):/i.test(l));
   const cut = lines.findIndex(
     (l, i) =>
-      /^\s*On .{5,200}wrote:\s*$/i.test(l) ||
-      /^\s*-{2,}\s*Original Message\s*-{2,}/i.test(l) ||
-      (/^\s*From:\s.+/i.test(l) && /^\s*(Sent|Date):/i.test(lines[i + 1] ?? "")) ||
-      (/^\s*>/.test(l) && i > 0)
+      i > 0 &&
+      (QUOTE_START.some((re) => re.test(l)) ||
+        (/^\s*(On|Le|Am|El|Il|Op)\s/i.test(l) && QUOTE_START.slice(1, 7).some((re) => re.test(joined(i)))) ||
+        headerBlock(i) ||
+        /^\s*>/.test(l))
   );
-  return (cut > 0 ? lines.slice(0, cut) : lines).join("\n").trim().slice(0, MAX_BODY);
+  return (cut > 0 ? lines.slice(0, cut) : lines).join("\n").replace(/\n{3,}/g, "\n\n").trim().slice(0, MAX_BODY);
 }
 
 const stripHtml = (html: string) =>

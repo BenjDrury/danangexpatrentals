@@ -8,9 +8,9 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "check = free setup test (alerts only); scrape = normal run"
+        description: "check = free setup test (alerts only); scrape = normal run (respects the interval); force = run now, ignoring the interval (budgets and caps still apply, costs money)"
         type: choice
-        options: [check, scrape]
+        options: [check, scrape, force]
         default: check
 
 permissions:
@@ -42,4 +42,4 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build --workspace=backend --workspace=types
-      - run: node scripts/run/apify-ingest.mjs ${{ inputs.mode == 'check' && '--alerts-only' || '' }}
+      - run: node scripts/run/apify-ingest.mjs ${{ inputs.mode == 'check' && '--alerts-only' || inputs.mode == 'force' && '--force' || '' }}

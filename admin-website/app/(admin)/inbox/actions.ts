@@ -158,3 +158,164 @@ export async function syncMailbox(): Promise<{ ok: true; added: number; scanned:
     return { ok: false, error: e instanceof Error ? e.message : "Could not read the mailbox." };
   }
 }
+
+// ---------- pipeline: customer + realtor status, customer shortlist ----------
+
+type Row = Record<string, unknown>;
+const one = <T,>(v: T | T[] | null | undefined): T | null => (Array.isArray(v) ? v[0] ?? null : v ?? null);
+
+/** A short name for a customer in notes posted to realtors. */
+async function customerName(supabase: Awaited<ReturnType<typeof createClient>>, customerId: string) {
+  const { data } = await supabase
+    .from("leads")
+    .select("id, email, whatsapp")
+    .eq("customer_id", customerId)
+    .order("created_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  const l = data as Row | null;
+  return { latestLeadId: l ? String(l.id) : null, name: String(l?.email || l?.whatsapp || "A renter") };
+}
+
+/**
+ * Sets a renter's status and posts a note to every realtor we are already talking to about one of
+ * their shortlisted listings.
+ */
+export async function setCustomerStatus(customerId: string, status: string): Promise<{ ok?: true; error?: string }> {
+  if (!(await requireAdmin())) return { error: "Unauthorized." };
+  const { CUSTOMER_STATUSES, customerStatusLabel } = await import("@/lib/pipeline");
+  if (!UUID.test(customerId) || !CUSTOMER_STATUSES.some((s) => s.value === status)) return { error: "Invalid status." };
+  const supabase = await createClient();
+  const { data: before } = await supabase.from("customers").select("status").eq("id", customerId).maybeSingle();
+  if (!before) return { error: "Customer not found." };
+  if (before.status === status) return { ok: true };
+  const { error } = await supabase
+    .from("customers")
+    .update({ status, status_changed_at: new Date().toISOString() })
+    .eq("id", customerId);
+  if (error) return { error: error.message };
+
+  const { name, latestLeadId } = await customerName(supabase, customerId);
+  if (latestLeadId) {
+    await supabase.from("lead_communications").insert({
+      lead_id: latestLeadId,
+      channel: "note",
+      direction: "internal",
+      counterparty: "lead",
+      body: `Status: ${customerStatusLabel(before.status)} → ${customerStatusLabel(status)}`,
+    });
+  }
+
+  const { data: shortlist } = await supabase
+    .from("customer_listings")
+    .select("apartment_id, apartments(title, estate_company_id)")
+    .eq("customer_id", customerId);
+  const byCompany = new Map<string, string[]>();
+  for (const r of (shortlist ?? []) as Row[]) {
+    const a = one(r.apartments as Row | Row[] | null);
+    const co = a?.estate_company_id ? String(a.estate_company_id) : null;
+    if (co) byCompany.set(co, [...(byCompany.get(co) ?? []), String(a?.title ?? "a listing")]);
+  }
+  if (byCompany.size) {
+    // Only realtors we already have a conversation with get a note; no empty threads for the rest.
+    const { data: talking } = await supabase
+      .from("partner_communications")
+      .select("estate_company_id")
+      .in("estate_company_id", [...byCompany.keys()])
+      .neq("source", "system");
+    const active = new Set(((talking ?? []) as Row[]).map((r) => String(r.estate_company_id)));
+    const notes = [...byCompany]
+      .filter(([co]) => active.has(co))
+      .map(([co, titles]) => ({
+        estate_company_id: co,
+        channel: "note",
+        direction: "internal",
+        source: "system",
+        body: `Lead ${name} (${titles.map((t) => `"${t}"`).join(", ")}) is now: ${customerStatusLabel(status)}`,
+      }));
+    if (notes.length) await supabase.from("partner_communications").insert(notes);
+  }
+  revalidatePath("/inbox");
+  return { ok: true };
+}
+
+/**
+ * Sets where we stand with a realtor and posts a note to every open renter who has one of
+ * that realtor's listings on their shortlist.
+ */
+export async function setRealtorStatus(companyId: string, status: string): Promise<{ ok?: true; error?: string }> {
+  if (!(await requireAdmin())) return { error: "Unauthorized." };
+  const { REALTOR_STATUSES, realtorStatusLabel, OPEN_CUSTOMER_STATUSES } = await import("@/lib/pipeline");
+  if (!UUID.test(companyId) || !REALTOR_STATUSES.some((s) => s.value === status)) return { error: "Invalid status." };
+  const supabase = await createClient();
+  const [{ data: co }, { data: prev }] = await Promise.all([
+    supabase.from("estate_companies").select("name").eq("id", companyId).maybeSingle(),
+    supabase.from("realtor_status").select("status").eq("estate_company_id", companyId).maybeSingle(),
+  ]);
+  if (!co) return { error: "Realtor not found." };
+  const before = prev?.status ?? "active";
+  if (before === status) return { ok: true };
+  const { error } =
+    status === "active"
+      ? await supabase.from("realtor_status").delete().eq("estate_company_id", companyId)
+      : await supabase
+          .from("realtor_status")
+          .upsert({ estate_company_id: companyId, status, updated_at: new Date().toISOString() });
+  if (error) return { error: error.message };
+
+  await supabase.from("partner_communications").insert({
+    estate_company_id: companyId,
+    channel: "note",
+    direction: "internal",
+    source: "system",
+    body: `Status: ${realtorStatusLabel(before)} → ${realtorStatusLabel(status)}`,
+  });
+
+  const { data: interest } = await supabase
+    .from("customer_listings")
+    .select("customer_id, apartment_id, apartments!inner(title, estate_company_id), customers!inner(status)")
+    .eq("apartments.estate_company_id", companyId)
+    .in("customers.status", [...OPEN_CUSTOMER_STATUSES]);
+  const byCustomer = new Map<string, { id: string; title: string }[]>();
+  for (const r of (interest ?? []) as Row[]) {
+    const a = one(r.apartments as Row | Row[] | null);
+    const k = String(r.customer_id);
+    byCustomer.set(k, [...(byCustomer.get(k) ?? []), { id: String(r.apartment_id), title: String(a?.title ?? "a listing") }]);
+  }
+  const notes = [];
+  for (const [customerId, listings] of byCustomer) {
+    const { latestLeadId } = await customerName(supabase, customerId);
+    if (!latestLeadId) continue;
+    notes.push({
+      lead_id: latestLeadId,
+      channel: "note",
+      direction: "internal",
+      counterparty: "realtor",
+      realtor_name: co.name ?? "Realtor",
+      apartment_id: listings[0].id,
+      body: `Realtor ${co.name ?? ""} (${listings.map((l) => `"${l.title}"`).join(", ")}) is now: ${realtorStatusLabel(status)}`,
+    });
+  }
+  if (notes.length) await supabase.from("lead_communications").insert(notes);
+  revalidatePath("/inbox");
+  return { ok: true };
+}
+
+/** Puts a listing on a customer's shortlist (or takes it off). */
+export async function setCustomerListing(
+  customerId: string,
+  apartmentId: string,
+  on: boolean
+): Promise<{ ok?: true; error?: string }> {
+  if (!(await requireAdmin())) return { error: "Unauthorized." };
+  if (!UUID.test(customerId) || !UUID.test(apartmentId)) return { error: "Invalid listing." };
+  const supabase = await createClient();
+  const { error } = on
+    ? await supabase
+        .from("customer_listings")
+        .upsert({ customer_id: customerId, apartment_id: apartmentId, source: "manual" }, { onConflict: "customer_id,apartment_id", ignoreDuplicates: true })
+    : await supabase.from("customer_listings").delete().eq("customer_id", customerId).eq("apartment_id", apartmentId);
+  if (error) return { error: error.message };
+  revalidatePath("/inbox");
+  return { ok: true };
+}

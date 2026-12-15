@@ -1,6 +1,7 @@
 import { createClient } from "@/lib/supabase/server";
 import { requireAdmin } from "@/lib/auth";
 import { emailId, phoneId } from "@/lib/contact-identity";
+import { isCustomerActive, isRealtorActive } from "@/lib/pipeline";
 
 export type InboxMessage = {
   id: string;
@@ -22,6 +23,16 @@ export type InboxThread = {
   phone: string | null;
   email: string | null;
   leadId: string | null;
+  /** The renter behind a lead thread (customers table). */
+  customerId: string | null;
+  /** The realtor company behind a partner thread. */
+  companyId: string | null;
+  /** Customer status for lead threads, realtor status for partner threads. */
+  status: string | null;
+  /** False once a customer is closed/lost or a realtor is lost. */
+  active: boolean;
+  /** Customer status whenever a customer is attached (also on a realtor thread merged with a lead). */
+  customerStatus: string | null;
   lastAt: string;
   lastPreview: string;
   lastDirection: InboxMessage["direction"];
@@ -77,6 +88,8 @@ function mergeSamePerson(all: InboxThread[], idents: Map<string, Set<string>>): 
       phone: primary.phone ?? g.find((t) => t.phone)?.phone ?? null,
       email: primary.email ?? g.find((t) => t.email)?.email ?? null,
       leadId: primary.leadId ?? byRecent.find((t) => t.leadId)?.leadId ?? null,
+      customerId: primary.customerId ?? byRecent.find((t) => t.customerId)?.customerId ?? null,
+      companyId: primary.companyId ?? byRecent.find((t) => t.companyId)?.companyId ?? null,
       lastAt: latest.lastAt,
       lastPreview: latest.lastPreview,
       lastDirection: latest.lastDirection,
@@ -88,13 +101,13 @@ function mergeSamePerson(all: InboxThread[], idents: Map<string, Set<string>>): 
   return out;
 }
 
-type ThreadBase = Omit<InboxThread, "lastAt" | "lastPreview" | "lastDirection" | "channels" | "messages">;
+type ThreadBase = Omit<InboxThread, "lastAt" | "lastPreview" | "lastDirection" | "channels" | "messages" | "status" | "active" | "customerStatus">;
 
 /** Every thread we have logged anything for, newest activity first. */
 export async function getInboxThreads(): Promise<InboxThread[]> {
   if (!(await requireAdmin())) return [];
   const supabase = await createClient();
-  const [partner, lead, allLeads, mailbox] = await Promise.all([
+  const [partner, lead, allLeads, mailbox, customers, realtorStatus] = await Promise.all([
     supabase
       .from("partner_communications")
       .select("id, created_at, estate_company_id, phone, email, contact_name, channel, direction, source, subject, body")
@@ -107,7 +120,7 @@ export async function getInboxThreads(): Promise<InboxThread[]> {
       .limit(4000),
     supabase
       .from("leads")
-      .select("id, created_at, email, whatsapp, zalo, preferred_contact, budget_range, move_date, length_of_stay, preferred_area, apartment_id")
+      .select("id, created_at, customer_id, email, whatsapp, zalo, preferred_contact, budget_range, move_date, length_of_stay, preferred_area, apartment_id")
       .order("created_at", { ascending: false })
       .limit(4000),
     supabase
@@ -115,7 +128,11 @@ export async function getInboxThreads(): Promise<InboxThread[]> {
       .select("id, sent_at, direction, from_email, to_emails, subject, body")
       .order("sent_at", { ascending: false })
       .limit(4000),
+    supabase.from("customers").select("id, status"),
+    supabase.from("realtor_status").select("estate_company_id, status"),
   ]);
+  const customerStatus = new Map(((customers.data ?? []) as Row[]).map((c) => [String(c.id), String(c.status)]));
+  const realtorStatusOf = new Map(((realtorStatus.data ?? []) as Row[]).map((r) => [String(r.estate_company_id), String(r.status)]));
   const requestRows = (allLeads.data ?? []) as Row[];
   const mailRows = (mailbox.data ?? []) as Row[];
   const pRows = (partner.data ?? []) as Row[];
@@ -146,7 +163,7 @@ export async function getInboxThreads(): Promise<InboxThread[]> {
   const add = (base: ThreadBase, m: InboxMessage) => {
     let t = threads.get(base.key);
     if (!t) {
-      t = { ...base, lastAt: m.at, lastPreview: preview(m.body), lastDirection: m.direction, channels: [], messages: [] };
+      t = { ...base, status: null, active: true, customerStatus: null, lastAt: m.at, lastPreview: preview(m.body), lastDirection: m.direction, channels: [], messages: [] };
       threads.set(base.key, t);
     }
     t.messages.push(m);
@@ -177,6 +194,8 @@ export async function getInboxThreads(): Promise<InboxThread[]> {
         phone: phone || (coPhone ? coPhone.replace(/\D/g, "") : null),
         email: email || str(co?.contact_email),
         leadId: null,
+        customerId: null,
+        companyId,
       },
       {
         id: String(r.id),
@@ -207,7 +226,8 @@ export async function getInboxThreads(): Promise<InboxThread[]> {
   };
   for (const l of requestRows) {
     const leadId = String(l.id);
-    addIdents(`l:${leadId}`, phoneId(str(l.whatsapp)), phoneId(str(l.zalo)), emailId(str(l.email)));
+    const customerId = str(l.customer_id);
+    addIdents(`l:${leadId}`, phoneId(str(l.whatsapp)), phoneId(str(l.zalo)), emailId(str(l.email)), customerId && `u:${customerId}`);
     add(
       {
         key: `l:${leadId}`,
@@ -217,6 +237,8 @@ export async function getInboxThreads(): Promise<InboxThread[]> {
         phone: str(l.whatsapp)?.replace(/\D/g, "") || null,
         email: str(l.email),
         leadId,
+        customerId,
+        companyId: null,
       },
       {
         id: `req:${leadId}`,
@@ -243,6 +265,8 @@ export async function getInboxThreads(): Promise<InboxThread[]> {
         phone: str(l?.whatsapp)?.replace(/\D/g, "") || null,
         email: str(l?.email),
         leadId,
+        customerId: str(l?.customer_id),
+        companyId: null,
       },
       {
         id: String(r.id),
@@ -279,7 +303,7 @@ export async function getInboxThreads(): Promise<InboxThread[]> {
     const key = `e:${other}`;
     addIdents(key, emailId(other));
     add(
-      { key, kind: "partner", title: other, subtitle: "Contact", phone: null, email: other, leadId: null },
+      { key, kind: "partner", title: other, subtitle: "Contact", phone: null, email: other, leadId: null, customerId: null, companyId: null },
       {
         id: `mail:${r.id}`,
         at: String(r.sent_at),
@@ -293,6 +317,16 @@ export async function getInboxThreads(): Promise<InboxThread[]> {
   }
 
   const list = mergeSamePerson([...threads.values()], idents);
-  for (const t of list) t.messages.sort((a, b) => a.at.localeCompare(b.at));
+  for (const t of list) {
+    t.messages.sort((a, b) => a.at.localeCompare(b.at));
+    t.customerStatus = t.customerId ? customerStatus.get(t.customerId) || "open" : null;
+    if (t.kind === "lead") {
+      t.status = t.customerStatus || "open";
+      t.active = isCustomerActive(t.status);
+    } else {
+      t.status = (t.companyId && realtorStatusOf.get(t.companyId)) || "active";
+      t.active = isRealtorActive(t.status);
+    }
+  }
   return list.sort((a, b) => b.lastAt.localeCompare(a.lastAt));
 }

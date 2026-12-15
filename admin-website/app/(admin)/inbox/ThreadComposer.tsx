@@ -4,8 +4,8 @@ import { useState, useTransition } from "react";
 import { parseWhatsAppChat } from "@/lib/whatsapp-chat-parse";
 import { importChat, logThreadMessage } from "./actions";
 
-export function ThreadComposer({ threadKey }: { threadKey: string }) {
-  const [body, setBody] = useState("");
+export function ThreadComposer({ threadKey, initialBody = "" }: { threadKey: string; initialBody?: string }) {
+  const [body, setBody] = useState(initialBody);
   const [direction, setDirection] = useState<"outbound" | "inbound" | "internal">("outbound");
   const [channel, setChannel] = useState("whatsapp");
   const [chat, setChat] = useState("");
@@ -39,7 +39,7 @@ export function ThreadComposer({ threadKey }: { threadKey: string }) {
       <div className="flex flex-wrap items-end gap-2">
         <textarea
           className="field-input !mt-0 min-h-[2.75rem] flex-1 text-sm"
-          rows={2}
+          rows={initialBody ? 7 : 2}
           value={body}
           onChange={(e) => setBody(e.target.value)}
           placeholder="Log a message: paste what you sent or what they replied"

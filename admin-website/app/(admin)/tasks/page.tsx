@@ -4,7 +4,7 @@ import { AddTaskForm, TaskCard } from "./TaskCard";
 export const dynamic = "force-dynamic";
 
 export default async function TasksPage() {
-  const { open, done, missingTable } = await getTasks();
+  const { open, upcoming, done, missingTable } = await getTasks();
 
   return (
     <div className="animate-fade-up">
@@ -31,6 +31,19 @@ export default async function TasksPage() {
               ))}
             </ul>
           )}
+          {upcoming.length > 0 ? (
+            <details className="surface px-5 py-4">
+              <summary className="cursor-pointer text-sm font-semibold text-charcoal">
+                Upcoming ({upcoming.length})
+                <span className="ml-2 font-normal text-muted">Each moves up here on its due date, when it is also emailed.</span>
+              </summary>
+              <ul className="mt-3 space-y-3">
+                {upcoming.map((t) => (
+                  <TaskCard key={t.id} task={t} />
+                ))}
+              </ul>
+            </details>
+          ) : null}
           {done.length > 0 ? (
             <details className="surface px-5 py-4">
               <summary className="cursor-pointer text-sm font-semibold text-charcoal">Done ({done.length})</summary>

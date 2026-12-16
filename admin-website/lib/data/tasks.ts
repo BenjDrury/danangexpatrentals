@@ -35,15 +35,24 @@ export type TaskView = {
 type Row = Record<string, unknown>;
 const str = (v: unknown) => (typeof v === "string" ? v : null);
 
-export async function getTasks(): Promise<{ open: TaskView[]; done: TaskView[]; missingTable: boolean }> {
-  if (!(await requireAdmin())) return { open: [], done: [], missingTable: false };
+/**
+ * open: to do now (no due date, or due already). upcoming: due later, soonest first; they move to
+ * open on their due date, the same moment the daily reminder email picks them up.
+ */
+export async function getTasks(): Promise<{
+  open: TaskView[];
+  upcoming: TaskView[];
+  done: TaskView[];
+  missingTable: boolean;
+}> {
+  if (!(await requireAdmin())) return { open: [], upcoming: [], done: [], missingTable: false };
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("admin_tasks")
     .select("id, created_at, kind, title, notes, lead_id, apartment_id, estate_company_id, due_at, done_at")
     .order("created_at", { ascending: false })
     .limit(300);
-  if (error) return { open: [], done: [], missingTable: true };
+  if (error) return { open: [], upcoming: [], done: [], missingTable: true };
   const tasks = (data ?? []) as Row[];
 
   const ids = (k: string) => [...new Set(tasks.map((t) => str(t[k])).filter((v): v is string => !!v))];
@@ -159,7 +168,15 @@ export async function getTasks(): Promise<{ open: TaskView[]; done: TaskView[]; 
     };
   });
 
-  return { open: views.filter((v) => !v.doneAt).reverse(), done: views.filter((v) => v.doneAt).slice(0, 15), missingTable: false };
+  const now = Date.now();
+  const later = (v: TaskView) => !!v.dueAt && new Date(v.dueAt).getTime() > now;
+  const notDone = views.filter((v) => !v.doneAt);
+  return {
+    open: notDone.filter((v) => !later(v)).reverse(),
+    upcoming: notDone.filter(later).sort((a, b) => a.dueAt!.localeCompare(b.dueAt!)),
+    done: views.filter((v) => v.doneAt).slice(0, 15),
+    missingTable: false,
+  };
 }
 
 export type LeadReminder = { id: string; title: string; dueAt: string | null; remindedAt: string | null };

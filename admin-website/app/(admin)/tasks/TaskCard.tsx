@@ -80,7 +80,14 @@ export function TaskCard({ task, compact = false }: { task: TaskView; compact?: 
           <p className="font-semibold text-charcoal">{task.title}</p>
           <p className="mt-0.5 text-xs text-muted">
             {timeAgo(task.createdAt)}
-            {task.dueAt ? ` · due ${new Date(task.dueAt).toLocaleDateString()}` : ""}
+            {task.dueAt
+              ? ` · due ${new Date(task.dueAt).toLocaleDateString("en-GB", {
+                  day: "numeric",
+                  month: "short",
+                  year: "numeric",
+                  timeZone: "Asia/Ho_Chi_Minh",
+                })}`
+              : ""}
           </p>
         </div>
         <div className="flex shrink-0 gap-2">

@@ -14,7 +14,9 @@ function isPublicPath(pathname: string): boolean {
   return (
     pathname === "/login" ||
     pathname === "/auth/callback" ||
-    pathname === "/unauthorized"
+    pathname === "/unauthorized" ||
+    // Vercel cron jobs check their own CRON_SECRET.
+    pathname.startsWith("/api/cron/")
   );
 }
 

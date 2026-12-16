@@ -5,7 +5,9 @@ import { isRealtorActive } from "@/lib/pipeline";
 import { fullDate } from "@/lib/format";
 import { ChatLayout } from "./ChatLayout";
 import { ImportChat } from "./ImportChat";
+import { getCustomerReminders } from "@/lib/data/tasks";
 import { PipelineStatus } from "./PipelineStatus";
+import { RemindersPanel } from "./RemindersPanel";
 import { ScrollToEnd } from "./ScrollToEnd";
 import { ShortlistPanel, type ShortlistRow } from "./ShortlistPanel";
 import { SyncMailboxButton } from "./SyncMailboxButton";
@@ -122,9 +124,9 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
   }
 
   const customerId = selected?.customerId ?? null;
-  const [shortlist, listingOptions] = customerId
-    ? await Promise.all([getCustomerShortlist(customerId), getListingOptions()])
-    : [[], []];
+  const [shortlist, listingOptions, reminders] = customerId
+    ? await Promise.all([getCustomerShortlist(customerId), getListingOptions(), getCustomerReminders(customerId)])
+    : [[], [], []];
   const shortlistRows: ShortlistRow[] = shortlist.map((i) => {
     const existing = i.companyId ? threadByCompany.get(i.companyId) ?? null : null;
     return {
@@ -280,6 +282,12 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
                     </dl>
                     {request ? <p className="mt-3 whitespace-pre-wrap rounded-quieter bg-white px-3 py-2 text-xs leading-relaxed text-charcoal">{request}</p> : null}
                   </Section>
+
+                  {customerId && selected.leadId ? (
+                    <Section title={`Reminders${reminders.length ? ` (${reminders.length})` : ""}`}>
+                      <RemindersPanel key={customerId} leadId={selected.leadId} items={reminders} />
+                    </Section>
+                  ) : null}
 
                   {customerId ? (
                     <Section title={`Looking at (${shortlistRows.length})`}>

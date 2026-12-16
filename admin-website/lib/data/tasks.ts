@@ -9,7 +9,7 @@ export type TaskView = {
   createdAt: string;
   dueAt: string | null;
   doneAt: string | null;
-  kind: "contact_realtor" | "custom";
+  kind: "contact_realtor" | "custom" | "reminder";
   title: string;
   notes: string | null;
   lead: { id: string; email: string | null; moveDate: string | null; budget: string | null; area: string | null } | null;
@@ -111,7 +111,7 @@ export async function getTasks(): Promise<{ open: TaskView[]; done: TaskView[]; 
       createdAt: String(t.created_at),
       dueAt: str(t.due_at),
       doneAt: str(t.done_at),
-      kind: t.kind === "contact_realtor" ? "contact_realtor" : "custom",
+      kind: t.kind === "contact_realtor" || t.kind === "reminder" ? t.kind : "custom",
       title: String(t.title),
       notes: str(t.notes),
       lead: lead
@@ -140,4 +140,28 @@ export async function getTasks(): Promise<{ open: TaskView[]; done: TaskView[]; 
   });
 
   return { open: views.filter((v) => !v.doneAt).reverse(), done: views.filter((v) => v.doneAt).slice(0, 15), missingTable: false };
+}
+
+export type LeadReminder = { id: string; title: string; dueAt: string | null; remindedAt: string | null };
+
+/** Open reminders for a renter (all their requests), soonest first. */
+export async function getCustomerReminders(customerId: string): Promise<LeadReminder[]> {
+  if (!(await requireAdmin())) return [];
+  const supabase = await createClient();
+  const { data: leads } = await supabase.from("leads").select("id").eq("customer_id", customerId);
+  const leadIds = (leads ?? []).map((l) => String(l.id));
+  if (!leadIds.length) return [];
+  const { data } = await supabase
+    .from("admin_tasks")
+    .select("id, title, due_at, reminded_at")
+    .eq("kind", "reminder")
+    .is("done_at", null)
+    .in("lead_id", leadIds)
+    .order("due_at", { ascending: true });
+  return ((data ?? []) as Row[]).map((r) => ({
+    id: String(r.id),
+    title: String(r.title),
+    dueAt: str(r.due_at),
+    remindedAt: str(r.reminded_at),
+  }));
 }

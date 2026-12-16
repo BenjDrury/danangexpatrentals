@@ -86,7 +86,7 @@ export function TaskCard({ task, compact = false }: { task: TaskView; compact?: 
           <button className="btn-secondary !px-3 !py-1.5 !text-xs" onClick={toggleDone} disabled={pending}>
             Mark done
           </button>
-          {task.kind === "custom" ? (
+          {task.kind !== "contact_realtor" ? (
             <button
               className="btn-secondary !px-3 !py-1.5 !text-xs"
               onClick={() => start(async () => setError((await deleteTask(task.id)).error ?? null))}

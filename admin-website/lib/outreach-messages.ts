@@ -66,3 +66,27 @@ export function buildRealtorMessages(i: RealtorMessageInput): { first: string; f
 
   return { first, followup };
 }
+
+/**
+ * First messages to a realtor whose listings we already show, offering a free Partner Studio account.
+ * "first": never messaged. "followup": a nudge when they did not answer. The invite link itself is
+ * sent once they say yes (Create invite link on the task).
+ */
+export function buildInviteMessages(i: { name: string; listings: number }): { first: string; followup: string } {
+  const name = i.name.trim();
+  const greeting = name ? `Chào anh/chị ${name}!` : "Chào anh/chị!";
+  const count = i.listings > 0 ? `${i.listings} tin` : "các tin";
+
+  const first = [
+    `${greeting} Em là Benji từ Danang Expat Rental (danangexpatrentals.com), trang tìm nhà thuê cho người nước ngoài ở Đà Nẵng. Em thấy anh/chị đăng nhiều căn cho thuê, và ${count} của anh/chị đã có sẵn trên trang của em rồi ạ.`,
+    "Em có thể tạo cho anh/chị một tài khoản miễn phí để tự quản lý các tin đó: cập nhật giá, báo hết phòng, và nhận khách trực tiếp. Em không thu hoa hồng, khách liên hệ thẳng với anh/chị.",
+    "Anh/chị có muốn em gửi link đăng nhập không ạ?",
+  ].join("\n\n");
+
+  const followup = [
+    `Chào anh/chị, em Benji của Danang Expat Rental đây ạ. Em nhắn lại về tài khoản miễn phí để anh/chị tự quản lý ${count} đăng trên trang của em.`,
+    "Hoàn toàn miễn phí và em không thu hoa hồng. Anh/chị có muốn em gửi link đăng nhập không ạ?",
+  ].join("\n\n");
+
+  return { first, followup };
+}

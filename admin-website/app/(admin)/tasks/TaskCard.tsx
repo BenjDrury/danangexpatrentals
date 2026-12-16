@@ -5,6 +5,7 @@ import { whatsappHref } from "@/lib/contact-links";
 import { timeAgo } from "@/lib/format";
 import type { TaskView } from "@/lib/data/tasks";
 import { logOutgoingMessage } from "../comms-actions";
+import { CompanyInvite } from "../partner-applications/CompanyInvite";
 import { addTask, deleteTask, setTaskDone } from "./actions";
 
 export function AddTaskForm() {
@@ -86,7 +87,7 @@ export function TaskCard({ task, compact = false }: { task: TaskView; compact?: 
           <button className="btn-secondary !px-3 !py-1.5 !text-xs" onClick={toggleDone} disabled={pending}>
             Mark done
           </button>
-          {task.kind !== "contact_realtor" ? (
+          {task.kind !== "contact_realtor" && task.kind !== "invite_realtor" ? (
             <button
               className="btn-secondary !px-3 !py-1.5 !text-xs"
               onClick={() => start(async () => setError((await deleteTask(task.id)).error ?? null))}
@@ -127,6 +128,8 @@ export function TaskCard({ task, compact = false }: { task: TaskView; compact?: 
         <p className="mt-1 text-sm text-muted">
           Realtor: <span className="font-medium text-charcoal">{r.name}</span>
           {r.phone ? ` · ${r.phone}` : ""}
+          {task.kind === "invite_realtor" ? ` · ${r.liveListings} live listings` : ""}
+          {r.claimed ? " · already signed in to Partner Studio" : ""}
           {" · "}
           {r.messageCount > 0
             ? `${r.messageCount} messages so far${r.repliedBefore ? ", they have replied" : ", no reply yet"}`
@@ -201,6 +204,12 @@ export function TaskCard({ task, compact = false }: { task: TaskView; compact?: 
               {copied ? "Copied" : "Copy message"}
             </button>
           </div>
+        </div>
+      ) : null}
+      {task.kind === "invite_realtor" && r && !r.claimed && !done ? (
+        <div className="mt-4 border-t border-line pt-3">
+          <p className="mb-2 text-xs text-muted">When they say yes, create their login link and send it to the same chat.</p>
+          <CompanyInvite companyId={r.id} number={r.whatsapp ? `+${r.whatsapp}` : ""} />
         </div>
       ) : null}
       {error ? <p className="mt-2 text-sm text-coral">{error}</p> : null}

@@ -2,6 +2,8 @@
  * Email the admin when a realtor reaches the listing target (Admin → Scraping, default 10)
  * for the first time, with every contact we hold. One email per run covering all of them;
  * a company is marked only after the email is accepted, so a failed send is retried.
+ * Every realtor in the email we have never messaged (and who has no account yet) also gets an
+ * "Invite realtor" task in Admin → Tasks, with the first message ready.
  */
 
 import { createRequire } from "module";
@@ -130,4 +132,23 @@ export async function sendListingAlerts({ supabase, settings, dryRun = false, lo
     .in("id", hits.map((c) => c.id));
   if (error) throw new Error(`email sent but not recorded: ${error.message}`);
   log(`Alerts: emailed you about ${hits.length} realtor(s).`);
+  await addInviteTasks({ supabase, hits, log });
+}
+
+/** One "Invite realtor" task per realtor we have never messaged; never a second one for the same realtor. */
+export async function addInviteTasks({ supabase, hits, log = console.log }) {
+  const ids = hits.filter((c) => !c.claimed_at).map((c) => c.id);
+  if (!ids.length) return;
+  const [{ data: comms, error: e1 }, { data: tasks, error: e2 }] = await Promise.all([
+    supabase.from("partner_communications").select("estate_company_id").in("estate_company_id", ids),
+    supabase.from("admin_tasks").select("estate_company_id").eq("kind", "invite_realtor").in("estate_company_id", ids),
+  ]);
+  if (e1 || e2) return log(`Alerts: could not add invite tasks: ${(e1 || e2).message}`);
+  const skip = new Set([...(comms || []), ...(tasks || [])].map((r) => r.estate_company_id));
+  const rows = hits
+    .filter((c) => ids.includes(c.id) && !skip.has(c.id))
+    .map((c) => ({ kind: "invite_realtor", title: `Invite to Partner Studio: ${c.name} (${c.total} listings)`, estate_company_id: c.id }));
+  if (!rows.length) return log("Alerts: every realtor in the email was already messaged, no new tasks.");
+  const { error } = await supabase.from("admin_tasks").insert(rows);
+  log(error ? `Alerts: could not add invite tasks: ${error.message}` : `Alerts: added ${rows.length} invite task(s) to Admin → Tasks.`);
 }

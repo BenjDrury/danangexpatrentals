@@ -5,7 +5,7 @@ import type { ListingFacebookBatchSummary } from "@/lib/data/facebook-posts";
 export const VALIDITY_FEED_DAYS = 10;
 
 /** Days since last check before a listing is stale (hidden on the public site). */
-export const VALIDITY_STALE_DAYS = 14;
+export const VALIDITY_STALE_DAYS = 30;
 
 /** Days since last Facebook publish before Home suggests posting again. */
 export const FACEBOOK_REPOST_DAYS = 21;

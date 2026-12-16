@@ -47,7 +47,11 @@ export async function deleteTask(id: string): Promise<{ ok?: true; error?: strin
   if (!(await requireAdmin())) return { error: "Unauthorized." };
   const supabase = await createClient();
   // Automatic realtor tasks are kept (mark them done instead).
-  const { error } = await supabase.from("admin_tasks").delete().eq("id", id).neq("kind", "contact_realtor");
+  const { error } = await supabase
+    .from("admin_tasks")
+    .delete()
+    .eq("id", id)
+    .not("kind", "in", "(contact_realtor,invite_realtor)");
   if (error) return { error: error.message };
   revalidatePath("/tasks");
   revalidatePath("/inbox");

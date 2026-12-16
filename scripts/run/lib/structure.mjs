@@ -1,5 +1,5 @@
 /**
- * Turn stored raw posts into draft apartments, cheaply:
+ * Turn stored raw posts into live apartments, cheaply:
  *   quality filter -> duplicate check (refreshes the original) -> ONE OpenAI call -> insert.
  * OpenAI is only ever called for new, non-duplicate, listing-like posts, under a
  * monthly budget and a per-run cap. Everything else costs nothing.
@@ -224,7 +224,8 @@ function toApartmentRow(raw, x, areaIds, attrs) {
     deposit_months: terms.deposit_months,
     agency_fee_months: terms.agency_fee_months,
     sort_order: 0,
-    status: "draft",
+    // Published straight away: duplicates never reach this point (they refresh the existing listing).
+    status: "available",
     last_validity_check: raw.posted_at || new Date().toISOString(),
     source_last_seen_at: raw.posted_at || new Date().toISOString(),
   };

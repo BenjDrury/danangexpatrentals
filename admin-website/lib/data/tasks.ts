@@ -1,7 +1,7 @@
 import { createClient } from "@/lib/supabase/server";
 import { requireAdmin } from "@/lib/auth";
 import { apartmentSlugUrl } from "@/lib/apartment-slug";
-import { buildRealtorMessages } from "@/lib/outreach-messages";
+import { buildInviteMessages, buildRealtorMessages } from "@/lib/outreach-messages";
 import { normalizeWhatsApp } from "@/lib/whatsapp-account";
 
 export type TaskView = {
@@ -9,7 +9,7 @@ export type TaskView = {
   createdAt: string;
   dueAt: string | null;
   doneAt: string | null;
-  kind: "contact_realtor" | "custom" | "reminder";
+  kind: "contact_realtor" | "invite_realtor" | "custom" | "reminder";
   title: string;
   notes: string | null;
   lead: { id: string; email: string | null; moveDate: string | null; budget: string | null; area: string | null } | null;
@@ -24,6 +24,8 @@ export type TaskView = {
     claimed: boolean;
     messageCount: number;
     repliedBefore: boolean;
+    /** Live listings we show for them. */
+    liveListings: number;
   } | null;
   messages: { first: string; followup: string } | null;
   /** Which message fits: "followup" when we already have a chat with this realtor. */
@@ -49,7 +51,7 @@ export async function getTasks(): Promise<{ open: TaskView[]; done: TaskView[]; 
   const aptIds = ids("apartment_id");
   const companyIds = ids("estate_company_id");
 
-  const [leads, apts, companies, comms] = await Promise.all([
+  const [leads, apts, companies, comms, companyListings] = await Promise.all([
     leadIds.length
       ? supabase.from("leads").select("id, email, move_date, budget_range, preferred_area").in("id", leadIds)
       : { data: [] as Row[] },
@@ -65,7 +67,20 @@ export async function getTasks(): Promise<{ open: TaskView[]; done: TaskView[]; 
     companyIds.length
       ? supabase.from("partner_communications").select("estate_company_id, direction").in("estate_company_id", companyIds)
       : { data: [] as Row[] },
+    companyIds.length
+      ? supabase
+          .from("apartments")
+          .select("estate_company_id")
+          .in("estate_company_id", companyIds)
+          .eq("status", "available")
+          .limit(10000)
+      : { data: [] as Row[] },
   ]);
+  const liveCount = new Map<string, number>();
+  for (const a of (companyListings.data ?? []) as Row[]) {
+    const k = String(a.estate_company_id);
+    liveCount.set(k, (liveCount.get(k) ?? 0) + 1);
+  }
 
   const byId = (rows: Row[] | null) => new Map((rows ?? []).map((r) => [String(r.id), r]));
   const leadMap = byId(leads.data as Row[] | null);
@@ -104,14 +119,17 @@ export async function getTasks(): Promise<{ open: TaskView[]; done: TaskView[]; 
           claimed: !!(co.claimed_at || co.profile_user_id),
           messageCount: stats?.n ?? 0,
           repliedBefore: stats?.replied ?? false,
+          liveListings: liveCount.get(String(co.id)) ?? 0,
         }
       : null;
+    const kind: TaskView["kind"] =
+      t.kind === "contact_realtor" || t.kind === "invite_realtor" || t.kind === "reminder" ? t.kind : "custom";
     return {
       id: String(t.id),
       createdAt: String(t.created_at),
       dueAt: str(t.due_at),
       doneAt: str(t.done_at),
-      kind: t.kind === "contact_realtor" || t.kind === "reminder" ? t.kind : "custom",
+      kind,
       title: String(t.title),
       notes: str(t.notes),
       lead: lead
@@ -126,7 +144,9 @@ export async function getTasks(): Promise<{ open: TaskView[]; done: TaskView[]; 
       apartment: aptView,
       realtor,
       messages:
-        t.kind === "contact_realtor" && aptView
+        kind === "invite_realtor" && realtor
+          ? buildInviteMessages({ name: realtor.name, listings: realtor.liveListings })
+          : kind === "contact_realtor" && aptView
           ? buildRealtorMessages({
               title: aptView.title,
               priceDisplay: aptView.price,

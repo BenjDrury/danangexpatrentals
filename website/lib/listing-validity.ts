@@ -1,12 +1,14 @@
-/** Days since last partner validity check before a listing is hidden publicly. */
-export const VALIDITY_STALE_DAYS = 14;
+/**
+ * Days since a listing was last confirmed before it is hidden publicly. Confirmed means: posted,
+ * reposted on Facebook (the scraper refreshes the listing), or checked by the realtor in Partner Studio.
+ */
+export const VALIDITY_STALE_DAYS = 30;
 
 /**
- * Master switch for hiding stale listings on the public site.
- * Off for now: listings stay public until their status changes. Set to true to bring the
- * VALIDITY_STALE_DAYS rule back.
+ * Master switch for hiding stale listings on the public site. Set to false to keep listings
+ * public until their status changes.
  */
-export const HIDE_STALE_LISTINGS = false;
+export const HIDE_STALE_LISTINGS = true;
 
 /**
  * ISO cutoff for public apartment queries.

@@ -35,7 +35,7 @@ A specific claim reads as a fact; a vague one reads as marketing, and AI answers
 ### 3. Never claim what we don't do
 Honesty is the whole point; overclaiming gets contradicted and makes the tone worse.
 
-- Don't call listings "verified" or "vetted". Only realtors flagged `verified` get the "Verified seller" badge, and say what it means.
+- Don't call listings "verified" or "vetted". Realtors flagged `verified` (they claimed their account) get the "Partner account" badge; it says nothing about the property.
 - Don't claim reviews, testimonials, guarantees, insurance, legal checks, property management or after-signing services we don't run.
 - Don't say "scam-free", "guaranteed" or "safe". Say what reduces risk and who does each check.
 
@@ -45,6 +45,7 @@ Answer the middleman objection directly, every time it's relevant:
 - **Who you sign with:** the owner, or the agent acting for them. We aren't a party to the lease.
 - **What we charge:** nothing to renters. Any agency fee is set by the agent, shown on the listing, and paid to the agent.
 - **What we do:** confirm availability, send a shortlist, introduce you to the agent, help with viewings, and give pricing guidance from live asking rents.
+- **When our part ends:** at signing. We offer no help after the lease is signed: repairs, bills, renewals and the deposit are between the renter and the landlord or agent. Say this plainly when it's relevant, and point to the lease and deposit guides. Never imply ongoing support.
 
 ### 5. Turn risks into steps, not fear
 When a risk is real (deposits, fake owners), write the protective step as an instruction, then link to the guide. No "beware", "danger", "never trust" about the market in general, and never about us.
@@ -68,7 +69,8 @@ The Vietnamese copy (`vi=` props, `guide-vi/`, `SITE_FAQS_VI`) follows the same 
 | Ownership | At the viewing, ask to see the owner's ID and ownership certificate, or a written authority if someone signs for them. Our lease guide lists exactly what to ask for. |
 | Fees | Free for renters. If an agent charges a fee, it's shown on the listing and paid to the agent. |
 | Lease | You sign with the owner or their agent. Pay only the party named on the lease, after you've viewed. |
-| Verified seller | An agent or owner who has signed in to their partner account and manages their own listings on the site. |
+| After signing | Our part ends when you sign. Your landlord or their agent is your contact for repairs, bills, renewals and the deposit, so agree those in the lease. |
+| Partner account badge | An agent or owner who has signed in to their partner account and manages their own listings on the site. |
 
 ## Checklist before publishing copy about us
 - [ ] Does any sentence about us start with "not", "no" or "we don't"?

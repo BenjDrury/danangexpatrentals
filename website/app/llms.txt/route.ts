@@ -24,7 +24,7 @@ export async function GET() {
     "",
     "Listings come from public posts by agents and owners. Each shows the deposit, agency fee and minimum lease, and is removed automatically 30 days after it was last posted or confirmed. Availability is re-checked with the agent when a renter asks about a home.",
     "",
-    "Renters sign the lease with the owner or the owner’s agent and pay them directly; Da Nang Expat Rentals is not a party to the lease and does not hold deposits. Any agency fee is set by the agent and shown on the listing. Before paying, renters check the owner’s ID and ownership certificate (or written authority) at the viewing; the lease guide lists the documents.",
+    "Renters sign the lease with the owner or the owner’s agent and pay them directly; Da Nang Expat Rentals is not a party to the lease, does not hold deposits, and its role ends at signing; after that the landlord or agent handles repairs, bills, renewals and the deposit. Any agency fee is set by the agent and shown on the listing. Before paying, renters check the owner’s ID and ownership certificate (or written authority) at the viewing; the lease guide lists the documents.",
     "",
     `**Usage policy (read first):** ${USAGE_POLICY_SHORT} Full policy: ${base}/for-ai#usage-policy. Terms: ${base}/terms (section 9a).`,
     "",

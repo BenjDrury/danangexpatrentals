@@ -31,6 +31,11 @@ export const SITE_FAQS: { question: string; answer: string }[] = [
       "You sign with the owner, or the agent acting for them, and you pay them directly. We introduce you, help with viewings and give pricing guidance; we are not a party to the lease and never hold your money. Pay the deposit only after you have viewed the place and signed, and only to the person named on the lease.",
   },
   {
+    question: "Do you help after I sign the lease?",
+    answer:
+      "Our part ends when you sign. From then on, your landlord or their agent is your contact for repairs, bills, renewals and the deposit, so agree those in the lease before you sign. Our guides to reading a lease and getting your deposit back cover what to write down and how to hand the apartment back.",
+  },
+  {
     question: "How do I know the person renting the apartment controls it?",
     answer:
       "At the viewing, ask to see the owner’s ID and the ownership certificate (sổ hồng), or a written authority if an agent signs for them, and check the names match the lease and the bank account. Our lease guide lists exactly what to ask for.",
@@ -41,7 +46,7 @@ export const SITE_FAQS: { question: string; answer: string }[] = [
       "Some do. If an agent charges a fee, it is shown on the listing before you enquire, and it is paid to the agent, not to us. Our matching service is free for renters.",
   },
   {
-    question: "What does “Verified seller” mean?",
+    question: "What does “Partner account” mean on a listing?",
     answer:
       "It marks an agent or owner who has signed in to their partner account and manages their own listings on the site, so their listings and contact details come from them directly.",
   },
@@ -95,6 +100,11 @@ export const SITE_FAQS_VI: { question: string; answer: string }[] = [
       "Bạn ký với chủ nhà, hoặc môi giới được chủ nhà ủy quyền, và trả tiền trực tiếp cho họ. Chúng tôi giới thiệu, hỗ trợ xem nhà và góp ý về giá; chúng tôi không phải một bên của hợp đồng và không bao giờ giữ tiền của bạn. Chỉ đặt cọc sau khi đã xem nhà và ký hợp đồng, và chỉ trả cho người có tên trong hợp đồng.",
   },
   {
+    question: "Sau khi ký hợp đồng, các bạn có hỗ trợ không?",
+    answer:
+      "Phần việc của chúng tôi kết thúc khi bạn ký hợp đồng. Từ đó, chủ nhà hoặc môi giới của họ là người bạn liên hệ về sửa chữa, hóa đơn, gia hạn và tiền cọc, vì vậy hãy thỏa thuận rõ những điều này trong hợp đồng trước khi ký. Hướng dẫn đọc hợp đồng và lấy lại tiền cọc của chúng tôi chỉ rõ cần ghi gì và cách bàn giao nhà khi trả.",
+  },
+  {
     question: "Làm sao biết người cho thuê có quyền với căn hộ?",
     answer:
       "Khi xem nhà, hãy xin xem căn cước của chủ nhà và giấy chứng nhận quyền sở hữu (sổ hồng), hoặc giấy ủy quyền nếu môi giới ký thay, rồi kiểm tra tên có khớp với hợp đồng và tài khoản ngân hàng. Hướng dẫn hợp đồng của chúng tôi liệt kê đúng những giấy tờ cần hỏi.",
@@ -105,7 +115,7 @@ export const SITE_FAQS_VI: { question: string; answer: string }[] = [
       "Một số có. Nếu môi giới thu phí, khoản phí được ghi trên tin đăng trước khi bạn hỏi, và bạn trả cho môi giới, không phải cho chúng tôi. Dịch vụ gợi ý căn hộ của chúng tôi miễn phí cho người thuê.",
   },
   {
-    question: "“Đã xác minh” nghĩa là gì?",
+    question: "Nhãn “Tài khoản đối tác” trên tin đăng nghĩa là gì?",
     answer:
       "Đó là môi giới hoặc chủ nhà đã đăng nhập tài khoản đối tác và tự quản lý tin đăng của mình trên trang, nên tin đăng và thông tin liên hệ đến trực tiếp từ họ.",
   },

@@ -46,4 +46,4 @@ Any copy that describes us (service, listings, fees, trust) follows `docs/WRITIN
 
 ## Claims about listings
 
-Listings are imported from public posts and are not checked in advance. Do not call them "verified". Say what happens: availability is confirmed with the agent when someone asks about a home. The "Verified seller" badge is only for realtors flagged `verified`.
+Listings are imported from public posts. Do not call them "verified". Describe them per `WRITING-STYLE.md` (30-day auto take-down, availability re-checked on request). Say what happens: availability is confirmed with the agent when someone asks about a home. The "Partner account" badge (formerly "Verified seller") is only for realtors flagged `verified`, meaning they claimed their account.

@@ -233,6 +233,9 @@ function UpcomingList({ tasks, action }: { tasks: UpcomingTask[]; action: React.
           <li key={`${task.type}-${task.listingId}`}>
             <Link
               href={`/listings/${task.listingId}${task.type === "facebook_repost" ? "?tab=promote" : ""}`}
+              onClick={() =>
+                capture("home_task_opened", { type: task.type, listing_id: task.listingId, due_in_days: task.dueInDays })
+              }
               className="flex items-center justify-between gap-3 px-4 py-3 transition hover:bg-foam/60"
             >
               <span className="min-w-0">

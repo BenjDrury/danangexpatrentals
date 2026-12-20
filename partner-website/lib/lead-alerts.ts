@@ -1,5 +1,6 @@
 import { getLeadsForCompany, pickAlertEmail, type PartnerLead } from "@/lib/data/leads";
 import { sendTransactionalEmail } from "@/lib/email/resend";
+import { captureForUser } from "@/lib/analytics-server";
 import { getServiceRoleClient } from "@/lib/supabase/server";
 
 const MAX_AGE_DAYS = 14;
@@ -166,6 +167,16 @@ export async function runLeadAlerts(opts: { kinds: ("own" | "similar")[]; leadId
     const result = await sendTransactionalEmail({ to, ...message });
     if (result.error) { failed++; continue; }
     sent++;
+    await captureForUser(
+      person.id,
+      "lead_alert_email_sent",
+      {
+        own_leads: fresh.filter((l) => l.kind === "own").length,
+        similar_leads: fresh.filter((l) => l.kind === "similar").length,
+        trigger: opts.leadId ? "instant" : "daily",
+      },
+      person.estate_company_id,
+    );
     await service
       .from("partner_lead_notified")
       .upsert(fresh.map((l) => ({ user_id: person.id, lead_id: l.id, kind: l.kind })), { onConflict: "user_id,lead_id,kind", ignoreDuplicates: true });

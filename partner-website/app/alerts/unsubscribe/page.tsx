@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import { getServiceRoleClient } from "@/lib/supabase/server";
+import { captureForUser } from "@/lib/analytics-server";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -15,12 +16,17 @@ export default async function AlertsUnsubscribePage({
     "use server";
     if (!UUID.test(token)) redirect("/alerts/unsubscribe");
     const service = getServiceRoleClient();
-    const { error } = service
+    const { data, error } = service
       ? await service
           .from("partner_lead_alerts")
           .update({ notify_own: false, notify_similar: false, updated_at: new Date().toISOString() })
           .eq("unsubscribe_token", token)
-      : { error: true };
+          .select("user_id")
+          .maybeSingle()
+      : { data: null, error: true };
+    if (!error && data?.user_id) {
+      await captureForUser(data.user_id as string, "lead_alerts_disabled", { source: "email_link" });
+    }
     redirect(`/alerts/unsubscribe?token=${token}${error ? "" : "&done=1"}`);
   }
 

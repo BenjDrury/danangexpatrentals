@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { capture, type AnalyticsProperties } from "@/lib/analytics";
 
 type Props = {
@@ -9,6 +9,7 @@ type Props = {
   event: string;
   eventProps?: AnalyticsProperties;
   className?: string;
+  style?: CSSProperties;
   children: ReactNode;
   external?: boolean;
 };
@@ -19,6 +20,7 @@ export function TrackedLink({
   event,
   eventProps,
   className,
+  style,
   children,
   external,
 }: Props) {
@@ -27,6 +29,7 @@ export function TrackedLink({
     <Link
       href={href}
       className={className}
+      style={style}
       {...(isExternal ? { target: "_blank", rel: "noopener noreferrer" } : {})}
       onClick={() => capture(event, { href, ...eventProps })}
     >

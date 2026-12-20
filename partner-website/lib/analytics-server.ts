@@ -93,3 +93,28 @@ export async function captureServer(
 
   await posthog.flush();
 }
+
+/**
+ * Capture for a known partner when there is no live session (cron emails, email
+ * unsubscribe links). Attaches the company group but does not re-identify.
+ */
+export async function captureForUser(
+  userId: string,
+  event: string,
+  properties: AnalyticsProperties = {},
+  companyId?: string | null,
+): Promise<void> {
+  const posthog = getPostHogClient();
+  if (!posthog) return;
+  try {
+    posthog.capture({
+      distinctId: userId,
+      event,
+      properties: { ...properties, estate_company_id: companyId ?? null },
+      groups: companyId ? { [COMPANY_GROUP_TYPE]: companyId } : undefined,
+    });
+    await posthog.flush();
+  } catch {
+    /* analytics must never break a cron or a page */
+  }
+}

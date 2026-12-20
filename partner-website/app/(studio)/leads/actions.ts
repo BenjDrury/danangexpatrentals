@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { requirePartner } from "@/lib/auth";
+import { captureServer } from "@/lib/analytics-server";
 import { getLeadsForCompany, saveAlertPrefs } from "@/lib/data/leads";
 import { getServiceRoleClient } from "@/lib/supabase/server";
 import { isWhatsAppLoginEmail } from "@/lib/whatsapp-account";
@@ -26,6 +27,11 @@ export async function saveLeadAlerts(input: {
     locale: input.locale,
   });
   if (!result.error) {
+    await captureServer(
+      "lead_alerts_saved",
+      { has_custom_email: !!email, notify_own: !!input.notifyOwn, notify_similar: !!input.notifySimilar },
+      session,
+    );
     revalidatePath("/leads");
     revalidatePath("/settings/lead-alerts");
   }
@@ -68,6 +74,17 @@ export async function sendViewingInfo(leadId: string, messageRaw: string): Promi
     apartment_id: lead.apartment?.id ?? null,
     body: `Viewing info from ${company?.name ?? "the realtor"}: ${message}`,
   });
+  await captureServer(
+    "lead_viewing_info_sent",
+    {
+      lead_id: leadId,
+      listing_id: lead.apartment?.id ?? null,
+      is_edit: !!lead.reply,
+      lead_age_hours: Math.round((Date.now() - new Date(lead.createdAt).getTime()) / 3_600_000),
+      message_length: message.length,
+    },
+    session,
+  );
   revalidatePath("/leads");
   return {};
 }

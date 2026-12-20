@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { TrackedLink } from "@/app/components/TrackedLink";
 import type { ReactNode } from "react";
 import { T } from "@/components/T";
 import { CONTENT_CONTAINER, SECTION_PADDING } from "@/app/lib/constants";
@@ -40,16 +40,17 @@ export function SectionWhatsAppCta({
             </h2>
             <p className="mt-2 text-base leading-relaxed text-muted">{description}</p>
           </div>
-          <Link
+          <TrackedLink
             href={whatsappUrl}
-            target="_blank"
-            rel="noopener noreferrer"
+            event="whatsapp_cta_clicked"
+            eventProps={{ source: "whatsapp_section" }}
+            external
             className="inline-flex shrink-0 items-center gap-2 rounded-xl px-5 py-3.5 text-sm font-semibold text-white transition hover:opacity-90"
             style={{ backgroundColor: "#2f6f7e" }}
           >
             <WhatsAppIcon className="h-4 w-4" />
             {buttonLabel}
-          </Link>
+          </TrackedLink>
         </div>
       </div>
     </section>

@@ -27,6 +27,7 @@ export async function turnOffReminders(): Promise<{ error?: string }> {
   if (!session) return { error: "Unauthorized." };
   const result = await disableReminder({ userId: session.user.id });
   if (!result.error) {
+    await captureServer("task_reminders_disabled", { source: "settings" }, session);
     revalidatePath("/");
     revalidatePath("/settings/reminders");
   }

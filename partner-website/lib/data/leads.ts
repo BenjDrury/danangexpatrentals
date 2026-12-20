@@ -1,5 +1,8 @@
 import { getServiceRoleClient } from "@/lib/supabase/server";
 import { isWhatsAppLoginEmail } from "@/lib/whatsapp-account";
+import { getUsdVndRate } from "@/lib/fx";
+import { scrubContact } from "@/lib/scrub-contact";
+import { assessLeadFit, bestFittingListing, type LeadFit } from "@/lib/lead-fit";
 
 /**
  * What a realtor may know about a lead: area, budget and dates only. Never a name, email,
@@ -19,23 +22,17 @@ export type PartnerLead = {
   stay: string | null;
   /** The company's listing the renter asked about. */
   apartment: { id: string; title: string } | null;
-  /** One of the company's live listings in the same area. */
+  /** The company's live listing in the same area that fits the request best. */
   matchingListing: { id: string; title: string } | null;
+  /** How the request fits the listing it asked about (own) or matchingListing (similar). */
+  fit: LeadFit;
   reply: { message: string; createdAt: string } | null;
 };
 
 const OPEN_STATUSES = ["open", "waiting_realtor"];
 
-/** Renters sometimes type their number or email into a free-text field. */
-export function scrubContact(text: string | null | undefined, max = 220): string | null {
-  const cleaned = (text ?? "")
-    .replace(/[^\s@]+@[^\s@]+\.[^\s@]+/g, "…")
-    .replace(/\+?\d[\d\s().-]{7,}\d/g, "…")
-    .replace(/\s+/g, " ")
-    .trim();
-  if (!cleaned) return null;
-  return cleaned.length > max ? `${cleaned.slice(0, max - 1)}…` : cleaned;
-}
+/** Kept here too for existing imports. */
+export { scrubContact };
 
 /** Many renters type their area instead of picking one. Words that point to an area. */
 const AREA_WORDS: Record<string, string[]> = {
@@ -59,6 +56,17 @@ export function areaFromText(text: string | null | undefined): string | null {
   return null;
 }
 
+type CompanyListing = {
+  id: string;
+  title: string;
+  area_id: string | null;
+  status: string | null;
+  price: number | null;
+  price_usd: number | null;
+  min_lease_months: number | null;
+  available_from: string | null;
+};
+
 type LeadRow = {
   id: string;
   created_at: string;
@@ -76,17 +84,21 @@ export async function getLeadsForCompany(companyId: string): Promise<PartnerLead
   const service = getServiceRoleClient();
   if (!service) return [];
 
-  const [{ data: mine }, { data: areaRows }] = await Promise.all([
-    service.from("apartments").select("id, title, area_id, status").eq("estate_company_id", companyId),
+  const [{ data: mine }, { data: areaRows }, usdVndRate] = await Promise.all([
+    service
+      .from("apartments")
+      .select("id, title, area_id, status, price, price_usd, min_lease_months, available_from")
+      .eq("estate_company_id", companyId),
     service.from("areas").select("id, name"),
+    getUsdVndRate(),
   ]);
-  const listings = (mine ?? []) as { id: string; title: string; area_id: string | null; status: string | null }[];
+  const listings = (mine ?? []) as CompanyListing[];
   if (!listings.length) return [];
   const ownIds = new Set(listings.map((l) => l.id));
-  const liveAreas = new Map<string, { id: string; title: string }>();
+  const liveAreas = new Map<string, CompanyListing[]>();
   for (const l of listings) {
-    if ((l.status ?? "available") === "available" && l.area_id && !liveAreas.has(l.area_id)) {
-      liveAreas.set(l.area_id, { id: l.id, title: l.title });
+    if ((l.status ?? "available") === "available" && l.area_id) {
+      liveAreas.set(l.area_id, [...(liveAreas.get(l.area_id) ?? []), l]);
     }
   }
   const areaName = new Map((areaRows ?? []).map((a) => [a.id as string, a.name as string]));
@@ -125,6 +137,13 @@ export async function getLeadsForCompany(companyId: string): Promise<PartnerLead
     const ownListing = own ? listings.find((x) => x.id === l.apartment_id)! : null;
     const effectiveArea = area ?? ownListing?.area_id ?? null;
     if (!own && !(effectiveArea && liveAreas.has(effectiveArea))) continue;
+    const request = { budget: l.budget_range, stay: l.length_of_stay, moveDate: l.move_date };
+    const best = effectiveArea
+      ? bestFittingListing(request, liveAreas.get(effectiveArea) ?? [], { usdVndRate })
+      : null;
+    const fit = ownListing
+      ? assessLeadFit(request, ownListing, { usdVndRate })
+      : best?.fit ?? { level: "unclear" as const, reasons: [] };
     out.push({
       id: l.id,
       createdAt: l.created_at,
@@ -136,7 +155,8 @@ export async function getLeadsForCompany(companyId: string): Promise<PartnerLead
       moveDate: scrubContact(l.move_date, 80),
       stay: scrubContact(l.length_of_stay, 80),
       apartment: ownListing ? { id: ownListing.id, title: ownListing.title } : null,
-      matchingListing: effectiveArea ? liveAreas.get(effectiveArea) ?? null : null,
+      matchingListing: best ? { id: best.listing.id, title: best.listing.title } : null,
+      fit,
       reply: null,
     });
   }
@@ -165,6 +185,8 @@ export type AlertPrefs = {
   email: string | null;
   notifyOwn: boolean;
   notifySimilar: boolean;
+  /** Hide (and do not email) requests that clearly do not fit any of their listings. */
+  onlyFitting: boolean;
 };
 
 export async function getAlertPrefs(userId: string): Promise<AlertPrefs> {
@@ -172,7 +194,7 @@ export async function getAlertPrefs(userId: string): Promise<AlertPrefs> {
   const { data } = service
     ? await service
         .from("partner_lead_alerts")
-        .select("email, notify_own, notify_similar")
+        .select("email, notify_own, notify_similar, only_fitting")
         .eq("user_id", userId)
         .maybeSingle()
     : { data: null };
@@ -180,12 +202,13 @@ export async function getAlertPrefs(userId: string): Promise<AlertPrefs> {
     email: (data?.email as string | null) ?? null,
     notifyOwn: data?.notify_own ?? true,
     notifySimilar: data?.notify_similar ?? true,
+    onlyFitting: data?.only_fitting ?? false,
   };
 }
 
 export async function saveAlertPrefs(
   userId: string,
-  prefs: { email: string | null; notifyOwn: boolean; notifySimilar: boolean; locale: string },
+  prefs: { email: string | null; notifyOwn: boolean; notifySimilar: boolean; onlyFitting: boolean; locale: string },
 ): Promise<{ error?: string }> {
   const service = getServiceRoleClient();
   if (!service) return { error: "Alerts are not available right now." };
@@ -195,6 +218,7 @@ export async function saveAlertPrefs(
     locale: prefs.locale === "vi" ? "vi" : "en",
     notify_own: prefs.notifyOwn,
     notify_similar: prefs.notifySimilar,
+    only_fitting: prefs.onlyFitting,
     updated_at: new Date().toISOString(),
   });
   return error ? { error: "Could not save. Try again." } : {};

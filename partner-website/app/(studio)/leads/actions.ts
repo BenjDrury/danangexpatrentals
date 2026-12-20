@@ -11,6 +11,7 @@ export async function saveLeadAlerts(input: {
   email: string;
   notifyOwn: boolean;
   notifySimilar: boolean;
+  onlyFitting: boolean;
   locale: string;
 }): Promise<{ error?: string }> {
   const session = await requirePartner();
@@ -24,12 +25,18 @@ export async function saveLeadAlerts(input: {
     email: email || null,
     notifyOwn: !!input.notifyOwn,
     notifySimilar: !!input.notifySimilar,
+    onlyFitting: !!input.onlyFitting,
     locale: input.locale,
   });
   if (!result.error) {
     await captureServer(
       "lead_alerts_saved",
-      { has_custom_email: !!email, notify_own: !!input.notifyOwn, notify_similar: !!input.notifySimilar },
+      {
+        has_custom_email: !!email,
+        notify_own: !!input.notifyOwn,
+        notify_similar: !!input.notifySimilar,
+        only_fitting: !!input.onlyFitting,
+      },
       session,
     );
     revalidatePath("/leads");

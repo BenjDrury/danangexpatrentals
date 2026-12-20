@@ -5,6 +5,7 @@ import { Button, PageHeader, Section, inputClass } from "@/components/ui";
 import { useLocale } from "@/lib/i18n/LocaleProvider";
 import type { AlertPrefs, PartnerLead } from "@/lib/data/leads";
 import { saveLeadAlerts, sendViewingInfo } from "./actions";
+import { LeadFitBadge } from "./LeadFitBadge";
 
 export type LeadCardData = PartnerLead & { whatsappHref: string | null };
 
@@ -80,6 +81,7 @@ function AlertsCard({ prefs, suggestedEmail, readOnly }: { prefs: AlertPrefs; su
   const { t, locale } = useLocale();
   const [own, setOwn] = useState(prefs.notifyOwn);
   const [similar, setSimilar] = useState(prefs.notifySimilar);
+  const [onlyFitting, setOnlyFitting] = useState(prefs.onlyFitting);
   const [email, setEmail] = useState(prefs.email ?? suggestedEmail);
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -94,7 +96,7 @@ function AlertsCard({ prefs, suggestedEmail, readOnly }: { prefs: AlertPrefs; su
           setMessage(null);
           setError(null);
           start(async () => {
-            const result = await saveLeadAlerts({ email, notifyOwn: own, notifySimilar: similar, locale });
+            const result = await saveLeadAlerts({ email, notifyOwn: own, notifySimilar: similar, onlyFitting, locale });
             if (result.error) setError(result.error);
             else setMessage(t("leads.saved"));
           });
@@ -107,6 +109,13 @@ function AlertsCard({ prefs, suggestedEmail, readOnly }: { prefs: AlertPrefs; su
         <label className="flex items-start gap-2">
           <input type="checkbox" className="mt-1" checked={similar} onChange={(e) => setSimilar(e.target.checked)} disabled={readOnly} />
           <span>{t("leads.alertSimilar")}</span>
+        </label>
+        <label className="flex items-start gap-2">
+          <input type="checkbox" className="mt-1" checked={onlyFitting} onChange={(e) => setOnlyFitting(e.target.checked)} disabled={readOnly} />
+          <span>
+            {t("leadFit.onlyFitting")}
+            <span className="block text-xs text-muted">{t("leadFit.onlyFittingHint")}</span>
+          </span>
         </label>
         <div className="max-w-sm">
           <label className="block font-medium text-charcoal" htmlFor="alert-email">{t("leads.emailLabel")}</label>
@@ -133,13 +142,26 @@ export function LeadsView({
   readOnly: boolean;
 }) {
   const { t } = useLocale();
-  const own = leads.filter((l) => l.kind === "own");
-  const similar = leads.filter((l) => l.kind === "similar");
+  const [showUnfit, setShowUnfit] = useState(false);
+  const hideUnfit = prefs.onlyFitting && !showUnfit;
+  const visible = hideUnfit ? leads.filter((l) => l.fit.level !== "poor") : leads;
+  const hiddenCount = leads.length - visible.length;
+  const own = visible.filter((l) => l.kind === "own");
+  const similar = visible.filter((l) => l.kind === "similar");
 
   return (
     <div className="space-y-6 animate-fade-up">
       <PageHeader title={t("leads.title")} subtitle={t("leads.subtitle")} />
       <AlertsCard prefs={prefs} suggestedEmail={suggestedEmail} readOnly={readOnly} />
+
+      {hiddenCount > 0 || (prefs.onlyFitting && showUnfit) ? (
+        <p className="text-sm text-muted">
+          {hideUnfit ? t("leadFit.hidden", { count: hiddenCount }) : null}{" "}
+          <button type="button" className="font-medium text-ocean hover:underline" onClick={() => setShowUnfit((v) => !v)}>
+            {hideUnfit ? t("leadFit.showHidden") : t("leadFit.hideAgain")}
+          </button>
+        </p>
+      ) : null}
 
       <Section title={t("leads.ownTitle")} description={t("leads.ownHint")}>
         {own.length === 0 ? (
@@ -151,6 +173,9 @@ export function LeadsView({
                 <p className="font-medium text-charcoal">{lead.apartment?.title}</p>
                 <p className="mt-1 text-sm text-ocean">{t("leads.weReachedOut")}</p>
                 <Details lead={lead} />
+                <div className="mt-2">
+                  <LeadFitBadge fit={lead.fit} />
+                </div>
                 {!readOnly ? <ViewingForm lead={lead} /> : null}
               </li>
             ))}
@@ -170,6 +195,9 @@ export function LeadsView({
                 {lead.matchingListing ? (
                   <p className="mt-2 text-xs text-muted">{t("leads.yourListing", { title: lead.matchingListing.title })}</p>
                 ) : null}
+                <div className="mt-2">
+                  <LeadFitBadge fit={lead.fit} />
+                </div>
                 <div className="mt-3">
                   {lead.whatsappHref ? (
                     <a

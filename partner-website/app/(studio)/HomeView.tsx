@@ -5,9 +5,12 @@ import { useOptimistic, useState, useTransition } from "react";
 import { listingPriceLabel } from "types";
 import type { HomeFeedItem, UpcomingTask } from "@/lib/listing-validity";
 import { ReminderEntry } from "./ReminderEntry";
+import { RelistCard } from "./RelistCard";
+import { LeaseEndPicker } from "@/components/lease/LeaseEndPicker";
 import type { ReminderView } from "./ReminderForm";
 import { confirmListingValidity } from "./listings/actions";
 import { useLocale } from "@/lib/i18n/LocaleProvider";
+import type { MessageKey } from "@/lib/i18n/messages";
 import { capture } from "@/lib/analytics";
 import { ListingImage } from "@/components/ListingImage";
 import { Button, PageHeader } from "@/components/ui";
@@ -25,15 +28,22 @@ type Props = {
 
 type Outcome = "available" | "reserved" | "rented";
 
+const UPCOMING_LABEL: Record<UpcomingTask["type"], MessageKey> = {
+  validity: "feed.upcoming.validity",
+  facebook_repost: "feed.upcoming.facebook",
+  relist: "feed.upcoming.relist",
+};
+
 function ValidityCard({
   item,
   onResolve,
 }: {
   item: Extract<HomeFeedItem, { type: "validity" }>;
-  onResolve: (listingId: string, outcome: Outcome) => void;
+  onResolve: (listingId: string, outcome: Outcome, leaseEndsOn?: string | null) => void;
 }) {
   const { t } = useLocale();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [askingLeaseEnd, setAskingLeaseEnd] = useState(false);
   const { listing, daysSinceCheck, stale } = item;
   // The card leaves the feed instantly (optimistic), so there is no pending state to show.
   const pending = false;
@@ -93,6 +103,13 @@ function ValidityCard({
           </p>
         </div>
 
+        {askingLeaseEnd ? (
+          <LeaseEndPicker
+            confirmLabel={t("feed.validity.markRented")}
+            onConfirm={(leaseEndsOn) => onResolve(listing.id, "rented", leaseEndsOn)}
+            onCancel={() => setAskingLeaseEnd(false)}
+          />
+        ) : (
         <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
@@ -125,7 +142,10 @@ function ValidityCard({
                 <button
                   type="button"
                   disabled={pending}
-                  onClick={() => act("rented")}
+                  onClick={() => {
+                    setMenuOpen(false);
+                    setAskingLeaseEnd(true);
+                  }}
                   className="block w-full px-3 py-1.5 text-left text-xs font-medium text-coral hover:bg-foam"
                 >
                   {t("feed.validity.markRented")}
@@ -140,6 +160,7 @@ function ValidityCard({
             {t("feed.validity.openListing")}
           </Link>
         </div>
+        )}
       </div>
     </article>
   );
@@ -241,7 +262,7 @@ function UpcomingList({ tasks, action }: { tasks: UpcomingTask[]; action: React.
               <span className="min-w-0">
                 <span className="block truncate text-sm font-semibold text-charcoal">{task.title}</span>
                 <span className="block text-xs text-muted">
-                  {t(task.type === "validity" ? "feed.upcoming.validity" : "feed.upcoming.facebook")}
+                  {t(UPCOMING_LABEL[task.type])}
                 </span>
               </span>
               <span className="shrink-0 text-xs font-medium text-muted">
@@ -271,11 +292,11 @@ export function HomeView({ displayName, feed, upcoming, reminder, listingsEmpty,
   const showUpcoming = caughtUp && upcoming.length > 0;
   const reminderEntry = reminder && !listingsEmpty ? <ReminderEntry {...reminder} /> : null;
 
-  function resolveValidity(listingId: string, outcome: Outcome) {
+  function resolveValidity(listingId: string, outcome: Outcome, leaseEndsOn?: string | null) {
     setError(null);
     startTransition(async () => {
       hideValidity(listingId);
-      const result = await confirmListingValidity(listingId, outcome);
+      const result = await confirmListingValidity(listingId, outcome, { leaseEndsOn });
       if (result?.error) {
         setError(result.error);
         return;
@@ -353,6 +374,13 @@ export function HomeView({ displayName, feed, upcoming, reminder, listingsEmpty,
                 return (
                   <li key={`validity-${item.listing.id}`}>
                     <ValidityCard item={item} onResolve={resolveValidity} />
+                  </li>
+                );
+              }
+              if (item.type === "relist") {
+                return (
+                  <li key={`relist-${item.listing.id}`}>
+                    <RelistCard item={item} />
                   </li>
                 );
               }

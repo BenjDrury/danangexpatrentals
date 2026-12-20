@@ -1,7 +1,10 @@
 "use client";
 
 import Link from "next/link";
+import { useState } from "react";
 import type { Apartment, Area } from "types";
+import type { ListingDraft } from "@/lib/listing-import/draft";
+import { ImportFromPost } from "./new/ImportFromPost";
 import { ListingForm } from "./ListingForm";
 import { PageHeader } from "@/components/ui";
 import { useLocale } from "@/lib/i18n/LocaleProvider";
@@ -11,13 +14,18 @@ export function NewListingView({
   estateCompanyId,
   isAdmin,
   usdVndRate,
+  importAvailable = false,
 }: {
   areas: Pick<Area, "id" | "name">[];
   estateCompanyId: string;
   isAdmin?: boolean;
   usdVndRate: number;
+  /** Paste-a-post import (needs the AI key on the server). */
+  importAvailable?: boolean;
 }) {
   const { t } = useLocale();
+  // Each import remounts the form so its uncontrolled fields take the new values.
+  const [draft, setDraft] = useState<{ values: ListingDraft; version: number } | null>(null);
 
   return (
     <div className="mx-auto max-w-2xl space-y-5 animate-fade-up">
@@ -30,11 +38,18 @@ export function NewListingView({
         title={t("listings.newTitle")}
         subtitle={t("listings.newSubtitle")}
       />
+      {importAvailable ? (
+        <ImportFromPost
+          onDraft={(values) => setDraft((prev) => ({ values, version: (prev?.version ?? 0) + 1 }))}
+        />
+      ) : null}
       <ListingForm
+        key={draft?.version ?? 0}
         areas={areas}
         estateCompanyId={estateCompanyId}
         isAdmin={isAdmin}
         usdVndRate={usdVndRate}
+        defaults={draft?.values}
       />
     </div>
   );

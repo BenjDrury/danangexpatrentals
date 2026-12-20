@@ -19,6 +19,8 @@ import { ListingPhotosEditor } from "./ListingPhotosEditor";
 import { StatusToggle } from "./StatusToggle";
 import { PostComposer } from "./PostComposer";
 import { DeleteListingButton } from "./DeleteListingButton";
+import { DuplicateListingButton } from "./DuplicateListingButton";
+import { LeasePanel } from "./LeasePanel";
 import { ListingDealsPanel } from "./ListingDealsPanel";
 import { ListingShareLinks } from "./ListingShareLinks";
 
@@ -185,7 +187,12 @@ export function ListingWorkspace({
             {listing.size_sqm != null ? ` · ${listing.size_sqm} m²` : ""}
           </>
         }
-        actions={<DeleteListingButton listingId={listing.id} />}
+        actions={
+          <div className="flex flex-wrap items-start justify-end gap-2">
+            <DuplicateListingButton listingId={listing.id} />
+            <DeleteListingButton listingId={listing.id} />
+          </div>
+        }
       />
 
       <Tabs
@@ -276,6 +283,14 @@ export function ListingWorkspace({
                 />
               </Section>
 
+              {listing.status === "rented" || listing.status === "reserved" ? (
+                <LeasePanel
+                  listingId={listing.id}
+                  status={listing.status}
+                  leaseEndsOn={listing.lease_ends_on ?? null}
+                />
+              ) : null}
+
               <Section title={t("workspace.summary")}>
                 <dl className="space-y-2 text-sm">
                   {areaName ? (
@@ -346,7 +361,12 @@ export function ListingWorkspace({
         ) : null}
 
         {tab === "details" ? (
-          <div className="max-w-2xl">
+          <div className="max-w-2xl space-y-4">
+            {searchParams.get("copied") ? (
+              <p className="rounded-md border border-ocean/25 bg-ocean/5 px-3 py-2 text-sm text-charcoal" role="status">
+                {t("duplicate.copiedNote")}
+              </p>
+            ) : null}
             <ListingForm
               areas={areas}
               estateCompanyId={estateCompanyId}

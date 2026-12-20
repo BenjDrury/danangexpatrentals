@@ -80,6 +80,8 @@ export interface Apartment {
   last_facebook_posted_at?: string | null;
   /** When a partner last confirmed the listing is still valid. Null = never checked. */
   last_validity_check?: string | null;
+  /** Rented listings: when the current lease ends (YYYY-MM-DD). Drives the relist reminder. */
+  lease_ends_on?: string | null;
   /** When partner last requested admin approval to go live. */
   live_requested_at?: string | null;
   /** Optional admin note when rejecting a go-live request. */

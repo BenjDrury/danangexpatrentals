@@ -5,6 +5,7 @@ import { renderReminder, taskKey } from "@/lib/reminders/digest";
 import { sendTransactionalEmail } from "@/lib/email/resend";
 import { captureForUser } from "@/lib/analytics-server";
 import { getServiceRoleClient } from "@/lib/supabase/server";
+import { createQuickLinkToken, quickLinkUrl } from "@/lib/quick-links";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
@@ -64,6 +65,14 @@ export async function GET(request: NextRequest) {
         locale: reminder.locale,
         appUrl,
         unsubscribeUrl: `${appUrl}/reminders/unsubscribe?token=${reminder.unsubscribe_token}`,
+        quickUrl: (listingId) => {
+          const token = createQuickLinkToken({
+            listingId,
+            companyId: profile.estate_company_id as string,
+            userId: reminder.user_id as string,
+          });
+          return token ? quickLinkUrl(appUrl, token) : null;
+        },
       }),
     });
     if (result.error) {

@@ -24,8 +24,18 @@ export type FacebookRepostFeedItem = {
   lastSummary: ListingFacebookBatchSummary | null;
 };
 
+/** Days before a lease ends that Home suggests relisting the home. */
+export const RELIST_LEAD_DAYS = 45;
+
+export type RelistFeedItem = {
+  type: "relist";
+  listing: Apartment;
+  /** Negative once the lease has ended. */
+  daysUntilLeaseEnds: number;
+};
+
 /** Extensible Home task feed — add new task types here later. */
-export type HomeFeedItem = ValidityFeedItem | FacebookRepostFeedItem;
+export type HomeFeedItem = ValidityFeedItem | FacebookRepostFeedItem | RelistFeedItem;
 
 function referenceDate(apt: Apartment): Date | null {
   const raw =
@@ -93,6 +103,22 @@ export function needsFacebookRepost(
   return days >= everyDays;
 }
 
+/** Whole days from today until the lease ends (negative when past). Null without a date. */
+export function daysUntilLeaseEnds(apt: Apartment, now = new Date()): number | null {
+  if (!apt.lease_ends_on) return null;
+  const end = Date.parse(`${apt.lease_ends_on.slice(0, 10)}T00:00:00Z`);
+  if (Number.isNaN(end)) return null;
+  const today = Date.parse(`${now.toISOString().slice(0, 10)}T00:00:00Z`);
+  return Math.round((end - today) / (1000 * 60 * 60 * 24));
+}
+
+/** Rented listings whose lease ends within RELIST_LEAD_DAYS (or already ended). */
+export function needsRelist(apt: Apartment, now = new Date()): boolean {
+  if (apt.status !== "rented") return false;
+  const days = daysUntilLeaseEnds(apt, now);
+  return days != null && days <= RELIST_LEAD_DAYS;
+}
+
 export function buildHomeFeed(
   listings: Apartment[],
   latestFacebookByListing?: Map<string, ListingFacebookBatchSummary>,
@@ -123,10 +149,20 @@ export function buildHomeFeed(
     });
   }
 
+  for (const listing of listings) {
+    if (!needsRelist(listing)) continue;
+    items.push({
+      type: "relist",
+      listing,
+      daysUntilLeaseEnds: daysUntilLeaseEnds(listing) ?? 0,
+    });
+  }
+
   items.sort((a, b) => {
     const rank = (item: HomeFeedItem) => {
       if (item.type === "validity") return item.stale ? 0 : 1;
-      return 2;
+      if (item.type === "relist") return 2;
+      return 3;
     };
     const ra = rank(a);
     const rb = rank(b);
@@ -141,6 +177,9 @@ export function buildHomeFeed(
       const da = a.daysSincePost ?? 9999;
       const db = b.daysSincePost ?? 9999;
       return db - da;
+    }
+    if (a.type === "relist" && b.type === "relist") {
+      return a.daysUntilLeaseEnds - b.daysUntilLeaseEnds;
     }
     return 0;
   });
@@ -159,6 +198,15 @@ export type UpcomingTask = {
 export function upcomingTasks(listings: Apartment[], limit = 3): UpcomingTask[] {
   const tasks: UpcomingTask[] = [];
   for (const listing of listings) {
+    const leaseDays = daysUntilLeaseEnds(listing);
+    if (listing.status === "rented" && leaseDays != null && leaseDays > RELIST_LEAD_DAYS) {
+      tasks.push({
+        type: "relist",
+        listingId: listing.id,
+        title: listing.title,
+        dueInDays: leaseDays - RELIST_LEAD_DAYS,
+      });
+    }
     if (listing.status && listing.status !== "available") continue;
     const base = { listingId: listing.id, title: listing.title };
     const checked = daysSinceValidityCheck(listing);

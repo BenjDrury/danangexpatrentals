@@ -3,7 +3,10 @@ export type Locale = "en" | "vi";
 export const LOCALES: Locale[] = ["en", "vi"];
 export const LOCALE_STORAGE_KEY = "partner-studio-locale";
 
+import { featureMessagesEn, featureMessagesVi } from "./feature-messages";
+
 const en = {
+  ...featureMessagesEn,
   "brand.studio": "Partner Studio",
   "brand.name": "Da Nang Expat Rentals",
   "lang.en": "EN",
@@ -796,6 +799,7 @@ const en = {
 export type MessageKey = keyof typeof en;
 
 const vi: Record<MessageKey, string> = {
+  ...featureMessagesVi,
   "brand.studio": "Partner Studio",
   "brand.name": "Da Nang Expat Rentals",
   "lang.en": "EN",

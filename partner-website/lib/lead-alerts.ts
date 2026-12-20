@@ -111,7 +111,7 @@ export async function runLeadAlerts(opts: { kinds: ("own" | "similar")[]; leadId
 
   const ids = people.map((p) => p.id);
   const [{ data: prefRows }, { data: doneRows }] = await Promise.all([
-    service.from("partner_lead_alerts").select("user_id, email, locale, notify_own, notify_similar, unsubscribe_token").in("user_id", ids),
+    service.from("partner_lead_alerts").select("user_id, email, locale, notify_own, notify_similar, only_fitting, unsubscribe_token").in("user_id", ids),
     service.from("partner_lead_notified").select("user_id, lead_id, kind").in("user_id", ids),
   ]);
   const prefs = new Map((prefRows ?? []).map((r) => [r.user_id as string, r]));
@@ -135,7 +135,8 @@ export async function runLeadAlerts(opts: { kinds: ("own" | "similar")[]; leadId
         new Date(l.createdAt).getTime() >= cutoff &&
         (!opts.leadId || l.id === opts.leadId) &&
         !done.has(`${person.id}:${l.id}:${l.kind}`) &&
-        (l.kind === "own" ? wantOwn : wantSimilar),
+        (l.kind === "own" ? wantOwn : wantSimilar) &&
+        !(pref?.only_fitting && l.fit.level === "poor"),
     );
     if (!fresh.length) continue;
 

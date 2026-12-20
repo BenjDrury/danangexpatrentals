@@ -33,6 +33,10 @@ import {
   publishPagePost,
 } from "@/lib/facebook-publish";
 import { parseDealRole } from "@/lib/deal-role";
+import { parseLifecycleAction, type ValidityOutcome } from "@/lib/listing-lifecycle";
+import { applyLifecycleAction } from "@/lib/data/listing-lifecycle-store";
+import { listingSlug } from "@/lib/listing-slug";
+import { listingPhotoUrls, removeUnsharedListingPhotos } from "@/lib/data/listing-photos";
 
 export type ListingDealActionState = { error?: string; ok?: boolean };
 
@@ -45,14 +49,6 @@ export type PublishFacebookState = {
   permalink?: string | null;
   batchId?: string;
 };
-
-function slugify(title: string): string {
-  return title
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-|-$/g, "")
-    .slice(0, 48);
-}
 
 function parseFeatures(raw: string): string[] {
   return filterListingFeatures(
@@ -299,7 +295,7 @@ export async function createListing(
   if ("error" in fields) return { error: fields.error };
 
   const supabase = await createClient();
-  const public_slug = `${slugify(fields.title)}-${Math.random().toString(36).slice(2, 7)}`;
+  const public_slug = listingSlug(fields.title);
 
   const { data, error } = await supabase
     .from("apartments")
@@ -578,52 +574,22 @@ export async function rejectListingLive(
  */
 export async function confirmListingValidity(
   id: string,
-  outcome: "available" | "reserved" | "rented"
+  outcome: ValidityOutcome,
+  opts?: { leaseEndsOn?: string | null }
 ): Promise<ListingFormState> {
   const session = await requirePartner();
   if (!session) return { error: "Unauthorized." };
 
-  const allowed = ["available", "reserved", "rented"] as const;
-  if (!allowed.includes(outcome)) return { error: "Invalid outcome." };
+  const action = parseLifecycleAction({ kind: "validity", outcome, leaseEndsOn: opts?.leaseEndsOn });
+  if ("error" in action) return action;
 
   const supabase = await createClient();
-  const { data: existing } = await supabase
-    .from("apartments")
-    .select("status")
-    .eq("id", id)
-    .eq("estate_company_id", session.estateCompanyId)
-    .maybeSingle();
-
-  if (!existing) return { error: "Listing not found." };
-
-  if (outcome === "available") {
-    // Only refresh validity — never promote draft/pending/reserved → available
-    if (existing.status && existing.status !== "available") {
-      return { error: "Partners cannot set a listing live — use Request to set live." };
-    }
-  }
-
-  const now = new Date().toISOString();
-  const patch: Record<string, unknown> = {
-    status: outcome,
-    last_validity_check: now,
-    updated_at: now,
-  };
-  if (outcome === "available") {
-    patch.last_bumped_at = now;
-  }
-
-  const { error } = await supabase
-    .from("apartments")
-    .update(patch)
-    .eq("id", id)
-    .eq("estate_company_id", session.estateCompanyId);
-
-  if (error) return { error: error.message };
+  const result = await applyLifecycleAction(supabase, session.estateCompanyId, id, action);
+  if (result.error) return { error: result.error };
 
   await captureServer(
     "listing_validity_confirmed",
-    { listing_id: id, outcome },
+    { listing_id: id, outcome, has_lease_end: Boolean(opts?.leaseEndsOn), via: "studio" },
     session,
   );
 
@@ -631,23 +597,7 @@ export async function confirmListingValidity(
   return { ok: true };
 }
 
-/** Extract storage object paths from public apartments-bucket URLs for this company. */
-function apartmentStoragePaths(urls: string[], estateCompanyId: string): string[] {
-  const marker = "/storage/v1/object/public/apartments/";
-  const paths: string[] = [];
-  for (const url of urls) {
-    const idx = url.indexOf(marker);
-    if (idx === -1) continue;
-    const path = decodeURIComponent(url.slice(idx + marker.length).split("?")[0] ?? "");
-    if (path && path.startsWith(`${estateCompanyId}/`)) paths.push(path);
-  }
-  return [...new Set(paths)];
-}
-
-/**
- * Hard-delete a listing scoped to the active studio company.
- * Drafts cascade; partner_deals.apartment_id is set null by FK.
- */
+/** Make one of the listing photos the cover. */
 export async function setListingMainImage(
   id: string,
   imageUrl: string
@@ -770,11 +720,10 @@ export async function deleteListing(id: string): Promise<ListingFormState> {
     return { error: "Listing not found." };
   }
 
-  const imageUrls = [
-    existing.main_image as string | null,
-    ...((existing.images as string[] | null) ?? []),
-  ].filter((u): u is string => Boolean(u));
-  const storagePaths = apartmentStoragePaths(imageUrls, session.estateCompanyId);
+  const imageUrls = listingPhotoUrls({
+    main_image: existing.main_image as string | null,
+    images: existing.images as string[] | null,
+  });
 
   const { data: deleted, error } = await supabase
     .from("apartments")
@@ -787,9 +736,7 @@ export async function deleteListing(id: string): Promise<ListingFormState> {
   if (error) return { error: error.message };
   if (!deleted) return { error: "Could not delete listing." };
 
-  if (storagePaths.length > 0) {
-    await supabase.storage.from("apartments").remove(storagePaths);
-  }
+  await removeUnsharedListingPhotos(supabase, session.estateCompanyId, imageUrls);
 
   await captureServer("listing_deleted", { listing_id: id }, session);
 

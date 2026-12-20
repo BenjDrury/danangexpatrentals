@@ -23,6 +23,7 @@ import { useLocale } from "@/lib/i18n/LocaleProvider";
 import { statusMessageKey } from "@/lib/i18n/messages";
 import { FeaturesMultiSelect } from "@/components/FeaturesMultiSelect";
 import { Button, Field, inputClass } from "@/components/ui";
+import type { ListingDraft } from "@/lib/listing-import/draft";
 
 type Props = {
   areas: Pick<Area, "id" | "name">[];
@@ -33,7 +34,12 @@ type Props = {
   usdVndRate: number;
   /** When false (workspace Details tab), photos stay on the Photos tab. */
   includePhotos?: boolean;
+  /** New listings only: starting values (e.g. from a pasted post). Remount the form to apply new ones. */
+  defaults?: ListingDraft;
 };
+
+/** Where the form's starting values come from: the saved listing, else a draft. */
+type FormValues = ListingDraft & { price?: number | null };
 
 function toDateInputValue(iso: string | null | undefined): string {
   if (!iso) return "";
@@ -42,18 +48,18 @@ function toDateInputValue(iso: string | null | undefined): string {
 
 const initial: ListingFormState = {};
 
-function initialCurrency(listing?: Apartment): PriceCurrency {
-  if (listing?.price_currency === "VND" || listing?.price_currency === "USD") {
-    return listing.price_currency;
+function initialCurrency(values: FormValues): PriceCurrency {
+  if (values.price_currency === "VND" || values.price_currency === "USD") {
+    return values.price_currency;
   }
   return "USD";
 }
 
-function initialAmount(listing?: Apartment): string {
-  if (listing?.price_amount != null && Number.isFinite(Number(listing.price_amount))) {
-    return String(listing.price_amount);
+function initialAmount(values: FormValues): string {
+  if (values.price_amount != null && Number.isFinite(Number(values.price_amount))) {
+    return String(values.price_amount);
   }
-  if (listing?.price != null) return String(listing.price);
+  if (values.price != null) return String(values.price);
   return "";
 }
 
@@ -64,8 +70,16 @@ export function ListingForm({
   isAdmin,
   usdVndRate,
   includePhotos = true,
+  defaults,
 }: Props) {
   const isEdit = Boolean(listing);
+  const values: FormValues = listing ?? defaults ?? {};
+  // A prefilled draft with terms or copy should show them, not hide them behind "More details".
+  const showMore =
+    isEdit ||
+    [defaults?.min_lease_months, defaults?.deposit_months, defaults?.agency_fee_months, defaults?.utilities_included, defaults?.description]
+      .some((v) => v != null && v !== "") ||
+    Boolean(defaults?.features?.length);
   const action = isEdit
     ? updateListing.bind(null, listing!.id)
     : createListing;
@@ -76,8 +90,8 @@ export function ListingForm({
   const [gallery, setGallery] = useState<string[]>(listing?.images ?? []);
   const [uploading, setUploading] = useState(false);
   const [uploadError, setUploadError] = useState<string | null>(null);
-  const [currency, setCurrency] = useState<PriceCurrency>(initialCurrency(listing));
-  const [amountStr, setAmountStr] = useState(initialAmount(listing));
+  const [currency, setCurrency] = useState<PriceCurrency>(initialCurrency(values));
+  const [amountStr, setAmountStr] = useState(initialAmount(values));
 
   const convertedPreview = useMemo(() => {
     const amount = Number(amountStr);
@@ -153,7 +167,7 @@ export function ListingForm({
               id="title"
               name="title"
               required
-              defaultValue={listing?.title}
+              defaultValue={values.title}
               className={inputClass}
               placeholder={t("form.titlePlaceholder")}
             />
@@ -166,7 +180,7 @@ export function ListingForm({
               type="number"
               min={0}
               required
-              defaultValue={listing?.bedrooms ?? 1}
+              defaultValue={values.bedrooms ?? 1}
               className={inputClass}
             />
           </Field>
@@ -178,7 +192,7 @@ export function ListingForm({
               type="number"
               min={0}
               step={0.5}
-              defaultValue={listing?.bathrooms ?? ""}
+              defaultValue={values.bathrooms ?? ""}
               className={inputClass}
             />
           </Field>
@@ -189,7 +203,7 @@ export function ListingForm({
               name="size_sqm"
               type="number"
               min={0}
-              defaultValue={listing?.size_sqm ?? ""}
+              defaultValue={values.size_sqm ?? ""}
               className={inputClass}
             />
           </Field>
@@ -199,7 +213,7 @@ export function ListingForm({
               id="area_id"
               name="area_id"
               required
-              defaultValue={listing?.area_id ?? ""}
+              defaultValue={values.area_id ?? ""}
               className={inputClass}
             >
               <option value="" disabled>
@@ -217,7 +231,7 @@ export function ListingForm({
             <select
               id="property_type"
               name="property_type"
-              defaultValue={listing?.property_type ?? ""}
+              defaultValue={values.property_type ?? ""}
               className={inputClass}
             >
               <option value="">{t("form.propertyTypeUnspecified")}</option>
@@ -237,7 +251,7 @@ export function ListingForm({
               id="available_from"
               name="available_from"
               type="date"
-              defaultValue={toDateInputValue(listing?.available_from)}
+              defaultValue={toDateInputValue(values.available_from)}
               className={inputClass}
             />
           </Field>
@@ -344,7 +358,7 @@ export function ListingForm({
       </fieldset>
 
       {/* Optional detail stays tucked away when creating — only essentials up front. */}
-      <details open={isEdit} className="group border-t border-line/70 pt-4">
+      <details open={showMore} className="group border-t border-line/70 pt-4">
         <summary className="flex cursor-pointer list-none items-center justify-between text-sm font-semibold text-ocean [&::-webkit-details-marker]:hidden">
           <span>{isEdit ? t("form.section.terms") : "+ " + t("form.moreDetails")}</span>
           <span className="text-xs font-normal text-muted group-open:hidden">{t("form.optional")}</span>
@@ -367,7 +381,7 @@ export function ListingForm({
               type="number"
               min={0}
               step={1}
-              defaultValue={listing?.min_lease_months ?? ""}
+              defaultValue={values.min_lease_months ?? ""}
               className={inputClass}
               placeholder="6"
             />
@@ -384,7 +398,7 @@ export function ListingForm({
               type="number"
               min={0}
               step={0.5}
-              defaultValue={listing?.deposit_months ?? ""}
+              defaultValue={values.deposit_months ?? ""}
               className={inputClass}
               placeholder="1"
             />
@@ -401,7 +415,7 @@ export function ListingForm({
               type="number"
               min={0}
               step={0.5}
-              defaultValue={listing?.agency_fee_months ?? ""}
+              defaultValue={values.agency_fee_months ?? ""}
               className={inputClass}
               placeholder="0"
             />
@@ -415,7 +429,7 @@ export function ListingForm({
             <select
               id="utilities_included"
               name="utilities_included"
-              defaultValue={listing?.utilities_included ?? ""}
+              defaultValue={values.utilities_included ?? ""}
               className={inputClass}
             >
               <option value="">{t("form.utilitiesUnspecified")}</option>
@@ -438,7 +452,7 @@ export function ListingForm({
               id="description"
               name="description"
               rows={4}
-              defaultValue={listing?.description ?? ""}
+              defaultValue={values.description ?? ""}
               className={inputClass}
               placeholder={t("form.descriptionPlaceholder")}
             />
@@ -447,7 +461,7 @@ export function ListingForm({
           <FeaturesMultiSelect
             label={t("form.features")}
             hint={t("form.featuresHint")}
-            initialSelected={listing?.features ?? []}
+            initialSelected={values.features ?? []}
             placeholder={t("form.featuresPlaceholder")}
             searchPlaceholder={t("form.featuresSearch")}
             selectedCountLabel={(count) => t("form.featuresSelected", { count: String(count) })}

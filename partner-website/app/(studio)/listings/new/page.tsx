@@ -1,6 +1,7 @@
 import { requireStudioCompany } from "@/lib/auth";
 import { getAreasForSelect } from "@/lib/data/listings";
 import { getUsdVndRate } from "@/lib/fx";
+import { openAiConfigured } from "@/lib/ai/openai";
 import { NewListingView } from "../ListingPageViews";
 
 export default async function NewListingPage() {
@@ -17,6 +18,7 @@ export default async function NewListingPage() {
       estateCompanyId={session.estateCompanyId}
       isAdmin={session.isAdmin}
       usdVndRate={usdVndRate}
+      importAvailable={openAiConfigured()}
     />
   );
 }

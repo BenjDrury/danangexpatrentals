@@ -52,6 +52,8 @@ function isPublicPath(pathname: string): boolean {
     pathname === "/auth/callback" ||
     pathname === "/unauthorized" ||
     pathname.startsWith("/invite/") ||
+    // Signed one-listing links from reminder emails; they check their own token.
+    pathname.startsWith("/q/") ||
     pathname === "/terms" ||
     pathname === "/privacy" ||
     pathname === "/reminders/unsubscribe" ||

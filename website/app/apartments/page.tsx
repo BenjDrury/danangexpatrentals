@@ -3,7 +3,7 @@ import { T } from "@/components/T";
 import { Section } from "../components/sections";
 import { TrackedLink } from "../components/TrackedLink";
 import { CONTENT_CONTAINER, SECTION_PADDING } from "../lib/constants";
-import { getAreas, getApartmentTypes, getApartments } from "@/lib/data";
+import { getAreas, getApartmentTypes, getPublicApartmentCounts, searchPublicApartments } from "@/lib/data";
 import { buildPageMetadata } from "@/lib/seo";
 import { ApartmentsBrowse } from "./ApartmentsBrowse";
 
@@ -18,8 +18,10 @@ export const metadata: Metadata = buildPageMetadata({
 });
 
 export default async function ApartmentsPage() {
-  const [apartments, apartmentTypes, areas] = await Promise.all([
-    getApartments(),
+  // First page and per-area counts only; the browser fetches further pages from /api/apartments/search.
+  const [initial, counts, apartmentTypes, areas] = await Promise.all([
+    searchPublicApartments({}, "recommended", 0, 9),
+    getPublicApartmentCounts(),
     getApartmentTypes(),
     getAreas(),
   ]);
@@ -51,7 +53,7 @@ export default async function ApartmentsPage() {
 
       <section className="w-full bg-white py-8 sm:py-10">
         <div className={CONTENT_CONTAINER}>
-          <ApartmentsBrowse apartments={apartments} areas={areas} />
+          <ApartmentsBrowse initial={initial} counts={counts} areas={areas} />
         </div>
       </section>
 

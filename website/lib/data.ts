@@ -226,17 +226,95 @@ export const getApartments = cache(async function getApartments(opts?: {
       .or("status.is.null,status.eq.available")
       .gte("last_validity_check", validityPublicCutoffIso())
       .order("sort_order", { ascending: true })
-      .order("created_at", { ascending: false });
+      .order("created_at", { ascending: false })
+      .order("id", { ascending: true }); // stable order so 1000-row pages don't overlap
 
     if (opts?.area_id) query = query.eq("area_id", opts.area_id);
-    const { data, error } = await query;
-
-    if (error || !data) return [];
+    const data = await fetchAllPages(query);
+    if (!data) return [];
     // Default order everywhere (home page, listings, areas): best value first.
     return sortByRelevance(data.map((row) => mapApartmentRow(row as Record<string, unknown>)));
   } catch {
     return [];
   }
+});
+
+/** PostgREST returns at most this many rows per request. */
+const PAGE_ROWS = 1000;
+
+/** Read every row of a query, 1000 at a time (a single request silently stops at 1000). */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+async function fetchAllPages(query: any): Promise<Record<string, unknown>[] | null> {
+  const rows: Record<string, unknown>[] = [];
+  for (let from = 0; ; from += PAGE_ROWS) {
+    const { data, error } = await query.range(from, from + PAGE_ROWS - 1);
+    if (error || !data) return from === 0 ? null : rows;
+    rows.push(...(data as Record<string, unknown>[]));
+    if (data.length < PAGE_ROWS) return rows;
+  }
+}
+
+/** Filters accepted by search_public_apartments (supabase/61-apartment-browse.sql). */
+export type ApartmentSearchFilters = {
+  areaId?: string;
+  unitType?: string;
+  propertyType?: string;
+  minPrice?: number | null;
+  maxPrice?: number | null;
+  furnishedOnly?: boolean;
+  maxLeaseMonths?: number | null;
+  maxDepositMonths?: number | null;
+  utilities?: string;
+};
+
+export type ApartmentSearchSort = "recommended" | "price_asc" | "price_desc" | "newest";
+
+/** One page of public listings, filtered and sorted in the database, plus the total that match. */
+export async function searchPublicApartments(
+  filters: ApartmentSearchFilters,
+  sort: ApartmentSearchSort,
+  offset: number,
+  limit: number
+): Promise<{ apartments: Apartment[]; total: number }> {
+  const supabase = getAnonClient();
+  if (!supabase) return { apartments: [], total: 0 };
+  const { data, error, count } = await supabase
+    .rpc("search_public_apartments", { cutoff: validityPublicCutoffIso(), f: filters, sort }, { count: "exact" })
+    .select(APARTMENT_LIST_SELECT)
+    .range(offset, offset + limit - 1);
+  if (error || !data) return { apartments: [], total: 0 };
+  const rows = data as unknown as Record<string, unknown>[];
+  return { apartments: rows.map(mapApartmentRow), total: count ?? rows.length };
+}
+
+const APARTMENT_PIN_SELECT =
+  "id, area_id, title, lat, lng, location_precision, price, price_display, price_usd, main_image, bedrooms, size_sqm, property_type, public_slug";
+
+/** Every matching listing that has a map location, with only the fields a map pin needs. */
+export async function searchPublicApartmentPins(filters: ApartmentSearchFilters): Promise<Apartment[]> {
+  const supabase = getAnonClient();
+  if (!supabase) return [];
+  const query = supabase
+    .rpc("search_public_apartments", { cutoff: validityPublicCutoffIso(), f: filters, sort: "recommended" })
+    .select(APARTMENT_PIN_SELECT)
+    .not("lat", "is", null)
+    .not("lng", "is", null)
+    .not("location_precision", "is", null);
+  const rows = await fetchAllPages(query);
+  return (rows ?? []).map(mapApartmentRow);
+}
+
+/** Counts service: public listings per area id, from one GROUP BY in the database. */
+export const getPublicApartmentCounts = cache(async function getPublicApartmentCounts(): Promise<
+  Record<string, number>
+> {
+  const supabase = getAnonClient();
+  if (!supabase) return {};
+  const { data, error } = await supabase.rpc("public_apartment_counts", { cutoff: validityPublicCutoffIso() });
+  if (error || !data) return {};
+  const out: Record<string, number> = {};
+  for (const row of data as { area_id: string; n: number }[]) out[row.area_id] = Number(row.n);
+  return out;
 });
 
 export type ApartmentsPaginated = {

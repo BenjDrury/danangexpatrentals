@@ -79,5 +79,8 @@ export function normalizeListingDraft(raw: unknown, areaIds: Set<string>): Listi
 
 /** How many fields the import filled, for the confirmation message and analytics. */
 export function filledFieldCount(draft: ListingDraft): number {
-  return Object.values(draft).filter((v) => v !== null && v !== undefined && !(Array.isArray(v) && !v.length)).length;
+  return Object.entries(draft).filter(
+    ([key, v]) =>
+      key !== "main_image" && key !== "images" && v !== null && v !== undefined && !(Array.isArray(v) && !v.length),
+  ).length;
 }

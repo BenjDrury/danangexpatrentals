@@ -1,12 +1,12 @@
 import { getServiceRoleClient } from "@/lib/supabase/server";
 
 /**
- * Spend guard for paid AI calls from Partner Studio: a per-company daily count and a global monthly
- * budget, both from env so they can change without a deploy of code. Every call is logged in
- * public.ai_usage.
+ * Spend guard for paid API calls from Partner Studio (OpenAI, Apify): a per-company daily count per
+ * feature and one global monthly budget, both from env. Every call is logged in public.ai_usage.
  */
 
-export type AiFeature = "listing_import";
+/** listing_import: OpenAI reads a post. listing_link_fetch: Apify fetches a Facebook post. */
+export type AiFeature = "listing_import" | "listing_link_fetch";
 
 const DEFAULT_MONTHLY_BUDGET_USD = 3;
 const DEFAULT_DAILY_PER_COMPANY = 20;

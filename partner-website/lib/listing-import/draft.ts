@@ -17,6 +17,8 @@ export type ListingDraft = Partial<
     | "agency_fee_months"
     | "utilities_included"
     | "features"
+    | "main_image"
+    | "images"
   >
 > & {
   price_amount?: number | null;

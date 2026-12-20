@@ -14,14 +14,17 @@ export function NewListingView({
   estateCompanyId,
   isAdmin,
   usdVndRate,
-  importAvailable = false,
+  importText = false,
+  importLink = false,
 }: {
   areas: Pick<Area, "id" | "name">[];
   estateCompanyId: string;
   isAdmin?: boolean;
   usdVndRate: number;
-  /** Paste-a-post import (needs the AI key on the server). */
-  importAvailable?: boolean;
+  /** Paste-a-post import (needs the OpenAI key on the server). */
+  importText?: boolean;
+  /** Facebook link import (Apify and/or the regular scrape). */
+  importLink?: boolean;
 }) {
   const { t } = useLocale();
   // Each import remounts the form so its uncontrolled fields take the new values.
@@ -38,11 +41,11 @@ export function NewListingView({
         title={t("listings.newTitle")}
         subtitle={t("listings.newSubtitle")}
       />
-      {importAvailable ? (
-        <ImportFromPost
-          onDraft={(values) => setDraft((prev) => ({ values, version: (prev?.version ?? 0) + 1 }))}
-        />
-      ) : null}
+      <ImportFromPost
+        linkAvailable={importLink}
+        textAvailable={importText}
+        onDraft={(values) => setDraft((prev) => ({ values, version: (prev?.version ?? 0) + 1 }))}
+      />
       <ListingForm
         key={draft?.version ?? 0}
         areas={areas}

@@ -86,8 +86,8 @@ export function ListingForm({
   const { t, locale } = useLocale();
 
   const [state, formAction, pending] = useActionState(action, initial);
-  const [mainImage, setMainImage] = useState(listing?.main_image ?? "");
-  const [gallery, setGallery] = useState<string[]>(listing?.images ?? []);
+  const [mainImage, setMainImage] = useState(values.main_image ?? "");
+  const [gallery, setGallery] = useState<string[]>(values.images ?? []);
   const [uploading, setUploading] = useState(false);
   const [uploadError, setUploadError] = useState<string | null>(null);
   const [currency, setCurrency] = useState<PriceCurrency>(initialCurrency(values));

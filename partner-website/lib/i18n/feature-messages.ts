@@ -69,9 +69,18 @@ export const featureMessagesEn = {
   "leadFit.showHidden": "Show them",
   "leadFit.hideAgain": "Hide requests that do not fit",
 
-  "import.cta": "Paste a Facebook or Zalo post",
-  "import.ctaHint": "We fill in the form from it. You check it, add photos and save.",
-  "import.title": "Paste your post",
+  "import.cta": "Start from a Facebook post",
+  "import.ctaHint": "Paste the post link or its text. We fill in the form; you check it and save.",
+  "import.title": "Import your post",
+  "import.modeLink": "Facebook link",
+  "import.modeText": "Post text",
+  "import.linkHint":
+    "Paste the link of a public Facebook post (group or page). We bring in the text and up to 5 photos. For Zalo or private posts, use Post text.",
+  "import.workingLink": "Fetching the post… (up to a minute)",
+  "import.doneWithPhotos": "Filled in {count} fields and added {photos} photos. Check them below before you save.",
+  "import.error.badLink": "That does not look like a Facebook post link. Open the post, copy its link, and paste it here.",
+  "import.error.notFound":
+    "We could not open that post. It may be private or deleted. Paste the post text instead.",
   "import.hint":
     "Vietnamese or English. We fill in price, rooms, area, terms and an English description. Contact details are removed.",
   "import.placeholder": "Cho thuê căn hộ 2PN view biển, An Thượng. Giá 12tr/tháng, cọc 1 tháng…",
@@ -151,9 +160,17 @@ export const featureMessagesVi: Record<keyof typeof featureMessagesEn, string> =
   "leadFit.showHidden": "Hiện",
   "leadFit.hideAgain": "Ẩn yêu cầu không phù hợp",
 
-  "import.cta": "Dán bài đăng Facebook hoặc Zalo",
-  "import.ctaHint": "Chúng tôi điền biểu mẫu từ bài đăng. Bạn kiểm tra, thêm ảnh rồi lưu.",
-  "import.title": "Dán bài đăng của bạn",
+  "import.cta": "Tạo tin từ bài đăng Facebook",
+  "import.ctaHint": "Dán link hoặc nội dung bài đăng. Chúng tôi điền biểu mẫu; bạn kiểm tra rồi lưu.",
+  "import.title": "Nhập bài đăng của bạn",
+  "import.modeLink": "Link Facebook",
+  "import.modeText": "Nội dung bài",
+  "import.linkHint":
+    "Dán link bài đăng Facebook công khai (nhóm hoặc trang). Chúng tôi lấy nội dung và tối đa 5 ảnh. Với Zalo hoặc bài riêng tư, dùng Nội dung bài.",
+  "import.workingLink": "Đang lấy bài đăng… (tối đa một phút)",
+  "import.doneWithPhotos": "Đã điền {count} mục và thêm {photos} ảnh. Kiểm tra bên dưới trước khi lưu.",
+  "import.error.badLink": "Đây không phải link bài đăng Facebook. Mở bài đăng, sao chép link rồi dán vào đây.",
+  "import.error.notFound": "Không mở được bài đăng này. Có thể bài riêng tư hoặc đã xóa. Hãy dán nội dung bài.",
   "import.hint":
     "Tiếng Việt hoặc tiếng Anh. Chúng tôi điền giá, số phòng, khu vực, điều khoản và mô tả tiếng Anh. Thông tin liên hệ được xóa.",
   "import.placeholder": "Cho thuê căn hộ 2PN view biển, An Thượng. Giá 12tr/tháng, cọc 1 tháng…",

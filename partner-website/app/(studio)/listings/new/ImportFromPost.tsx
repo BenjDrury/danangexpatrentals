@@ -6,9 +6,10 @@ import { capture } from "@/lib/analytics";
 import type { MessageKey } from "@/lib/i18n/messages";
 import { useLocale } from "@/lib/i18n/LocaleProvider";
 import type { ListingDraft } from "@/lib/listing-import/draft";
-import { importListingFromPost, type ImportListingResult } from "./import-actions";
+import { importListingFromLink, importListingFromPost, type ImportListingResult } from "./import-actions";
 
 type ImportError = Extract<ImportListingResult, { ok: false }>["error"];
+type Mode = "link" | "text";
 
 const ERROR_KEY: Record<ImportError, MessageKey> = {
   too_short: "import.error.tooShort",
@@ -17,16 +18,30 @@ const ERROR_KEY: Record<ImportError, MessageKey> = {
   unavailable: "import.error.unavailable",
   failed: "import.error.failed",
   empty: "import.error.empty",
+  bad_link: "import.error.badLink",
+  not_found: "import.error.notFound",
 };
 
-/** Paste the post you already wrote; we fill the form below. You check it, add photos, then save. */
-export function ImportFromPost({ onDraft }: { onDraft: (draft: ListingDraft) => void }) {
+/** Start a listing from a Facebook link or pasted post text; the form below gets filled. */
+export function ImportFromPost({
+  onDraft,
+  linkAvailable,
+  textAvailable,
+}: {
+  onDraft: (draft: ListingDraft) => void;
+  linkAvailable: boolean;
+  textAvailable: boolean;
+}) {
   const { t } = useLocale();
   const [open, setOpen] = useState(false);
+  const [mode, setMode] = useState<Mode>(linkAvailable ? "link" : "text");
+  const [link, setLink] = useState("");
   const [text, setText] = useState("");
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState<ImportError | null>(null);
-  const [filled, setFilled] = useState<number | null>(null);
+  const [done, setDone] = useState<{ filled: number; photos: number } | null>(null);
+
+  if (!linkAvailable && !textAvailable) return null;
 
   if (!open) {
     return (
@@ -44,52 +59,88 @@ export function ImportFromPost({ onDraft }: { onDraft: (draft: ListingDraft) => 
     );
   }
 
+  const canSubmit = mode === "link" ? link.trim().length > 10 : text.trim().length >= 30;
+
+  function submit() {
+    setError(null);
+    setDone(null);
+    startTransition(async () => {
+      const result = mode === "link" ? await importListingFromLink(link) : await importListingFromPost(text);
+      if (!result.ok) {
+        setError(result.error);
+        capture("listing_import_failed", { via: mode, reason: result.error });
+        return;
+      }
+      setDone({ filled: result.filled, photos: result.photos ?? 0 });
+      capture("listing_import_applied", { via: mode, filled_fields: result.filled, photos: result.photos ?? 0 });
+      onDraft(result.draft);
+    });
+  }
+
   return (
     <div className="space-y-3 rounded-lg border border-ocean/30 bg-white p-4">
-      <div>
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-sm font-semibold text-charcoal">{t("import.title")}</p>
-        <p className="mt-0.5 text-xs text-muted">{t("import.hint")}</p>
+        {linkAvailable && textAvailable ? (
+          <div className="flex rounded-md border border-line bg-foam/70 p-0.5 text-xs font-semibold">
+            {(["link", "text"] as const).map((m) => (
+              <button
+                key={m}
+                type="button"
+                onClick={() => {
+                  setMode(m);
+                  setError(null);
+                }}
+                className={`rounded px-2.5 py-1 transition ${mode === m ? "bg-ocean text-white" : "text-muted hover:text-charcoal"}`}
+              >
+                {t(m === "link" ? "import.modeLink" : "import.modeText")}
+              </button>
+            ))}
+          </div>
+        ) : null}
       </div>
-      <textarea
-        className={inputClass}
-        rows={7}
-        value={text}
-        onChange={(e) => setText(e.target.value)}
-        placeholder={t("import.placeholder")}
-        maxLength={8000}
-        aria-label={t("import.title")}
-      />
+
+      {mode === "link" ? (
+        <>
+          <p className="text-xs text-muted">{t("import.linkHint")}</p>
+          <input
+            type="url"
+            inputMode="url"
+            className={inputClass}
+            value={link}
+            onChange={(e) => setLink(e.target.value)}
+            placeholder="https://www.facebook.com/groups/…/posts/…"
+            aria-label={t("import.modeLink")}
+          />
+        </>
+      ) : (
+        <>
+          <p className="text-xs text-muted">{t("import.hint")}</p>
+          <textarea
+            className={inputClass}
+            rows={7}
+            value={text}
+            onChange={(e) => setText(e.target.value)}
+            placeholder={t("import.placeholder")}
+            maxLength={8000}
+            aria-label={t("import.modeText")}
+          />
+        </>
+      )}
+
       <div className="flex flex-wrap items-center gap-2">
-        <Button
-          type="button"
-          size="sm"
-          loading={pending}
-          disabled={text.trim().length < 30}
-          onClick={() => {
-            setError(null);
-            setFilled(null);
-            startTransition(async () => {
-              const result = await importListingFromPost(text);
-              if (!result.ok) {
-                setError(result.error);
-                capture("listing_import_failed", { reason: result.error });
-                return;
-              }
-              setFilled(result.filled);
-              capture("listing_import_applied", { filled_fields: result.filled });
-              onDraft(result.draft);
-            });
-          }}
-        >
-          {pending ? t("import.working") : t("import.submit")}
+        <Button type="button" size="sm" loading={pending} disabled={!canSubmit} onClick={submit}>
+          {pending ? t(mode === "link" ? "import.workingLink" : "import.working") : t("import.submit")}
         </Button>
         <Button type="button" size="sm" variant="ghost" disabled={pending} onClick={() => setOpen(false)}>
           {t("import.close")}
         </Button>
       </div>
-      {filled != null ? (
+      {done ? (
         <p className="text-sm text-palm" role="status">
-          {t("import.done", { count: filled })}
+          {done.photos
+            ? t("import.doneWithPhotos", { count: done.filled, photos: done.photos })
+            : t("import.done", { count: done.filled })}
         </p>
       ) : null}
       {error ? (

@@ -44,7 +44,7 @@ export function buildRealtorMessages(i: RealtorMessageInput): { first: string; f
   const when = move ? `, khách muốn dọn vào khoảng ${move}` : "";
 
   const first = [
-    `Chào anh/chị! Em đến từ Danang Expat Rental. Em có một khách đang quan tâm đến căn nhà của anh/chị: ${listing}${when}.`,
+    `Chào anh/chị! Em là Benji từ Da Nang Expat Rentals. Em có một khách đang quan tâm đến căn nhà của anh/chị: ${listing}${when}.`,
     `Căn nhà của anh/chị trên trang của em: ${i.url}`,
     [
       "Anh/chị cứ giữ toàn bộ tiền hoa hồng, em không lấy gì cả.",
@@ -59,7 +59,7 @@ export function buildRealtorMessages(i: RealtorMessageInput): { first: string; f
   ].join("\n\n");
 
   const followup = [
-    `Chào anh/chị, em Benjamin của Danang Expat Rental đây ạ. Em có thêm một khách đang quan tâm đến căn nhà của anh/chị: ${listing}${when}.`,
+    `Chào anh/chị, em Benji của Da Nang Expat Rentals đây ạ. Em có thêm một khách đang quan tâm đến căn nhà của anh/chị: ${listing}${when}.`,
     `Tin đăng: ${i.url}`,
     "Căn này còn trống không ạ? Nếu còn, em sẽ gửi thông tin khách cho anh/chị ngay. Em vẫn không thu hoa hồng ạ.",
   ].join("\n\n");
@@ -78,14 +78,18 @@ export function buildInviteMessages(i: { name: string; listings: number }): { fi
   const count = i.listings > 0 ? `${i.listings} tin` : "các tin";
 
   const first = [
-    `${greeting} Em là Benji từ Danang Expat Rental (danangexpatrentals.com), trang tìm nhà thuê cho người nước ngoài ở Đà Nẵng. Em thấy anh/chị đăng nhiều căn cho thuê, và ${count} của anh/chị đã có sẵn trên trang của em rồi ạ.`,
-    "Em có thể tạo cho anh/chị một tài khoản miễn phí để tự quản lý các tin đó: cập nhật giá, báo hết phòng, và nhận khách trực tiếp. Em không thu hoa hồng, khách liên hệ thẳng với anh/chị.",
+    `${greeting} Em là Benji, em làm Da Nang Expat Rentals (danangexpatrentals.com), trang tìm nhà cho người nước ngoài ở Đà Nẵng. Trang hoàn toàn miễn phí, em làm vì muốn việc thuê nhà ở Đà Nẵng dễ hơn cho người nước ngoài.`,
+    `Em thấy anh/chị đăng nhiều căn cho thuê, và ${count} của anh/chị đã có trên trang em, em lấy từ các bài đăng công khai.`,
+    "Em muốn mời anh/chị nhận lại các tin đó bằng một tài khoản đối tác, cũng miễn phí: tin hiển thị dưới tên anh/chị, anh/chị tự sửa giá, báo hết phòng, và nhận yêu cầu thuê từ khách nước ngoài. Em lo phần khách và tiếng Anh, anh/chị lo xem nhà và ký hợp đồng như bình thường.",
+    "Nếu anh/chị không muốn tin xuất hiện trên trang em thì cứ nói, em gỡ ngay ạ.",
     "Anh/chị có muốn em gửi link đăng nhập không ạ?",
+    "Benji",
   ].join("\n\n");
 
   const followup = [
-    `Chào anh/chị, em Benji của Danang Expat Rental đây ạ. Em nhắn lại về tài khoản miễn phí để anh/chị tự quản lý ${count} đăng trên trang của em.`,
-    "Hoàn toàn miễn phí và em không thu hoa hồng. Anh/chị có muốn em gửi link đăng nhập không ạ?",
+    `Chào anh/chị, em Benji của Da Nang Expat Rentals đây ạ. Em nhắn lại về tài khoản đối tác miễn phí để anh/chị tự quản lý ${count} của mình trên trang em: sửa giá, báo hết phòng, và nhận yêu cầu thuê từ khách nước ngoài.`,
+    "Nếu anh/chị muốn, em gửi link đăng nhập nhé. Còn nếu không muốn tin xuất hiện trên trang em thì cứ nói, em gỡ ngay ạ.",
+    "Benji",
   ].join("\n\n");
 
   return { first, followup };

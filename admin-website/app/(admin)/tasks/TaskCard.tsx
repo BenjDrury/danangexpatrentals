@@ -49,6 +49,7 @@ export function TaskCard({ task, compact = false }: { task: TaskView; compact?: 
   const [text, setText] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
+  const [followUpOn, setFollowUpOn] = useState<string | null>(null);
   const [pending, start] = useTransition();
 
   const message = text ?? task.messages?.[variant] ?? "";
@@ -56,17 +57,20 @@ export function TaskCard({ task, compact = false }: { task: TaskView; compact?: 
   const wa = r?.whatsapp && message ? whatsappHref(r.whatsapp, message) : null;
   const done = !!task.doneAt;
 
-  const toggleDone = () =>
+  const toggleDone = (closeForGood = false) =>
     start(async () => {
-      const res = await setTaskDone(task.id, !done);
+      const res = await setTaskDone(task.id, !done, { closeForGood });
       setError(res.error ?? null);
+      setFollowUpOn(res.followUpOn ?? null);
     });
+  const fmtDay = (iso: string) =>
+    new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "Asia/Ho_Chi_Minh" });
 
   if (compact) {
     return (
       <li className="flex items-center justify-between gap-3 text-sm text-muted">
         <span className="truncate line-through">{task.title}</span>
-        <button className="shrink-0 text-xs text-ocean hover:underline" onClick={toggleDone} disabled={pending}>
+        <button className="shrink-0 text-xs text-ocean hover:underline" onClick={() => toggleDone()} disabled={pending}>
           Reopen
         </button>
       </li>
@@ -86,14 +90,24 @@ export function TaskCard({ task, compact = false }: { task: TaskView; compact?: 
                   month: "short",
                   year: "numeric",
                   timeZone: "Asia/Ho_Chi_Minh",
-                })}`
+                })}${task.followUpPending ? " (follow-up)" : ""}`
               : ""}
           </p>
         </div>
         <div className="flex shrink-0 gap-2">
-          <button className="btn-secondary !px-3 !py-1.5 !text-xs" onClick={toggleDone} disabled={pending}>
+          <button className="btn-secondary !px-3 !py-1.5 !text-xs" onClick={() => toggleDone()} disabled={pending}>
             Mark done
           </button>
+          {task.kind === "invite_realtor" && !done ? (
+            <button
+              className="btn-secondary !px-3 !py-1.5 !text-xs"
+              title="Close without a follow-up"
+              onClick={() => toggleDone(true)}
+              disabled={pending}
+            >
+              Close for good
+            </button>
+          ) : null}
           {task.kind !== "contact_realtor" && task.kind !== "invite_realtor" ? (
             <button
               className="btn-secondary !px-3 !py-1.5 !text-xs"
@@ -218,6 +232,11 @@ export function TaskCard({ task, compact = false }: { task: TaskView; compact?: 
           <p className="mb-2 text-xs text-muted">When they say yes, create their login link and send it to the same chat.</p>
           <CompanyInvite companyId={r.id} number={r.whatsapp ? `+${r.whatsapp}` : ""} />
         </div>
+      ) : null}
+      {followUpOn ? (
+        <p className="mt-2 text-sm text-muted" role="status">
+          No reply yet, so this comes back for a follow-up on {fmtDay(followUpOn)}. Use Close for good to drop it.
+        </p>
       ) : null}
       {error ? <p className="mt-2 text-sm text-coral">{error}</p> : null}
     </li>

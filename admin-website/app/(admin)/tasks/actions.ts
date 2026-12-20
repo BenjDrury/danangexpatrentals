@@ -1,12 +1,32 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { followUpState, loadCommStats } from "@/lib/data/company-follow-up";
+import { inviteFollowUpDueAt } from "@/lib/follow-up";
 import { requireAdmin } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 
-export async function setTaskDone(id: string, done: boolean): Promise<{ ok?: true; error?: string }> {
+/**
+ * Mark a task done or reopen it. An invite that has only had its first message (no reply yet) is
+ * not closed: it waits for its follow-up instead, unless `closeForGood`.
+ */
+export async function setTaskDone(
+  id: string,
+  done: boolean,
+  opts?: { closeForGood?: boolean },
+): Promise<{ ok?: true; error?: string; followUpOn?: string }> {
   if (!(await requireAdmin())) return { error: "Unauthorized." };
   const supabase = await createClient();
+  if (done && !opts?.closeForGood) {
+    const followUpOn = await pendingInviteFollowUp(supabase, id);
+    if (followUpOn) {
+      const { error } = await supabase.from("admin_tasks").update({ done_at: null }).eq("id", id);
+      if (error) return { error: error.message };
+      revalidatePath("/tasks");
+      revalidatePath("/inbox");
+      return { ok: true, followUpOn };
+    }
+  }
   const { error } = await supabase
     .from("admin_tasks")
     .update({ done_at: done ? new Date().toISOString() : null })
@@ -56,4 +76,16 @@ export async function deleteTask(id: string): Promise<{ ok?: true; error?: strin
   revalidatePath("/tasks");
   revalidatePath("/inbox");
   return { ok: true };
+}
+
+async function pendingInviteFollowUp(supabase: Awaited<ReturnType<typeof createClient>>, taskId: string) {
+  const { data: task } = await supabase.from("admin_tasks").select("kind, estate_company_id").eq("id", taskId).maybeSingle();
+  if (task?.kind !== "invite_realtor" || !task.estate_company_id) return null;
+  const companyId = String(task.estate_company_id);
+  const [{ data: co }, stats] = await Promise.all([
+    supabase.from("estate_companies").select("claimed_at, profile_user_id").eq("id", companyId).maybeSingle(),
+    loadCommStats(supabase, [companyId]),
+  ]);
+  const claimed = !!(co?.claimed_at || co?.profile_user_id);
+  return inviteFollowUpDueAt(followUpState("invite_realtor", claimed, stats.get(companyId)));
 }

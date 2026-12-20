@@ -3,6 +3,8 @@ import { requireAdmin } from "@/lib/auth";
 import { apartmentSlugUrl } from "@/lib/apartment-slug";
 import { buildInviteMessages, buildRealtorMessages } from "@/lib/outreach-messages";
 import { normalizeWhatsApp } from "@/lib/whatsapp-account";
+import { inviteFollowUpDueAt, laterDate } from "@/lib/follow-up";
+import { followUpState, loadCommStats } from "@/lib/data/company-follow-up";
 
 export type TaskView = {
   id: string;
@@ -30,6 +32,8 @@ export type TaskView = {
   messages: { first: string; followup: string } | null;
   /** Which message fits: "followup" when we already have a chat with this realtor. */
   suggested: "first" | "followup";
+  /** Invite waiting for its follow-up (dueAt is then the follow-up date). */
+  followUpPending: boolean;
 };
 
 type Row = Record<string, unknown>;
@@ -60,7 +64,7 @@ export async function getTasks(): Promise<{
   const aptIds = ids("apartment_id");
   const companyIds = ids("estate_company_id");
 
-  const [leads, apts, companies, comms, companyListings] = await Promise.all([
+  const [leads, apts, companies, commStats, companyListings] = await Promise.all([
     leadIds.length
       ? supabase.from("leads").select("id, email, move_date, budget_range, preferred_area").in("id", leadIds)
       : { data: [] as Row[] },
@@ -73,9 +77,7 @@ export async function getTasks(): Promise<{
           .select("id, name, contact_phone, contact_whatsapp, page_url, claimed_at, profile_user_id")
           .in("id", companyIds)
       : { data: [] as Row[] },
-    companyIds.length
-      ? supabase.from("partner_communications").select("estate_company_id, direction").in("estate_company_id", companyIds)
-      : { data: [] as Row[] },
+    loadCommStats(supabase, companyIds),
     companyIds.length
       ? supabase
           .from("apartments")
@@ -95,14 +97,6 @@ export async function getTasks(): Promise<{
   const leadMap = byId(leads.data as Row[] | null);
   const aptMap = byId(apts.data as Row[] | null);
   const coMap = byId(companies.data as Row[] | null);
-  const commStats = new Map<string, { n: number; replied: boolean }>();
-  for (const c of (comms.data ?? []) as Row[]) {
-    const k = String(c.estate_company_id);
-    const s = commStats.get(k) ?? { n: 0, replied: false };
-    s.n += 1;
-    if (c.direction === "inbound") s.replied = true;
-    commStats.set(k, s);
-  }
 
   const views = tasks.map((t): TaskView => {
     const lead = leadMap.get(String(t.lead_id));
@@ -133,10 +127,11 @@ export async function getTasks(): Promise<{
       : null;
     const kind: TaskView["kind"] =
       t.kind === "contact_realtor" || t.kind === "invite_realtor" || t.kind === "reminder" ? t.kind : "custom";
+    const followUpAt = realtor ? inviteFollowUpDueAt(followUpState(kind, realtor.claimed, stats)) : null;
     return {
       id: String(t.id),
       createdAt: String(t.created_at),
-      dueAt: str(t.due_at),
+      dueAt: laterDate(str(t.due_at), followUpAt),
       doneAt: str(t.done_at),
       kind,
       title: String(t.title),
@@ -164,7 +159,8 @@ export async function getTasks(): Promise<{
               hasAccount: realtor?.claimed ?? false,
             })
           : null,
-      suggested: (realtor?.messageCount ?? 0) > 0 ? "followup" : "first",
+      suggested: (stats?.outbound ?? 0) > 0 ? "followup" : "first",
+      followUpPending: !!followUpAt,
     };
   });
 

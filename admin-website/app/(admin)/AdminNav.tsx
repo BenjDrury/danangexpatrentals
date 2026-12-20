@@ -10,6 +10,7 @@ const LINKS = [
   { href: "/inbox", label: "Inbox" },
   { href: "/leads", label: "Leads" },
   { href: "/partner-applications", label: "Partners" },
+  { href: "/snippets", label: "Snippets" },
   { href: "/apartments", label: "Apartments" },
   { href: "/scraping", label: "Scraping" },
   { href: "/areas", label: "Areas" },

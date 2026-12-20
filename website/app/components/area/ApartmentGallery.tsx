@@ -241,6 +241,7 @@ export function ApartmentGallery({
                     <Image
                       src={url}
                       alt=""
+                      role="presentation"
                       fill
                       className="object-cover"
                       sizes="64px"

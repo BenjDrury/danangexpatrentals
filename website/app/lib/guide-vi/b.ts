@@ -2,7 +2,7 @@ import type { GuideVi } from "../living-guide.vi";
 
 export const GUIDE_VI_B: GuideVi = {
   "rent-apartment-as-foreigner": {
-    title: "Cách thuê căn hộ ở Đà Nẵng khi là người nước ngoài",
+    title: "Cách thuê căn hộ ở Đà Nẵng khi là người nước ngoài ({year})",
     hubLabel: "Thuê nhà cho người nước ngoài",
     summary:
       "Lộ trình từng bước từ “tôi sắp chuyển đến” đến lúc cầm chìa khóa — ngân sách, visa, xem nhà, hợp đồng, tiền cọc và đăng ký tạm trú.",
@@ -111,7 +111,7 @@ export const GUIDE_VI_B: GuideVi = {
   },
 
   "where-to-find-rentals": {
-    title: "Tìm nhà thuê ở Đà Nẵng: sáu cách tìm và mỗi cách phù hợp với điều gì",
+    title: "Tìm nhà thuê ở Đà Nẵng năm {year}: sáu cách tìm và mỗi cách phù hợp với điều gì",
     hubLabel: "Tìm nhà thuê ở đâu",
     summary:
       "Nhóm Facebook, cổng thông tin tiếng Việt, trang tin tiếng Anh, môi giới địa phương và đi bộ dọc các con phố — mỗi cách phù hợp với điều gì.",
@@ -123,12 +123,20 @@ export const GUIDE_VI_B: GuideVi = {
         text: "Không có một nơi nào liệt kê mọi căn hộ ở Đà Nẵng. Mỗi kênh đánh đổi giữa số lượng lựa chọn, sự tiện lợi và độ an toàn, và hầu hết mọi người kết hợp hai hoặc ba kênh. Dưới đây là mỗi kênh phù hợp với điều gì và cần lưu ý gì.",
       },
       {
+        title: "Cách tìm nào hợp với thời gian bạn ở",
+        items: [
+          "Dưới một tháng: căn hộ dịch vụ và nền tảng lưu trú ngắn ngày. Giá mỗi đêm cao hơn, nhưng nhà đã sẵn sàng, đã gồm điện nước, và bạn có thể đi xem các căn dài hạn trực tiếp.",
+          "Một đến năm tháng: căn hộ dịch vụ, môi giới nhận hợp đồng ngắn, và chủ nhà lưu trú ngắn ngày nhận đặt theo tháng. Giá mỗi tháng sẽ cao hơn hợp đồng một năm, hãy hỏi thẳng giá theo tháng.",
+          "Từ sáu tháng trở lên: chủ nhà và môi giới địa phương, tìm qua môi giới, nhóm Facebook, cổng bất động sản tiếng Việt hoặc biển “cho thuê”. Đây là nơi có giá tháng tốt nhất, và cũng là lúc kiểm tra chủ nhà quan trọng nhất.",
+        ],
+      },
+      {
         title: "Cách 1: Bắt đầu bằng một chỗ ở ngắn ngày",
         text: "Nếu bạn mới đến Đà Nẵng, một hai tuần ở căn hộ dịch vụ hoặc nhà thuê ngắn hạn giúp bạn đi xem nhà trực tiếp và tránh cam kết khi chưa biết gì. Mỗi đêm sẽ đắt hơn, nhưng có thể cứu bạn khỏi một lựa chọn dài hạn tồi.",
       },
       {
         title: "Cách 2: Trang tin dành cho người nước ngoài thuê nhà",
-        text: "Các trang và đơn vị dành cho người nước ngoài thuê nhà giúp so sánh dễ dàng: mô tả bằng tiếng Anh, điều khoản rõ ràng và hỗ trợ giấy tờ. Giá có thể đã gồm phần phí dịch vụ, vì vậy hãy so với những gì bạn thấy ở nơi khác. Hãy chọn những trang hiển thị thông tin đã xác minh như tiền cọc, thời hạn thuê tối thiểu và kiểm tra tình trạng còn trống gần đây.",
+        text: "Các trang và đơn vị dành cho người nước ngoài thuê nhà giúp so sánh dễ dàng: mô tả bằng tiếng Anh, điều khoản rõ ràng và hỗ trợ giấy tờ. Giá có thể đã gồm phần phí dịch vụ, vì vậy hãy so với những gì bạn thấy ở nơi khác. Hãy chọn những trang ghi rõ ngay từ đầu tiền cọc, thời hạn thuê tối thiểu và phí môi giới, đồng thời nói rõ tin đăng lấy từ đâu và tình trạng còn trống đã được kiểm tra hay chưa.",
         linkLabel: "Xem các căn hộ của chúng tôi",
       },
       {
@@ -148,6 +156,11 @@ export const GUIDE_VI_B: GuideVi = {
         text: "Khi đã chọn được khu, hãy đi bộ quanh đó. Nhiều chủ nhà treo biển “cho thuê” kèm số điện thoại, và đây có thể là những lựa chọn đáng giá nhất. Cách này chậm và bạn sẽ cần người hỗ trợ phiên dịch, nhưng là cách hay để thấy con phố thực sự như thế nào.",
       },
       {
+        title: "Dùng dịch vụ kết nối hay tự tìm?",
+        text: "Tự tìm cho bạn nhiều lựa chọn nhất và chỉ tốn thời gian: bạn tự lọc tin trùng, chờ phản hồi, dịch và kiểm tra từng chủ nhà. Dịch vụ kết nối làm vòng đầu thay bạn. Dịch vụ của chúng tôi miễn phí cho người thuê: bạn cho biết ngân sách, thời gian và yêu cầu, chúng tôi liên hệ các môi giới nói được tiếng Anh để xác nhận căn nào thực sự còn trống, gửi danh sách rút gọn trong 24 giờ, rồi giới thiệu bạn với môi giới và hỗ trợ xem nhà, góp ý về giá. Dịch vụ không thay thế việc bạn tự kiểm tra. Tin đăng trên trang của chúng tôi lấy từ các bài đăng công khai và không được kiểm tra trước; tình trạng còn trống được xác nhận với môi giới khi bạn hỏi, và bạn vẫn cần xem nhà, kiểm tra chủ nhà trước khi trả tiền.",
+        linkLabel: "Xem cách kết nối hoạt động",
+      },
+      {
         title: "Trước khi trả tiền, dù bạn tìm bằng cách nào",
         items: [
           "Hãy xem căn hộ trực tiếp hoặc qua cuộc gọi video trực tiếp trước khi trả bất kỳ khoản nào.",
@@ -155,6 +168,8 @@ export const GUIDE_VI_B: GuideVi = {
           "Chỉ trả cho bên có tên trong hợp đồng, và kiểm tra tên chủ tài khoản ngân hàng có khớp.",
           "Yêu cầu xem bằng chứng người đó có quyền với căn hộ, như giấy tờ sở hữu hoặc giấy ủy quyền bằng văn bản của chủ nhà.",
           "Xác nhận căn hộ có thể đăng ký tạm trú cho bạn.",
+          "Biển “cho thuê” hay bài đăng có ảnh không chứng minh người đó có quyền cho thuê. Hãy kiểm tra giấy tờ, đừng dựa vào vẻ bề ngoài.",
+          "Ghi rõ tiền thuê, tiền cọc, hạn hoàn cọc và giá điện nước trong hợp đồng bằng văn bản mà bạn đọc hiểu trước khi ký.",
         ],
       },
       {
@@ -163,7 +178,17 @@ export const GUIDE_VI_B: GuideVi = {
           {
             question: "Cách tốt nhất để tìm căn hộ ở Đà Nẵng là gì?",
             answer:
-              "Kết hợp nhiều kênh là tốt nhất: một trang tin hoặc môi giới đã xác minh để có danh sách rút gọn rõ ràng, cộng thêm nhóm Facebook hoặc cổng địa phương để đối chiếu giá. Dù dùng cách nào, hãy xem nhà trước khi trả tiền.",
+              "Kết hợp nhiều kênh là tốt nhất: một trang tin, môi giới hoặc dịch vụ kết nối để có danh sách rút gọn rõ ràng, cộng thêm nhóm Facebook hoặc cổng địa phương để đối chiếu giá. Dù dùng cách nào, hãy xem nhà trước khi trả tiền.",
+          },
+          {
+            question: "Tìm nhà thuê theo tháng ở Đà Nẵng ở đâu?",
+            answer:
+              "Với một đến năm tháng, hãy xem căn hộ dịch vụ, môi giới nhận hợp đồng ngắn và chủ nhà lưu trú ngắn ngày nhận đặt theo tháng. Hãy hỏi thẳng giá theo tháng, vì thường thấp hơn nhiều so với giá mỗi đêm nhân ba mươi nhưng cao hơn hợp đồng một năm.",
+          },
+          {
+            question: "Có trang thuê nhà nào ở Đà Nẵng đảm bảo không lừa đảo không?",
+            answer:
+              "Không trang nào đảm bảo được điều đó. Điều bảo vệ bạn giống nhau trên mọi nền tảng: xem căn hộ, đối chiếu giấy tờ tùy thân của chủ nhà với giấy tờ sở hữu hoặc giấy ủy quyền, chỉ trả cho bên có tên trong hợp đồng đã ký, và không bao giờ trả phí giữ chỗ trước khi xem nhà.",
           },
           {
             question: "Nhóm Facebook có an toàn để tìm nhà thuê không?",
@@ -211,6 +236,30 @@ export const GUIDE_VI_B: GuideVi = {
           "Tên của bạn phải khớp với hộ chiếu.",
           "Nếu có người ký thay chủ nhà, hãy yêu cầu xem giấy ủy quyền bằng văn bản.",
           "Tài khoản ngân hàng bạn chuyển tiền vào nên cùng tên với chủ nhà trong hợp đồng.",
+        ],
+      },
+      {
+        title: "Giấy tờ cần hỏi chủ nhà",
+        items: [
+          "Căn cước công dân (CCCD) hoặc hộ chiếu của chủ sở hữu.",
+          "Giấy chứng nhận quyền sở hữu căn hộ (thường gọi là “sổ hồng” hoặc “sổ đỏ”). Ở một số tòa nhà mới chưa cấp sổ; khi đó hãy xin xem hợp đồng mua bán của chủ nhà với chủ đầu tư.",
+          "Nếu người ký không phải chủ sở hữu — môi giới, người thân, người quản lý — cần có giấy ủy quyền bằng văn bản của chủ sở hữu.",
+          "Nếu người đó cho bạn thuê lại từ hợp đồng thuê của chính họ, cần có văn bản đồng ý cho thuê lại của chủ sở hữu.",
+          "Sau đó đối chiếu: tên trên giấy tờ tùy thân, giấy chứng nhận, hợp đồng và tài khoản ngân hàng phải khớp nhau.",
+        ],
+      },
+      {
+        title: "Chủ nhà thường chịu trách nhiệm những gì",
+        text: "Theo nguyên tắc chung của pháp luật Việt Nam, bên cho thuê phải giao nhà đúng tình trạng đã thỏa thuận, sửa chữa những hư hỏng lớn không do người thuê gây ra, và bảo đảm cho bạn sử dụng ổn định trong thời hạn thuê (Bộ luật Dân sự 2015, quy định về thuê tài sản). Hợp đồng thuê nhà ở cần lập thành văn bản; không bắt buộc công chứng, chứng thực trừ khi các bên có nhu cầu (Luật Nhà ở số 27/2023/QH15). Cơ sở lưu trú — thường là chủ nhà — phải khai báo tạm trú cho người nước ngoài với công an địa phương trong vòng 12 giờ kể từ khi đến (24 giờ ở vùng sâu, vùng xa) theo Luật Nhập cảnh, xuất cảnh, quá cảnh, cư trú của người nước ngoài (số 47/2014/QH13, đã sửa đổi). Chủ nhà cũng tự kê khai và nộp thuế cho thu nhập từ cho thuê. Quy định có thể thay đổi và chi tiết tùy từng bất động sản, vì vậy hãy coi đây là điểm khởi đầu và kiểm tra văn bản hiện hành hoặc hỏi luật sư địa phương với những việc quan trọng.",
+        linkLabel: "Đọc hướng dẫn đăng ký tạm trú",
+      },
+      {
+        title: "Những gì bạn thường được yêu cầu",
+        items: [
+          "Hộ chiếu, kèm visa, miễn thị thực hoặc thẻ tạm trú còn hiệu lực ít nhất vào ngày bắt đầu thuê. Chủ nhà cần hộ chiếu để đăng ký tạm trú cho bạn.",
+          "Với hợp đồng dài, một số chủ nhà hỏi visa của bạn còn bao lâu hoặc điều gì xảy ra nếu bạn phải rời đi sớm. Hãy thỏa thuận điều khoản chấm dứt sớm thay vì chỉ dựa vào lời hứa.",
+          "Nếu bạn định xin giấy phép lao động hoặc thẻ tạm trú, hãy hỏi sớm chủ nhà có cung cấp hợp đồng và giấy tờ tạm trú mà các hồ sơ đó cần không.",
+          "Yêu cầu tùy loại visa và thời gian bạn ở, vì vậy hãy kiểm tra điều áp dụng cho bạn với cơ quan xuất nhập cảnh hoặc một đơn vị dịch vụ được cấp phép.",
         ],
       },
       {
@@ -281,6 +330,16 @@ export const GUIDE_VI_B: GuideVi = {
             question: "Tôi có nên nhờ người kiểm tra hợp đồng không?",
             answer:
               "Với hợp đồng dài hạn hoặc tiền thuê cao, nên. Một chuyên gia địa phương có thể xác nhận điều khoản khớp với những gì bạn được nói và chủ nhà có quyền cho thuê tài sản một cách hợp pháp.",
+          },
+          {
+            question: "Chủ nhà có trách nhiệm đăng ký tạm trú cho tôi không?",
+            answer:
+              "Thông thường là có: người cung cấp chỗ ở khai báo với công an địa phương trong vòng 12 giờ kể từ khi bạn đến. Trên thực tế, hãy xác nhận trước khi ký ai sẽ làm, ghi vào hợp đồng và giữ bản xác nhận.",
+          },
+          {
+            question: "Hợp đồng thuê nhà ở Việt Nam có cần công chứng không?",
+            answer:
+              "Hợp đồng thuê nhà ở cần lập thành văn bản, nhưng không bắt buộc công chứng trừ khi hai bên muốn (Luật Nhà ở số 27/2023/QH15). Một số người vẫn công chứng hợp đồng dài hạn hoặc giá trị cao để chắc chắn hơn.",
           },
         ],
       },

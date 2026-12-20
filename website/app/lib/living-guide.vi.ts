@@ -1,4 +1,4 @@
-import type { GuideArticle } from "./living-guide";
+import { GUIDE_ARTICLES, fillGuideYear, type GuideArticle } from "./living-guide";
 import { GUIDE_VI_A } from "./guide-vi/a";
 import { GUIDE_VI_B } from "./guide-vi/b";
 import { GUIDE_VI_C } from "./guide-vi/c";
@@ -27,7 +27,10 @@ export type GuideVi = Record<string, GuideArticleVi>;
 const ALL: GuideVi = { ...GUIDE_VI_A, ...GUIDE_VI_B, ...GUIDE_VI_C, ...GUIDE_VI_D, ...GUIDE_VI_E };
 
 export function getGuideVi(slug: string): GuideArticleVi | undefined {
-  return ALL[slug];
+  const vi = ALL[slug];
+  if (!vi || !vi.title.includes("{year}")) return vi;
+  const updated = GUIDE_ARTICLES.find((a) => a.slug === slug)?.updated;
+  return { ...vi, title: fillGuideYear(vi.title, updated) };
 }
 
 export type { GuideArticle };

@@ -49,7 +49,9 @@ export type GuideArticle = {
   hubLabel: string;
   summary: string;
   description: string;
-  /** ISO date (YYYY-MM-DD) the content was last reviewed. Only set when true. */
+  /** ISO date (YYYY-MM-DD) the guide first went live (from git history). Never change it. */
+  published?: string;
+  /** ISO date (YYYY-MM-DD) the content last changed. Bump it only when the text really changes. */
   updated?: string;
   heroImage?: { src: string; alt: string; caption?: string; position?: string };
   /** Show a strip of current verified apartments (real photos) after the article. */
@@ -87,16 +89,18 @@ export function guideReadingMinutes(article: { summary: string; blocks: GuideBlo
   return Math.max(2, Math.round(words / 200));
 }
 
-export const GUIDE_ARTICLES: GuideArticle[] = [
+const RAW_GUIDE_ARTICLES: GuideArticle[] = [
   {
     slug: "cost-of-living",
     heroImage: { src: "/danang-market-morning.jpg", alt: "Morning market stalls piled with fresh greens in Da Nang", position: "50% 55%" },
-    title: "Cost of living in Da Nang",
+    title: "Cost of living in Da Nang in {year}",
     hubLabel: "Cost of living",
     summary:
       "Realistic example prices for food, transport, activities, and monthly budgets — so you can picture day-to-day life.",
     description:
       "Da Nang cost of living guide for expats: restaurant prices, coffee, Grab, surf lessons, gyms, utilities, and monthly budget examples.",
+    published: "2026-07-26",
+    updated: "2026-12-06",
     blocks: [
       {
         type: "intro",
@@ -208,12 +212,14 @@ export const GUIDE_ARTICLES: GuideArticle[] = [
   {
     slug: "neighbourhoods",
     heroImage: { src: "/danang-my-khe.jpg", alt: "Aerial view of My Khe beach and the Da Nang coastline", position: "50% 50%" },
-    title: "Best areas to live in Da Nang",
+    title: "Best areas to live in Da Nang in {year}",
     hubLabel: "Best areas",
     summary:
       "Beach strips, café hubs, city centre, or quieter inland — how the main neighbourhoods feel day to day.",
     description:
       "Guide to Da Nang neighbourhoods for expats: My An, An Thuong, Son Tra, Hai Chau, FPT / Hoa Hai, and who each area suits.",
+    published: "2026-07-26",
+    updated: "2026-12-20",
     blocks: [
       {
         type: "intro",
@@ -266,6 +272,56 @@ export const GUIDE_ARTICLES: GuideArticle[] = [
         ],
       },
       {
+        type: "paragraph",
+        title: "An Thuong or Son Tra?",
+        text: "Both are on the beach side of the river and a few minutes apart, so the difference is daily texture. An Thuong is a compact grid of cafés, Western restaurants, gyms and bars: you can live without a motorbike, meet people quickly, and accept more noise and tourist traffic in the evenings. Son Tra (Phuoc My and the streets north towards the peninsula) is more residential and beach-first, with more Vietnamese neighbours, longer quiet stretches and fewer things on your doorstep. For a first month, many people find An Thuong easier; for a longer lease in a calmer street, Son Tra is worth viewing. The rent table on this page shows current asking prices for each.",
+        href: "/areas/DN-B",
+        linkLabel: "Open the Son Tra guide",
+      },
+      {
+        type: "paragraph",
+        title: "River side or beach side?",
+        text: "Hai Chau, on the west bank of the Han River, is the working city: markets, banks, hospitals, government offices and local food are close, the riverside is good for evening walks, and the beach is a 10–15 minute ride. The beach side (Son Tra, My An, Ngu Hanh Son) trades some city convenience for sea air and mornings by the water. Salt air is harder on electronics, motorbikes and anything metal, and seafront towers catch more wind in the storm season, so check for rust and damp when you view.",
+      },
+      {
+        type: "list",
+        title: "Check the street, not just the area",
+        items: [
+          "Visit twice: once in the evening and once on a weekday morning. Karaoke, bars, a construction site or a busy junction can change a quiet area street by street.",
+          "Working from home? Ask which internet provider the building uses (fibre from VNPT, Viettel or FPT is common), and run a speed test and a video call during the viewing.",
+          "Walk to the nearest café, supermarket, pharmacy and coworking space you would really use, and time it.",
+          "Ask the owner or neighbours whether the street floods in the rainy season (roughly October to December).",
+          "With children: check the walk or ride to school, whether there are pavements, and how heavy the traffic is at school-run times.",
+          "Look at your window view and the unit next door: a vacant plot today can be a building site next year.",
+        ],
+      },
+      {
+        type: "faq",
+        title: "Common questions",
+        items: [
+          {
+            question: "Which area of Da Nang is safest for expats?",
+            answer:
+              "There isn’t one safest area. Da Nang is generally seen as a calm city, and the problems newcomers mention most are traffic and petty theft such as phone snatching, not violent crime. Safety and comfort change street by street, so judge the specific street: lighting, traffic, building security and how it feels at night.",
+          },
+          {
+            question: "Where should a remote worker live in Da Nang for quiet and good internet?",
+            answer:
+              "My An and An Thuong put cafés and coworking within walking distance; the residential streets of Son Tra and the quieter south are calmer. In any area, internet depends on the building, so test the connection during the viewing rather than relying on the area’s reputation.",
+          },
+          {
+            question: "Is An Thuong or Son Tra better for a long-term rental?",
+            answer:
+              "An Thuong suits people who want everything walkable and a social scene. Son Tra suits people who want a calmer, beach-first street and don’t mind riding to cafés. View both at the time of day you would actually be home.",
+          },
+          {
+            question: "Where do families usually live in Da Nang?",
+            answer:
+              "Families often look at the quieter south (FPT City, Hoa Hai) and residential Son Tra for space and calmer streets, or Hai Chau to be near services. Distance to school usually decides it.",
+          },
+        ],
+      },
+      {
         type: "tips",
         title: "Next step",
         items: [
@@ -278,12 +334,14 @@ export const GUIDE_ARTICLES: GuideArticle[] = [
   {
     slug: "visas",
     heroImage: { src: "/danang-hero-bg.jpg", alt: "Da Nang skyline and Dragon Bridge at sunset", position: "50% 40%" },
-    title: "Visas & staying legally",
+    title: "Visas & staying legally in Vietnam ({year})",
     hubLabel: "Visas & stays",
     summary:
       "Practical orientation for short visits and longer stays — plus official places to check what applies to your nationality.",
     description:
       "Practical visa and stay notes for expats in Da Nang: official e-visa links, nationality checks, temporary residence registration, and housing timelines.",
+    published: "2026-07-26",
+    updated: "2026-12-12",
     blocks: [
       {
         type: "intro",
@@ -400,6 +458,8 @@ export const GUIDE_ARTICLES: GuideArticle[] = [
       "How workable Da Nang is for remote jobs: home fibre, café wifi reality, and when coworking is worth it.",
     description:
       "Remote work in Da Nang: home internet, café wifi, coworking costs, and apartment tips for reliable Zoom days.",
+    published: "2026-07-26",
+    updated: "2026-12-06",
     blocks: [
       {
         type: "intro",
@@ -453,12 +513,14 @@ export const GUIDE_ARTICLES: GuideArticle[] = [
   {
     slug: "daily-life",
     heroImage: { src: "/danang-my-khe-hotels.jpg", alt: "Daily life along Da Nang’s coastline", position: "50% 60%" },
-    title: "Daily life in Da Nang",
+    title: "Daily life in Da Nang in {year}",
     hubLabel: "Daily life",
     summary:
       "How weeks actually feel — beach mornings, café work days, example day tours, weekend escapes, and the small logistics of settling in.",
     description:
       "Daily life in Da Nang for expats: example day tours with photos, beach routines, Hội An trips, Son Tra loops, markets, and settling-in tips.",
+    published: "2026-07-26",
+    updated: "2026-12-06",
     blocks: [
       {
         type: "intro",
@@ -627,14 +689,15 @@ export const GUIDE_ARTICLES: GuideArticle[] = [
   {
     slug: "rent-apartment-as-foreigner",
     heroImage: { src: "/guides/rent-apartment-as-foreigner.jpg", alt: "Da Nang apartment towers and city streets from above", position: "50% 50%" },
-    updated: "2026-12-06",
     showListings: true,
-    title: "How to rent an apartment in Da Nang as a foreigner",
+    title: "How to rent an apartment in Da Nang as a foreigner ({year})",
     hubLabel: "Renting as a foreigner",
     summary:
       "A step-by-step route from “I’m moving” to keys in hand — budget, visa, viewing, lease, deposit, and registration.",
     description:
       "Step-by-step guide to renting an apartment in Da Nang as a foreigner: budget, visa basics, finding a place, viewing, lease, deposit, and temporary residence registration.",
+    published: "2026-12-06",
+    updated: "2026-12-12",
     blocks: [
       {
         type: "intro",
@@ -759,18 +822,28 @@ export const GUIDE_ARTICLES: GuideArticle[] = [
   {
     slug: "where-to-find-rentals",
     heroImage: { src: "/guides/where-to-find-rentals.jpg", alt: "A busy Da Nang street with shops and motorbikes", position: "50% 50%" },
-    updated: "2026-12-06",
     showListings: true,
-    title: "Finding a rental in Da Nang: six ways to search and what each is good for",
+    title: "Finding a rental in Da Nang in {year}: six ways to search and what each is good for",
     hubLabel: "Where to find rentals",
     summary:
       "Facebook groups, Vietnamese portals, English listing sites, local agents, and walking the streets — what each is good for.",
     description:
       "Where to find a long-term rental in Da Nang: Facebook groups, Vietnamese portals, English-language listing sites, agents, and walking neighbourhoods — pros, cons, and rules for each.",
+    published: "2026-12-06",
+    updated: "2026-12-20",
     blocks: [
       {
         type: "intro",
         text: "There isn’t one place that lists every apartment in Da Nang. Each channel trades choice against convenience and safety, and most people end up combining two or three. Here’s what each is good for and what to watch out for.",
+      },
+      {
+        type: "list",
+        title: "Which route suits how long you’re staying",
+        items: [
+          "Under a month: serviced apartments and short-stay platforms. You pay more per night, but the place is ready, bills are included, and you can view long-term options in person.",
+          "One to five months: serviced apartments, agents who handle short leases, and short-stay hosts who take monthly bookings. Expect a higher monthly price than a year-long lease, and ask for the monthly rate directly.",
+          "Six months or more: owners and local agents, found through agents, Facebook groups, Vietnamese portals or “cho thuê” signs. This is where the best monthly prices are, and where checking the owner matters most.",
+        ],
       },
       {
         type: "paragraph",
@@ -780,7 +853,7 @@ export const GUIDE_ARTICLES: GuideArticle[] = [
       {
         type: "paragraph",
         title: "Option 2: Listing sites built for foreign renters",
-        text: "Sites and agencies built for foreign renters make comparison easy: English descriptions, clear terms, and help with paperwork. Prices can include a service margin, so compare against what you see elsewhere. Look for sites that show verified details such as deposit, minimum lease, and recent availability checks.",
+        text: "Sites and agencies built for foreign renters make comparison easy: English descriptions, clear terms, and help with paperwork. Prices can include a service margin, so compare against what you see elsewhere. Look for sites that show the deposit, minimum lease and agency fee up front, and say plainly how listings are sourced and whether availability has been checked.",
         href: "/apartments",
         linkLabel: "Browse our apartments",
       },
@@ -805,6 +878,13 @@ export const GUIDE_ARTICLES: GuideArticle[] = [
         text: "Once you’ve picked a neighbourhood, walk it. Many owners put up “cho thuê” (for rent) signs with a phone number, and these can be the best-value options. It’s slow, and you’ll need translation help, but it’s a good way to see what a street is really like.",
       },
       {
+        type: "paragraph",
+        title: "A matching service or searching yourself?",
+        text: "Searching yourself gives you the most choice and costs nothing but time: you sort duplicates, chase replies, translate, and check every owner on your own. A matching service does the first round for you. Ours is free for renters: you tell us your budget, dates and must-haves, we contact English-friendly agents to confirm what is actually available, send a shortlist within 24 hours, then introduce you to the agent and help with viewings and pricing. It doesn’t replace your own checks. The listings on our site come from public posts and aren’t inspected in advance; availability is confirmed with the agent when you ask, and you still view the place and check the owner before paying.",
+        href: "/how-it-works",
+        linkLabel: "See how matching works",
+      },
+      {
         type: "list",
         title: "Before you pay, however you searched",
         items: [
@@ -813,6 +893,8 @@ export const GUIDE_ARTICLES: GuideArticle[] = [
           "Pay only the party named on the lease, and check the name on the bank account matches.",
           "Ask to see proof the person controls the apartment, such as the ownership paperwork or a written authority from the owner.",
           "Confirm the apartment can be registered for your temporary residence.",
+          "A “cho thuê” sign or a post with photos doesn’t prove the person can rent the place out. Check documents, not appearances.",
+          "Get the rent, deposit, refund deadline and utility prices in a written lease you can read before you sign.",
         ],
       },
       {
@@ -822,7 +904,17 @@ export const GUIDE_ARTICLES: GuideArticle[] = [
           {
             question: "What’s the best way to find an apartment in Da Nang?",
             answer:
-              "Combining channels works best: a verified listing site or agent for a clear shortlist, plus a Facebook group or local portal to check prices. Whichever you use, view before you pay.",
+              "Combining channels works best: a listing site, agent or matching service for a clear shortlist, plus a Facebook group or local portal to check prices. Whichever you use, view before you pay.",
+          },
+          {
+            question: "Where can I find a monthly rental in Da Nang?",
+            answer:
+              "For one to five months, look at serviced apartments, agents who handle short leases, and short-stay hosts who accept monthly bookings. Ask for the monthly price directly, because it is usually well below the nightly rate times thirty but above a year-long lease.",
+          },
+          {
+            question: "Is there a scam-free rental website in Da Nang?",
+            answer:
+              "No website can guarantee that. What protects you is the same on every platform: view the apartment, check the owner’s ID against the ownership papers or a written authority, pay only the party named on a signed lease, and never pay a holding fee before viewing.",
           },
           {
             question: "Are Facebook groups safe for finding a rental?",
@@ -854,7 +946,6 @@ export const GUIDE_ARTICLES: GuideArticle[] = [
   {
     slug: "lease-and-deposit",
     heroImage: { src: "/guides/lease-and-deposit.jpg", alt: "Da Nang city lights at night", position: "50% 50%" },
-    updated: "2026-12-06",
     showListings: true,
     title: "Reading your Da Nang lease: what to check before you sign and pay",
     hubLabel: "Lease & deposit",
@@ -862,6 +953,8 @@ export const GUIDE_ARTICLES: GuideArticle[] = [
       "The terms that matter in a Da Nang lease — parties, rent, deposit, utilities, repairs, and ending early.",
     description:
       "What to check in a Da Nang apartment lease before you sign: owner and parties, rent and currency, deposit and refund, utilities, repairs, early termination, and handover.",
+    published: "2026-12-06",
+    updated: "2026-12-20",
     blocks: [
       {
         type: "intro",
@@ -875,6 +968,34 @@ export const GUIDE_ARTICLES: GuideArticle[] = [
           "Your name should match your passport.",
           "If someone is signing for the owner, ask to see the written authority.",
           "The bank account you pay into should be in the same name as the landlord on the lease.",
+        ],
+      },
+      {
+        type: "list",
+        title: "Documents to ask the landlord for",
+        items: [
+          "The owner’s ID card (CCCD) or passport.",
+          "The ownership certificate for the apartment (giấy chứng nhận, often called the “sổ hồng” or “sổ đỏ”). In some newer buildings certificates haven’t been issued yet; then ask for the owner’s purchase contract with the developer.",
+          "If anyone other than the owner signs — an agent, a relative, a manager — a written authorisation (giấy ủy quyền) from the owner.",
+          "If the person is renting the place to you from their own tenancy (a sublet), the owner’s written consent to sublet.",
+          "Then compare: the name on the ID, the certificate, the lease and the bank account should all line up.",
+        ],
+      },
+      {
+        type: "paragraph",
+        title: "What the landlord is normally responsible for",
+        text: "As a general rule under Vietnamese law, a landlord must hand over the home in the condition agreed, carry out major repairs that aren’t caused by the tenant, and let you use it undisturbed for the lease term (Civil Code 2015, rules on leasing property). A housing lease should be in writing; it doesn’t have to be notarised unless the parties choose to (Housing Law No. 27/2023/QH15). The accommodation provider — normally the landlord — must declare a foreign guest’s temporary residence with the local police, within 12 hours of arrival (24 hours in remote areas) under the law on foreigners’ entry, exit and residence (No. 47/2014/QH13, as amended). Landlords also declare and pay tax on rental income themselves. Rules change and details depend on the property, so treat this as a starting point and check the current text or ask a local lawyer for anything that matters.",
+        href: "/moving-guide/temporary-residence-registration",
+        linkLabel: "Read the residence registration guide",
+      },
+      {
+        type: "list",
+        title: "What you’ll usually be asked for",
+        items: [
+          "Your passport, with a visa, exemption or residence card covering at least the start of the lease. The landlord needs it to register your address.",
+          "For a long lease, some owners ask how long your visa runs or what happens if you have to leave early. Agree an early-exit clause rather than relying on a promise.",
+          "If you plan to apply for a work permit or temporary residence card, ask early whether the owner will provide the lease and registration paperwork those applications need.",
+          "Requirements depend on your visa type and how long you stay, so check what applies to you with the immigration office or a licensed agent.",
         ],
       },
       {
@@ -954,6 +1075,16 @@ export const GUIDE_ARTICLES: GuideArticle[] = [
             answer:
               "For a long lease or a high rent, yes. A local professional can confirm the terms match what you were told and that the owner can legally rent the property.",
           },
+          {
+            question: "Is the landlord responsible for registering my temporary residence?",
+            answer:
+              "Normally, yes: the person providing your accommodation declares it with the local police, within 12 hours of your arrival. In practice, confirm before you sign who will do it, write it into the lease, and keep a copy of the confirmation.",
+          },
+          {
+            question: "Does a rental lease in Vietnam need to be notarised?",
+            answer:
+              "A housing lease should be written, but notarisation isn’t required unless both sides want it (Housing Law No. 27/2023/QH15). Some people notarise long or high-value leases for extra certainty.",
+          },
         ],
       },
     ],
@@ -961,7 +1092,6 @@ export const GUIDE_ARTICLES: GuideArticle[] = [
   {
     slug: "apartment-viewing-checklist",
     heroImage: { src: "/guides/apartment-viewing-checklist.jpg", alt: "Da Nang city and the Son Tra Peninsula", position: "50% 50%" },
-    updated: "2026-12-06",
     showListings: true,
     title: "Viewing an apartment in Da Nang: what to test, smell, and ask",
     hubLabel: "Viewing checklist",
@@ -969,6 +1099,8 @@ export const GUIDE_ARTICLES: GuideArticle[] = [
       "A thirty-minute checklist for viewings — water, wifi, noise, damp, storm readiness, and what to ask.",
     description:
       "Apartment viewing checklist for Da Nang: what to test in thirty minutes, including water pressure, air-conditioning, wifi, noise, damp, and storm and flood readiness.",
+    published: "2026-12-06",
+    updated: "2026-12-06",
     blocks: [
       {
         type: "intro",
@@ -1082,6 +1214,7 @@ export const GUIDE_ARTICLES: GuideArticle[] = [
       "Why your address has to be registered, who normally does it, and what to ask your landlord before you sign.",
     description:
       "Temporary residence registration (tạm trú) for foreigners renting in Da Nang: why it matters, who handles it, what to ask your landlord, and how it connects to visas and residence cards.",
+    published: "2026-12-06",
     updated: "2026-12-06",
     blocks: [
       {
@@ -1160,6 +1293,7 @@ export const GUIDE_ARTICLES: GuideArticle[] = [
       "What a TRC is, who typically qualifies, why rules have been tightening, and how it differs from a visa.",
     description:
       "Temporary residence card (TRC) in Vietnam explained for expats in Da Nang: what it is, who typically qualifies, how sponsorship works, and how it differs from a visa and address registration.",
+    published: "2026-12-06",
     updated: "2026-12-06",
     blocks: [
       {
@@ -1218,12 +1352,13 @@ export const GUIDE_ARTICLES: GuideArticle[] = [
   {
     slug: "moving-costs",
     heroImage: { src: "/guides/moving-costs.jpg", alt: "A wall of parked motorbikes in Da Nang", position: "50% 50%" },
-    title: "Budgeting your first month in Da Nang",
+    title: "Budgeting your first month in Da Nang ({year})",
     hubLabel: "Moving costs",
     summary:
       "A line-by-line budget for your first month — deposit, rent, setup, and daily costs — with a formula you can fill in.",
     description:
       "First-month budget for moving to Da Nang: deposit, first rent, agency fee, setup costs, utilities, transport, and daily living, with a simple formula to plan your own numbers.",
+    published: "2026-12-06",
     updated: "2026-12-06",
     blocks: [
       {
@@ -1300,6 +1435,7 @@ export const GUIDE_ARTICLES: GuideArticle[] = [
       "City-and-beach convenience versus ancient-town charm — how the two compare for a longer stay.",
     description:
       "Da Nang vs Hội An for a long stay: lifestyle, cost, commute, flooding and weather, coworking, and who each place suits.",
+    published: "2026-12-06",
     updated: "2026-12-06",
     blocks: [
       {
@@ -1370,6 +1506,7 @@ export const GUIDE_ARTICLES: GuideArticle[] = [
       "Whether owners accept six-month leases, what it usually costs, and how to structure the money and the paperwork.",
     description:
       "Renting an apartment in Da Nang for six months: what owners accept, pricing, deposit and payment structure, visa fit, and what to put in the lease.",
+    published: "2026-12-06",
     updated: "2026-12-06",
     blocks: [
       {
@@ -1434,6 +1571,7 @@ export const GUIDE_ARTICLES: GuideArticle[] = [
       "How to protect your deposit from day one: the lease wording, handover record, and what to do if there’s a dispute.",
     description:
       "How to get your rental deposit back in Da Nang: lease wording, move-in and move-out records, common deductions, and what to do if the owner withholds it.",
+    published: "2026-12-06",
     updated: "2026-12-06",
     blocks: [
       {
@@ -1506,6 +1644,7 @@ export const GUIDE_ARTICLES: GuideArticle[] = [
       "How to choose an area and apartment for a family, and what to ask about schools, safety, and daily life.",
     description:
       "Moving to Da Nang with children: choosing a family-friendly area, apartment features, school questions, safety, healthcare, and day-to-day logistics.",
+    published: "2026-12-06",
     updated: "2026-12-06",
     blocks: [
       {
@@ -1574,12 +1713,13 @@ export const GUIDE_ARTICLES: GuideArticle[] = [
   {
     slug: "utility-bills",
     heroImage: { src: "/guides/utility-bills.jpg", alt: "Round coracle fishing boats on the Da Nang coast", position: "50% 50%" },
-    title: "Utility bills in Da Nang: what you’ll pay for and how to keep it sensible",
+    title: "Utility bills in Da Nang in {year}: what you’ll pay for and how to keep it sensible",
     hubLabel: "Utility bills",
     summary:
       "What the monthly bills usually look like, why electricity swings so much, and what to ask before you sign.",
     description:
       "Utility bills in Da Nang for renters: how electricity, water, and internet are billed, why air-conditioning drives costs, and what to ask a landlord.",
+    published: "2026-12-06",
     updated: "2026-12-06",
     blocks: [
       {
@@ -1663,6 +1803,7 @@ export const GUIDE_ARTICLES: GuideArticle[] = [
       "Da Nang’s administrative reorganisation in mid-2025 and what it means for the area names you see on listings.",
     description:
       "Da Nang’s 2025 administrative reorganisation explained for renters: why addresses and ward names changed, how area names still work in everyday life, and what to check on a lease.",
+    published: "2026-12-06",
     updated: "2026-12-06",
     blocks: [
       {
@@ -1717,6 +1858,22 @@ export const GUIDE_ARTICLES: GuideArticle[] = [
     ],
   },
 ];
+
+/**
+ * Time-sensitive guides put `{year}` in their title. It is filled with the year of `updated`, so the
+ * year shown is always the year the content last changed — never a year we haven't reviewed it for.
+ * Bump `updated` when you refresh one of these guides in a new year.
+ */
+export function fillGuideYear(text: string, updated?: string): string {
+  if (!text.includes("{year}")) return text;
+  const year = (updated ?? "").slice(0, 4);
+  return year ? text.replaceAll("{year}", year) : text.replace(/\s*\(?\{year\}\)?/g, "");
+}
+
+export const GUIDE_ARTICLES: GuideArticle[] = RAW_GUIDE_ARTICLES.map((a) => ({
+  ...a,
+  title: fillGuideYear(a.title, a.updated),
+}));
 
 export function getGuideArticle(slug: string): GuideArticle | undefined {
   return GUIDE_ARTICLES.find((a) => a.slug === slug);

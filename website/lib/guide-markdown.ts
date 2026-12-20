@@ -54,7 +54,7 @@ export function guideToMarkdown(a: GuideArticle, rents?: AreaRents): string {
   return [
     `# ${a.title}`,
     `> ${a.summary}`,
-    `Source: ${SITE_NAME} — ${url}${a.updated ? ` — Updated ${a.updated}` : ""}`,
+    `Source: ${SITE_NAME} — ${url}${a.published ? ` — Published ${a.published}` : ""}${a.updated ? ` — Updated ${a.updated}` : ""}`,
     ...[GUIDE_ANSWERS[a.slug]?.en, ...a.blocks.map(blockToMd), rents ? rentsToMarkdown(rents) : ""].filter(Boolean),
     `---\nFind apartments in Da Nang: ${absoluteUrl("/apartments")}`,
   ].join("\n\n") + "\n";

@@ -113,7 +113,7 @@ export function AreaRightForYou({ area }: AreaRightForYouProps) {
           <div className="relative aspect-[4/3] overflow-hidden rounded-2xl bg-sand lg:sticky lg:top-24">
             <Image
               src={sideImage}
-              alt=""
+              alt={`Street scene in ${areaDisplayName(area)}, Da Nang`}
               fill
               className="object-cover"
               sizes="(min-width: 1024px) 360px, 100vw"

@@ -227,7 +227,7 @@ export const GUIDE_VI_C: GuideVi = {
   },
 
   "moving-costs": {
-    title: "Lập ngân sách cho tháng đầu tiên ở Đà Nẵng",
+    title: "Lập ngân sách cho tháng đầu tiên ở Đà Nẵng ({year})",
     hubLabel: "Chi phí chuyển đến",
     summary:
       "Ngân sách từng khoản cho tháng đầu tiên — tiền cọc, tiền thuê, chi phí lắp đặt và chi tiêu hằng ngày — kèm công thức bạn có thể tự điền.",

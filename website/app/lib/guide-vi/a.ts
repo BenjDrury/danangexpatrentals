@@ -2,7 +2,7 @@ import type { GuideVi } from "../living-guide.vi";
 
 export const GUIDE_VI_A: GuideVi = {
   "cost-of-living": {
-    title: "Chi phí sinh hoạt ở Đà Nẵng",
+    title: "Chi phí sinh hoạt ở Đà Nẵng năm {year}",
     hubLabel: "Chi phí sinh hoạt",
     summary:
       "Giá tham khảo thực tế cho ăn uống, đi lại, hoạt động và ngân sách hằng tháng — để bạn hình dung cuộc sống thường ngày.",
@@ -108,7 +108,7 @@ export const GUIDE_VI_A: GuideVi = {
   },
 
   neighbourhoods: {
-    title: "Nên ở khu nào tại Đà Nẵng",
+    title: "Nên ở khu nào tại Đà Nẵng năm {year}",
     hubLabel: "Khu vực nên ở",
     summary:
       "Dải biển, khu nhiều quán cà phê, trung tâm thành phố hay vùng nội địa yên tĩnh hơn — cảm nhận thực tế của từng khu vực chính.",
@@ -155,6 +155,51 @@ export const GUIDE_VI_A: GuideVi = {
         ],
       },
       {
+        title: "An Thượng hay Sơn Trà?",
+        text: "Cả hai đều ở phía biển của sông Hàn và cách nhau vài phút, nên khác biệt nằm ở nhịp sống hằng ngày. An Thượng là khu phố nhỏ dày đặc quán cà phê, nhà hàng kiểu Tây, phòng gym và quán bar: bạn có thể sống không cần xe máy, dễ làm quen, nhưng buổi tối ồn hơn và đông khách du lịch hơn. Sơn Trà (Phước Mỹ và các con đường phía bắc về hướng bán đảo) mang tính khu dân cư và gần biển hơn, nhiều hàng xóm người Việt, nhiều đoạn yên tĩnh hơn và ít tiện ích ngay trước cửa hơn. Tháng đầu tiên, nhiều người thấy An Thượng dễ hơn; nếu thuê dài hạn ở con phố yên hơn, Sơn Trà rất đáng đi xem. Bảng giá thuê trên trang này cho thấy giá chào thuê hiện tại của từng khu.",
+        linkLabel: "Xem cẩm nang khu Sơn Trà",
+      },
+      {
+        title: "Bên sông hay bên biển?",
+        text: "Hải Châu, bờ tây sông Hàn, là thành phố của công việc thường ngày: chợ, ngân hàng, bệnh viện, cơ quan nhà nước và quán ăn địa phương đều gần, bờ sông hợp để đi dạo buổi tối, và ra biển mất 10–15 phút. Phía biển (Sơn Trà, Mỹ An, Ngũ Hành Sơn) đổi một phần tiện lợi đô thị lấy không khí biển và buổi sáng bên bờ nước. Hơi muối làm đồ điện tử, xe máy và đồ kim loại nhanh hỏng hơn, và các tòa nhà sát biển hứng nhiều gió hơn mùa bão, nên khi xem nhà hãy để ý gỉ sét và ẩm mốc.",
+      },
+      {
+        title: "Kiểm tra con phố, không chỉ khu vực",
+        items: [
+          "Đến hai lần: một lần buổi tối và một lần sáng ngày thường. Karaoke, quán bar, công trường hay ngã tư đông xe có thể làm một khu yên tĩnh khác hẳn chỉ qua một con phố.",
+          "Làm việc tại nhà? Hãy hỏi tòa nhà dùng nhà mạng nào (cáp quang VNPT, Viettel hoặc FPT là phổ biến), và đo tốc độ, gọi thử video ngay khi xem nhà.",
+          "Đi bộ đến quán cà phê, siêu thị, nhà thuốc và coworking gần nhất mà bạn sẽ thực sự dùng, và tính thời gian.",
+          "Hỏi chủ nhà hoặc hàng xóm con phố có ngập vào mùa mưa không (khoảng tháng 10 đến tháng 12).",
+          "Có con nhỏ: kiểm tra quãng đường đến trường, có vỉa hè không và giao thông giờ đưa đón đông đến đâu.",
+          "Nhìn ra cửa sổ và căn bên cạnh: một bãi đất trống hôm nay có thể thành công trường năm sau.",
+        ],
+      },
+      {
+        title: "Câu hỏi thường gặp",
+        items: [
+          {
+            question: "Khu nào ở Đà Nẵng an toàn nhất cho người nước ngoài?",
+            answer:
+              "Không có một khu an toàn nhất. Đà Nẵng thường được xem là thành phố yên bình, và vấn đề người mới đến hay nhắc nhất là giao thông và trộm vặt như giật điện thoại, không phải tội phạm bạo lực. Mức an toàn và thoải mái thay đổi theo từng con phố, vì vậy hãy đánh giá chính con phố đó: ánh sáng, giao thông, an ninh tòa nhà và cảm giác vào buổi tối.",
+          },
+          {
+            question: "Người làm việc từ xa nên ở đâu tại Đà Nẵng để yên tĩnh và có internet tốt?",
+            answer:
+              "Mỹ An và An Thượng có quán cà phê và coworking trong tầm đi bộ; các con phố dân cư ở Sơn Trà và khu phía nam yên tĩnh hơn. Ở khu nào thì internet cũng tùy tòa nhà, vì vậy hãy thử kết nối khi xem nhà thay vì dựa vào tiếng tăm của khu.",
+          },
+          {
+            question: "Thuê dài hạn thì An Thượng hay Sơn Trà tốt hơn?",
+            answer:
+              "An Thượng hợp với người muốn mọi thứ trong tầm đi bộ và có không khí giao lưu. Sơn Trà hợp với người muốn con phố yên hơn, gần biển và không ngại chạy xe đi cà phê. Hãy xem cả hai vào đúng khung giờ bạn thường ở nhà.",
+          },
+          {
+            question: "Các gia đình thường sống ở đâu tại Đà Nẵng?",
+            answer:
+              "Các gia đình thường chọn khu phía nam yên tĩnh (FPT City, Hòa Hải) và khu dân cư Sơn Trà vì rộng rãi, đường phố yên hơn, hoặc Hải Châu để gần dịch vụ. Khoảng cách đến trường thường là yếu tố quyết định.",
+          },
+        ],
+      },
+      {
         title: "Bước tiếp theo",
         items: [
           "Mở cẩm nang từng khu để xem giá thuê tham khảo, bản đồ và tiện ích xung quanh.",
@@ -165,7 +210,7 @@ export const GUIDE_VI_A: GuideVi = {
   },
 
   visas: {
-    title: "Visa & lưu trú hợp pháp",
+    title: "Visa & lưu trú hợp pháp tại Việt Nam ({year})",
     hubLabel: "Visa & lưu trú",
     summary:
       "Hướng dẫn thực tế cho chuyến ngắn ngày và lưu trú dài hơn — cùng các nguồn chính thức để kiểm tra quy định áp dụng cho quốc tịch của bạn.",
@@ -312,7 +357,7 @@ export const GUIDE_VI_A: GuideVi = {
   },
 
   "daily-life": {
-    title: "Cuộc sống hằng ngày ở Đà Nẵng",
+    title: "Cuộc sống hằng ngày ở Đà Nẵng năm {year}",
     hubLabel: "Cuộc sống hằng ngày",
     summary:
       "Một tuần thực sự trôi qua thế nào — buổi sáng ở biển, ngày làm việc ở quán cà phê, các ngày mẫu, chuyến đi cuối tuần và những việc nhỏ khi mới ổn định chỗ ở.",

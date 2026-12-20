@@ -324,7 +324,7 @@ export default async function ApartmentPage({ params }: Props) {
                 >
                   {realtor.photo_url ? (
                     // eslint-disable-next-line @next/next/no-img-element
-                    <img src={realtor.photo_url} alt="" className="h-full w-full rounded-full object-cover" />
+                    <img src={realtor.photo_url} alt={realtor.name} className="h-full w-full rounded-full object-cover" />
                   ) : (
                     realtor.name.trim().charAt(0).toUpperCase()
                   )}

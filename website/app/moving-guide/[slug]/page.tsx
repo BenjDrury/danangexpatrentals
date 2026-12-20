@@ -45,8 +45,16 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     imageAlt: article.heroImage?.alt ?? figure?.alt ?? article.title,
     type: "article",
   });
+  const published = article.published ?? article.updated;
+  const modified = article.updated ?? article.published;
   return {
     ...meta,
+    openGraph: {
+      ...meta.openGraph,
+      type: "article",
+      ...(published ? { publishedTime: published } : {}),
+      ...(modified ? { modifiedTime: modified } : {}),
+    },
     alternates: {
       ...meta.alternates,
       types: { "text/markdown": `/moving-guide/${article.slug}.md` },
@@ -76,9 +84,8 @@ export default async function LivingGuideArticlePage({ params }: Props) {
       description: article.description,
       path: articlePath,
       image: article.heroImage?.src ?? figure?.src ?? tourImage ?? null,
-      ...(article.updated
-        ? { dateModified: article.updated, datePublished: article.updated }
-        : {}),
+      datePublished: article.published ?? article.updated,
+      dateModified: article.updated ?? article.published,
     }),
     ...(faqItems.length ? [faqPageJsonLd(faqItems)] : []),
     breadcrumbJsonLd([

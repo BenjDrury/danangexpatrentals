@@ -22,11 +22,20 @@ Always judge progress on the **non-branded** tag. The blended figure (about 22%)
 4. Never claim checks, reviews or services we don't have.
 5. One language per HTML response. The server renders English; `<T>` swaps to Vietnamese in the browser.
 6. Guides' Vietnamese text is matched by block position (`app/lib/guide-vi/`): add to both when inserting blocks.
+7. Dates: each guide has `published` (from git, never change it) and `updated` (bump only when the text really changes). They feed `<time>`, `article:published_time` / `article:modified_time` and the Article JSON-LD.
+8. Year in titles: time-sensitive guides use `{year}` in the title (EN and VI); it is filled from `updated`. **Each January, review those guides** (cost of living, best areas, visas, daily life, renting as a foreigner, where to find rentals, first-month budget, utility bills) and bump `updated` so the title moves to the new year. Don't hard-code a year.
+9. Every content image needs real alt text; purely decorative ones get `alt="" role="presentation"`.
 
 ## Technical state
 - Markdown twins: all guides, landlord pages, `/`, `/avoid-scams`, `/how-it-works`, `/faq`.
 - `llms.txt` follows the standard layout; `llms-full.txt` has all guides.
 - Not doing: a Universal Commerce Protocol profile (we have no checkout), `sameAs` links (no official social profiles yet; fill `SOCIAL_PROFILES` in `website/lib/seo.ts` when we do), a reviews page (no real reviews yet).
+
+## Peec briefs handled by deepening existing guides (20 Dec 2026)
+- "Finding and securing rental housing" → `/moving-guide/where-to-find-rentals` (routes by stay length, matching service vs searching yourself, monthly/scam-free FAQs).
+- "Choosing where to live" → `/moving-guide/neighbourhoods` (An Thuong vs Son Tra, river vs beach, street-level checks, FAQ).
+- "Landlord responsibilities" → `/moving-guide/lease-and-deposit` (documents to ask for, landlord duties with legal references, renter requirements, FAQ).
+- Property-management briefs skipped: we don't offer it (see below).
 
 ## Open, needs a person
 - Off-site mentions: see `docs/outreach-drafts.md`. This is the biggest lever for non-branded visibility.

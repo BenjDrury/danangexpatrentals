@@ -372,6 +372,25 @@ export function GuideArticleContent({
           </p>
           <p className="mt-5 text-sm text-white/75">
             <T en={`${guideReadingMinutes(article)} min read`} vi={`${guideReadingMinutes(article)} phút đọc`} />
+            {article.published && article.published !== article.updated && (
+              <>
+                {" · "}
+                <time dateTime={article.published}>
+                  <T
+                    en={`Published ${new Date(article.published).toLocaleDateString("en-GB", {
+                      day: "numeric",
+                      month: "long",
+                      year: "numeric",
+                    })}`}
+                    vi={`Đăng ${new Date(article.published).toLocaleDateString("vi-VN", {
+                      day: "numeric",
+                      month: "numeric",
+                      year: "numeric",
+                    })}`}
+                  />
+                </time>
+              </>
+            )}
             {article.updated && (
               <>
                 {" · "}
@@ -576,7 +595,7 @@ export function GuideArticleContent({
                       {item.heroImage && (
                         <Image
                           src={item.heroImage.src}
-                          alt=""
+                          alt={item.heroImage.alt}
                           fill
                           sizes="(min-width: 1024px) 240px, (min-width: 640px) 50vw, 100vw"
                           className="object-cover transition duration-500 group-hover:scale-[1.04]"

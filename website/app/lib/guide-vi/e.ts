@@ -2,7 +2,7 @@ import type { GuideVi } from "../living-guide.vi";
 
 export const GUIDE_VI_E: GuideVi = {
   "utility-bills": {
-    title: "Hóa đơn điện nước ở Đà Nẵng: bạn sẽ trả những khoản nào và cách giữ chi phí hợp lý",
+    title: "Hóa đơn điện nước ở Đà Nẵng năm {year}: bạn sẽ trả những khoản nào và cách giữ chi phí hợp lý",
     hubLabel: "Hóa đơn điện nước",
     summary:
       "Hóa đơn hằng tháng thường trông thế nào, vì sao tiền điện dao động nhiều và nên hỏi gì trước khi ký.",

@@ -13,8 +13,8 @@ export const metadata: Metadata = buildPageMetadata({
 
 const POINTS = [
   {
-    en: { t: "Availability checks", b: "We don't just forward listing links. When you ask about a home, we check with the agent that it is still available. Listings come from public posts, so see the place before you pay." },
-    vi: { t: "Kiểm tra còn trống", b: "Chúng tôi không chỉ chuyển link tin đăng. Khi bạn hỏi về một căn, chúng tôi hỏi lại môi giới xem nhà còn trống không. Tin lấy từ bài đăng công khai, nên hãy xem nhà trước khi trả tiền." },
+    en: { t: "Availability checks", b: "When you ask about a home, we check with the agent that it is still available before you arrange a viewing. Listings come off the site 30 days after they were last posted or confirmed, so what you browse is recent." },
+    vi: { t: "Kiểm tra còn trống", b: "Khi bạn hỏi về một căn, chúng tôi hỏi lại môi giới xem nhà còn trống trước khi bạn hẹn xem. Tin đăng tự gỡ khỏi trang 30 ngày sau lần đăng hoặc xác nhận gần nhất, nên những gì bạn xem đều còn mới." },
   },
   {
     en: { t: "English-friendly agents", b: "We work with agents who can communicate in English. You get clear answers about contracts, deposits, and what's included — without the language stress." },

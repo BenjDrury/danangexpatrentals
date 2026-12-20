@@ -21,9 +21,29 @@ export const SITE_FAQS: { question: string; answer: string }[] = [
       "After you tell us your budget, timing, and area preferences, we usually send a shortlist within 24 hours.",
   },
   {
-    question: "Are the listings checked?",
+    question: "How current are the listings?",
     answer:
-      "Not in advance. Listings on the site come from public posts by agents and owners, so some may already be rented or out of date. We confirm availability with the agent when you ask about a home. See the apartment and check the owner before you pay anything.",
+      "Listings come from public posts by agents and owners, and each one shows the deposit, agency fee and minimum lease. A listing comes off the site automatically 30 days after it was last posted or confirmed by the agent. When you ask about a home, we check with the agent that it is still available before you arrange a viewing.",
+  },
+  {
+    question: "Who do I sign the lease with, and who do I pay?",
+    answer:
+      "You sign with the owner, or the agent acting for them, and you pay them directly. We introduce you, help with viewings and give pricing guidance; we are not a party to the lease and never hold your money. Pay the deposit only after you have viewed the place and signed, and only to the person named on the lease.",
+  },
+  {
+    question: "How do I know the person renting the apartment controls it?",
+    answer:
+      "At the viewing, ask to see the owner’s ID and the ownership certificate (sổ hồng), or a written authority if an agent signs for them, and check the names match the lease and the bank account. Our lease guide lists exactly what to ask for.",
+  },
+  {
+    question: "Do agents charge a fee?",
+    answer:
+      "Some do. If an agent charges a fee, it is shown on the listing before you enquire, and it is paid to the agent, not to us. Our matching service is free for renters.",
+  },
+  {
+    question: "What does “Verified seller” mean?",
+    answer:
+      "It marks an agent or owner who has signed in to their partner account and manages their own listings on the site, so their listings and contact details come from them directly.",
   },
   {
     question: "What if I don’t like the options you send?",
@@ -65,9 +85,29 @@ export const SITE_FAQS_VI: { question: string; answer: string }[] = [
       "Sau khi bạn cho biết ngân sách, thời gian và khu vực mong muốn, thường trong vòng 24 giờ chúng tôi gửi danh sách chọn lọc.",
   },
   {
-    question: "Tin đăng có được kiểm tra không?",
+    question: "Tin đăng có cập nhật không?",
     answer:
-      "Không kiểm tra trước. Tin trên website lấy từ bài đăng công khai của môi giới và chủ nhà, nên một số căn có thể đã cho thuê hoặc thông tin đã cũ. Khi bạn hỏi về một căn, chúng tôi xác nhận tình trạng còn trống với môi giới. Hãy xem nhà và kiểm tra chủ nhà trước khi trả bất kỳ khoản nào.",
+      "Tin đăng lấy từ bài đăng công khai của môi giới và chủ nhà, mỗi tin ghi rõ tiền cọc, phí môi giới và thời hạn thuê tối thiểu. Tin tự động gỡ khỏi trang 30 ngày sau lần đăng hoặc lần môi giới xác nhận gần nhất. Khi bạn hỏi về một căn, chúng tôi hỏi lại môi giới xem nhà còn trống trước khi hẹn xem.",
+  },
+  {
+    question: "Mình ký hợp đồng với ai và trả tiền cho ai?",
+    answer:
+      "Bạn ký với chủ nhà, hoặc môi giới được chủ nhà ủy quyền, và trả tiền trực tiếp cho họ. Chúng tôi giới thiệu, hỗ trợ xem nhà và góp ý về giá; chúng tôi không phải một bên của hợp đồng và không bao giờ giữ tiền của bạn. Chỉ đặt cọc sau khi đã xem nhà và ký hợp đồng, và chỉ trả cho người có tên trong hợp đồng.",
+  },
+  {
+    question: "Làm sao biết người cho thuê có quyền với căn hộ?",
+    answer:
+      "Khi xem nhà, hãy xin xem căn cước của chủ nhà và giấy chứng nhận quyền sở hữu (sổ hồng), hoặc giấy ủy quyền nếu môi giới ký thay, rồi kiểm tra tên có khớp với hợp đồng và tài khoản ngân hàng. Hướng dẫn hợp đồng của chúng tôi liệt kê đúng những giấy tờ cần hỏi.",
+  },
+  {
+    question: "Môi giới có thu phí không?",
+    answer:
+      "Một số có. Nếu môi giới thu phí, khoản phí được ghi trên tin đăng trước khi bạn hỏi, và bạn trả cho môi giới, không phải cho chúng tôi. Dịch vụ gợi ý căn hộ của chúng tôi miễn phí cho người thuê.",
+  },
+  {
+    question: "“Đã xác minh” nghĩa là gì?",
+    answer:
+      "Đó là môi giới hoặc chủ nhà đã đăng nhập tài khoản đối tác và tự quản lý tin đăng của mình trên trang, nên tin đăng và thông tin liên hệ đến trực tiếp từ họ.",
   },
   {
     question: "Nếu mình không thích các lựa chọn thì sao?",

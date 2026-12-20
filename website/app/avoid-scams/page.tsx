@@ -196,7 +196,7 @@ export default function AvoidScamsPage() {
             <T en="How we help" vi="Chúng tôi hỗ trợ thế nào" />
           </h2>
           <p className="mt-6 text-charcoal/80">
-            <T en="We don't just forward listing links. When you ask about a home, we check with the agent that it is still available, and we give you honest pricing guidance. We don’t verify ownership, so make the checks above before you pay. Less scam risk, less stress." vi="Chúng tôi không chỉ chuyển link tin đăng. Khi bạn hỏi về một căn, chúng tôi hỏi môi giới xem nhà còn trống không và góp ý giá thật lòng. Chúng tôi không xác minh quyền sở hữu, nên hãy kiểm tra như hướng dẫn ở trên trước khi trả tiền. Ít rủi ro lừa đảo hơn, đỡ căng thẳng hơn." />
+            <T en="When you ask about a home, we check with the agent that it is still available, tell you whether the price is fair for the area, and introduce you so you can arrange a viewing. Listings come off the site 30 days after they were last posted or confirmed. At the viewing, you check the owner’s documents with the steps above, and you pay only the person named on the lease. Our help is free for renters." vi="Khi bạn hỏi về một căn, chúng tôi hỏi lại môi giới xem nhà còn trống, cho bạn biết giá có hợp lý với khu vực không, và giới thiệu để bạn hẹn xem nhà. Tin đăng tự gỡ khỏi trang 30 ngày sau lần đăng hoặc xác nhận gần nhất. Khi xem nhà, bạn kiểm tra giấy tờ của chủ nhà theo các bước ở trên, và chỉ trả tiền cho người có tên trong hợp đồng. Chúng tôi hỗ trợ người thuê miễn phí." />
           </p>
           <div className="mt-8 flex flex-wrap justify-center gap-4">
             <CtaButton href="/contact" variant="primary">

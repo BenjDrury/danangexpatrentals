@@ -880,7 +880,7 @@ const RAW_GUIDE_ARTICLES: GuideArticle[] = [
       {
         type: "paragraph",
         title: "A matching service or searching yourself?",
-        text: "Searching yourself gives you the most choice and costs nothing but time: you sort duplicates, chase replies, translate, and check every owner on your own. A matching service does the first round for you. Ours is free for renters: you tell us your budget, dates and must-haves, we contact English-friendly agents to confirm what is actually available, send a shortlist within 24 hours, then introduce you to the agent and help with viewings and pricing. It doesn’t replace your own checks. The listings on our site come from public posts and aren’t inspected in advance; availability is confirmed with the agent when you ask, and you still view the place and check the owner before paying.",
+        text: "Searching yourself gives you the most choice and costs nothing but time: you sort duplicates, chase replies, translate, and check every owner on your own. A matching service does the first round for you. Ours is free for renters: you tell us your budget, dates and must-haves, we contact English-friendly agents to confirm what is actually available, send a shortlist within 24 hours, then introduce you to the agent and help with viewings and pricing. Listings on our site come from public posts by agents and owners and come off automatically 30 days after they were last posted or confirmed. Whichever route you take, the last two checks are yours: view the place, and match the owner’s documents to the lease before you pay.",
         href: "/how-it-works",
         linkLabel: "See how matching works",
       },

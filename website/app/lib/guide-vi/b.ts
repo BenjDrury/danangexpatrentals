@@ -157,7 +157,7 @@ export const GUIDE_VI_B: GuideVi = {
       },
       {
         title: "Dùng dịch vụ kết nối hay tự tìm?",
-        text: "Tự tìm cho bạn nhiều lựa chọn nhất và chỉ tốn thời gian: bạn tự lọc tin trùng, chờ phản hồi, dịch và kiểm tra từng chủ nhà. Dịch vụ kết nối làm vòng đầu thay bạn. Dịch vụ của chúng tôi miễn phí cho người thuê: bạn cho biết ngân sách, thời gian và yêu cầu, chúng tôi liên hệ các môi giới nói được tiếng Anh để xác nhận căn nào thực sự còn trống, gửi danh sách rút gọn trong 24 giờ, rồi giới thiệu bạn với môi giới và hỗ trợ xem nhà, góp ý về giá. Dịch vụ không thay thế việc bạn tự kiểm tra. Tin đăng trên trang của chúng tôi lấy từ các bài đăng công khai và không được kiểm tra trước; tình trạng còn trống được xác nhận với môi giới khi bạn hỏi, và bạn vẫn cần xem nhà, kiểm tra chủ nhà trước khi trả tiền.",
+        text: "Tự tìm cho bạn nhiều lựa chọn nhất và chỉ tốn thời gian: bạn tự lọc tin trùng, chờ phản hồi, dịch và kiểm tra từng chủ nhà. Dịch vụ kết nối làm vòng đầu thay bạn. Dịch vụ của chúng tôi miễn phí cho người thuê: bạn cho biết ngân sách, thời gian và yêu cầu, chúng tôi liên hệ các môi giới nói được tiếng Anh để xác nhận căn nào thực sự còn trống, gửi danh sách rút gọn trong 24 giờ, rồi giới thiệu bạn với môi giới và hỗ trợ xem nhà, góp ý về giá. Tin đăng trên trang của chúng tôi lấy từ bài đăng công khai của môi giới và chủ nhà, và tự gỡ 30 ngày sau lần đăng hoặc xác nhận gần nhất. Dù bạn chọn cách nào, hai bước cuối là của bạn: xem nhà, và đối chiếu giấy tờ của chủ nhà với hợp đồng trước khi trả tiền.",
         linkLabel: "Xem cách kết nối hoạt động",
       },
       {

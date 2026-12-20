@@ -16,6 +16,8 @@ Always judge progress on the **non-branded** tag. The blended figure (about 22%)
 - The engines' own searches often include: neighbourhood comparisons ("An Thuong vs Son Tra"), "quiet", "reliable internet", "remote workers", and the current year.
 
 ## Rules for new content
+Any copy that describes us (service, listings, fees, trust) follows `docs/WRITING-STYLE.md`.
+
 1. Open with a short answer that can be quoted on its own (`website/app/lib/guide-answers.ts`).
 2. Prefer numbers only we have: live asking rents (`website/lib/area-rents.ts`), with sample size and date.
 3. Deepen an existing page instead of adding a near-duplicate. Peec proposes many briefs on the same topic.

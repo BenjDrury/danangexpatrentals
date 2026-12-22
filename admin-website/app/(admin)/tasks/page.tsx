@@ -28,8 +28,10 @@ export default async function TasksPage({ searchParams }: { searchParams: Promis
       <h1 className="page-title">Tasks</h1>
       <p className="page-lead">
         <strong>Renter wants a listing:</strong> someone asked about a listing, so message its realtor. Closes when you send
-        the message. <strong>Offer an account:</strong> a realtor has many listings here, so offer them a free login. Closes
-        when they ask for access, or after two messages with no reply. <strong>Send login link:</strong> you set the realtor
+        the message. <strong>Waiting on a realtor:</strong> they have not answered about a renter. Comes back 2 days after
+        your last message, or 3 days after a reply. Mark it done once you have an answer. <strong>Offer an account:</strong> a realtor has many listings here, so offer them a free login. Closes
+        when they ask for access. <strong>No reply, mark as lost?</strong> they ignored your follow-up for 4 days; nothing
+        changes until you decide. <strong>Send login link:</strong> you set the realtor
         to “Requested access” in the inbox. Closes when you send the link.
       </p>
 

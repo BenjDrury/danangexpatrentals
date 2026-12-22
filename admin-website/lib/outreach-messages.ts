@@ -67,6 +67,21 @@ export function buildRealtorMessages(i: RealtorMessageInput): { first: string; f
   return { first, followup };
 }
 
+/** Nudge about a listing we already asked about: no reply yet, or a reply that settled nothing. */
+export function buildFollowUpMessage(
+  i: Pick<RealtorMessageInput, "title" | "priceDisplay" | "url"> & { replied: boolean },
+): string {
+  const price = formatPriceVi(i.priceDisplay);
+  const listing = `"${i.title}"${price ? ` (${price})` : ""}`;
+  return [
+    `Chào anh/chị, em Benji của Da Nang Expat Rentals đây ạ. ${
+      i.replied ? "Anh/chị kiểm tra giúp em được căn này chưa ạ" : "Em nhắn lại về căn nhà của anh/chị"
+    }: ${listing}${i.replied ? "?" : "."}`,
+    `Tin đăng: ${i.url}`,
+    "Khách của em vẫn đang quan tâm. Căn này còn trống không ạ? Nếu đã cho thuê rồi, anh/chị báo em một tiếng để em báo lại khách nhé. Em cảm ơn anh/chị!",
+  ].join("\n\n");
+}
+
 /**
  * First messages to a realtor whose listings we already show, offering a free Partner Studio account.
  * "first": never messaged. "followup": a nudge when they did not answer. The invite link itself is

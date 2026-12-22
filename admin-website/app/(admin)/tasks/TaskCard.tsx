@@ -8,6 +8,7 @@ import { logOutgoingMessage } from "../comms-actions";
 import { CompanyInvite } from "../partner-applications/CompanyInvite";
 import { addTask, deleteTask, setTaskDone } from "./actions";
 import { ChatButton } from "./ChatPanel";
+import { setRealtorStatus } from "../inbox/actions";
 
 export function AddTaskForm() {
   const [title, setTitle] = useState("");
@@ -184,26 +185,51 @@ export function TaskCard({ task, compact = false }: { task: TaskView; compact?: 
         </div>
       ) : null}
 
+      {task.stage === "give_up" && r && !done ? (
+        <div className="mt-3 rounded-soft border border-line bg-sand/40 px-4 py-3">
+          <p className="text-sm text-charcoal">
+            No answer to your follow-up either. Marking {r.name} as lost closes all their open tasks
+            {task.lead ? " and leaves a note for the renter's chat" : ""}. Or try once more below.
+          </p>
+          <div className="mt-2 flex flex-wrap gap-2">
+            <button
+              type="button"
+              className="btn-danger"
+              disabled={pending}
+              onClick={() => start(async () => setError((await setRealtorStatus(r.id, "lost")).error ?? null))}
+            >
+              Mark realtor as lost
+            </button>
+            {task.lead ? (
+              <a className="btn-secondary !px-3 !py-1.5 !text-xs" href={`/leads/${task.lead.id}`}>
+                Tell the renter
+              </a>
+            ) : null}
+          </div>
+        </div>
+      ) : null}
       {task.messages && !done ? (
         <div className="mt-3 space-y-2">
-          <div className="flex gap-1.5 text-xs">
-            {(["first", "followup"] as const).map((v) => (
-              <button
-                key={v}
-                type="button"
-                onClick={() => {
-                  setVariant(v);
-                  setText(null);
-                }}
-                className={`rounded-full border px-3 py-1 font-medium transition ${
-                  variant === v ? "border-ocean bg-ocean/10 text-ocean" : "border-line text-muted hover:text-charcoal"
-                }`}
-              >
-                {v === "first" ? "First message" : "Follow-up"}
-                {v === task.suggested ? " · suggested" : ""}
-              </button>
-            ))}
-          </div>
+          {task.kind === "follow_up" ? null : (
+            <div className="flex gap-1.5 text-xs">
+              {(["first", "followup"] as const).map((v) => (
+                <button
+                  key={v}
+                  type="button"
+                  onClick={() => {
+                    setVariant(v);
+                    setText(null);
+                  }}
+                  className={`rounded-full border px-3 py-1 font-medium transition ${
+                    variant === v ? "border-ocean bg-ocean/10 text-ocean" : "border-line text-muted hover:text-charcoal"
+                  }`}
+                >
+                  {v === "first" ? "First message" : "Follow-up"}
+                  {v === task.suggested ? " · suggested" : ""}
+                </button>
+              ))}
+            </div>
+          )}
           <textarea
             className="field-input min-h-[10rem] text-sm"
             value={message}

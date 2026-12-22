@@ -6,7 +6,7 @@ import { getServiceRoleClient } from "@/lib/supabase/server";
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
 
-type Row = { id: string; title: string; notes: string | null; due_at: string; lead_id: string | null };
+type Row = { id: string; kind: string; title: string; notes: string | null; due_at: string; lead_id: string | null };
 
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
 
@@ -24,7 +24,7 @@ export async function GET(request: NextRequest) {
 
   const { data, error } = await service
     .from("admin_tasks")
-    .select("id, title, notes, due_at, lead_id")
+    .select("id, kind, title, notes, due_at, lead_id")
     .is("done_at", null)
     .is("reminded_at", null)
     .not("due_at", "is", null)
@@ -44,7 +44,7 @@ export async function GET(request: NextRequest) {
   const items = tasks.map((t) => {
     const lead = t.lead_id ? leadMap.get(t.lead_id) : undefined;
     const who = lead ? [lead.email, lead.whatsapp].filter(Boolean).join(" · ") : null;
-    const link = t.lead_id ? `${appUrl}/leads/${t.lead_id}` : `${appUrl}/tasks`;
+    const link = t.lead_id && t.kind !== "follow_up" ? `${appUrl}/leads/${t.lead_id}` : `${appUrl}/tasks`;
     const due = new Date(t.due_at).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "Asia/Ho_Chi_Minh" });
     return { ...t, who, link, due };
   });

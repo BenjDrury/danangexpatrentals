@@ -72,7 +72,7 @@ export async function deleteTask(id: string): Promise<{ ok?: true; error?: strin
     .from("admin_tasks")
     .delete()
     .eq("id", id)
-    .not("kind", "in", "(contact_realtor,invite_realtor,send_access)");
+    .not("kind", "in", "(contact_realtor,invite_realtor,send_access,follow_up)");
   if (error) return { error: error.message };
   revalidatePath("/tasks");
   revalidatePath("/inbox");

@@ -1,9 +1,9 @@
 import { createClient } from "@/lib/supabase/server";
 import { requireAdmin } from "@/lib/auth";
 import { apartmentSlugUrl } from "@/lib/apartment-slug";
-import { buildInviteMessages, buildRealtorMessages } from "@/lib/outreach-messages";
+import { buildFollowUpMessage, buildInviteMessages, buildRealtorMessages } from "@/lib/outreach-messages";
 import { normalizeWhatsApp } from "@/lib/whatsapp-account";
-import { inviteFollowUpDueAt, laterDate } from "@/lib/follow-up";
+import { inviteFollowUpDueAt, inviteGiveUpDueAt, laterDate } from "@/lib/follow-up";
 import { followUpState, loadCommStats } from "@/lib/data/company-follow-up";
 
 export type TaskView = {
@@ -11,7 +11,9 @@ export type TaskView = {
   createdAt: string;
   dueAt: string | null;
   doneAt: string | null;
-  kind: "contact_realtor" | "invite_realtor" | "send_access" | "custom" | "reminder";
+  kind: "contact_realtor" | "invite_realtor" | "send_access" | "follow_up" | "custom" | "reminder";
+  /** Where the wait for the realtor stands (64-renter-follow-ups.sql). Account offers only use "give_up". */
+  stage: "no_reply" | "replied" | "give_up" | null;
   title: string;
   notes: string | null;
   lead: { id: string; email: string | null; moveDate: string | null; budget: string | null; area: string | null } | null;
@@ -58,7 +60,7 @@ export async function getTasks(): Promise<{
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("admin_tasks")
-    .select("id, created_at, kind, title, notes, lead_id, apartment_id, estate_company_id, due_at, done_at, auto_closed")
+    .select("id, created_at, kind, title, notes, lead_id, apartment_id, estate_company_id, due_at, done_at, auto_closed, stage")
     .order("created_at", { ascending: false })
     .limit(300);
   if (error) return { open: [], upcoming: [], done: [], missingTable: true };
@@ -104,7 +106,10 @@ export async function getTasks(): Promise<{
   const coMap = byId(companies.data as Row[] | null);
 
   const renterMessageDue = new Set(
-    tasks.filter((t) => t.kind === "contact_realtor" && !t.done_at).map((t) => str(t.estate_company_id)),
+    tasks
+      .filter((t) => !t.done_at)
+      .filter((t) => t.kind === "contact_realtor" || (t.kind === "follow_up" && Date.parse(String(t.due_at)) <= Date.now()))
+      .map((t) => str(t.estate_company_id)),
   );
 
   const views = tasks.map((t): TaskView => {
@@ -135,17 +140,25 @@ export async function getTasks(): Promise<{
         }
       : null;
     const kind: TaskView["kind"] =
-      t.kind === "contact_realtor" || t.kind === "invite_realtor" || t.kind === "send_access" || t.kind === "reminder"
+      t.kind === "contact_realtor" || t.kind === "invite_realtor" || t.kind === "send_access" || t.kind === "follow_up" || t.kind === "reminder"
         ? t.kind
         : "custom";
-    const followUpAt = realtor ? inviteFollowUpDueAt(followUpState(kind, realtor.claimed, stats)) : null;
+    const state = followUpState(kind, realtor?.claimed ?? false, stats);
+    const giveUpAt = realtor ? inviteGiveUpDueAt(state) : null;
+    const stage = kind === "follow_up" ? (str(t.stage) as TaskView["stage"]) : giveUpAt ? "give_up" : null;
+    const nudge =
+      kind === "follow_up" && aptView
+        ? buildFollowUpMessage({ title: aptView.title, priceDisplay: aptView.price, url: aptView.url, replied: stage === "replied" })
+        : null;
+    const followUpAt = realtor ? inviteFollowUpDueAt(state) : null;
     return {
       id: String(t.id),
       createdAt: String(t.created_at),
-      dueAt: laterDate(str(t.due_at), followUpAt),
+      dueAt: laterDate(str(t.due_at), followUpAt ?? giveUpAt),
       doneAt: str(t.done_at),
       kind,
-      title: String(t.title),
+      stage,
+      title: giveUpAt && !t.done_at ? `No reply, mark as lost? ${realtor?.name}` : String(t.title),
       notes: str(t.notes),
       lead: lead
         ? {
@@ -169,6 +182,8 @@ export async function getTasks(): Promise<{
               url: aptView.url,
               hasAccount: realtor?.claimed ?? false,
             })
+          : nudge
+          ? { first: nudge, followup: nudge }
           : null,
       suggested: (stats?.outbound ?? 0) > 0 ? "followup" : "first",
       followUpPending: !!followUpAt,
@@ -180,10 +195,12 @@ export async function getTasks(): Promise<{
   const now = Date.now();
   const later = (v: TaskView) => v.onHold || (!!v.dueAt && new Date(v.dueAt).getTime() > now);
   const notDone = views.filter((v) => !v.doneAt);
-  // Oldest first, but realtors waiting for their login link come before everything else.
-  const open = notDone.filter((v) => !later(v)).reverse();
+  // Oldest first within each group: people waiting for us come before account offers.
+  const rank = (v: TaskView) =>
+    v.kind === "send_access" ? 0 : v.kind === "follow_up" ? 1 : v.kind === "contact_realtor" ? 2 : v.kind === "invite_realtor" ? 4 : 3;
+  const open = notDone.filter((v) => !later(v)).reverse().sort((a, b) => rank(a) - rank(b));
   return {
-    open: [...open.filter((v) => v.kind === "send_access"), ...open.filter((v) => v.kind !== "send_access")],
+    open,
     upcoming: notDone.filter(later).sort((a, b) => (a.dueAt ?? "").localeCompare(b.dueAt ?? "")),
     done: views.filter((v) => v.doneAt),
     missingTable: false,

@@ -208,5 +208,20 @@
     "event_name": "partner_contacts_tour_completed",
     "event_description": "Partner finished the Contacts walkthrough",
     "file": "components/onboarding/ContactsTour.tsx"
+  },
+  {
+    "event_name": "email_settings_saved",
+    "event_description": "Partner saves which emails they get. Properties: source (inbox, settings, tour), own, similar, tasks, only_fitting.",
+    "file": "app/(studio)/email-settings-actions.ts"
+  },
+  {
+    "event_name": "lead_contact_used",
+    "event_description": "Partner opens a way to reach a renter from the inbox. Properties: via, lead_id.",
+    "file": "app/(studio)/leads/PersonCard.tsx"
+  },
+  {
+    "event_name": "listing_import_undone",
+    "event_description": "Partner undoes a listing import. Property: via.",
+    "file": "app/(studio)/listings/new/ImportFromPost.tsx"
   }
 ]

@@ -17,6 +17,7 @@ export type ListingDraft = Partial<
     | "agency_fee_months"
     | "utilities_included"
     | "features"
+    | "partner_notes"
     | "main_image"
     | "images"
   >

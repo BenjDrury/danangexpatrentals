@@ -9,6 +9,7 @@ import { RelistCard } from "./RelistCard";
 import { LeaseEndPicker } from "@/components/lease/LeaseEndPicker";
 import type { ReminderView } from "./ReminderForm";
 import { confirmListingValidity } from "./listings/actions";
+import type { EmailSettings } from "@/lib/email-settings";
 import { useLocale } from "@/lib/i18n/LocaleProvider";
 import type { MessageKey } from "@/lib/i18n/messages";
 import { capture } from "@/lib/analytics";
@@ -24,6 +25,7 @@ type Props = {
   reminder: ReminderView | null;
   listingsEmpty: boolean;
   onboarding: OnboardingSummary;
+  emails: EmailSettings | null;
 };
 
 type Outcome = "available" | "reserved" | "rented";
@@ -278,7 +280,7 @@ function UpcomingList({ tasks, action }: { tasks: UpcomingTask[]; action: React.
   );
 }
 
-export function HomeView({ displayName, feed, upcoming, reminder, listingsEmpty, onboarding }: Props) {
+export function HomeView({ displayName, feed, upcoming, reminder, listingsEmpty, onboarding, emails }: Props) {
   const { t } = useLocale();
   const name = displayName?.trim() || t("home.thereFallback");
   const [, startTransition] = useTransition();
@@ -313,7 +315,7 @@ export function HomeView({ displayName, feed, upcoming, reminder, listingsEmpty,
           subtitle={t("home.intro")}
           actions={
             <div className="flex flex-wrap items-center gap-3">
-              <WelcomeTour />
+              <WelcomeTour emails={emails} />
               {!listingsEmpty ? (
                 <Button href="/listings" variant="secondary" size="sm">
                   {t("home.viewListings")}

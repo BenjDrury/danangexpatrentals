@@ -4,6 +4,7 @@ import { getCompanyName, getPartnerListings } from "@/lib/data/listings";
 import { buildHomeFeed, upcomingTasks } from "@/lib/listing-validity";
 import { getEstateCompany } from "@/lib/data/company";
 import { GOOD_SCORE, listingQuality } from "@/lib/listing-quality";
+import { getEmailSettings } from "@/lib/data/email-settings";
 import { getReminderView } from "@/lib/data/reminders";
 import { HomeView } from "./HomeView";
 
@@ -38,7 +39,10 @@ export default async function HomePage() {
     session.profile.display_name?.trim() || companyName || null;
   const feed = buildHomeFeed(listings, latestFacebook);
 
-  const reminder = await getReminderView(session);
+  const [reminder, emails] = await Promise.all([
+    getReminderView(session),
+    session.isAdmin ? null : getEmailSettings(session),
+  ]);
 
   return (
     <HomeView
@@ -48,6 +52,7 @@ export default async function HomePage() {
       upcoming={upcomingTasks(listings)}
       listingsEmpty={listings.length === 0}
       onboarding={onboarding}
+      emails={emails}
     />
   );
 }

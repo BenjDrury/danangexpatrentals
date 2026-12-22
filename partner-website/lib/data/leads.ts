@@ -4,12 +4,33 @@ import { getUsdVndRate } from "@/lib/fx";
 import { scrubContact } from "@/lib/scrub-contact";
 import { assessLeadFit, bestFittingListing, type LeadFit } from "@/lib/lead-fit";
 
+/** How to reach a person. */
+export type LeadContact = { email: string | null; whatsapp: string | null; zalo: string | null };
+
+/** The contact a company saved as the owner of a listing. */
+export type ListingOwner = {
+  id: string;
+  name: string;
+  phone: string | null;
+  whatsapp: string | null;
+  email: string | null;
+};
+
 /**
- * What a realtor may know about a lead: area, budget and dates only. Never a name, email,
- * phone, WhatsApp or Zalo. Da Nang Expat Rentals stays in the middle.
+ * What a realtor may know about a lead. Whoever asked about one of their own listings expects an
+ * answer about that home, so the realtor gets the contact details. Everyone else ("similar") never
+ * contacted this realtor: area, budget and dates only, and Da Nang Expat Rentals stays in the middle.
  */
 export type PartnerLead = {
   id: string;
+  /** Same value for every request from one person. */
+  personId: string;
+  /** Only ever set when kind is "own". */
+  contact: LeadContact | null;
+  /** Owners the company linked to the listing asked about. */
+  owners: ListingOwner[];
+  /** We no longer work on this request. Only "own" leads are still listed then. */
+  closed: boolean;
   createdAt: string;
   /** "own": asked about one of this company's listings. "similar": wants an area the company lists in. */
   kind: "own" | "similar";
@@ -77,9 +98,12 @@ type LeadRow = {
   length_of_stay: string | null;
   apartment_id: string | null;
   customer_id: string | null;
+  email: string | null;
+  whatsapp: string | null;
+  zalo: string | null;
 };
 
-/** Open leads that concern this company, newest first. Empty when the server is not configured. */
+/** Recent leads about this company's listings, and open ones in its areas, newest first. Empty when the server is not configured. */
 export async function getLeadsForCompany(companyId: string): Promise<PartnerLead[]> {
   const service = getServiceRoleClient();
   if (!service) return [];
@@ -106,7 +130,7 @@ export async function getLeadsForCompany(companyId: string): Promise<PartnerLead
   const since = new Date(Date.now() - 120 * 24 * 3600 * 1000).toISOString();
   const { data: leadRows } = await service
     .from("leads")
-    .select("id, created_at, area_id, preferred_area, budget_range, move_date, length_of_stay, apartment_id, customer_id")
+    .select("id, created_at, area_id, preferred_area, budget_range, move_date, length_of_stay, apartment_id, customer_id, email, whatsapp, zalo")
     .gte("created_at", since)
     .order("created_at", { ascending: false })
     .limit(500);
@@ -130,8 +154,9 @@ export async function getLeadsForCompany(companyId: string): Promise<PartnerLead
   const out: PartnerLead[] = [];
   for (const l of leads) {
     const st = l.customer_id ? status.get(l.customer_id) : "open";
-    if (!OPEN_STATUSES.includes(st ?? "open")) continue;
     const own = !!l.apartment_id && ownIds.has(l.apartment_id);
+    const closed = !OPEN_STATUSES.includes(st ?? "open");
+    if (closed && !own) continue;
     const area =
       l.area_id ?? (l.apartment_id ? otherArea.get(l.apartment_id) ?? null : null) ?? areaFromText(l.preferred_area);
     const ownListing = own ? listings.find((x) => x.id === l.apartment_id)! : null;
@@ -146,6 +171,10 @@ export async function getLeadsForCompany(companyId: string): Promise<PartnerLead
       : best?.fit ?? { level: "unclear" as const, reasons: [] };
     out.push({
       id: l.id,
+      personId: l.customer_id ?? l.id,
+      contact: own ? { email: l.email, whatsapp: l.whatsapp, zalo: l.zalo } : null,
+      owners: [],
+      closed,
       createdAt: l.created_at,
       kind: own ? "own" : "similar",
       areaId: effectiveArea,
@@ -172,6 +201,18 @@ export async function getLeadsForCompany(companyId: string): Promise<PartnerLead
     for (const r of data ?? []) {
       const lead = out.find((x) => x.id === r.lead_id);
       if (lead && !lead.reply) lead.reply = { message: r.message as string, createdAt: r.created_at as string };
+    }
+
+    const askedAbout = [...new Set(out.flatMap((l) => (l.apartment ? [l.apartment.id] : [])))];
+    const { data: ownerRows } = await service
+      .from("partner_deals")
+      .select("apartment_id, partner_contacts ( id, name, phone, whatsapp, email )")
+      .eq("estate_company_id", companyId)
+      .eq("role", "owner")
+      .in("apartment_id", askedAbout);
+    for (const row of ownerRows ?? []) {
+      const owners = [row.partner_contacts].flat().filter(Boolean) as ListingOwner[];
+      for (const lead of out) if (lead.apartment?.id === row.apartment_id) lead.owners.push(...owners);
     }
   }
 

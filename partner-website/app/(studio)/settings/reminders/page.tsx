@@ -1,8 +1,12 @@
+import { EmailSettingsCard } from "@/components/EmailSettingsCard";
 import { requireStudioCompany } from "@/lib/auth";
-import { getReminderView } from "@/lib/data/reminders";
-import { ReminderSettings } from "./ReminderSettings";
+import { getEmailSettings } from "@/lib/data/email-settings";
 
-export default async function ReminderSettingsPage() {
+export default async function EmailSettingsPage() {
   const session = await requireStudioCompany();
-  return <ReminderSettings reminder={await getReminderView(session)} />;
+  return (
+    <div className="max-w-2xl animate-fade-up">
+      <EmailSettingsCard settings={await getEmailSettings(session)} readOnly={session.isAdmin} source="settings" />
+    </div>
+  );
 }

@@ -10,8 +10,8 @@ const esc = (v: string) => v.replace(/&/g, "&amp;").replace(/</g, "&lt;").replac
 const COPY = {
   en: {
     ownIntro: (title: string) =>
-      `Someone is interested in your listing "${title}". Da Nang Expat Rentals has already reached out to them and is waiting to confirm details.`,
-    ownAsk: "Please tell us when viewings could happen, and whether a video viewing would work too. You can answer in your own words on the platform.",
+      `Someone is interested in your listing "${title}". You can see how to reach them in your inbox.`,
+    ownAsk: "Please reply to them soon: tell them if the home is free, and when they could view it in person or by video.",
     similarIntro: (n: number) =>
       n === 1 ? "1 person is looking in an area where you have a listing." : `${n} people are looking in areas where you have listings.`,
     similarAsk: "If one of your apartments fits, open the request and message us on WhatsApp.",
@@ -22,8 +22,8 @@ const COPY = {
   },
   vi: {
     ownIntro: (title: string) =>
-      `Có khách quan tâm đến tin "${title}" của bạn. Da Nang Expat Rentals đã liên hệ với khách và đang chờ xác nhận chi tiết.`,
-    ownAsk: "Vui lòng cho chúng tôi biết khi nào có thể xem nhà, và có thể xem nhà qua video không. Bạn có thể trả lời tự do trên nền tảng.",
+      `Có khách quan tâm đến tin "${title}" của bạn. Thông tin liên hệ của khách có trong hộp thư của bạn.`,
+    ownAsk: "Hãy trả lời khách sớm: nhà còn trống không, và khi nào có thể xem trực tiếp hoặc qua video.",
     similarIntro: (n: number) =>
       n === 1 ? "Có 1 khách đang tìm ở khu vực bạn có tin đăng." : `Có ${n} khách đang tìm ở các khu vực bạn có tin đăng.`,
     similarAsk: "Nếu căn hộ của bạn phù hợp, hãy mở yêu cầu và nhắn cho chúng tôi qua WhatsApp.",
@@ -132,6 +132,7 @@ export async function runLeadAlerts(opts: { kinds: ("own" | "similar")[]; leadId
     }
     const fresh = (byCompany.get(person.estate_company_id) ?? []).filter(
       (l) =>
+        !l.closed &&
         new Date(l.createdAt).getTime() >= cutoff &&
         (!opts.leadId || l.id === opts.leadId) &&
         !done.has(`${person.id}:${l.id}:${l.kind}`) &&

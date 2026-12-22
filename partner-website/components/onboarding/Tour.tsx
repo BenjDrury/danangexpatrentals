@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useState, useTransition, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { useLocale } from "@/lib/i18n/LocaleProvider";
 import type { MessageKey } from "@/lib/i18n/messages";
@@ -17,6 +17,11 @@ type Props = {
     body: MessageKey;
     vars?: Record<string, string | number>;
     visual?: ReactNode;
+    /** Controls below the text, saved by onNext. */
+    content?: ReactNode;
+    /** Runs before moving on. Returns an error to stay on the step. */
+    onNext?: () => Promise<string | undefined>;
+    nextLabel?: MessageKey;
   }[];
   onComplete: () => void;
 };
@@ -25,6 +30,8 @@ type Props = {
 export function Tour({ seenKey, afterKey, openLabel, steps, onComplete }: Props) {
   const { t } = useLocale();
   const [step, setStep] = useState<number | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [saving, startSaving] = useTransition();
 
   useEffect(() => {
     try {
@@ -40,6 +47,22 @@ export function Tour({ seenKey, afterKey, openLabel, steps, onComplete }: Props)
     try {
       window.localStorage.setItem(seenKey, "1");
     } catch {}
+  }
+
+  function next(from: number) {
+    setError(null);
+    const forward = () => {
+      if (from < steps.length - 1) return setStep(from + 1);
+      onComplete();
+      close();
+    };
+    const save = steps[from].onNext;
+    if (!save) return forward();
+    startSaving(async () => {
+      const problem = await save();
+      if (problem) setError(problem);
+      else forward();
+    });
   }
 
   const current = step == null ? null : steps[step];
@@ -66,10 +89,12 @@ export function Tour({ seenKey, afterKey, openLabel, steps, onComplete }: Props)
                   <h2 id="tour-title" className="mt-2 font-display text-2xl font-semibold text-charcoal">
                     {t(current.title, current.vars)}
                   </h2>
-                  <p className={`mt-3 text-sm leading-relaxed text-muted ${current.visual ? "" : "min-h-[6rem]"}`}>
+                  <p className={`mt-3 text-sm leading-relaxed text-muted ${current.visual || current.content ? "" : "min-h-[6rem]"}`}>
                     {t(current.body, current.vars)}
                   </p>
                 </div>
+                {current.content ? <div className="mb-5 mt-4">{current.content}</div> : null}
+                {error ? <p className="mb-3 text-sm text-coral-deep" role="alert">{error}</p> : null}
                 <div className="mt-2 flex gap-1.5" aria-hidden>
                   {steps.map((s, i) => (
                     <span key={s.title} className={`h-1.5 flex-1 rounded-full ${i <= step ? "bg-ocean" : "bg-sand"}`} />
@@ -88,13 +113,10 @@ export function Tour({ seenKey, afterKey, openLabel, steps, onComplete }: Props)
                     <Button
                       type="button"
                       size="sm"
-                      onClick={() => {
-                        if (!last) return setStep(step + 1);
-                        onComplete();
-                        close();
-                      }}
+                      loading={saving}
+                      onClick={() => next(step)}
                     >
-                      {last ? t("tour.done") : t("tour.next")}
+                      {t(current.nextLabel ?? (last ? "tour.done" : "tour.next"))}
                     </Button>
                   </div>
                 </div>

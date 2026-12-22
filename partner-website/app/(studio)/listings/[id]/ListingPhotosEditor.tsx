@@ -1,11 +1,13 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { useLocale } from "@/lib/i18n/LocaleProvider";
-import { Button, Section } from "@/components/ui";
-import { saveListingPhotos, setListingMainImage } from "../actions";
+import { Section } from "@/components/ui";
+import { saveListingPhotos } from "../actions";
+
+type Photos = { main: string; gallery: string[] };
 
 type Props = {
   listingId: string;
@@ -26,9 +28,35 @@ export function ListingPhotosEditor({
   const [gallery, setGallery] = useState<string[]>(images ?? []);
   const [uploading, setUploading] = useState(false);
   const [uploadError, setUploadError] = useState<string | null>(null);
-  const [message, setMessage] = useState<string | null>(null);
+  const [saveError, setSaveError] = useState<string | null>(null);
+  const [saved, setSaved] = useState(false);
+  const [beforeRemoval, setBeforeRemoval] = useState<Photos | null>(null);
+  const savedPhotos = useRef<Photos>({ main: mainImage ?? "", gallery: images ?? [] });
   const [pending, startTransition] = useTransition();
 
+  /** Every change is saved at once. If that fails, the photos go back to what is stored. */
+  function commit(next: Photos, undoTo: Photos | null = null) {
+    setMain(next.main);
+    setGallery(next.gallery);
+    setSaved(false);
+    setSaveError(null);
+    setBeforeRemoval(null);
+    startTransition(async () => {
+      const result = await saveListingPhotos(listingId, next.main, next.gallery);
+      if (result.error) {
+        setMain(savedPhotos.current.main);
+        setGallery(savedPhotos.current.gallery);
+        setSaveError(result.error);
+        return;
+      }
+      savedPhotos.current = next;
+      setSaved(true);
+      setBeforeRemoval(undoTo);
+      router.refresh();
+    });
+  }
+
+  const busy = pending || uploading;
   const all = [main, ...gallery].filter((u) => Boolean(u?.trim()));
 
   async function uploadFile(file: File): Promise<string | null> {
@@ -52,13 +80,9 @@ export function ListingPhotosEditor({
     if (!file) return;
     setUploading(true);
     setUploadError(null);
-    setMessage(null);
     const url = await uploadFile(file);
     setUploading(false);
-    if (url) {
-      if (main) setGallery((prev) => [main, ...prev.filter((u) => u !== url)]);
-      setMain(url);
-    }
+    if (url) commit({ main: url, gallery: [main, ...gallery].filter(Boolean) });
     e.target.value = "";
   }
 
@@ -67,7 +91,6 @@ export function ListingPhotosEditor({
     if (!files.length) return;
     setUploading(true);
     setUploadError(null);
-    setMessage(null);
     const urls: string[] = [];
     for (const file of files) {
       const url = await uploadFile(file);
@@ -75,66 +98,19 @@ export function ListingPhotosEditor({
     }
     setUploading(false);
     if (urls.length) {
-      setGallery((prev) => [...prev, ...urls]);
-      if (!main && urls[0]) {
-        setMain(urls[0]);
-        setGallery((prev) => prev.filter((u) => u !== urls[0]));
-      }
+      const [first, ...rest] = [main, ...gallery, ...urls].filter(Boolean);
+      commit({ main: first, gallery: rest });
     }
     e.target.value = "";
   }
 
   function removeUrl(url: string) {
-    setMessage(null);
-    if (url === main) {
-      const next = gallery[0] ?? "";
-      setMain(next);
-      setGallery(gallery.slice(1));
-    } else {
-      setGallery((prev) => prev.filter((u) => u !== url));
-    }
+    const [first = "", ...rest] = all.filter((u) => u !== url);
+    commit({ main: first, gallery: rest }, { main, gallery });
   }
 
   function makeMain(url: string) {
-    if (url === main) return;
-    setMessage(null);
-    setGallery((prev) => [main, ...prev.filter((u) => u !== url)].filter(Boolean));
-    setMain(url);
-  }
-
-  function save() {
-    setMessage(null);
-    startTransition(async () => {
-      const result = await saveListingPhotos(listingId, main, gallery);
-      if (result.error) {
-        setMessage(result.error);
-        return;
-      }
-      setMessage(t("form.saved"));
-      router.refresh();
-    });
-  }
-
-  function setMainNow(url: string) {
-    setMessage(null);
-    makeMain(url);
-    startTransition(async () => {
-      const nextGallery = [main, ...gallery].filter((u) => u && u !== url);
-      const result = await setListingMainImage(listingId, url);
-      if (result.error) {
-        // Fall back to full save if set-main fails (e.g. unsaved uploads)
-        const saveResult = await saveListingPhotos(listingId, url, nextGallery);
-        if (saveResult.error) {
-          setMessage(saveResult.error);
-          return;
-        }
-      } else {
-        setMain(url);
-        setGallery(nextGallery);
-      }
-      setMessage(t("form.saved"));
-      router.refresh();
-    });
+    commit({ main: url, gallery: all.filter((u) => u !== url) });
   }
 
   return (
@@ -142,14 +118,9 @@ export function ListingPhotosEditor({
       title={t("form.photos")}
       description={t("form.photosHint")}
       actions={
-        <Button
-          type="button"
-          size="sm"
-          disabled={pending || uploading}
-          onClick={save}
-        >
-          {pending ? t("form.saving") : t("form.saveChanges")}
-        </Button>
+        <span className="text-xs text-muted" role="status">
+          {pending ? t("form.saving") : saved ? `✓ ${t("form.saved")}` : t("photos.autosave")}
+        </span>
       }
     >
       {main ? (
@@ -168,7 +139,7 @@ export function ListingPhotosEditor({
       <div className="mt-3 flex flex-wrap gap-2">
         <label className="inline-flex cursor-pointer rounded-md border border-line bg-foam px-3 py-1.5 text-sm font-medium text-charcoal transition hover:border-ocean/40">
           {uploading ? t("form.uploading") : t("form.uploadMain")}
-          <input type="file" accept="image/*" className="hidden" onChange={onMainFile} />
+          <input type="file" accept="image/*" className="hidden" disabled={busy} onChange={onMainFile} />
         </label>
         <label className="inline-flex cursor-pointer rounded-md border border-line bg-foam px-3 py-1.5 text-sm font-medium text-charcoal transition hover:border-ocean/40">
           {t("form.addGallery")}
@@ -177,6 +148,7 @@ export function ListingPhotosEditor({
             accept="image/*"
             multiple
             className="hidden"
+            disabled={busy}
             onChange={onGalleryFiles}
           />
         </label>
@@ -195,25 +167,27 @@ export function ListingPhotosEditor({
                     {t("gallery.mainBadge")}
                   </span>
                 ) : null}
-                <div className="absolute inset-x-0 bottom-0 flex gap-1 bg-charcoal/70 p-1 opacity-0 transition group-hover:opacity-100 group-focus-within:opacity-100">
+                <div className="absolute inset-x-0 bottom-0 flex gap-1 bg-charcoal/70 p-1 transition [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-focus-within:opacity-100 [@media(hover:hover)]:group-hover:opacity-100">
                   {!isMain ? (
                     <button
                       type="button"
-                      disabled={pending}
-                      onClick={() => setMainNow(url)}
-                      className="flex-1 rounded bg-white/90 px-1 py-0.5 text-[10px] font-semibold text-charcoal"
+                      disabled={busy}
+                      onClick={() => makeMain(url)}
+                      className="flex-1 rounded bg-white/90 px-1 py-1 text-[0.65rem] font-semibold text-charcoal"
                     >
                       {t("gallery.setMain")}
                     </button>
                   ) : null}
-                  <button
-                    type="button"
-                    disabled={pending}
-                    onClick={() => removeUrl(url)}
-                    className="rounded bg-coral/90 px-1.5 py-0.5 text-[10px] font-semibold text-white"
-                  >
-                    {t("form.removePhoto")}
-                  </button>
+                  {all.length > 1 ? (
+                    <button
+                      type="button"
+                      disabled={busy}
+                      onClick={() => removeUrl(url)}
+                      className="rounded bg-coral/90 px-1.5 py-1 text-[0.65rem] font-semibold text-white"
+                    >
+                      {t("form.removePhoto")}
+                    </button>
+                  ) : null}
                 </div>
               </li>
             );
@@ -226,12 +200,21 @@ export function ListingPhotosEditor({
           {uploadError}
         </p>
       ) : null}
-      {message ? (
-        <p
-          className={`mt-3 text-sm ${message === t("form.saved") ? "text-palm" : "text-red-700"}`}
-          role="status"
-        >
-          {message}
+      {beforeRemoval ? (
+        <p className="mt-3 text-sm text-charcoal" role="status">
+          {t("photos.removed")}{" "}
+          <button
+            type="button"
+            className="font-semibold text-ocean hover:underline"
+            onClick={() => commit(beforeRemoval)}
+          >
+            {t("photos.undo")}
+          </button>
+        </p>
+      ) : null}
+      {saveError ? (
+        <p className="mt-3 text-sm text-red-700" role="alert">
+          {saveError}
         </p>
       ) : null}
     </Section>

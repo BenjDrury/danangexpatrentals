@@ -14,8 +14,8 @@ const SETTINGS_LINKS: { href: string; key: MessageKey }[] = [
 
 const LINKS: { href: string; key: MessageKey }[] = [
   { href: "/", key: "nav.home" },
-  { href: "/listings", key: "nav.listings" },
   { href: "/leads", key: "nav.leads" },
+  { href: "/listings", key: "nav.listings" },
   { href: "/contacts", key: "nav.contacts" },
   { href: "/guides", key: "nav.guides" },
 ];

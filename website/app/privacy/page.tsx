@@ -13,7 +13,7 @@ export const metadata: Metadata = buildPageMetadata({
 
 export default function PrivacyPage() {
   return (
-    <LegalDoc title="Imprint & Privacy" updated="26 July 2026">
+    <LegalDoc title="Imprint & Privacy" updated="22 December 2026">
       <LegalSection title="A. Imprint / provider information">
         <p>
           Information about the service provider of this website and related
@@ -125,7 +125,9 @@ export default function PrivacyPage() {
         <ul className="list-disc space-y-2 pl-5">
           <li>
             Property partners (agents, owners, managers) when needed to check
-            availability or arrange introductions.
+            availability or arrange introductions. If you ask about a listed
+            home, the partner who lists it can see your contact details so they
+            can reply to you.
           </li>
           <li>
             Service providers who help us run the Service (e.g. hosting, database,

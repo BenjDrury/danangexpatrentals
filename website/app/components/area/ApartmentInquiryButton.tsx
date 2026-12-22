@@ -273,7 +273,7 @@ function InquiryForm({
       >
         {isPending ? t("Sending…", "Đang gửi…") : t("Send request", "Gửi yêu cầu")}
       </button>
-      <p className="text-center text-xs text-muted">{t("No spam. We only use this to reply about this home.", "Không gửi thư rác. Chúng tôi chỉ dùng thông tin này để phản hồi về căn nhà này.")}</p>
+      <p className="text-center text-xs text-muted">{t("No spam. We or the agent for this home will use this to reply about it.", "Không gửi thư rác. Chúng tôi hoặc môi giới phụ trách sẽ dùng thông tin này để phản hồi về căn nhà.")}</p>
     </form>
   );
 }

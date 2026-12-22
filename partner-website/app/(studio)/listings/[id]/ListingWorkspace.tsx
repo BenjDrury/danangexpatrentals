@@ -100,6 +100,10 @@ export function ListingWorkspace({
   const [pending, startTransition] = useTransition();
   const [justConfirmed, setJustConfirmed] = useState(false);
 
+  const [detailsOpened, setDetailsOpened] = useState(tab === "details");
+  if (tab === "details" && !detailsOpened) setDetailsOpened(true);
+  const [confirmError, setConfirmError] = useState<string | null>(null);
+
   const validityLabel =
     formatValidityDate(listing.last_validity_check, locale) ?? t("listings.neverChecked");
   const availableFromLabel = formatAvailableFrom(listing.available_from, locale);
@@ -120,10 +124,14 @@ export function ListingWorkspace({
   }
 
   function confirmAvailable() {
+    setConfirmError(null);
     setJustConfirmed(true); // optimistic: clear the stale banner right away
     startTransition(async () => {
       const result = await confirmListingValidity(listing.id, "available");
-      if (result?.error) setJustConfirmed(false);
+      if (result?.error) {
+        setJustConfirmed(false);
+        setConfirmError(result.error);
+      }
     });
   }
 
@@ -221,6 +229,7 @@ export function ListingWorkspace({
                       : t("workspace.bumpHint")
                   }
                 >
+                  {confirmError ? <p className="mb-2 text-sm text-coral-deep" role="alert">{confirmError}</p> : null}
                   <div className="flex flex-wrap gap-2">
                     {isStale ? (
                       <Button
@@ -253,7 +262,7 @@ export function ListingWorkspace({
 
               {listing.description ? (
                 <Section title={t("form.description")} bare>
-                  <p className="max-w-2xl text-sm leading-relaxed text-muted">
+                  <p className="max-w-2xl whitespace-pre-line text-sm leading-relaxed text-muted">
                     {listing.description}
                   </p>
                 </Section>
@@ -274,7 +283,8 @@ export function ListingWorkspace({
               />
             </div>
 
-            <aside className="space-y-4">
+            {/* On a phone, a draft shows "ask to go live" first instead of below everything. */}
+            <aside className={`space-y-4 ${listing.status === "draft" ? "order-first lg:order-none" : ""}`}>
               <Section title={t("status.label")}>
                 <StatusToggle
                   listingId={listing.id}
@@ -361,8 +371,9 @@ export function ListingWorkspace({
           </div>
         ) : null}
 
-        {tab === "details" ? (
-          <div className="max-w-2xl space-y-4">
+        {/* Stays mounted once opened, so switching tabs does not drop unsaved changes. */}
+        {tab === "details" || detailsOpened ? (
+          <div className="max-w-2xl space-y-4" hidden={tab !== "details"}>
             {searchParams.get("copied") ? (
               <p className="rounded-md border border-ocean/25 bg-ocean/5 px-3 py-2 text-sm text-charcoal" role="status">
                 {t("duplicate.copiedNote")}

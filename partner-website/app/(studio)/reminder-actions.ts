@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { requirePartner } from "@/lib/auth";
 import { captureServer } from "@/lib/analytics-server";
-import { disableReminder, saveReminder } from "@/lib/data/reminders";
+import { saveReminder } from "@/lib/data/reminders";
 import { isWhatsAppLoginEmail } from "@/lib/whatsapp-account";
 
 export async function turnOnReminders(emailRaw: string, locale: string): Promise<{ error?: string }> {
@@ -20,16 +20,4 @@ export async function turnOnReminders(emailRaw: string, locale: string): Promise
   revalidatePath("/");
   revalidatePath("/settings/reminders");
   return {};
-}
-
-export async function turnOffReminders(): Promise<{ error?: string }> {
-  const session = await requirePartner();
-  if (!session) return { error: "Unauthorized." };
-  const result = await disableReminder({ userId: session.user.id });
-  if (!result.error) {
-    await captureServer("task_reminders_disabled", { source: "settings" }, session);
-    revalidatePath("/");
-    revalidatePath("/settings/reminders");
-  }
-  return result;
 }

@@ -72,7 +72,7 @@ export function ReminderForm({
           </button>
         ) : null}
         <Button type="submit" size="md" disabled={disabled || pending}>
-          {email ? t("reminders.update") : t("reminders.save")}
+          {t("reminders.save")}
         </Button>
       </div>
     </form>

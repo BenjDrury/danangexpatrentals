@@ -6,6 +6,7 @@ import { CommissionFields } from "@/components/CommissionFields";
 import { Button, Section, inputClass } from "@/components/ui";
 import { useLocale } from "@/lib/i18n/LocaleProvider";
 import { DealRoleStage } from "@/components/DealRoleStage";
+import { whatsappHref } from "@/lib/contact-href";
 import { DEAL_ROLES, DEAL_ROLE_LABEL, defaultDealRole, type DealRole } from "@/lib/deal-role";
 import type { ListingDealRow, PartnerContact } from "@/lib/data/listings";
 import {
@@ -18,11 +19,6 @@ import {
   updateDealCommission,
   type DealActionState,
 } from "../../contacts/actions";
-
-function whatsappHref(raw: string): string {
-  const digits = raw.replace(/\D/g, "");
-  return digits ? `https://wa.me/${digits}` : `https://wa.me/`;
-}
 
 type Props = {
   listingId: string;
@@ -69,9 +65,9 @@ function DealCommissionEditor({ deal }: { deal: ListingDealRow }) {
                   {deal.contact_phone}
                 </a>
               ) : null}
-              {deal.contact_whatsapp ? (
+              {whatsappHref(deal.contact_whatsapp) ? (
                 <a
-                  href={whatsappHref(deal.contact_whatsapp)}
+                  href={whatsappHref(deal.contact_whatsapp)!}
                   target="_blank"
                   rel="noreferrer"
                   className="font-medium text-palm hover:underline"

@@ -4,6 +4,7 @@ import { useActionState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import type { Apartment } from "types";
 import { createContact, type ContactFormState } from "./actions";
+import { keepValues } from "@/lib/keep-values";
 import { useLocale } from "@/lib/i18n/LocaleProvider";
 import { CommissionFields } from "@/components/CommissionFields";
 import { inputClass } from "@/components/ui";
@@ -35,7 +36,7 @@ export function ContactForm({ listings, onCancel, defaultKind = "renter" }: Prop
   return (
     <form
       ref={formRef}
-      action={formAction}
+      onSubmit={keepValues(formAction)}
       className="space-y-4 rounded-soft border border-line/80 bg-white/75 p-5 sm:p-6 animate-fade-up"
     >
       <div>

@@ -3,47 +3,8 @@
 import { revalidatePath } from "next/cache";
 import { requirePartner } from "@/lib/auth";
 import { captureServer } from "@/lib/analytics-server";
-import { getLeadsForCompany, saveAlertPrefs } from "@/lib/data/leads";
+import { getLeadsForCompany } from "@/lib/data/leads";
 import { getServiceRoleClient } from "@/lib/supabase/server";
-import { isWhatsAppLoginEmail } from "@/lib/whatsapp-account";
-
-export async function saveLeadAlerts(input: {
-  email: string;
-  notifyOwn: boolean;
-  notifySimilar: boolean;
-  onlyFitting: boolean;
-  locale: string;
-}): Promise<{ error?: string }> {
-  const session = await requirePartner();
-  // An admin viewing a company must not change what a partner is emailed.
-  if (!session || session.isAdmin) return { error: "Unauthorized." };
-  const email = input.email.trim().toLowerCase();
-  if (email && (email.length > 200 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || isWhatsAppLoginEmail(email))) {
-    return { error: input.locale === "vi" ? "Nhập email hợp lệ." : "Enter a valid email address." };
-  }
-  const result = await saveAlertPrefs(session.user.id, {
-    email: email || null,
-    notifyOwn: !!input.notifyOwn,
-    notifySimilar: !!input.notifySimilar,
-    onlyFitting: !!input.onlyFitting,
-    locale: input.locale,
-  });
-  if (!result.error) {
-    await captureServer(
-      "lead_alerts_saved",
-      {
-        has_custom_email: !!email,
-        notify_own: !!input.notifyOwn,
-        notify_similar: !!input.notifySimilar,
-        only_fitting: !!input.onlyFitting,
-      },
-      session,
-    );
-    revalidatePath("/leads");
-    revalidatePath("/settings/lead-alerts");
-  }
-  return result;
-}
 
 /** The realtor's answer about viewings. It lands in the admin inbox, on the renter's thread. */
 export async function sendViewingInfo(leadId: string, messageRaw: string): Promise<{ error?: string }> {
@@ -53,7 +14,7 @@ export async function sendViewingInfo(leadId: string, messageRaw: string): Promi
   if (message.length < 2 || message.length > 2000) return { error: "Write 2 to 2000 characters." };
 
   const leads = await getLeadsForCompany(session.estateCompanyId);
-  const lead = leads.find((l) => l.id === leadId && l.kind === "own");
+  const lead = leads.find((l) => l.id === leadId && l.kind === "own" && !l.closed);
   if (!lead) return { error: "This request is no longer open." };
 
   const service = getServiceRoleClient();

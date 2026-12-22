@@ -25,10 +25,13 @@ const ERROR_KEY: Record<ImportError, MessageKey> = {
 /** Start a listing from a Facebook link or pasted post text; the form below gets filled. */
 export function ImportFromPost({
   onDraft,
+  onUndo,
   linkAvailable,
   textAvailable,
 }: {
-  onDraft: (draft: ListingDraft) => void;
+  /** Fills the form. `kept` says whether something they had typed was left alone. */
+  onDraft: (draft: ListingDraft) => { kept: boolean };
+  onUndo: () => void;
   linkAvailable: boolean;
   textAvailable: boolean;
 }) {
@@ -39,7 +42,8 @@ export function ImportFromPost({
   const [text, setText] = useState("");
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState<ImportError | null>(null);
-  const [done, setDone] = useState<{ filled: number; photos: number } | null>(null);
+  const [done, setDone] = useState<{ filled: number; photos: number; kept: boolean } | null>(null);
+  const [undone, setUndone] = useState(false);
 
   if (!linkAvailable && !textAvailable) return null;
 
@@ -64,6 +68,7 @@ export function ImportFromPost({
   function submit() {
     setError(null);
     setDone(null);
+    setUndone(false);
     startTransition(async () => {
       const result = mode === "link" ? await importListingFromLink(link) : await importListingFromPost(text);
       if (!result.ok) {
@@ -71,9 +76,9 @@ export function ImportFromPost({
         capture("listing_import_failed", { via: mode, reason: result.error });
         return;
       }
-      setDone({ filled: result.filled, photos: result.photos ?? 0 });
+      const { kept } = onDraft(result.draft);
+      setDone({ filled: result.filled, photos: result.photos ?? 0, kept });
       capture("listing_import_applied", { via: mode, filled_fields: result.filled, photos: result.photos ?? 0 });
-      onDraft(result.draft);
     });
   }
 
@@ -140,9 +145,23 @@ export function ImportFromPost({
         <p className="text-sm text-palm" role="status">
           {done.photos
             ? t("import.doneWithPhotos", { count: done.filled, photos: done.photos })
-            : t("import.done", { count: done.filled })}
+            : t("import.done", { count: done.filled })}{" "}
+          {done.kept ? `${t("import.kept")} ` : null}
+          <button
+            type="button"
+            className="font-semibold text-ocean hover:underline"
+            onClick={() => {
+              onUndo();
+              setDone(null);
+              setUndone(true);
+              capture("listing_import_undone", { via: mode });
+            }}
+          >
+            {t("import.undo")}
+          </button>
         </p>
       ) : null}
+      {undone ? <p className="text-sm text-palm" role="status">{t("import.undone")}</p> : null}
       {error ? (
         <p className="text-sm text-coral-deep" role="alert">
           {t(ERROR_KEY[error])}

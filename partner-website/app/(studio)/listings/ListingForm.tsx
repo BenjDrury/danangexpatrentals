@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useMemo, useState } from "react";
+import { useActionState, useEffect, useMemo, useRef, useState } from "react";
 import {
   convertPrice,
   formatUsd,
@@ -21,6 +21,8 @@ import {
 import { createClient } from "@/lib/supabase/client";
 import { useLocale } from "@/lib/i18n/LocaleProvider";
 import { statusMessageKey } from "@/lib/i18n/messages";
+import { keepValues } from "@/lib/keep-values";
+import { editedFields, readForm, type FormSnapshot } from "@/lib/listing-import/merge";
 import { FeaturesMultiSelect } from "@/components/FeaturesMultiSelect";
 import { Button, Field, inputClass } from "@/components/ui";
 import type { ListingDraft } from "@/lib/listing-import/draft";
@@ -111,6 +113,26 @@ export function ListingForm({
     setStatusValue(currentStatus);
   }, [currentStatus]);
 
+  // Warn before closing the page with unsaved changes, and drop "Saved" once something changes again.
+  const formRef = useRef<HTMLFormElement>(null);
+  const savedForm = useRef<FormSnapshot | null>(null);
+  const submittedForm = useRef<FormSnapshot | null>(null);
+  const [changedSinceSave, setChangedSinceSave] = useState(false);
+
+  useEffect(() => {
+    if (formRef.current) savedForm.current = readForm(formRef.current);
+    function onLeave(e: BeforeUnloadEvent) {
+      if (!formRef.current || !savedForm.current) return;
+      if (editedFields(savedForm.current, readForm(formRef.current)).size) e.preventDefault();
+    }
+    window.addEventListener("beforeunload", onLeave);
+    return () => window.removeEventListener("beforeunload", onLeave);
+  }, []);
+
+  useEffect(() => {
+    if (state.ok && submittedForm.current) savedForm.current = submittedForm.current;
+  }, [state]);
+
   async function uploadFile(file: File): Promise<string | null> {
     const supabase = createClient();
     const ext = file.name.split(".").pop()?.toLowerCase() || "jpg";
@@ -152,7 +174,16 @@ export function ListingForm({
   }
 
   return (
-    <form action={formAction} className="space-y-6">
+    <form
+      ref={formRef}
+      onSubmit={(e) => {
+        submittedForm.current = readForm(e.currentTarget);
+        setChangedSinceSave(false);
+        keepValues(formAction)(e);
+      }}
+      onChange={() => setChangedSinceSave(true)}
+      className="space-y-6"
+    >
       <input type="hidden" name="main_image" value={mainImage} />
       <input type="hidden" name="images" value={gallery.join("\n")} />
 
@@ -476,7 +507,7 @@ export function ListingForm({
               id="partner_notes"
               name="partner_notes"
               rows={2}
-              defaultValue={listing?.partner_notes ?? ""}
+              defaultValue={values.partner_notes ?? ""}
               className={inputClass}
             />
           </Field>
@@ -513,8 +544,17 @@ export function ListingForm({
           {gallery.length > 0 && (
             <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
               {gallery.map((url) => (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img key={url} src={url} alt="" className="aspect-square rounded-md object-cover" />
+                <div key={url} className="relative">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={url} alt="" className="aspect-square w-full rounded-md object-cover" />
+                  <button
+                    type="button"
+                    onClick={() => setGallery((prev) => prev.filter((u) => u !== url))}
+                    className="absolute right-1 top-1 rounded bg-charcoal/75 px-1.5 py-1 text-[0.65rem] font-semibold text-white"
+                  >
+                    {t("form.removePhoto")}
+                  </button>
+                </div>
               ))}
             </div>
           )}
@@ -538,7 +578,7 @@ export function ListingForm({
         </div>
       ) : null}
 
-      {(state.error || state.ok) && (
+      {(state.error || (state.ok && !changedSinceSave)) && (
         <p className={`text-sm ${state.error ? "text-red-700" : "text-palm"}`} role="status">
           {state.error ?? t("form.saved")}
         </p>

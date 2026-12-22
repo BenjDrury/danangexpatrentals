@@ -5,6 +5,7 @@ import { useActionState, useState, useTransition } from "react";
 import { formatUsd, type Apartment } from "types";
 import { CommissionFields } from "@/components/CommissionFields";
 import { StatusChip } from "@/components/StatusChip";
+import { keepValues } from "@/lib/keep-values";
 import { useLocale } from "@/lib/i18n/LocaleProvider";
 import { DealRoleStage } from "@/components/DealRoleStage";
 import { DEAL_ROLES, DEAL_ROLE_LABEL, defaultDealRole, type DealRole } from "@/lib/deal-role";
@@ -120,7 +121,7 @@ function ConnectedDealRow({
       </div>
 
       {editing ? (
-        <form action={saveAction} className="space-y-3 rounded-quieter border border-line/60 bg-foam/30 p-4">
+        <form onSubmit={keepValues(saveAction)} className="space-y-3 rounded-quieter border border-line/60 bg-foam/30 p-4">
           <CommissionFields
             compact
             usd={row.expected_commission_usd}
@@ -183,7 +184,7 @@ export function ContactDetailView({ contact, connected, availableListings }: Pro
         <DeleteContactButton contactId={contact.id} />
       </div>
 
-      <form action={saveAction} className="space-y-3 rounded-lg border border-line/80 bg-white/75 p-4">
+      <form onSubmit={keepValues(saveAction)} className="space-y-3 rounded-lg border border-line/80 bg-white/75 p-4">
         <h2 className="font-display text-base font-semibold text-charcoal">{t("contacts.details")}</h2>
         <div className="grid gap-3 sm:grid-cols-2">
           <KindField defaultKind={contact.kind} />

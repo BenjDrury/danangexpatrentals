@@ -145,6 +145,11 @@
     "file": "app/(studio)/listings/[id]/PostComposer.tsx"
   },
   {
+    "event_name": "partner_cycle_tour_completed",
+    "event_description": "Partner finishes the walkthrough of how a listing is kept fresh.",
+    "file": "components/onboarding/WelcomeTour.tsx"
+  },
+  {
     "event_name": "post_kit_downloaded",
     "event_description": "Partner downloads the zip with a listing's photos and post text. Properties: listing_id, photo_count, missing_photos.",
     "file": "app/(studio)/listings/[id]/DownloadPostButton.tsx"

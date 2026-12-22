@@ -2,7 +2,7 @@ import type { Apartment } from "types";
 import type { ListingFacebookBatchSummary } from "@/lib/data/facebook-posts";
 
 /** Days since last check before a listing enters the Home validity feed. */
-export const VALIDITY_FEED_DAYS = 10;
+export const VALIDITY_FEED_DAYS = 15;
 
 /** Days since last check before a listing is stale (hidden on the public site). */
 export const VALIDITY_STALE_DAYS = 30;

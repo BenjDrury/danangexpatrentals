@@ -69,7 +69,10 @@ export function TaskCard({ task, compact = false }: { task: TaskView; compact?: 
   if (compact) {
     return (
       <li className="flex items-center justify-between gap-3 text-sm text-muted">
-        <span className="truncate line-through">{task.title}</span>
+        <span className="min-w-0 truncate">
+          <span className="line-through">{task.title}</span>
+          {task.autoClosed ? <span className="ml-2 text-xs">Closed by itself: {task.autoClosed}</span> : null}
+        </span>
         <button className="shrink-0 text-xs text-ocean hover:underline" onClick={() => toggleDone()} disabled={pending}>
           Reopen
         </button>
@@ -120,11 +123,14 @@ export function TaskCard({ task, compact = false }: { task: TaskView; compact?: 
         </div>
       </div>
 
+      {task.onHold ? (
+        <p className="mt-2 text-sm text-muted">On hold: send this realtor the message about the renter first.</p>
+      ) : null}
       {task.notes ? <p className="mt-2 text-sm text-muted">{task.notes}</p> : null}
 
       {task.lead ? (
         <p className="mt-2 text-sm text-muted">
-          Lead:{" "}
+          Renter:{" "}
           <a className="text-ocean hover:underline" href={`/leads/${task.lead.id}`}>
             {task.lead.email ?? "open"}
           </a>
@@ -181,7 +187,7 @@ export function TaskCard({ task, compact = false }: { task: TaskView; compact?: 
                   variant === v ? "border-ocean bg-ocean/10 text-ocean" : "border-line text-muted hover:text-charcoal"
                 }`}
               >
-                {v === "first" ? "First contact" : "Follow-up"}
+                {v === "first" ? "First message" : "Follow-up"}
                 {v === task.suggested ? " · suggested" : ""}
               </button>
             ))}

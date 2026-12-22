@@ -59,7 +59,7 @@ export async function logOutgoingMessage(input: {
   });
   if (error) return { error: error.message };
   revalidatePath("/partner-applications");
-  // Sending a login link closes the "send_access" task (62-requested-access.sql).
-  if (body.includes("/invite/")) revalidatePath("/tasks");
+  // A logged message can close tasks (63-task-tidy-up.sql).
+  revalidatePath("/tasks");
   return { ok: true };
 }

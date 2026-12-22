@@ -20,7 +20,7 @@ export async function setTaskDone(
   if (done && !opts?.closeForGood) {
     const followUpOn = await pendingInviteFollowUp(supabase, id);
     if (followUpOn) {
-      const { error } = await supabase.from("admin_tasks").update({ done_at: null }).eq("id", id);
+      const { error } = await supabase.from("admin_tasks").update({ done_at: null, auto_closed: null }).eq("id", id);
       if (error) return { error: error.message };
       revalidatePath("/tasks");
       revalidatePath("/inbox");
@@ -29,7 +29,7 @@ export async function setTaskDone(
   }
   const { error } = await supabase
     .from("admin_tasks")
-    .update({ done_at: done ? new Date().toISOString() : null })
+    .update({ done_at: done ? new Date().toISOString() : null, auto_closed: null })
     .eq("id", id);
   if (error) return { error: error.message };
   revalidatePath("/tasks");

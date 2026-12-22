@@ -139,15 +139,17 @@ export async function sendListingAlerts({ supabase, settings, dryRun = false, lo
 export async function addInviteTasks({ supabase, hits, log = console.log }) {
   const ids = hits.filter((c) => !c.claimed_at).map((c) => c.id);
   if (!ids.length) return;
-  const [{ data: comms, error: e1 }, { data: tasks, error: e2 }] = await Promise.all([
+  const [{ data: comms, error: e1 }, { data: tasks, error: e2 }, { data: statuses, error: e3 }] = await Promise.all([
     supabase.from("partner_communications").select("estate_company_id").in("estate_company_id", ids),
     supabase.from("admin_tasks").select("estate_company_id").eq("kind", "invite_realtor").in("estate_company_id", ids),
+    // Any status (lost, requested access, …) means we already dealt with them.
+    supabase.from("realtor_status").select("estate_company_id").in("estate_company_id", ids),
   ]);
-  if (e1 || e2) return log(`Alerts: could not add invite tasks: ${(e1 || e2).message}`);
-  const skip = new Set([...(comms || []), ...(tasks || [])].map((r) => r.estate_company_id));
+  if (e1 || e2 || e3) return log(`Alerts: could not add invite tasks: ${(e1 || e2 || e3).message}`);
+  const skip = new Set([...(comms || []), ...(tasks || []), ...(statuses || [])].map((r) => r.estate_company_id));
   const rows = hits
     .filter((c) => ids.includes(c.id) && !skip.has(c.id))
-    .map((c) => ({ kind: "invite_realtor", title: `Invite to Partner Studio: ${c.name} (${c.total} listings)`, estate_company_id: c.id }));
+    .map((c) => ({ kind: "invite_realtor", title: `Offer an account: ${c.name} (${c.total} listings)`, estate_company_id: c.id }));
   if (!rows.length) return log("Alerts: every realtor in the email was already messaged, no new tasks.");
   const { error } = await supabase.from("admin_tasks").insert(rows);
   log(error ? `Alerts: could not add invite tasks: ${error.message}` : `Alerts: added ${rows.length} invite task(s) to Admin → Tasks.`);

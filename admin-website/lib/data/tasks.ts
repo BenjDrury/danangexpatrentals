@@ -34,6 +34,10 @@ export type TaskView = {
   suggested: "first" | "followup";
   /** Invite waiting for its follow-up (dueAt is then the follow-up date). */
   followUpPending: boolean;
+  /** An account offer held back while a renter message to the same realtor is still to send. */
+  onHold: boolean;
+  /** Why the task closed by itself (63-task-tidy-up.sql); null when closed by hand. */
+  autoClosed: string | null;
 };
 
 type Row = Record<string, unknown>;
@@ -41,7 +45,8 @@ const str = (v: unknown) => (typeof v === "string" ? v : null);
 
 /**
  * open: to do now (no due date, or due already). upcoming: due later, soonest first; they move to
- * open on their due date, the same moment the daily reminder email picks them up.
+ * open on their due date, the same moment the daily reminder email picks them up. Account offers wait
+ * there too while the same realtor has a renter message to send, so nobody gets two messages at once.
  */
 export async function getTasks(): Promise<{
   open: TaskView[];
@@ -53,7 +58,7 @@ export async function getTasks(): Promise<{
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("admin_tasks")
-    .select("id, created_at, kind, title, notes, lead_id, apartment_id, estate_company_id, due_at, done_at")
+    .select("id, created_at, kind, title, notes, lead_id, apartment_id, estate_company_id, due_at, done_at, auto_closed")
     .order("created_at", { ascending: false })
     .limit(300);
   if (error) return { open: [], upcoming: [], done: [], missingTable: true };
@@ -97,6 +102,10 @@ export async function getTasks(): Promise<{
   const leadMap = byId(leads.data as Row[] | null);
   const aptMap = byId(apts.data as Row[] | null);
   const coMap = byId(companies.data as Row[] | null);
+
+  const renterMessageDue = new Set(
+    tasks.filter((t) => t.kind === "contact_realtor" && !t.done_at).map((t) => str(t.estate_company_id)),
+  );
 
   const views = tasks.map((t): TaskView => {
     const lead = leadMap.get(String(t.lead_id));
@@ -163,17 +172,19 @@ export async function getTasks(): Promise<{
           : null,
       suggested: (stats?.outbound ?? 0) > 0 ? "followup" : "first",
       followUpPending: !!followUpAt,
+      onHold: kind === "invite_realtor" && !!realtor && renterMessageDue.has(realtor.id),
+      autoClosed: str(t.auto_closed),
     };
   });
 
   const now = Date.now();
-  const later = (v: TaskView) => !!v.dueAt && new Date(v.dueAt).getTime() > now;
+  const later = (v: TaskView) => v.onHold || (!!v.dueAt && new Date(v.dueAt).getTime() > now);
   const notDone = views.filter((v) => !v.doneAt);
   // Oldest first, but realtors waiting for their login link come before everything else.
   const open = notDone.filter((v) => !later(v)).reverse();
   return {
     open: [...open.filter((v) => v.kind === "send_access"), ...open.filter((v) => v.kind !== "send_access")],
-    upcoming: notDone.filter(later).sort((a, b) => a.dueAt!.localeCompare(b.dueAt!)),
+    upcoming: notDone.filter(later).sort((a, b) => (a.dueAt ?? "").localeCompare(b.dueAt ?? "")),
     done: views.filter((v) => v.doneAt),
     missingTable: false,
   };

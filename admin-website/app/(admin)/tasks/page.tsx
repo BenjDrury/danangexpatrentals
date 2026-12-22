@@ -27,10 +27,10 @@ export default async function TasksPage({ searchParams }: { searchParams: Promis
     <div className="animate-fade-up">
       <h1 className="page-title">Tasks</h1>
       <p className="page-lead">
-        Every new request for a listing adds a task to reach out to its realtor, with a ready Vietnamese WhatsApp
-        message. If we already chatted with that realtor, the follow-up message is picked. A realtor who reaches the
-        listing target and has never been messaged gets a task to invite them to Partner Studio.
-        Set a realtor to “Requested access” in the inbox to get a task to send them their login link.
+        <strong>Renter wants a listing:</strong> someone asked about a listing, so message its realtor. Closes when you send
+        the message. <strong>Offer an account:</strong> a realtor has many listings here, so offer them a free login. Closes
+        when they ask for access, or after two messages with no reply. <strong>Send login link:</strong> you set the realtor
+        to “Requested access” in the inbox. Closes when you send the link.
       </p>
 
       {all.missingTable ? (
@@ -73,7 +73,7 @@ export default async function TasksPage({ searchParams }: { searchParams: Promis
             <details className="surface px-5 py-4">
               <summary className="cursor-pointer text-sm font-semibold text-charcoal">
                 Upcoming ({upcoming.length})
-                <span className="ml-2 font-normal text-muted">Each moves up here on its due date, when it is also emailed.</span>
+                <span className="ml-2 font-normal text-muted">Dated tasks move up on their due date. Account offers on hold move up once the renter message is sent.</span>
               </summary>
               <ul className="mt-3 space-y-3">
                 {upcoming.map((t) => (

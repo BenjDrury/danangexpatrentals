@@ -8,7 +8,6 @@ import type { MessageKey } from "@/lib/i18n/messages";
 const SETTINGS_LINKS: { href: string; key: MessageKey }[] = [
   { href: "/settings", key: "nav.settings.company" },
   { href: "/settings/team", key: "nav.settings.team" },
-  { href: "/settings/facebook", key: "nav.settings.facebook" },
   { href: "/settings/reminders", key: "nav.settings.reminders" },
 ];
 

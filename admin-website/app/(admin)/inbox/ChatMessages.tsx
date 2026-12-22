@@ -1,7 +1,7 @@
 import type { InboxMessage } from "@/lib/data/inbox";
 import { fullDate } from "@/lib/format";
 
-const CHANNEL_LABEL: Record<string, string> = { whatsapp: "WhatsApp", email: "Email", zalo: "Zalo", phone: "Phone", note: "Note", website: "Website form" };
+const CHANNEL_LABEL: Record<string, string> = { whatsapp: "WhatsApp", email: "Email", zalo: "Zalo", phone: "Phone", note: "Note", website: "Website form", studio: "Partner Studio" };
 
 function dayLabel(iso: string) {
   const d = new Date(iso);

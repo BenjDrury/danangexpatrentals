@@ -48,6 +48,8 @@ export type PartnerLead = {
   /** How the request fits the listing it asked about (own) or matchingListing (similar). */
   fit: LeadFit;
   reply: { message: string; createdAt: string } | null;
+  /** When the company asked to be introduced to this person ("similar" only). */
+  introRequestedAt: string | null;
 };
 
 const OPEN_STATUSES = ["open", "waiting_realtor"];
@@ -179,7 +181,8 @@ export async function getLeadsForCompany(companyId: string): Promise<PartnerLead
       kind: own ? "own" : "similar",
       areaId: effectiveArea,
       areaName: effectiveArea ? areaName.get(effectiveArea) ?? null : null,
-      wanted: scrubContact(l.preferred_area),
+      // With a listing, this is only that listing's area again, not something they typed.
+      wanted: l.apartment_id ? null : scrubContact(l.preferred_area),
       budget: scrubContact(l.budget_range, 80),
       moveDate: scrubContact(l.move_date, 80),
       stay: scrubContact(l.length_of_stay, 80),
@@ -187,6 +190,7 @@ export async function getLeadsForCompany(companyId: string): Promise<PartnerLead
       matchingListing: best ? { id: best.listing.id, title: best.listing.title } : null,
       fit,
       reply: null,
+      introRequestedAt: null,
     });
   }
 
@@ -216,8 +220,20 @@ export async function getLeadsForCompany(companyId: string): Promise<PartnerLead
     }
   }
 
+  // Someone who asked about one of their homes is already listed there, with contact details.
+  const known = new Set(out.filter((l) => l.kind === "own").map((l) => l.personId));
+  const shown = out.filter((l) => l.kind === "own" || !known.has(l.personId));
+  if (shown.some((l) => l.kind === "similar")) {
+    const { data } = await service
+      .from("renter_intro_requests")
+      .select("person_id, created_at")
+      .eq("estate_company_id", companyId);
+    const asked = new Map((data ?? []).map((r) => [r.person_id as string, r.created_at as string]));
+    for (const l of shown) if (l.kind === "similar") l.introRequestedAt = asked.get(l.personId) ?? null;
+  }
+
   // Their own listing first, then the rest by date.
-  return out.sort((a, b) => (a.kind === b.kind ? 0 : a.kind === "own" ? -1 : 1));
+  return shown.sort((a, b) => (a.kind === b.kind ? 0 : a.kind === "own" ? -1 : 1));
 }
 
 /* ---------------- email alert preferences ---------------- */

@@ -1,22 +1,19 @@
 "use client";
 
-import Link from "next/link";
 import { useState } from "react";
 import { Section } from "@/components/ui";
+import { groupAreaRequests } from "@/lib/area-requests";
 import type { PartnerLead } from "@/lib/data/leads";
 import type { EmailSettings } from "@/lib/email-settings";
 import { useLocale } from "@/lib/i18n/LocaleProvider";
+import { AreaRequestCard } from "./AreaRequestCard";
 import { ExampleLead } from "./ExampleLead";
 import { InboxTop } from "./InboxTop";
-import { LeadDetails } from "./LeadDetails";
-import { LeadFitBadge } from "./LeadFitBadge";
 import { PersonCard } from "./PersonCard";
 
-export type LeadCardData = PartnerLead & { teamHref: string | null };
-
 /** One entry per person, in the order their latest request came in. */
-function byPerson(leads: LeadCardData[]): LeadCardData[][] {
-  const people = new Map<string, LeadCardData[]>();
+function byPerson(leads: PartnerLead[]): PartnerLead[][] {
+  const people = new Map<string, PartnerLead[]>();
   for (const lead of leads) people.set(lead.personId, [...(people.get(lead.personId) ?? []), lead]);
   return [...people.values()];
 }
@@ -27,7 +24,7 @@ export function LeadsView({
   senderName,
   readOnly,
 }: {
-  leads: LeadCardData[];
+  leads: PartnerLead[];
   emails: EmailSettings;
   senderName: string | null;
   readOnly: boolean;
@@ -38,7 +35,7 @@ export function LeadsView({
   const visible = hideUnfit ? leads.filter((l) => l.fit.level !== "poor") : leads;
   const hiddenCount = leads.length - visible.length;
   const own = byPerson(visible.filter((l) => l.kind === "own"));
-  const similar = byPerson(visible.filter((l) => l.kind === "similar"));
+  const similar = groupAreaRequests(visible);
   const hasRealLead = leads.some((l) => l.kind === "own");
 
   return (
@@ -73,39 +70,9 @@ export function LeadsView({
           <p className="text-sm text-muted">{t("leads.similarEmpty")}</p>
         ) : (
           <ul className="space-y-3">
-            {similar.map((requests) => (
-              <li key={requests[0].personId} className="divide-y divide-line/70 rounded-md border border-line/80 bg-white px-3">
-                {requests.map((lead) => (
-                  <div key={lead.id} className="py-3">
-                    <p className="font-medium text-charcoal">{lead.areaName ?? t("leads.area")}</p>
-                    <LeadDetails lead={lead} />
-                    {lead.matchingListing ? (
-                      <p className="mt-2 text-xs text-muted">
-                        {t("leads.yourListing", { title: "" })}
-                        <Link href={`/listings/${lead.matchingListing.id}`} className="font-medium text-ocean hover:underline">
-                          {lead.matchingListing.title}
-                        </Link>
-                      </p>
-                    ) : null}
-                    <div className="mt-2">
-                      <LeadFitBadge fit={lead.fit} />
-                    </div>
-                    <div className="mt-3">
-                      {lead.teamHref ? (
-                        <a
-                          href={lead.teamHref}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex items-center rounded-md bg-ocean px-3 py-1.5 text-sm font-semibold text-white"
-                        >
-                          {t("leads.messageUs")}
-                        </a>
-                      ) : (
-                        <p className="text-xs text-muted">{t("leads.noWhatsApp")}</p>
-                      )}
-                    </div>
-                  </div>
-                ))}
+            {similar.map((request) => (
+              <li key={request.personId}>
+                <AreaRequestCard request={request} readOnly={readOnly} />
               </li>
             ))}
           </ul>

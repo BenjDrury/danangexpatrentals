@@ -176,12 +176,12 @@
   },
   {
     "event_name": "facebook_group_added",
-    "event_description": "Partner adds a Facebook group URL (Settings or Promote overlay).",
+    "event_description": "Partner adds a Facebook group URL in the group posting window.",
     "file": "app/(studio)/settings/actions.ts"
   },
   {
     "event_name": "facebook_group_removed",
-    "event_description": "Partner removes a Facebook group URL from Settings.",
+    "event_description": "Partner removes a Facebook group URL in the group posting window.",
     "file": "app/(studio)/settings/actions.ts"
   },
   {
@@ -223,5 +223,10 @@
     "event_name": "listing_import_undone",
     "event_description": "Partner undoes a listing import. Property: via.",
     "file": "app/(studio)/listings/new/ImportFromPost.tsx"
+  },
+  {
+    "event_name": "renter_intro_requested",
+    "event_description": "Partner asks to be introduced to a renter looking in their areas. Properties: lead_id, listing_id, request_count, fit, emailed.",
+    "file": "app/(studio)/leads/actions.ts"
   }
 ]

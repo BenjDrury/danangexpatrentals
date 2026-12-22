@@ -7,7 +7,7 @@ import type { FacebookGroupOption } from "@/lib/data/facebook-groups";
 import { useLocale } from "@/lib/i18n/LocaleProvider";
 import { capture } from "@/lib/analytics";
 import { recordFacebookGroupPosted } from "../actions";
-import { addFacebookGroup } from "../../settings/actions";
+import { addFacebookGroup, removeFacebookGroup } from "../../settings/actions";
 import { DownloadPostButton } from "./DownloadPostButton";
 
 type Step = "compose" | "blast" | "done";
@@ -151,6 +151,21 @@ export function FacebookPublishOverlay({
     });
   }
 
+  function removeGroup(group: FacebookGroupOption) {
+    const linkId = group.linkId;
+    if (!linkId) return;
+    setError(null);
+    startTransition(async () => {
+      const result = await removeFacebookGroup(linkId);
+      if (result.error) {
+        setError(result.error);
+        return;
+      }
+      setGroups((prev) => prev.filter((g) => g.groupId !== group.groupId));
+      setSelectedGroupIds((prev) => prev.filter((id) => id !== group.groupId));
+    });
+  }
+
   const currentGroup = selectedGroups[blastIndex] ?? null;
   const download = (
     <DownloadPostButton
@@ -274,8 +289,8 @@ export function FacebookPublishOverlay({
                 </p>
                 <ul className="divide-y divide-line/50 rounded-quieter border border-line/70 bg-white/80">
                   {groups.map((g) => (
-                    <li key={g.groupId}>
-                      <label className="flex cursor-pointer items-start gap-3 px-3 py-2.5">
+                    <li key={g.groupId} className="flex items-start">
+                      <label className="flex min-w-0 flex-1 cursor-pointer items-start gap-3 px-3 py-2.5">
                         <input
                           type="checkbox"
                           className="mt-1"
@@ -294,6 +309,16 @@ export function FacebookPublishOverlay({
                           </span>
                         </span>
                       </label>
+                      {g.kind === "company" && g.linkId ? (
+                        <button
+                          type="button"
+                          disabled={pending}
+                          onClick={() => removeGroup(g)}
+                          className="shrink-0 px-3 py-2.5 text-xs font-medium text-coral-deep hover:underline disabled:opacity-50"
+                        >
+                          {t("settings.groups.remove")}
+                        </button>
+                      ) : null}
                     </li>
                   ))}
                 </ul>

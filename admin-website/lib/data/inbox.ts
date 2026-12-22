@@ -107,7 +107,7 @@ type ThreadBase = Omit<InboxThread, "lastAt" | "lastPreview" | "lastDirection" |
 export async function getInboxThreads(): Promise<InboxThread[]> {
   if (!(await requireAdmin())) return [];
   const supabase = await createClient();
-  const [partner, lead, allLeads, mailbox, customers, realtorStatus] = await Promise.all([
+  const [partner, lead, allLeads, mailbox, customers, realtorStatus, intros] = await Promise.all([
     supabase
       .from("partner_communications")
       .select("id, created_at, estate_company_id, phone, email, contact_name, channel, direction, source, subject, body")
@@ -130,6 +130,11 @@ export async function getInboxThreads(): Promise<InboxThread[]> {
       .limit(4000),
     supabase.from("customers").select("id, status"),
     supabase.from("realtor_status").select("estate_company_id, status"),
+    supabase
+      .from("renter_intro_requests")
+      .select("id, created_at, estate_company_id, lead_id, apartment_id")
+      .order("created_at", { ascending: false })
+      .limit(1000),
   ]);
   const customerStatus = new Map(((customers.data ?? []) as Row[]).map((c) => [String(c.id), String(c.status)]));
   const realtorStatusOf = new Map(((realtorStatus.data ?? []) as Row[]).map((r) => [String(r.estate_company_id), String(r.status)]));
@@ -137,9 +142,10 @@ export async function getInboxThreads(): Promise<InboxThread[]> {
   const mailRows = (mailbox.data ?? []) as Row[];
   const pRows = (partner.data ?? []) as Row[];
   const lRows = (lead.data ?? []) as Row[];
+  const introRows = (intros.data ?? []) as Row[];
 
-  const companyIds = [...new Set(pRows.map((r) => str(r.estate_company_id)).filter((v): v is string => !!v))];
-  const aptIds = [...new Set(requestRows.map((r) => str(r.apartment_id)).filter((v): v is string => !!v))];
+  const companyIds = [...new Set([...pRows, ...introRows].map((r) => str(r.estate_company_id)).filter((v): v is string => !!v))];
+  const aptIds = [...new Set([...requestRows, ...introRows].map((r) => str(r.apartment_id)).filter((v): v is string => !!v))];
   const [companies, apartments] = await Promise.all([
     companyIds.length
       ? supabase.from("estate_companies").select("id, name, contact_phone, contact_whatsapp, contact_email").in("id", companyIds)
@@ -278,6 +284,63 @@ export async function getInboxThreads(): Promise<InboxThread[]> {
         note: r.counterparty === "realtor" ? str(r.realtor_name) || "Realtor" : null,
       }
     );
+  }
+
+  // A realtor asked in Partner Studio to meet a renter: a message from them, and a note on the renter's thread.
+  for (const r of introRows) {
+    const companyId = String(r.estate_company_id);
+    const co = coMap.get(companyId);
+    const l = leadMap.get(String(r.lead_id));
+    const name = str(co?.name) || "A realtor";
+    const coPhone = str(co?.contact_whatsapp) || str(co?.contact_phone);
+    const apt = str(r.apartment_id) ? aptTitle.get(String(r.apartment_id)) : null;
+    const key = `c:${companyId}`;
+    addIdents(key, phoneId(coPhone), phoneId(str(co?.contact_phone)), emailId(str(co?.contact_email)));
+    add(
+      {
+        key,
+        kind: "partner",
+        title: name,
+        subtitle: "Realtor / partner",
+        phone: coPhone?.replace(/\D/g, "") || null,
+        email: str(co?.contact_email),
+        leadId: null,
+        customerId: null,
+        companyId,
+      },
+      {
+        id: `intro:${r.id}`,
+        at: String(r.created_at),
+        channel: "studio",
+        direction: "inbound",
+        body: [
+          "Wants to be introduced to this renter (they cannot see who it is):",
+          str(l?.email) && `Email: ${str(l?.email)}`,
+          str(l?.whatsapp) && `WhatsApp: ${str(l?.whatsapp)}`,
+          str(l?.preferred_area) && `Area: ${str(l?.preferred_area)}`,
+          str(l?.budget_range) && `Budget: ${str(l?.budget_range)}`,
+          str(l?.move_date) && `Move-in: ${str(l?.move_date)}`,
+          str(l?.length_of_stay) && `Stay: ${str(l?.length_of_stay)}`,
+          apt && `Their listing: ${apt}`,
+        ]
+          .filter(Boolean)
+          .join("\n"),
+        subject: "Requested a renter",
+        note: null,
+      }
+    );
+    const leadKey = `l:${r.lead_id}`;
+    const renter = threads.get(leadKey);
+    if (renter)
+      add(renter, {
+        id: `intro-note:${r.id}`,
+        at: String(r.created_at),
+        channel: "note",
+        direction: "internal",
+        body: `${name} asked to be introduced to this renter${apt ? ` for "${apt}"` : ""}.`,
+        subject: null,
+        note: null,
+      });
   }
 
   // Mailbox emails (INBOX + Sent) to or from an address we know. Emails we sent from the admin are already

@@ -1,3 +1,4 @@
+import { groupAreaRequests } from "@/lib/area-requests";
 import { getLeadsForCompany, pickAlertEmail, type PartnerLead } from "@/lib/data/leads";
 import { sendTransactionalEmail } from "@/lib/email/resend";
 import { captureForUser } from "@/lib/analytics-server";
@@ -14,7 +15,7 @@ const COPY = {
     ownAsk: "Please reply to them soon: tell them if the home is free, and when they could view it in person or by video.",
     similarIntro: (n: number) =>
       n === 1 ? "1 person is looking in an area where you have a listing." : `${n} people are looking in areas where you have listings.`,
-    similarAsk: "If one of your apartments fits, open the request and message us on WhatsApp.",
+    similarAsk: "If one of your apartments fits, open the request and ask us to introduce you.",
     area: "Area", budget: "Budget", moving: "Moving in", stay: "Stay", wanted: "Looking for",
     open: "Open the request", stop: "Stop these emails",
     subjectOwn: (title: string) => `Someone is interested in "${title}"`,
@@ -26,7 +27,7 @@ const COPY = {
     ownAsk: "Hãy trả lời khách sớm: nhà còn trống không, và khi nào có thể xem trực tiếp hoặc qua video.",
     similarIntro: (n: number) =>
       n === 1 ? "Có 1 khách đang tìm ở khu vực bạn có tin đăng." : `Có ${n} khách đang tìm ở các khu vực bạn có tin đăng.`,
-    similarAsk: "Nếu căn hộ của bạn phù hợp, hãy mở yêu cầu và nhắn cho chúng tôi qua WhatsApp.",
+    similarAsk: "Nếu căn hộ của bạn phù hợp, hãy mở yêu cầu và nhờ chúng tôi giới thiệu.",
     area: "Khu vực", budget: "Ngân sách", moving: "Dọn vào", stay: "Thời gian ở", wanted: "Nhu cầu",
     open: "Mở yêu cầu", stop: "Tắt các email này",
     subjectOwn: (title: string) => `Có khách quan tâm đến "${title}"`,
@@ -34,7 +35,9 @@ const COPY = {
   },
 };
 
-function detailLines(lead: PartnerLead, c: (typeof COPY)["en"]): string[] {
+type Details = Pick<PartnerLead, "kind" | "areaName" | "wanted" | "budget" | "moveDate" | "stay">;
+
+function detailLines(lead: Details, c: (typeof COPY)["en"]): string[] {
   return [
     lead.areaName && `${c.area}: ${lead.areaName}`,
     lead.wanted && lead.kind === "similar" && `${c.wanted}: ${lead.wanted}`,
@@ -52,6 +55,7 @@ export function renderLeadAlert(input: {
   unsubscribeUrl: string;
 }): { subject: string; text: string; html: string } {
   const c = input.locale === "vi" ? COPY.vi : COPY.en;
+  const people = groupAreaRequests(input.similar);
   const text: string[] = [];
   const html: string[] = [];
 
@@ -65,10 +69,12 @@ export function renderLeadAlert(input: {
       `<p style="margin:0 0 16px">${esc(c.ownAsk)}</p>`,
     );
   }
-  if (input.similar.length) {
-    text.push(c.similarIntro(input.similar.length));
-    html.push(`<p style="margin:0 0 8px;font-size:16px">${esc(c.similarIntro(input.similar.length))}</p>`);
-    const items = input.similar.map((l) => detailLines(l, c).join(" · "));
+  if (people.length) {
+    text.push(c.similarIntro(people.length));
+    html.push(`<p style="margin:0 0 8px;font-size:16px">${esc(c.similarIntro(people.length))}</p>`);
+    const items = people.map((p) =>
+      detailLines({ ...p, kind: "similar", areaName: p.areas.join(", ") || null }, c).join(" · "),
+    );
     text.push(...items.map((l) => `- ${l}`), "", c.similarAsk, "");
     html.push(
       `<ul style="margin:0 0 8px;padding-left:18px">${items.map((l) => `<li>${esc(l)}</li>`).join("")}</ul>`,
@@ -78,7 +84,7 @@ export function renderLeadAlert(input: {
 
   const subject = input.own.length
     ? c.subjectOwn(input.own[0].apartment?.title ?? "")
-    : c.subjectSimilar(input.similar.length);
+    : c.subjectSimilar(people.length);
   return {
     subject,
     text: [...text, `${c.open}: ${input.leadsUrl}`, "", "Benji", "", `${c.stop}: ${input.unsubscribeUrl}`].join("\n"),
@@ -136,6 +142,7 @@ export async function runLeadAlerts(opts: { kinds: ("own" | "similar")[]; leadId
     const fresh = (byCompany.get(person.estate_company_id) ?? []).filter(
       (l) =>
         !l.closed &&
+        !l.introRequestedAt &&
         new Date(l.createdAt).getTime() >= cutoff &&
         (!opts.leadId || l.id === opts.leadId) &&
         !done.has(`${person.id}:${l.id}:${l.kind}`) &&

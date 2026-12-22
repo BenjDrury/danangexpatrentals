@@ -4,19 +4,16 @@ import { useMemo, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useLocale } from "@/lib/i18n/LocaleProvider";
-import type { CompanyFacebookGroup } from "@/lib/data/facebook-groups";
 import type { TeamInviteRow, TeamMember } from "@/lib/data/team";
 import {
-  addFacebookGroup,
   inviteTeamMember,
-  removeFacebookGroup,
   revokeTeamInvite,
 } from "./actions";
 import { capture } from "@/lib/analytics";
 import { CompanySection, type CompanyView } from "./CompanySection";
 import { VisibilitySection } from "./VisibilitySection";
 
-export type SettingsSection = "company" | "team" | "facebook";
+export type SettingsSection = "company" | "team";
 
 export function SettingsView({
   section,
@@ -25,7 +22,6 @@ export function SettingsView({
   members,
   invites,
   missingServiceRole,
-  facebookGroups,
 }: {
   section: SettingsSection;
   visibility: { claimed: boolean; showOnSite: boolean } | null;
@@ -33,14 +29,12 @@ export function SettingsView({
   members: TeamMember[];
   invites: TeamInviteRow[];
   missingServiceRole?: boolean;
-  facebookGroups: CompanyFacebookGroup[];
 }) {
   const { t } = useLocale();
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [message, setMessage] = useState<string | null>(null);
   const [inviteEmail, setInviteEmail] = useState("");
-  const [groupUrl, setGroupUrl] = useState("");
   const [lastInviteUrl, setLastInviteUrl] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
 
@@ -270,109 +264,6 @@ export function SettingsView({
           </div>
         )}
       </section>
-      ) : null}
-
-      {section === "facebook" ? (
-        <>
-      <section className="space-y-5">
-        <div>
-          <h2 className="font-display text-xl font-semibold text-charcoal">
-            {t("settings.groups.title")}
-          </h2>
-          <p className="mt-1 max-w-lg text-sm text-muted">
-            {t("settings.groups.subtitle")}
-          </p>
-        </div>
-
-        {facebookGroups.length === 0 ? (
-          <p className="text-sm text-muted">{t("settings.groups.empty")}</p>
-        ) : (
-          <ul className="divide-y divide-line/60 rounded-soft border border-line/70 bg-white/70">
-            {facebookGroups.map((g) => (
-              <li
-                key={g.linkId}
-                className="flex flex-col gap-2 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-5"
-              >
-                <div className="min-w-0">
-                  <p className="font-medium text-charcoal">{g.name}</p>
-                  <p className="truncate text-sm text-muted">{g.url}</p>
-                  <p className="mt-0.5 text-xs text-muted">
-                    {g.source === "catalog"
-                      ? t("settings.groups.source.catalog")
-                      : t("settings.groups.source.manual")}
-                  </p>
-                </div>
-                <div className="flex shrink-0 flex-wrap gap-2">
-                  <a
-                    href={g.url}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="rounded-quieter border border-line bg-white px-3 py-1.5 text-sm font-medium text-ocean transition hover:border-ocean/40"
-                  >
-                    {t("settings.groups.open")}
-                  </a>
-                  <button
-                    type="button"
-                    disabled={pending}
-                    onClick={() => {
-                      startTransition(async () => {
-                        const result = await removeFacebookGroup(g.linkId);
-                        setMessage(result.error ?? t("settings.groups.removed"));
-                        if (!result.error) router.refresh();
-                      });
-                    }}
-                    className="rounded-quieter border border-line bg-white px-3 py-1.5 text-sm font-medium text-coral transition hover:border-coral/40 disabled:opacity-50"
-                  >
-                    {t("settings.groups.remove")}
-                  </button>
-                </div>
-              </li>
-            ))}
-          </ul>
-        )}
-
-        <form
-          className="flex flex-col gap-3 sm:flex-row sm:items-end"
-          onSubmit={(e) => {
-            e.preventDefault();
-            const url = groupUrl.trim();
-            if (!url) return;
-            startTransition(async () => {
-              setMessage(null);
-              const result = await addFacebookGroup(url);
-              if (result.error) {
-                setMessage(result.error);
-                return;
-              }
-              setGroupUrl("");
-              setMessage(t("settings.groups.added"));
-              router.refresh();
-            });
-          }}
-        >
-          <label className="block min-w-0 flex-1">
-            <span className="text-sm font-medium text-charcoal">
-              {t("settings.groups.addLabel")}
-            </span>
-            <input
-              type="url"
-              required
-              value={groupUrl}
-              onChange={(e) => setGroupUrl(e.target.value)}
-              placeholder={t("settings.groups.addPlaceholder")}
-              className="mt-1.5 block w-full rounded-quieter border border-line bg-foam/70 px-3.5 py-2.5 text-charcoal outline-none transition focus:border-ocean focus:ring-2 focus:ring-ocean/20"
-            />
-          </label>
-          <button
-            type="submit"
-            disabled={pending}
-            className="rounded-quieter bg-ocean px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-ocean-deep disabled:opacity-50"
-          >
-            {pending ? t("settings.groups.adding") : t("settings.groups.addSubmit")}
-          </button>
-        </form>
-      </section>
-        </>
       ) : null}
 
       {section === "company" ? (

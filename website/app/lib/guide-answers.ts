@@ -20,12 +20,12 @@ export const GUIDE_ANSWERS: Record<string, { en: string; vi: string }> = {
     vi: "Trước khi ký hợp đồng thuê ở Đà Nẵng, hãy kiểm tra thông tin các bên và quyền cho thuê của chủ nhà, rồi đến thời hạn, giá và loại tiền, tiền cọc và hạn hoàn cọc, giá điện nước, ai chịu chi phí sửa chữa, cách chấm dứt sớm và ai đăng ký tạm trú.",
   },
   "rental-deposit-refund": {
-    en: "To get your rental deposit back in Da Nang: write the amount, the refund deadline and the allowed deductions into the lease, photograph and video the apartment on move-in, sign a handover record with meter readings, give written notice, and do a joint check at move-out.",
-    vi: "Để lấy lại tiền cọc ở Đà Nẵng: ghi số tiền, hạn hoàn cọc và các khoản được khấu trừ vào hợp đồng, chụp ảnh và quay video khi dọn vào, ký biên bản bàn giao kèm chỉ số công tơ, báo trước bằng văn bản và cùng kiểm tra khi trả nhà.",
+    en: "To get your rental deposit back in Da Nang: check the owner’s papers before paying, write the amount, the refund deadline and the allowed deductions into the lease, photograph and video the apartment on move-in, sign a handover record with meter readings, give written notice, and do a joint check at move-out.",
+    vi: "Để lấy lại tiền cọc ở Đà Nẵng: kiểm tra giấy tờ chủ nhà trước khi trả tiền, ghi số tiền, hạn hoàn cọc và các khoản được khấu trừ vào hợp đồng, chụp ảnh và quay video khi dọn vào, ký biên bản bàn giao kèm chỉ số công tơ, báo trước bằng văn bản và cùng kiểm tra khi trả nhà.",
   },
   "temporary-residence-registration": {
-    en: "Foreigners in Vietnam must have their temporary residence declared at the address where they stay (Law on Entry, Exit, Transit and Residence of Foreigners, No. 47/2014/QH13). When you rent, your landlord or property manager normally files it with the local police or online. Ask who will do it before you sign, and keep a copy of the confirmation.",
-    vi: "Người nước ngoài tại Việt Nam phải được khai báo tạm trú tại nơi ở (Luật Nhập cảnh, xuất cảnh, quá cảnh, cư trú của người nước ngoài, số 47/2014/QH13). Khi thuê nhà, chủ nhà hoặc người quản lý thường khai báo với công an địa phương hoặc trực tuyến. Hãy hỏi ai làm trước khi ký và giữ bản xác nhận.",
+    en: "Foreigners in Vietnam must have their temporary residence declared at the address where they stay (Law on Entry, Exit, Transit and Residence of Foreigners, No. 47/2014/QH13). When you rent, your landlord, or someone they authorise, files it online or with the local police within 12 hours of your arrival (24 hours in remote areas). Ask who will do it before you sign, and keep a copy of the confirmation.",
+    vi: "Người nước ngoài tại Việt Nam phải được khai báo tạm trú tại nơi ở (Luật Nhập cảnh, xuất cảnh, quá cảnh, cư trú của người nước ngoài, số 47/2014/QH13). Khi thuê nhà, chủ nhà hoặc người được ủy quyền khai báo trực tuyến hoặc với công an địa phương trong vòng 12 giờ kể từ khi bạn đến (24 giờ ở vùng sâu, vùng xa). Hãy hỏi ai làm trước khi ký và giữ bản xác nhận.",
   },
   "daily-life": {
     en: "Daily life in Da Nang for a foreigner usually means an early swim or walk while it is cool, work from home or a café, cheap local food, and evenings by the beach or the Han River. Grab covers most trips, a motorbike opens up the rest, and Hoi An is about 45 minutes away.",

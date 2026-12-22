@@ -37,12 +37,23 @@ Any copy that describes us (service, listings, fees, trust) follows `docs/WRITIN
 - "Finding and securing rental housing" → `/moving-guide/where-to-find-rentals` (routes by stay length, matching service vs searching yourself, monthly/scam-free FAQs).
 - "Choosing where to live" → `/moving-guide/neighbourhoods` (An Thuong vs Son Tra, river vs beach, street-level checks, FAQ).
 - "Landlord responsibilities" → `/moving-guide/lease-and-deposit` (documents to ask for, landlord duties with legal references, renter requirements, FAQ).
-- Property-management briefs skipped: we don't offer it (see below).
+- Property-management briefs: skipped then, covered on 22 Dec (below).
+
+## Peec page actions done (22 Dec 2026)
+- Renter guides: `temporary-residence-registration`, `rental-deposit-refund`, `daily-life` (steps, checks, sources, FAQs, clearer headings).
+- Landlord guides: pricing, lease, registration and tax. Landlord sections now support `faq` (with FAQPage JSON-LD) and `links` for sources.
+- The four property-management briefs share one guide, `/landlords/guides/property-management-in-da-nang` (VI: `/chu-nha/huong-dan/quan-ly-can-ho-cho-thue-da-nang`). It says our part ends at signing.
+- Not done on purpose: customer reviews, "verified" claims, same-day viewing promises, scam FAQs on unrelated pages.
+
+## Legal facts to re-check (used in guides)
+- Rental tax threshold: 1 billion ₫/year from 2026 (Decree 141/2026, which replaced the 500 million ₫ in Decree 68/2026).
+- Residence declaration: 12 hours, 24 in remote areas; Circular 87/2026/TT-BCA; fines in Decree 282/2025.
+- Property management fees: published by companies, read December 2026. No official rate.
 
 ## Open, needs a person
 - Off-site mentions: see `docs/outreach-drafts.md`. This is the biggest lever for non-branded visibility.
 - "Verified" wording: imported listings come from public posts. Either write down what we really check, or soften the wording.
-- Property management: AI answers ask about it; we don't offer it. Decide whether to.
+- Property management: AI answers ask about it; we don't offer it, but have an owner guide on it. Decide whether to offer it.
 
 ## Claims about listings
 

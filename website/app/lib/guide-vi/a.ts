@@ -373,7 +373,7 @@ export const GUIDE_VI_A: GuideVi = {
         caption: "Mỹ Khê — bình minh và cuối chiều là thời điểm đẹp nhất.",
       },
       {
-        title: "Một ngày trong tuần phù hợp với đa số mọi người",
+        title: "Một ngày trong tuần phù hợp với đa số mọi người: biển, làm việc, biển",
         text: "Bơi hoặc đi bộ sớm khi trời còn mát → một block làm việc ở nhà hoặc quán cà phê → bữa trưa địa phương vài đô → thêm một block làm việc → đi dạo biển, tập gym hoặc yoga → ăn tối ở đâu đó đơn giản. Buổi tối ở các dãy quán cà phê rất xôm tụ; vào sâu hơn vài con phố thì yên tĩnh hơn. Khu phố cụ thể của bạn quan trọng hơn mức trung bình của cả thành phố — đó là lý do chọn khu phù hợp chiếm một nửa lối sống.",
       },
       {
@@ -393,7 +393,7 @@ export const GUIDE_VI_A: GuideVi = {
         linkLabel: "Cẩm nang khu Bãi biển phía bắc",
       },
       {
-        title: "Vòng Sơn Trà bằng xe máy",
+        title: "Vòng Sơn Trà bằng xe máy: điểm ngắm cảnh và đường vắng",
         tagline: "Cảnh đẹp, đường vắng hơn và là cách “làm mới” khi thành phố trở nên ồn ào.",
         image: { alt: "Bờ biển và đồi núi Đà Nẵng lúc hoàng hôn vàng" },
         duration: "2–4 giờ",
@@ -408,7 +408,7 @@ export const GUIDE_VI_A: GuideVi = {
         linkLabel: "Thêm ý tưởng hoạt động ngoài trời trong danh mục hoạt động",
       },
       {
-        title: "Chuyến đi Hội An trong ngày",
+        title: "Chuyến đi Hội An trong ngày: phố đèn lồng, đồ ăn và nhịp sống chậm",
         tagline: "Phố đèn lồng, nhịp sống chậm hơn, đồ ăn tuyệt vời — vẫn kịp về nhà ăn tối nếu bạn muốn.",
         image: {
           alt: "Những ngôi nhà vàng bên sông ở Phố cổ Hội An",
@@ -419,7 +419,7 @@ export const GUIDE_VI_A: GuideVi = {
         steps: [
           "Rời Đà Nẵng vào cuối buổi sáng bằng Grab, xe buýt hoặc tài xế riêng (khoảng 45 phút).",
           "Dạo phố cổ trước khi đông khách đèn lồng — cà phê, tiệm may, lối đi dọc sông.",
-          "Bữa trưa thong thả: cao lầu, bánh tráng, hoặc một quán hải sản ven sông.",
+          "Bữa trưa thong thả: cao lầu, bánh bao bánh vạc, hoặc một quán hải sản ven sông.",
           "Ở lại đến giờ lên đèn lồng nếu bạn thích không khí đó, hoặc về trước giờ tắc đường muộn nhất.",
           "Có thể ở qua đêm nếu bạn muốn một cuối tuần chậm rãi, không phải vội theo ánh sáng.",
         ],
@@ -427,7 +427,7 @@ export const GUIDE_VI_A: GuideVi = {
         linkLabel: "Xem các mục đi trong ngày trong danh mục",
       },
       {
-        title: "Buổi tối trong thành phố — sông Hàn & cầu Rồng",
+        title: "Buổi tối trong thành phố: sông Hàn và cầu Rồng",
         tagline: "Khi bạn muốn năng lượng đô thị thay vì bãi cát.",
         image: { alt: "Cầu Rồng ở Đà Nẵng thắp sáng về đêm" },
         duration: "Buổi tối",
@@ -443,7 +443,7 @@ export const GUIDE_VI_A: GuideVi = {
         linkLabel: "Cẩm nang khu Hải Châu",
       },
       {
-        title: "Sáng đi chợ + nấu ăn ở nhà",
+        title: "Sáng đi chợ và nấu ăn ở nhà: cách ổn định ít tốn kém",
         tagline: "Cách rẻ nhất và “địa phương” nhất để cảm thấy mình đã ổn định.",
         image: {
           alt: "Rau xanh tươi ở một quầy hàng trong chợ sáng Việt Nam",
@@ -461,7 +461,7 @@ export const GUIDE_VI_A: GuideVi = {
         linkLabel: "Xem ví dụ giá thực phẩm & đồ ăn",
       },
       {
-        title: "Những mức giá “nên biết” hằng ngày",
+        title: "Giá sinh hoạt hằng ngày thường gặp ở Đà Nẵng",
         rows: [
           { item: "Một mẻ trái cây / rau ở chợ" },
           { item: "Bữa tối vỉa hè cho một người" },
@@ -471,10 +471,10 @@ export const GUIDE_VI_A: GuideVi = {
           { item: "Cắt tóc (tiệm địa phương → salon expat)" },
           { item: "Massage (60–90 phút)" },
         ],
-        footnote: "Nhiều ý tưởng hoạt động hơn kèm giá có trong danh mục hoạt động.",
+        footnote: "Đây là mức tham khảo tính bằng đô la Mỹ để lên kế hoạch, không phải báo giá; giá thay đổi theo nơi và theo mùa. Nhiều ý tưởng hoạt động hơn kèm giá có trong danh mục hoạt động.",
       },
       {
-        title: "Những việc cần lo khi mới ổn định",
+        title: "Khi mới ổn định: đi lại, tiền mặt và đồ dùng trong nhà",
         items: [
           "Grab và Google Maps đáp ứng hầu hết các chuyến đi; thuê một chiếc xe máy sẽ mở ra thành phố thực sự.",
           "ATM và thẻ dùng được rộng rãi — nhưng vẫn nên giữ ít tiền mặt cho chợ và các quầy nhỏ.",
@@ -484,7 +484,7 @@ export const GUIDE_VI_A: GuideVi = {
         ],
       },
       {
-        title: "Chọn căn hộ khớp với cuộc sống bạn muốn",
+        title: "Chọn căn hộ theo nếp sinh hoạt của bạn",
         items: [
           "Đi dạo biển là điều không thể thiếu? Hãy ưu tiên điều đó — không phải con phố cà phê ồn ào nhất.",
           "Thường họp quốc tế muộn? Ưu tiên yên tĩnh và cáp quang ổn định.",
@@ -496,6 +496,31 @@ export const GUIDE_VI_A: GuideVi = {
         title: "Tiếp tục khám phá",
         text: "Danh mục hoạt động là nơi chúng tôi liên tục bổ sung các lựa chọn lướt sóng, sức khỏe, ẩm thực và đi trong ngày kèm giá tham khảo. Hãy kết hợp với cẩm nang khu vực khi bạn chọn nơi ở.",
         linkLabel: "Mở danh mục hoạt động",
+      },
+      {
+        title: "Câu hỏi thường gặp",
+        items: [
+          {
+            question: "Khu nào ở Đà Nẵng hợp với cuộc sống hằng ngày của người nước ngoài?",
+            answer:
+              "Tùy nếp sinh hoạt của bạn. An Thượng và Mỹ An có quán cà phê, coworking và biển trong tầm đi bộ. Sơn Trà (Phước Mỹ) êm hơn và gần biển. Hải Châu là trung tâm bên sông Hàn. Cẩm nang khu vực của chúng tôi so sánh các khu kèm giá thuê đang đăng.",
+          },
+          {
+            question: "An Thượng hay Sơn Trà hợp để ở hằng ngày hơn?",
+            answer:
+              "Chọn An Thượng nếu bạn thích khu đông vui, đi bộ được, nhiều quán cà phê và nhà hàng quốc tế. Chọn Sơn Trà nếu bạn thích phố yên tĩnh và buổi sáng ra biển. Ở cả hai khu, hãy đến đúng con phố đó vào buổi tối trước khi ký, vì tiếng ồn khác nhau theo từng đoạn phố.",
+          },
+          {
+            question: "Làm việc từ xa nên ở trung tâm hay gần biển?",
+            answer:
+              "Mỹ An và An Thượng gần biển có nhiều quán cà phê và coworking hướng đến người nước ngoài. Hải Châu có dịch vụ đô thị, văn phòng và đồ ăn địa phương, đi Grab một đoạn ngắn là tới biển. Với các cuộc gọi, đường cáp quang riêng và một phòng yên tĩnh quan trọng hơn tên quận.",
+          },
+          {
+            question: "Tôi có cần xe máy ở Đà Nẵng không?",
+            answer:
+              "Không, nếu bạn ở gần những nơi hay lui tới: Grab đáp ứng hầu hết các chuyến đi. Xe máy tiện hơn ở các khu phía nam và khi đi chơi xa. Hãy kiểm tra bằng lái có giá trị ở Việt Nam và bảo hiểm có chi trả khi đi xe máy.",
+          },
+        ],
       },
     ],
   },

@@ -520,7 +520,7 @@ const RAW_GUIDE_ARTICLES: GuideArticle[] = [
     description:
       "Daily life in Da Nang for expats: example day tours with photos, beach routines, Hội An trips, Son Tra loops, markets, and settling-in tips.",
     published: "2026-07-26",
-    updated: "2026-12-06",
+    updated: "2026-12-22",
     blocks: [
       {
         type: "intro",
@@ -534,7 +534,7 @@ const RAW_GUIDE_ARTICLES: GuideArticle[] = [
       },
       {
         type: "paragraph",
-        title: "A weekday that works for most people",
+        title: "A weekday that works for most people: beach, work, beach",
         text: "Swim or walk early while it’s cooler → work block at home or a café → local lunch for a few dollars → another work block → beach walk, gym, or yoga → dinner somewhere simple. Evenings on the café strips are social; a few streets inland stay quieter. Your exact block matters more than the city average — that’s why neighbourhood fit is half the lifestyle.",
       },
       {
@@ -560,7 +560,7 @@ const RAW_GUIDE_ARTICLES: GuideArticle[] = [
       },
       {
         type: "tour",
-        title: "Son Tra scooter loop",
+        title: "Son Tra scooter loop: viewpoints and quieter roads",
         tagline: "Views, quieter roads, and a reset when the city feels loud.",
         image: {
           src: "/danang-hero-bg.jpg",
@@ -580,7 +580,7 @@ const RAW_GUIDE_ARTICLES: GuideArticle[] = [
       },
       {
         type: "tour",
-        title: "Hội An day trip",
+        title: "Hội An day trip: lantern streets, food and a slower pace",
         tagline: "Lantern streets, slower pace, excellent food — still home for dinner if you want.",
         image: {
           src: "/hoi-an-ancient-town.jpg",
@@ -592,7 +592,7 @@ const RAW_GUIDE_ARTICLES: GuideArticle[] = [
         steps: [
           "Leave Da Nang mid-morning by Grab, bus, or private driver (~45 minutes).",
           "Wander the old town before peak lantern crowds — coffee, tailors, river paths.",
-          "Long lunch: cao lầu, trắng bánh, or a riverside seafood spot.",
+          "Long lunch: cao lầu, white rose dumplings, or a riverside seafood spot.",
           "Stay for lantern hour if you like atmosphere, or head back before the latest traffic.",
           "Optional overnight if you want a slower weekend without rushing the light.",
         ],
@@ -602,7 +602,7 @@ const RAW_GUIDE_ARTICLES: GuideArticle[] = [
       },
       {
         type: "tour",
-        title: "City evening — river & Dragon Bridge",
+        title: "City evening: the Han River and Dragon Bridge",
         tagline: "When you want urban energy instead of sand.",
         image: {
           src: "/danang-dragon-bridge.jpeg",
@@ -623,7 +623,7 @@ const RAW_GUIDE_ARTICLES: GuideArticle[] = [
       },
       {
         type: "tour",
-        title: "Market morning + home cooking",
+        title: "Market morning and home cooking: a low-cost way to settle in",
         tagline: "The cheapest, most local way to feel settled.",
         image: {
           src: "/danang-market-morning.jpg",
@@ -644,7 +644,7 @@ const RAW_GUIDE_ARTICLES: GuideArticle[] = [
       },
       {
         type: "prices",
-        title: "Everyday “nice to know” prices",
+        title: "Typical everyday prices in Da Nang",
         rows: [
           { item: "Market fruit / veg haul", price: "$3–8" },
           { item: "Street dinner for one", price: "$2–4" },
@@ -654,11 +654,11 @@ const RAW_GUIDE_ARTICLES: GuideArticle[] = [
           { item: "Haircut (local → expat salon)", price: "$5–20+" },
           { item: "Massage (60–90 min)", price: "$8–25" },
         ],
-        footnote: "More activity ideas with prices live in the activity registry.",
+        footnote: "Ballpark US-dollar figures for planning, not quotes; prices vary by place and season. More activity ideas with prices live in the activity registry.",
       },
       {
         type: "list",
-        title: "Settling-in logistics",
+        title: "Settling in: transport, cash and home essentials",
         items: [
           "Grab and Google Maps cover most trips; a rented motorbike unlocks the real city.",
           "ATMs and cards are widely usable — still keep some cash for markets and small vendors.",
@@ -669,7 +669,7 @@ const RAW_GUIDE_ARTICLES: GuideArticle[] = [
       },
       {
         type: "tips",
-        title: "Make the apartment match the life you want",
+        title: "Choose the apartment by your routine",
         items: [
           "Beach walks non-negotiable? Optimise for that — not the loudest café street.",
           "Late international calls? Prioritise quiet and reliable fibre.",
@@ -683,6 +683,32 @@ const RAW_GUIDE_ARTICLES: GuideArticle[] = [
         text: "The activity registry is where we keep adding surf, wellness, food, and day-trip options with ballpark prices. Pair it with neighbourhood guides when you’re choosing where to live.",
         href: "/moving-guide/activities",
         linkLabel: "Open the activity registry",
+      },
+      {
+        type: "faq",
+        title: "Common questions",
+        items: [
+          {
+            question: "Which area of Da Nang suits daily life as an expat?",
+            answer:
+              "It depends on your routine. An Thuong and My An put cafés, coworking and the beach within walking distance. Son Tra (Phuoc My) is calmer and beach-first. Hai Chau is the city centre by the Han River. Our neighbourhood guide compares them with current asking rents.",
+          },
+          {
+            question: "Is An Thuong or Son Tra better for everyday living?",
+            answer:
+              "Choose An Thuong for a social, walkable area with many international cafés and restaurants. Choose Son Tra for quieter streets and easy beach mornings. In both, visit the exact street in the evening before you sign, because noise changes from block to block.",
+          },
+          {
+            question: "City centre or beachside for remote work?",
+            answer:
+              "Beachside My An and An Thuong have more cafés and coworking aimed at foreigners. Hai Chau has city services, offices and local food, and is a short Grab ride from the sand. For calls, the apartment’s own fibre line and a quiet room matter more than the district.",
+          },
+          {
+            question: "Do I need a motorbike in Da Nang?",
+            answer:
+              "No, if you live near what you use most: Grab covers most trips. A motorbike helps in the southern areas and for day trips. Check that your licence is valid in Vietnam and that your insurance covers riding.",
+          },
+        ],
       },
     ],
   },
@@ -1215,7 +1241,7 @@ const RAW_GUIDE_ARTICLES: GuideArticle[] = [
     description:
       "Temporary residence registration (tạm trú) for foreigners renting in Da Nang: why it matters, who handles it, what to ask your landlord, and how it connects to visas and residence cards.",
     published: "2026-12-06",
-    updated: "2026-12-06",
+    updated: "2026-12-22",
     blocks: [
       {
         type: "intro",
@@ -1234,7 +1260,30 @@ const RAW_GUIDE_ARTICLES: GuideArticle[] = [
       {
         type: "paragraph",
         title: "Why it matters for renters",
-        text: "Registration ties you to an address on record. If it isn’t done, you may face penalties, and it can complicate extending your visa or applying for a temporary residence card later. It’s also a sign you’re dealing with an owner who follows the rules — some flats can’t be registered at all, for example because of how the building is classified.",
+        text: "Registration puts your address on record with the police. If it isn’t done, the accommodation provider can be fined: 3 to 5 million ₫ for one to three undeclared foreigners, under Decree 282/2025/NĐ-CP, in force since 15 December 2025. It can also complicate extending your visa or applying for a temporary residence card later. It’s also a sign you’re dealing with an owner who follows the rules — some flats can’t be registered at all, for example because of how the building is classified.",
+      },
+      {
+        type: "list",
+        variant: "steps",
+        title: "How the declaration works, step by step",
+        items: [
+          "Before you move in, you show your passport (or other valid travel document) and your visa, exemption or residence card.",
+          "The owner, or someone the owner has authorised, enters your details in the Ministry of Public Security’s online system or files with the ward or commune police. Online filings are received around the clock.",
+          "It has to be done within 12 hours of your arrival, or 24 hours in remote areas.",
+          "Ask for a copy or screenshot of the confirmation and keep it with your lease.",
+          "If the owner has handed this job to an agent or manager, ask to see that written down. Circular 87/2026/TT-BCA covers rented houses and apartments, and the police advise naming the person responsible in the lease, the management contract or a written authorisation.",
+        ],
+      },
+      {
+        type: "list",
+        title: "What to check about the owner and the lease at the same time",
+        items: [
+          "Owner’s ID card or passport, and the ownership certificate for the apartment. The names should match each other and the lease.",
+          "A written authorisation if an agent, relative or manager signs for the owner.",
+          "A clause in the lease saying who declares your residence, by when, and that you get the confirmation.",
+          "The deposit amount, refund deadline and how electricity and water are charged, so nothing is left to a verbal promise.",
+          "Pay the deposit after you have seen the home and signed, to the person named on the lease.",
+        ],
       },
       {
         type: "list",
@@ -1262,9 +1311,43 @@ const RAW_GUIDE_ARTICLES: GuideArticle[] = [
         external: true,
       },
       {
+        type: "links",
+        title: "Sources for this guide",
+        items: [
+          {
+            label: "Ministry of Public Security: residence declaration system",
+            href: "https://tbltkbtt.bocongan.gov.vn",
+            note: "Where owners file online (in Vietnamese)",
+            external: true,
+          },
+          {
+            label: "Vietnam Lawyers Journal on Circular 87/2026/TT-BCA",
+            href: "https://lsvn.vn/cong-an-xa-se-tiep-nhan-thong-tin-24-7-khai-bao-tam-tru-truc-tuyen-cho-nguoi-nuoc-ngoai-a181466.html",
+            note: "Who declares, rented apartments included, and written authorisation (in Vietnamese)",
+            external: true,
+          },
+          {
+            label: "Tuoi Tre News on fines under Decree 282/2025",
+            href: "https://news.tuoitre.vn/higher-fines-for-failing-to-declare-foreigners-temporary-residence-in-vietnam-103251226154615714.htm",
+            note: "Fine levels by number of undeclared foreigners",
+            external: true,
+          },
+        ],
+      },
+      {
         type: "faq",
         title: "Common questions",
         items: [
+          {
+            question: "How quickly must my address be registered?",
+            answer:
+              "Within 12 hours of your arrival at the apartment, or 24 hours in remote areas. The person providing the accommodation files it, so agree who that is before move-in day.",
+          },
+          {
+            question: "What do I need to give my landlord?",
+            answer:
+              "Your passport and the visa, exemption or residence card you entered or stay on. The landlord must check them before you stay and uses them to file the declaration.",
+          },
           {
             question: "Who registers my address when I rent an apartment?",
             answer:
@@ -1572,11 +1655,34 @@ const RAW_GUIDE_ARTICLES: GuideArticle[] = [
     description:
       "How to get your rental deposit back in Da Nang: lease wording, move-in and move-out records, common deductions, and what to do if the owner withholds it.",
     published: "2026-12-06",
-    updated: "2026-12-06",
+    updated: "2026-12-22",
     blocks: [
       {
         type: "intro",
-        text: "Most deposit disputes come down to two things: unclear lease wording and no record of the apartment’s condition. Both are easy to fix at the start. This guide is practical information, not legal advice — for a large sum or a serious dispute, talk to a local professional.",
+        text: "Two things make a deposit hard to recover: unclear lease wording and no record of the apartment’s condition. Both are easy to fix at the start. This guide is practical information, not legal advice — for a large sum or a serious dispute, talk to a local professional.",
+      },
+      {
+        type: "list",
+        variant: "steps",
+        title: "Before you pay: check who you are paying",
+        items: [
+          "Ask for the owner’s ID card or passport and the ownership certificate (“sổ hồng”). If the certificate hasn’t been issued yet, ask for the purchase contract with the developer.",
+          "If someone else signs, ask for the owner’s written authorisation (giấy ủy quyền).",
+          "Compare the names on the ID, the certificate, the lease and the bank account. They should match.",
+          "View the apartment in person or on a live video call before any money moves.",
+          "Ask who will declare your temporary residence. An owner who can legally host you should have a clear answer.",
+        ],
+      },
+      {
+        type: "list",
+        title: "Signs to stop and check before paying a deposit",
+        items: [
+          "You’re asked for a deposit to “hold” a home you haven’t seen.",
+          "The bank account is in a different name from the lease, with no written authorisation.",
+          "The rent is far below similar homes in the same area.",
+          "The person can’t show ID or ownership papers, or keeps putting it off.",
+          "The deposit terms are promised in chat but left out of the lease.",
+        ],
       },
       {
         type: "list",
@@ -1601,12 +1707,12 @@ const RAW_GUIDE_ARTICLES: GuideArticle[] = [
       {
         type: "paragraph",
         title: "Common deductions",
-        text: "Owners usually deduct for unpaid bills, damage beyond normal wear, missing items, or leaving before the agreed term. Ordinary wear is different from damage. Your move-in photos and handover record are the best evidence of what was already there.",
+        text: "Owners usually deduct for unpaid bills, damage beyond normal wear, missing items, or leaving before the agreed term. Ordinary wear is different from damage: under the Civil Code 2015 (Article 482), a tenant returns the property in the condition it was received, except for natural wear and tear, or as agreed. Your move-in photos and handover record are the best evidence of what was already there.",
       },
       {
         type: "paragraph",
         title: "If the owner won’t return it",
-        text: "Start politely, in writing, pointing to the lease clause and your records, and give a reasonable deadline. If that fails, local mediation or advice from a legal professional is the next step. Keep every message.",
+        text: "Start politely, in writing, pointing to the lease clause and your records, and give a reasonable deadline. A deposit is recognised in the Civil Code 2015 (Article 328): it is returned, or set against money you owe, once the contract is carried out. If writing doesn’t work, local mediation or advice from a legal professional is the next step. Keep every message.",
         href: "/avoid-scams",
         linkLabel: "Read the scams guide",
       },
@@ -1621,6 +1727,16 @@ const RAW_GUIDE_ARTICLES: GuideArticle[] = [
         type: "faq",
         title: "Common questions",
         items: [
+          {
+            question: "Who holds my deposit?",
+            answer:
+              "Normally the owner, or the agent acting for them. The lease should name who received it, the amount and the date. Da Nang Expat Rentals is not a party to the lease and holds no money.",
+          },
+          {
+            question: "Is it safer to search through an agent or on my own?",
+            answer:
+              "The checks are the same either way: see the home, see the ownership papers, match the names and get the deposit terms in writing. An agent can save you time and translate; searching yourself gives you more to compare. In both cases, pay only the party named on the lease.",
+          },
           {
             question: "How long does an owner have to return a deposit?",
             answer:

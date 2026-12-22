@@ -124,7 +124,27 @@ export const GUIDE_VI_D: GuideVi = {
     heroAlt: "Cầu Vàng ở Bà Nà Hills phía trên Đà Nẵng",
     blocks: [
       {
-        text: "Hầu hết tranh chấp tiền cọc quy về hai điều: cách ghi trong hợp đồng không rõ và không có hồ sơ về tình trạng căn hộ. Cả hai đều dễ khắc phục ngay từ đầu. Hướng dẫn này là thông tin thực tế, không phải tư vấn pháp lý — với số tiền lớn hoặc tranh chấp nghiêm trọng, hãy trao đổi với chuyên gia địa phương.",
+        text: "Hai điều khiến tiền cọc khó lấy lại: cách ghi trong hợp đồng không rõ và không có hồ sơ về tình trạng căn hộ. Cả hai đều dễ khắc phục ngay từ đầu. Hướng dẫn này là thông tin thực tế, không phải tư vấn pháp lý — với số tiền lớn hoặc tranh chấp nghiêm trọng, hãy trao đổi với chuyên gia địa phương.",
+      },
+      {
+        title: "Trước khi trả tiền: kiểm tra bạn đang trả cho ai",
+        items: [
+          "Đề nghị xem CCCD hoặc hộ chiếu của chủ nhà và giấy chứng nhận sở hữu (“sổ hồng”). Nếu chưa được cấp sổ, hãy xem hợp đồng mua bán với chủ đầu tư.",
+          "Nếu người khác ký thay, hãy yêu cầu giấy ủy quyền của chủ nhà.",
+          "So tên trên giấy tờ tùy thân, giấy chứng nhận, hợp đồng và tài khoản ngân hàng. Các tên phải khớp nhau.",
+          "Xem căn hộ trực tiếp hoặc qua gọi video trước khi chuyển bất kỳ khoản tiền nào.",
+          "Hỏi ai sẽ khai báo tạm trú cho bạn. Chủ nhà được phép cho người nước ngoài ở sẽ có câu trả lời rõ ràng.",
+        ],
+      },
+      {
+        title: "Dấu hiệu nên dừng lại kiểm tra trước khi đặt cọc",
+        items: [
+          "Bạn được yêu cầu đặt cọc để “giữ chỗ” căn nhà chưa xem.",
+          "Tài khoản ngân hàng khác tên với hợp đồng mà không có giấy ủy quyền.",
+          "Giá thuê thấp hơn nhiều so với các căn tương tự trong khu.",
+          "Người cho thuê không đưa được giấy tờ tùy thân hoặc giấy tờ sở hữu, hoặc cứ trì hoãn.",
+          "Điều khoản cọc chỉ hứa qua tin nhắn mà không có trong hợp đồng.",
+        ],
       },
       {
         title: "Bảo vệ tiền cọc ngay từ đầu",
@@ -146,11 +166,11 @@ export const GUIDE_VI_D: GuideVi = {
       },
       {
         title: "Các khoản khấu trừ thường gặp",
-        text: "Chủ nhà thường khấu trừ cho hóa đơn chưa thanh toán, hư hỏng vượt quá hao mòn thông thường, đồ bị mất hoặc việc rời đi trước thời hạn đã thỏa thuận. Hao mòn thông thường khác với hư hỏng. Ảnh lúc dọn vào và biên bản bàn giao là bằng chứng tốt nhất về những gì đã có từ trước.",
+        text: "Chủ nhà thường khấu trừ cho hóa đơn chưa thanh toán, hư hỏng vượt quá hao mòn thông thường, đồ bị mất hoặc việc rời đi trước thời hạn đã thỏa thuận. Hao mòn thông thường khác với hư hỏng: theo Bộ luật Dân sự 2015 (Điều 482), người thuê trả lại tài sản trong tình trạng như khi nhận, trừ hao mòn tự nhiên, hoặc theo thỏa thuận. Ảnh lúc dọn vào và biên bản bàn giao là bằng chứng tốt nhất về những gì đã có từ trước.",
       },
       {
         title: "Nếu chủ nhà không chịu trả lại",
-        text: "Hãy bắt đầu một cách lịch sự, bằng văn bản, dẫn chiếu điều khoản hợp đồng và hồ sơ của bạn, đồng thời đưa ra thời hạn hợp lý. Nếu không được, bước tiếp theo là hòa giải tại địa phương hoặc lời khuyên của chuyên gia pháp lý. Hãy giữ lại mọi tin nhắn.",
+        text: "Hãy bắt đầu một cách lịch sự, bằng văn bản, dẫn chiếu điều khoản hợp đồng và hồ sơ của bạn, đồng thời đưa ra thời hạn hợp lý. Bộ luật Dân sự 2015 (Điều 328) có quy định về đặt cọc: khi hợp đồng được thực hiện, tiền cọc được trả lại hoặc trừ vào khoản bạn còn nợ. Nếu trao đổi bằng văn bản không được, bước tiếp theo là hòa giải tại địa phương hoặc lời khuyên của chuyên gia pháp lý. Hãy giữ lại mọi tin nhắn.",
         linkLabel: "Đọc hướng dẫn về lừa đảo",
       },
       {
@@ -161,6 +181,16 @@ export const GUIDE_VI_D: GuideVi = {
       {
         title: "Câu hỏi thường gặp",
         items: [
+          {
+            question: "Ai giữ tiền cọc của tôi?",
+            answer:
+              "Thường là chủ nhà, hoặc môi giới thay mặt chủ nhà. Hợp đồng nên ghi ai đã nhận, số tiền và ngày nhận. Da Nang Expat Rentals không phải là một bên trong hợp đồng và không giữ tiền.",
+          },
+          {
+            question: "Tìm qua môi giới hay tự tìm thì an toàn hơn?",
+            answer:
+              "Cách nào cũng cần kiểm tra như nhau: xem nhà, xem giấy tờ sở hữu, đối chiếu tên và ghi điều khoản cọc vào hợp đồng. Môi giới giúp tiết kiệm thời gian và phiên dịch; tự tìm giúp bạn có nhiều lựa chọn để so sánh. Dù cách nào, chỉ trả tiền cho bên có tên trong hợp đồng.",
+          },
           {
             question: "Chủ nhà phải trả lại tiền cọc trong bao lâu?",
             answer:

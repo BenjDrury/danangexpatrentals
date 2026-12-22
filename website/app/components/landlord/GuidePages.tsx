@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Section, SectionHero } from "@/app/components/sections";
 import { CtaButton } from "@/app/components/CtaButton";
-import { articleJsonLd, breadcrumbJsonLd } from "@/lib/seo";
+import { articleJsonLd, breadcrumbJsonLd, faqPageJsonLd } from "@/lib/seo";
 import { BASE, GUIDES, PATHS, UI, findGuide, guidePath, type Locale, applyHref } from "@/lib/landlord/content";
 import { JsonLd } from "@/lib/landlord/JsonLd";
 
@@ -49,6 +49,7 @@ export function GuideArticlePage({ locale, slug }: { locale: Locale; slug: strin
   const g = guide[locale];
   const other: Locale = locale === "vi" ? "en" : "vi";
   const path = guidePath(guide, locale);
+  const faqs = g.sections.flatMap((s) => s.faq ?? []);
   const related = GUIDES.filter((x) => x.id !== guide.id).slice(0, 3);
   return (
     <div lang={locale} className="min-h-screen bg-foam">
@@ -61,6 +62,7 @@ export function GuideArticlePage({ locale, slug }: { locale: Locale; slug: strin
             { name: t.guidesCrumb, path: PATHS[locale].guides },
             { name: g.title, path },
           ]),
+          ...(faqs.length ? [faqPageJsonLd(faqs)] : []),
         ]}
       />
       <SectionHero variant="page" title={g.title} subtitle={g.intro} />
@@ -80,6 +82,23 @@ export function GuideArticlePage({ locale, slug }: { locale: Locale; slug: strin
                     <li key={i} className="flex gap-3">
                       <span className="mt-2.5 h-1.5 w-1.5 shrink-0 rounded-full bg-ocean" aria-hidden />
                       <span>{i}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              {s.faq?.map((f) => (
+                <div key={f.question} className="mt-6">
+                  <h3 className="font-semibold text-charcoal">{f.question}</h3>
+                  <p className="mt-2 text-base leading-relaxed text-muted">{f.answer}</p>
+                </div>
+              ))}
+              {s.links && (
+                <ul className="mt-4 space-y-2">
+                  {s.links.map((l) => (
+                    <li key={l.href}>
+                      <a href={l.href} target="_blank" rel="noopener noreferrer" className="font-medium text-ocean hover:text-ocean-deep">
+                        {l.label}
+                      </a>
                     </li>
                   ))}
                 </ul>

@@ -126,7 +126,27 @@ export const GUIDE_VI_C: GuideVi = {
       },
       {
         title: "Vì sao điều này quan trọng với người thuê nhà",
-        text: "Việc đăng ký gắn bạn với một địa chỉ trong hồ sơ. Nếu không làm, bạn có thể bị phạt, và có thể gây phức tạp khi gia hạn visa hoặc xin thẻ tạm trú về sau. Đó cũng là dấu hiệu bạn đang làm việc với một chủ nhà tuân thủ quy định — một số căn hoàn toàn không thể đăng ký, ví dụ do cách phân loại tòa nhà.",
+        text: "Việc đăng ký ghi địa chỉ của bạn vào hồ sơ của công an. Nếu không làm, bên cung cấp chỗ ở có thể bị phạt: 3 đến 5 triệu đồng nếu không khai báo cho một đến ba người nước ngoài, theo Nghị định 282/2025/NĐ-CP, có hiệu lực từ 15/12/2025. Việc này cũng có thể gây phức tạp khi gia hạn visa hoặc xin thẻ tạm trú về sau. Đó cũng là dấu hiệu bạn đang làm việc với một chủ nhà tuân thủ quy định — một số căn hoàn toàn không thể đăng ký, ví dụ do cách phân loại tòa nhà.",
+      },
+      {
+        title: "Khai báo diễn ra thế nào, từng bước",
+        items: [
+          "Trước khi dọn vào, bạn đưa hộ chiếu (hoặc giấy tờ đi lại quốc tế còn giá trị) và visa, giấy miễn thị thực hoặc thẻ tạm trú.",
+          "Chủ nhà, hoặc người được chủ nhà ủy quyền, nhập thông tin của bạn vào hệ thống trực tuyến của Bộ Công an hoặc khai tại công an phường/xã. Hồ sơ trực tuyến được tiếp nhận 24/7.",
+          "Phải khai trong vòng 12 giờ kể từ khi bạn đến, hoặc 24 giờ ở vùng sâu, vùng xa.",
+          "Xin bản sao hoặc ảnh chụp màn hình xác nhận và giữ cùng hợp đồng.",
+          "Nếu chủ nhà giao việc này cho môi giới hoặc người quản lý, hãy đề nghị xem văn bản. Thông tư 87/2026/TT-BCA áp dụng cho cả nhà và căn hộ cho thuê, và cơ quan công an khuyến nghị ghi rõ người chịu trách nhiệm trong hợp đồng thuê, hợp đồng quản lý hoặc văn bản ủy quyền.",
+        ],
+      },
+      {
+        title: "Nên kiểm tra gì về chủ nhà và hợp đồng cùng lúc",
+        items: [
+          "CCCD hoặc hộ chiếu của chủ nhà và giấy chứng nhận sở hữu căn hộ. Các tên phải khớp với nhau và khớp với hợp đồng.",
+          "Văn bản ủy quyền nếu môi giới, người thân hoặc người quản lý ký thay chủ nhà.",
+          "Một điều khoản trong hợp đồng ghi ai khai báo tạm trú, khi nào, và bạn được nhận bản xác nhận.",
+          "Số tiền cọc, hạn hoàn cọc và cách tính điện nước, để không có gì chỉ là lời hứa miệng.",
+          "Trả tiền cọc sau khi đã xem nhà và ký, cho người có tên trong hợp đồng.",
+        ],
       },
       {
         title: "Hỏi trước khi ký",
@@ -148,8 +168,26 @@ export const GUIDE_VI_C: GuideVi = {
         linkLabel: "Cổng dịch vụ công quốc gia Việt Nam",
       },
       {
+        title: "Nguồn của hướng dẫn này",
+        items: [
+          { label: "Bộ Công an: hệ thống khai báo tạm trú", note: "Nơi chủ nhà khai báo trực tuyến" },
+          { label: "Tạp chí Luật sư Việt Nam về Thông tư 87/2026/TT-BCA", note: "Ai khai báo, gồm cả căn hộ cho thuê, và việc ủy quyền bằng văn bản" },
+          { label: "Tuoi Tre News về mức phạt theo Nghị định 282/2025", note: "Mức phạt theo số người nước ngoài không được khai báo (tiếng Anh)" },
+        ],
+      },
+      {
         title: "Câu hỏi thường gặp",
         items: [
+          {
+            question: "Địa chỉ của tôi phải được khai báo trong bao lâu?",
+            answer:
+              "Trong vòng 12 giờ kể từ khi bạn đến căn hộ, hoặc 24 giờ ở vùng sâu, vùng xa. Bên cung cấp chỗ ở là người khai, vì vậy hãy thống nhất ai làm trước ngày dọn vào.",
+          },
+          {
+            question: "Tôi cần đưa gì cho chủ nhà?",
+            answer:
+              "Hộ chiếu và visa, giấy miễn thị thực hoặc thẻ tạm trú bạn đang dùng. Chủ nhà phải kiểm tra trước khi bạn ở và dùng chúng để khai báo.",
+          },
           {
             question: "Ai đăng ký địa chỉ cho tôi khi tôi thuê căn hộ?",
             answer:

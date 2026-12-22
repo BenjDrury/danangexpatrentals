@@ -8,6 +8,8 @@ export function guideToMarkdown(g: Guide, locale: Locale): string {
     const parts = [`## ${s.h}`];
     if (s.p?.length) parts.push(s.p.join("\n\n"));
     if (s.items?.length) parts.push(s.items.map((i) => `- ${i}`).join("\n"));
+    if (s.faq?.length) parts.push(s.faq.map((f) => `**${f.question}**\n\n${f.answer}`).join("\n\n"));
+    if (s.links?.length) parts.push(s.links.map((l) => `- [${l.label}](${l.href})`).join("\n"));
     return parts.join("\n\n");
   });
   return (

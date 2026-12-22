@@ -11,7 +11,7 @@ export type TaskView = {
   createdAt: string;
   dueAt: string | null;
   doneAt: string | null;
-  kind: "contact_realtor" | "invite_realtor" | "custom" | "reminder";
+  kind: "contact_realtor" | "invite_realtor" | "send_access" | "custom" | "reminder";
   title: string;
   notes: string | null;
   lead: { id: string; email: string | null; moveDate: string | null; budget: string | null; area: string | null } | null;
@@ -126,7 +126,9 @@ export async function getTasks(): Promise<{
         }
       : null;
     const kind: TaskView["kind"] =
-      t.kind === "contact_realtor" || t.kind === "invite_realtor" || t.kind === "reminder" ? t.kind : "custom";
+      t.kind === "contact_realtor" || t.kind === "invite_realtor" || t.kind === "send_access" || t.kind === "reminder"
+        ? t.kind
+        : "custom";
     const followUpAt = realtor ? inviteFollowUpDueAt(followUpState(kind, realtor.claimed, stats)) : null;
     return {
       id: String(t.id),
@@ -167,8 +169,10 @@ export async function getTasks(): Promise<{
   const now = Date.now();
   const later = (v: TaskView) => !!v.dueAt && new Date(v.dueAt).getTime() > now;
   const notDone = views.filter((v) => !v.doneAt);
+  // Oldest first, but realtors waiting for their login link come before everything else.
+  const open = notDone.filter((v) => !later(v)).reverse();
   return {
-    open: notDone.filter((v) => !later(v)).reverse(),
+    open: [...open.filter((v) => v.kind === "send_access"), ...open.filter((v) => v.kind !== "send_access")],
     upcoming: notDone.filter(later).sort((a, b) => a.dueAt!.localeCompare(b.dueAt!)),
     done: views.filter((v) => v.doneAt),
     missingTable: false,

@@ -30,6 +30,7 @@ export default async function TasksPage({ searchParams }: { searchParams: Promis
         Every new request for a listing adds a task to reach out to its realtor, with a ready Vietnamese WhatsApp
         message. If we already chatted with that realtor, the follow-up message is picked. A realtor who reaches the
         listing target and has never been messaged gets a task to invite them to Partner Studio.
+        Set a realtor to “Requested access” in the inbox to get a task to send them their login link.
       </p>
 
       {all.missingTable ? (

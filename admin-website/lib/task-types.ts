@@ -2,6 +2,7 @@ import type { TaskView } from "@/lib/data/tasks";
 
 /** The filters on the Tasks page: who the message is for, and whether it opens or continues the chat. */
 export const TASK_TYPES = [
+  { key: "send-access", label: "Send login link", kind: "send_access", variant: null },
   { key: "lead-first", label: "Lead: first contact", kind: "contact_realtor", variant: "first" },
   { key: "lead-followup", label: "Lead: follow-up", kind: "contact_realtor", variant: "followup" },
   { key: "invite-first", label: "Invite: first contact", kind: "invite_realtor", variant: "first" },

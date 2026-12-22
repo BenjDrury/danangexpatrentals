@@ -12,6 +12,8 @@ export type CustomerStatus = (typeof CUSTOMER_STATUSES)[number]["value"];
 export const REALTOR_STATUSES = [
   { value: "active", label: "Active" },
   { value: "waiting_reply", label: "Waiting for reply" },
+  /** They said yes to a login. Adds a "send_access" task (62-requested-access.sql). */
+  { value: "requested_access", label: "Requested access" },
   { value: "login_offered", label: "Offered platform login" },
   { value: "logged_in", label: "Logged into platform" },
   { value: "lost", label: "Lost" },

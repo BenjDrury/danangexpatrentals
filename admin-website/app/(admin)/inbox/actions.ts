@@ -298,6 +298,7 @@ export async function setRealtorStatus(companyId: string, status: string): Promi
   }
   if (notes.length) await supabase.from("lead_communications").insert(notes);
   revalidatePath("/inbox");
+  revalidatePath("/tasks");
   return { ok: true };
 }
 

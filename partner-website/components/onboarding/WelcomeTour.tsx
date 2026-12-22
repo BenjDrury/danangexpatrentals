@@ -51,6 +51,7 @@ export function WelcomeTour({ emails }: { emails: EmailSettings | null }) {
           title: "tour.emails.title" as const,
           body: "tour.emails.body" as const,
           nextLabel: "tour.emails.save" as const,
+          askOnSkip: true,
           onNext: async () => (await saveEmailSettings(choice, locale, "tour")).error,
           content: (
             <div className="space-y-3">

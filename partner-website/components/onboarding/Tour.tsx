@@ -22,6 +22,8 @@ type Props = {
     /** Runs before moving on. Returns an error to stay on the step. */
     onNext?: () => Promise<string | undefined>;
     nextLabel?: MessageKey;
+    /** The first time, skipping an earlier step still stops here once. */
+    askOnSkip?: boolean;
   }[];
   onComplete: () => void;
 };
@@ -32,6 +34,7 @@ export function Tour({ seenKey, afterKey, openLabel, steps, onComplete }: Props)
   const [step, setStep] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [saving, startSaving] = useTransition();
+  const [skipped, setSkipped] = useState(false);
 
   useEffect(() => {
     try {
@@ -42,8 +45,21 @@ export function Tour({ seenKey, afterKey, openLabel, steps, onComplete }: Props)
     }
   }, [seenKey, afterKey]);
 
+  function skip(from: number) {
+    setError(null);
+    let seen = false;
+    try {
+      seen = !!window.localStorage.getItem(seenKey);
+    } catch {}
+    const ask = steps.findIndex((s, i) => i > from && s.askOnSkip);
+    if (seen || skipped || ask < 0) return close();
+    setSkipped(true);
+    setStep(ask);
+  }
+
   function close() {
     setStep(null);
+    setSkipped(false);
     try {
       window.localStorage.setItem(seenKey, "1");
     } catch {}
@@ -53,7 +69,7 @@ export function Tour({ seenKey, afterKey, openLabel, steps, onComplete }: Props)
     setError(null);
     const forward = () => {
       if (from < steps.length - 1) return setStep(from + 1);
-      onComplete();
+      if (!skipped) onComplete();
       close();
     };
     const save = steps[from].onNext;
@@ -101,7 +117,7 @@ export function Tour({ seenKey, afterKey, openLabel, steps, onComplete }: Props)
                   ))}
                 </div>
                 <div className="mt-5 flex items-center justify-between gap-3">
-                  <button type="button" onClick={close} className="text-sm font-medium text-muted hover:text-charcoal">
+                  <button type="button" onClick={() => skip(step)} className="text-sm font-medium text-muted hover:text-charcoal">
                     {t("tour.skip")}
                   </button>
                   <div className="flex gap-2">

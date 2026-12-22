@@ -28,7 +28,7 @@ const TIP_STEPS = (["more", "rank", "filters", "fresh"] as const).map((s) => ({
 }));
 
 /**
- * First visit: which emails they want, then how a listing lives here. The visit after that: how to get
+ * First visit: how a listing lives here, then which emails they want. The visit after that: how to get
  * more clicks. `emails` is null when the viewer cannot change them (an admin looking at a company).
  */
 export function WelcomeTour({ emails }: { emails: EmailSettings | null }) {
@@ -77,7 +77,7 @@ export function WelcomeTour({ emails }: { emails: EmailSettings | null }) {
       <Tour
         seenKey={CYCLE_SEEN}
         openLabel="tour.open"
-        steps={[...emailStep, ...CYCLE_STEPS]}
+        steps={[...CYCLE_STEPS, ...emailStep]}
         onComplete={() => capture("partner_cycle_tour_completed")}
       />
       <Tour

@@ -8,7 +8,6 @@ import {
   removeCompanyFacebookGroup,
   type FacebookGroupOption,
 } from "@/lib/data/facebook-groups";
-import { disconnectCompanyIntegration } from "@/lib/data/integrations";
 import { setCompanyShowOnSite, updateEstateCompany } from "@/lib/data/company";
 import { createPartnerInvite, revokePartnerInvite } from "@/lib/data/team";
 
@@ -45,19 +44,6 @@ export async function saveCompanySettings(input: {
 
   revalidatePath("/settings", "layout");
   revalidatePath("/", "layout");
-  return { ok: true };
-}
-
-export async function disconnectFacebook(): Promise<{ error?: string; ok?: boolean }> {
-  const session = await requirePartner();
-  if (!session) return { error: "Unauthorized." };
-
-  const result = await disconnectCompanyIntegration(session.estateCompanyId, "facebook");
-  if (result.error) return { error: result.error };
-
-  await captureServer("facebook_integration_disconnected", {}, session);
-
-  revalidatePath("/settings", "layout");
   return { ok: true };
 }
 

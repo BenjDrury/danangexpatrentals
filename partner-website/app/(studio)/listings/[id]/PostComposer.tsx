@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState, useTransition } from "react";
-import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { CopyButton } from "@/components/CopyButton";
 import { Button, Section } from "@/components/ui";
@@ -13,6 +12,8 @@ import {
   clearListingFacebookHistory,
   savePostDraft,
 } from "../actions";
+import { listingPhotoUrls } from "@/lib/data/listing-photos";
+import { DownloadPostButton } from "./DownloadPostButton";
 import { FacebookPublishOverlay } from "./FacebookPublishOverlay";
 
 function formatPostedAt(iso: string, locale: string): string {
@@ -27,20 +28,18 @@ function formatPostedAt(iso: string, locale: string): string {
 
 export function PostComposer({
   listingId,
+  listingTitle,
   initialCaption,
   mainImage,
   images,
-  facebookConnected,
-  facebookPageName,
   facebookGroups,
   facebookHistory,
 }: {
   listingId: string;
+  listingTitle: string;
   initialCaption: string;
   mainImage?: string | null;
   images?: string[] | null;
-  facebookConnected: boolean;
-  facebookPageName: string | null;
   facebookGroups: FacebookGroupOption[];
   facebookHistory: ListingFacebookBatchSummary[];
 }) {
@@ -51,6 +50,7 @@ export function PostComposer({
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
   const { t, locale } = useLocale();
+  const photos = listingPhotoUrls({ main_image: mainImage, images });
 
   useEffect(() => {
     if (searchParams.get("publish") === "1") {
@@ -84,24 +84,6 @@ export function PostComposer({
           >
             {t("composer.fb.publishCta")}
           </Button>
-          {!facebookConnected ? (
-            <p className="text-sm text-muted">
-              <Link href="/settings/facebook" className="text-ocean underline-offset-2 hover:underline">
-                {t("composer.fb.goSettings")}
-              </Link>
-              {" · "}
-              {t("composer.fb.promotePageOptional")}
-            </p>
-          ) : (
-            <p className="text-sm text-muted">
-              {t("composer.fb.promoteConnected", {
-                page: facebookPageName?.trim() || t("composer.fb.pageFallback"),
-                count: String(
-                  facebookGroups.filter((g) => g.kind === "default").length || 3,
-                ),
-              })}
-            </p>
-          )}
         </div>
       </Section>
 
@@ -129,25 +111,12 @@ export function PostComposer({
                 <ul className="mt-1.5 space-y-0.5 text-sm text-muted">
                   {batch.destinations.map((d, i) => (
                     <li key={`${batch.batchId}-${i}`}>
-                      {d.destination === "page" ? (
-                        d.permalink ? (
-                          <a
-                            href={d.permalink}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="text-ocean underline-offset-2 hover:underline"
-                          >
-                            {d.label}
-                          </a>
-                        ) : (
-                          d.label
-                        )
-                      ) : d.groupUrl ? (
+                      {d.permalink || d.groupUrl ? (
                         <a
-                          href={d.groupUrl}
+                          href={(d.permalink ?? d.groupUrl)!}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="underline-offset-2 hover:underline"
+                          className="text-ocean underline-offset-2 hover:underline"
                         >
                           {d.label}
                         </a>
@@ -218,6 +187,12 @@ export function PostComposer({
             event="post_caption_copied"
             eventProps={{ listing_id: listingId }}
           />
+          <DownloadPostButton
+            listingId={listingId}
+            listingTitle={listingTitle}
+            caption={initialCaption}
+            imageUrls={photos}
+          />
           <Button
             type="button"
             variant="secondary"
@@ -245,17 +220,16 @@ export function PostComposer({
         )}
       </Section>
 
-      <FacebookPublishOverlay
-        open={open}
-        onClose={closeOverlay}
-        listingId={listingId}
-        initialCaption={initialCaption}
-        mainImage={mainImage}
-        images={images}
-        facebookConnected={facebookConnected}
-        facebookPageName={facebookPageName}
-        groups={facebookGroups}
-      />
+      {open ? (
+        <FacebookPublishOverlay
+          onClose={closeOverlay}
+          listingId={listingId}
+          listingTitle={listingTitle}
+          initialCaption={initialCaption}
+          images={photos}
+          groups={facebookGroups}
+        />
+      ) : null}
     </div>
   );
 }

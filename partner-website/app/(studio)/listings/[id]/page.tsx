@@ -8,7 +8,6 @@ import {
   getPartnerContacts,
   getPartnerListing,
 } from "@/lib/data/listings";
-import { getCompanyIntegration } from "@/lib/data/integrations";
 import { listPublishFacebookGroups } from "@/lib/data/facebook-groups";
 import { listListingFacebookBatches } from "@/lib/data/facebook-posts";
 import { getUsdVndRate } from "@/lib/fx";
@@ -28,14 +27,13 @@ export default async function ListingDetailPage({
 
   const { id } = await params;
   const { tab } = await searchParams;
-  const [listing, deals, contacts, areas, usdVndRate, facebook, facebookGroups, facebookHistory] =
+  const [listing, deals, contacts, areas, usdVndRate, facebookGroups, facebookHistory] =
     await Promise.all([
       getPartnerListing(session.estateCompanyId, id),
       getListingDeals(session.estateCompanyId, id),
       getPartnerContacts(session.estateCompanyId),
       getAreasForSelect(),
       getUsdVndRate(),
-      getCompanyIntegration(session.estateCompanyId, "facebook"),
       listPublishFacebookGroups(session.estateCompanyId),
       listListingFacebookBatches(session.estateCompanyId, id, { limit: 12 }),
     ]);
@@ -76,8 +74,6 @@ export default async function ListingDetailPage({
         estateCompanyId={session.estateCompanyId}
         usdVndRate={usdVndRate}
         initialTab={tab}
-        facebookConnected={facebook?.status === "connected"}
-        facebookPageName={facebook?.external_account_name ?? null}
         facebookGroups={facebookGroups}
         facebookHistory={facebookHistory}
       />

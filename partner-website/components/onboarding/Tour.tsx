@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { useLocale } from "@/lib/i18n/LocaleProvider";
 import type { MessageKey } from "@/lib/i18n/messages";
@@ -10,7 +10,7 @@ type Props = {
   /** localStorage key that records this walkthrough as seen. */
   seenKey: string;
   openLabel: MessageKey;
-  steps: readonly { title: MessageKey; body: MessageKey }[];
+  steps: readonly { title: MessageKey; body: MessageKey; visual?: ReactNode }[];
   onComplete: () => void;
 };
 
@@ -49,14 +49,15 @@ export function Tour({ seenKey, openLabel, steps, onComplete }: Props) {
       {current && step != null
         ? createPortal(
             <div className="fixed inset-0 z-[100] flex items-center justify-center bg-charcoal/60 p-4 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="tour-title">
-              <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl">
+              <div className="max-h-[calc(100dvh-2rem)] w-full max-w-md overflow-y-auto rounded-2xl bg-white p-6 shadow-2xl">
                 <p className="text-xs font-semibold uppercase tracking-wide text-muted">
                   {t("tour.step", { n: step + 1, total: steps.length })}
                 </p>
                 <h2 id="tour-title" className="mt-2 font-display text-2xl font-semibold text-charcoal">
                   {t(current.title)}
                 </h2>
-                <p className="mt-3 min-h-[6rem] text-sm leading-relaxed text-muted">
+                {current.visual ? <div className="mt-4">{current.visual}</div> : null}
+                <p className={`mt-3 text-sm leading-relaxed text-muted ${current.visual ? "mb-4" : "min-h-[6rem]"}`}>
                   {t(current.body)}
                 </p>
                 <div className="mt-2 flex gap-1.5" aria-hidden>

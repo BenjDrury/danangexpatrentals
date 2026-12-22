@@ -77,8 +77,8 @@ function PrivacyEn() {
             team invites.
           </li>
           <li>
-            <span className="font-medium text-charcoal">Integrations:</span> tokens
-            and page/group metadata when you connect Facebook or similar tools.
+            <span className="font-medium text-charcoal">Facebook groups:</span>{" "}
+            links to groups you add, and which groups you mark a listing as posted in.
           </li>
           <li>
             <span className="font-medium text-charcoal">Technical logs:</span>{" "}
@@ -223,8 +223,8 @@ function PrivacyVi() {
             đăng, ảnh, ghi chú hoa hồng, trường liên hệ/CRM bạn nhập, lời mời nhóm.
           </li>
           <li>
-            <span className="font-medium text-charcoal">Tích hợp:</span> mã truy cập
-            và thông tin trang/nhóm khi bạn kết nối Facebook hoặc công cụ tương tự.
+            <span className="font-medium text-charcoal">Nhóm Facebook:</span>{" "}
+            link các nhóm bạn thêm, và những nhóm bạn đánh dấu đã đăng tin.
           </li>
           <li>
             <span className="font-medium text-charcoal">Nhật ký kỹ thuật:</span> nhật ký

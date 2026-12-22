@@ -140,33 +140,18 @@
     "file": "app/(studio)/settings/actions.ts"
   },
   {
-    "event_name": "facebook_oauth_started",
-    "event_description": "Partner starts the Facebook OAuth connect flow from Settings.",
-    "file": "app/(studio)/settings/SettingsView.tsx"
-  },
-  {
-    "event_name": "facebook_integration_connected",
-    "event_description": "Partner successfully completes Facebook OAuth and connects their Page.",
-    "file": "app/api/integrations/facebook/callback/route.ts"
-  },
-  {
-    "event_name": "facebook_integration_disconnected",
-    "event_description": "Partner disconnects their Facebook Page integration.",
-    "file": "app/(studio)/settings/SettingsView.tsx"
-  },
-  {
     "event_name": "facebook_publish_overlay_opened",
     "event_description": "Partner opens the Publish on Facebook overlay from a listing Promote tab.",
     "file": "app/(studio)/listings/[id]/PostComposer.tsx"
   },
   {
-    "event_name": "facebook_listing_posted",
-    "event_description": "Partner publishes a listing to their connected Facebook Page. Properties: listing_id, photo_count, group_count.",
-    "file": "app/(studio)/listings/actions.ts"
+    "event_name": "post_kit_downloaded",
+    "event_description": "Partner downloads the zip with a listing's photos and post text. Properties: listing_id, photo_count, missing_photos.",
+    "file": "app/(studio)/listings/[id]/DownloadPostButton.tsx"
   },
   {
     "event_name": "facebook_group_blast_started",
-    "event_description": "Partner starts the guided group posting flow. Properties: listing_id, group_count, posted_to_page.",
+    "event_description": "Partner starts the guided group posting flow. Properties: listing_id, group_count.",
     "file": "app/(studio)/listings/[id]/FacebookPublishOverlay.tsx"
   },
   {

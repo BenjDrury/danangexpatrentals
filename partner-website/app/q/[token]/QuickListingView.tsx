@@ -103,6 +103,11 @@ export function QuickListingView({
         {done ? (
           <div className="rounded-lg border border-palm/25 bg-palm-soft/40 p-4">
             <p className="font-medium text-charcoal">{t(DONE_KEY[done])}</p>
+            {done === "available" ? (
+              <Button href={`${studioUrl}?tab=promote&publish=1`} size="sm" className="mr-4 mt-3">
+                {t("quick.postFacebook")}
+              </Button>
+            ) : null}
             <a href={studioUrl} className="mt-2 inline-block text-sm font-medium text-ocean hover:underline">
               {t("quick.openListing")}
             </a>

@@ -50,7 +50,7 @@ function TermsEn() {
       <LegalSection title="3. The Partner Studio service">
         <p>
           Partner Studio helps agents and owners manage listings, contacts, share
-          guides, and (where enabled) connect tools such as Facebook. We introduce
+          guides, and prepare posts for sites such as Facebook. We introduce
           international renters to partners; we are not a party to leases between
           you and tenants unless we expressly agree in writing.
         </p>
@@ -94,12 +94,11 @@ function TermsEn() {
         </p>
       </LegalSection>
 
-      <LegalSection title="7. Integrations">
+      <LegalSection title="7. Other platforms">
         <p>
-          Optional integrations (e.g. Facebook) are subject to those platforms’
-          terms. Connecting an account authorises us to use the permissions you
-          grant for the stated features. You can disconnect integrations in
-          Settings.
+          We prepare photos and text that you post yourself on platforms such as
+          Facebook. We do not connect to your account there or post for you. Those
+          platforms’ own terms apply to what you post.
         </p>
       </LegalSection>
 
@@ -180,7 +179,7 @@ function TermsVi() {
       <LegalSection title="3. Dịch vụ Partner Studio">
         <p>
           Partner Studio giúp môi giới và chủ nhà quản lý tin đăng, liên hệ, chia
-          sẻ hướng dẫn, và (khi được bật) kết nối công cụ như Facebook. Chúng tôi
+          sẻ hướng dẫn, và chuẩn bị bài đăng cho các trang như Facebook. Chúng tôi
           giới thiệu người thuê quốc tế với đối tác; chúng tôi không phải bên trong
           hợp đồng thuê giữa bạn và khách thuê trừ khi có thoả thuận bằng văn bản.
         </p>
@@ -222,11 +221,11 @@ function TermsVi() {
         </p>
       </LegalSection>
 
-      <LegalSection title="7. Tích hợp">
+      <LegalSection title="7. Nền tảng khác">
         <p>
-          Tích hợp tuỳ chọn (ví dụ Facebook) chịu điều khoản của nền tảng đó. Kết
-          nối tài khoản cho phép chúng tôi dùng quyền bạn cấp cho các tính năng đã
-          nêu. Bạn có thể ngắt kết nối trong Cài đặt.
+          Chúng tôi chuẩn bị ảnh và nội dung để bạn tự đăng lên các nền tảng như
+          Facebook. Chúng tôi không kết nối với tài khoản của bạn ở đó và không
+          đăng thay bạn. Bài đăng của bạn chịu điều khoản của nền tảng đó.
         </p>
       </LegalSection>
 

@@ -4,12 +4,10 @@ import { useMemo, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useLocale } from "@/lib/i18n/LocaleProvider";
-import type { MessageKey } from "@/lib/i18n/messages";
 import type { CompanyFacebookGroup } from "@/lib/data/facebook-groups";
 import type { TeamInviteRow, TeamMember } from "@/lib/data/team";
 import {
   addFacebookGroup,
-  disconnectFacebook,
   inviteTeamMember,
   removeFacebookGroup,
   revokeTeamInvite,
@@ -20,27 +18,10 @@ import { VisibilitySection } from "./VisibilitySection";
 
 export type SettingsSection = "company" | "team" | "facebook";
 
-export type FacebookIntegrationView = {
-  status: "connected" | "disconnected";
-  pageName: string | null;
-  connectedAt: string | null;
-};
-
-const FB_FLASH: Record<string, MessageKey> = {
-  connected: "settings.fb.flash.connected",
-  denied: "settings.fb.flash.denied",
-  error: "settings.fb.flash.error",
-  no_page: "settings.fb.flash.noPage",
-  not_configured: "settings.fb.notConfigured",
-};
-
 export function SettingsView({
   section,
   visibility,
   company,
-  facebook,
-  oauthConfigured,
-  flash,
   members,
   invites,
   missingServiceRole,
@@ -49,9 +30,6 @@ export function SettingsView({
   section: SettingsSection;
   visibility: { claimed: boolean; showOnSite: boolean } | null;
   company: CompanyView;
-  facebook: FacebookIntegrationView | null;
-  oauthConfigured: boolean;
-  flash: string | null;
   members: TeamMember[];
   invites: TeamInviteRow[];
   missingServiceRole?: boolean;
@@ -65,10 +43,6 @@ export function SettingsView({
   const [groupUrl, setGroupUrl] = useState("");
   const [lastInviteUrl, setLastInviteUrl] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
-  const connected = facebook?.status === "connected";
-
-  const flashKey = flash ? FB_FLASH[flash] : undefined;
-  const flashText = flashKey ? t(flashKey) : null;
 
   const pendingInvites = useMemo(
     () => invites.filter((i) => i.status === "pending"),
@@ -82,21 +56,11 @@ export function SettingsView({
 
   return (
     <div className="space-y-6 animate-fade-up">
-      {(flashText || message) && (
-        <p
-          className={`rounded-quieter px-4 py-3 text-sm ${
-            flash === "error" ||
-            flash === "denied" ||
-            flash === "no_page" ||
-            flash === "not_configured"
-              ? "bg-coral-soft text-coral-deep"
-              : "bg-palm-soft text-palm"
-          }`}
-          role="status"
-        >
-          {message ?? flashText}
+      {message ? (
+        <p className="rounded-quieter bg-palm-soft px-4 py-3 text-sm text-palm" role="status">
+          {message}
         </p>
-      )}
+      ) : null}
 
       {section === "company" ? (
         <>
@@ -407,91 +371,6 @@ export function SettingsView({
             {pending ? t("settings.groups.adding") : t("settings.groups.addSubmit")}
           </button>
         </form>
-      </section>
-
-      <section className="space-y-5">
-        <div>
-          <h2 className="font-display text-xl font-semibold text-charcoal">
-            {t("settings.integrations.title")}
-          </h2>
-          <p className="mt-1 max-w-lg text-sm text-muted">
-            {t("settings.integrations.subtitle")}
-          </p>
-        </div>
-
-        <ul className="space-y-3">
-          <li className="flex flex-col gap-4 rounded-soft border border-line/70 bg-white/70 px-4 py-5 sm:flex-row sm:items-center sm:justify-between sm:px-5">
-            <div className="min-w-0 space-y-1.5">
-              <div className="flex flex-wrap items-center gap-2">
-                <p className="font-display text-lg font-semibold text-charcoal">
-                  {t("settings.fb.title")}
-                </p>
-                <span
-                  className={`rounded-quieter px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide ${
-                    connected
-                      ? "bg-palm-soft text-palm"
-                      : "bg-sand text-muted"
-                  }`}
-                >
-                  {connected
-                    ? t("settings.fb.status.connected")
-                    : t("settings.fb.status.disconnected")}
-                </span>
-              </div>
-              <p className="text-sm text-muted">{t("settings.fb.description")}</p>
-              <p className="text-sm text-charcoal">
-                {connected && facebook?.pageName
-                  ? t("settings.fb.connectedAs", { name: facebook.pageName })
-                  : t("settings.fb.notConnected")}
-              </p>
-              <p className="text-xs text-muted">{t("settings.fb.comingSoon")}</p>
-              {!oauthConfigured && (
-                <p className="text-xs text-amber">{t("settings.fb.notConfigured")}</p>
-              )}
-            </div>
-
-            <div className="flex shrink-0 flex-wrap gap-2">
-              {connected ? (
-                <button
-                  type="button"
-                  disabled={pending}
-                  onClick={() => {
-                    startTransition(async () => {
-                      const result = await disconnectFacebook();
-                      setMessage(
-                        result.error ?? t("settings.fb.flash.disconnected"),
-                      );
-                      if (!result.error) {
-                        capture("facebook_integration_disconnected");
-                        router.refresh();
-                      }
-                    });
-                  }}
-                  className="rounded-quieter border border-line bg-white px-4 py-2.5 text-sm font-medium text-charcoal transition hover:border-coral/40 hover:text-coral disabled:opacity-50"
-                >
-                  {pending ? t("settings.fb.disconnecting") : t("settings.fb.disconnect")}
-                </button>
-              ) : oauthConfigured ? (
-                <a
-                  href="/api/integrations/facebook/connect"
-                  onClick={() => capture("facebook_oauth_started")}
-                  className="rounded-quieter bg-ocean px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-ocean-deep"
-                >
-                  {t("settings.fb.connect")}
-                </a>
-              ) : (
-                <button
-                  type="button"
-                  disabled
-                  title={t("settings.fb.notConfigured")}
-                  className="cursor-not-allowed rounded-quieter bg-ocean/40 px-4 py-2.5 text-sm font-semibold text-white"
-                >
-                  {t("settings.fb.connect")}
-                </button>
-              )}
-            </div>
-          </li>
-        </ul>
       </section>
         </>
       ) : null}

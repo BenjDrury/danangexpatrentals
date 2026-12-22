@@ -4,7 +4,6 @@ export type ListingFacebookPost = {
   id: string;
   apartmentId: string;
   batchId: string;
-  destination: "page" | "group";
   facebookGroupId: string | null;
   groupName: string | null;
   groupUrl: string | null;
@@ -21,8 +20,7 @@ export type ListingFacebookBatchSummary = {
   postedAt: string;
   photoCount: number;
   destinations: {
-    destination: "page" | "group";
-    label: string;
+      label: string;
     permalink: string | null;
     groupUrl: string | null;
   }[];
@@ -49,48 +47,6 @@ function captionPreview(caption: string | null | undefined): string | null {
   const t = caption?.trim();
   if (!t) return null;
   return t.length > 180 ? `${t.slice(0, 179)}…` : t;
-}
-
-export async function recordListingFacebookPagePost(params: {
-  apartmentId: string;
-  estateCompanyId: string;
-  batchId: string;
-  facebookPostId: string;
-  permalink?: string | null;
-  photoCount: number;
-  caption?: string | null;
-  postedBy?: string | null;
-}): Promise<{ error?: string; ok?: boolean }> {
-  const supabase = await createClient();
-  const postedAt = new Date().toISOString();
-  const { error } = await supabase.from("listing_facebook_posts").insert({
-    apartment_id: params.apartmentId,
-    estate_company_id: params.estateCompanyId,
-    batch_id: params.batchId,
-    destination: "page",
-    facebook_post_id: params.facebookPostId,
-    permalink: params.permalink ?? null,
-    photo_count: params.photoCount,
-    caption_preview: captionPreview(params.caption),
-    posted_at: postedAt,
-    posted_by: params.postedBy ?? null,
-  });
-
-  if (error) {
-    if (error.message.toLowerCase().includes("listing_facebook_posts")) {
-      return {
-        error: "Facebook post history table missing — run supabase/26-listing-facebook-posts.sql.",
-      };
-    }
-    return { error: error.message };
-  }
-
-  await touchListingFacebookPostedAt(
-    params.apartmentId,
-    params.estateCompanyId,
-    postedAt,
-  );
-  return { ok: true };
 }
 
 export async function recordListingFacebookGroupPost(params: {
@@ -146,7 +102,7 @@ export async function listListingFacebookBatches(
   let q = supabase
     .from("listing_facebook_posts")
     .select(
-      "id, batch_id, destination, group_name, group_url, permalink, photo_count, posted_at, cleared_at",
+      "id, batch_id, group_name, group_url, permalink, photo_count, posted_at, cleared_at",
     )
     .eq("estate_company_id", estateCompanyId)
     .eq("apartment_id", apartmentId)
@@ -165,12 +121,9 @@ export async function listListingFacebookBatches(
     const postedAt = row.posted_at as string;
     const existing = byBatch.get(batchId);
     const label =
-      row.destination === "page"
-        ? "Facebook Page"
-        : ((row.group_name as string | null)?.trim() || "Facebook group");
+      (row.group_name as string | null)?.trim() || "Facebook group";
 
     const dest = {
-      destination: row.destination as "page" | "group",
       label,
       permalink: (row.permalink as string | null) ?? null,
       groupUrl: (row.group_url as string | null) ?? null,
@@ -211,7 +164,7 @@ export async function getLatestFacebookPublishByListingIds(
   const { data, error } = await supabase
     .from("listing_facebook_posts")
     .select(
-      "apartment_id, batch_id, destination, group_name, group_url, permalink, photo_count, posted_at",
+      "apartment_id, batch_id, group_name, group_url, permalink, photo_count, posted_at",
     )
     .eq("estate_company_id", estateCompanyId)
     .in("apartment_id", apartmentIds)
@@ -233,11 +186,8 @@ export async function getLatestFacebookPublishByListingIds(
     seenBatch.add(key);
 
     const label =
-      row.destination === "page"
-        ? "Facebook Page"
-        : ((row.group_name as string | null)?.trim() || "Facebook group");
+      (row.group_name as string | null)?.trim() || "Facebook group";
     const dest = {
-      destination: row.destination as "page" | "group",
       label,
       permalink: (row.permalink as string | null) ?? null,
       groupUrl: (row.group_url as string | null) ?? null,

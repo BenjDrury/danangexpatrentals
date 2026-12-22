@@ -49,8 +49,6 @@ type Props = {
   estateCompanyId: string;
   usdVndRate: number;
   initialTab?: string | null;
-  facebookConnected: boolean;
-  facebookPageName: string | null;
   facebookGroups: FacebookGroupOption[];
   facebookHistory: ListingFacebookBatchSummary[];
 };
@@ -92,8 +90,6 @@ export function ListingWorkspace({
   estateCompanyId,
   usdVndRate,
   initialTab,
-  facebookConnected,
-  facebookPageName,
   facebookGroups,
   facebookHistory,
 }: Props) {
@@ -189,6 +185,11 @@ export function ListingWorkspace({
         }
         actions={
           <div className="flex flex-wrap items-start justify-end gap-2">
+            {isLive ? (
+              <Button href={`/listings/${listing.id}?tab=promote&publish=1`} size="sm">
+                {t("composer.fb.publishCta")}
+              </Button>
+            ) : null}
             <DuplicateListingButton listingId={listing.id} />
             <DeleteListingButton listingId={listing.id} />
           </div>
@@ -403,11 +404,10 @@ export function ListingWorkspace({
           <div className="max-w-2xl">
             <PostComposer
               listingId={listing.id}
+              listingTitle={listing.title}
               initialCaption={caption}
               mainImage={listing.main_image}
               images={listing.images}
-              facebookConnected={facebookConnected}
-              facebookPageName={facebookPageName}
               facebookGroups={facebookGroups}
               facebookHistory={facebookHistory}
             />

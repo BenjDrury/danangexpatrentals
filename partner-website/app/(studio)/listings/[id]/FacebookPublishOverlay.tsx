@@ -4,66 +4,41 @@ import { useEffect, useMemo, useState, useTransition } from "react";
 import { createPortal } from "react-dom";
 import { Button, inputClass } from "@/components/ui";
 import type { FacebookGroupOption } from "@/lib/data/facebook-groups";
-import { FACEBOOK_POST_MAX_PHOTOS } from "@/lib/facebook-publish";
 import { useLocale } from "@/lib/i18n/LocaleProvider";
 import { capture } from "@/lib/analytics";
-import {
-  publishListingToFacebook,
-  recordFacebookGroupPosted,
-} from "../actions";
+import { recordFacebookGroupPosted } from "../actions";
 import { addFacebookGroup } from "../../settings/actions";
+import { DownloadPostButton } from "./DownloadPostButton";
 
-function listingImageUrls(mainImage: string | null | undefined, images: string[] | null | undefined) {
-  return [
-    ...new Set(
-      [mainImage, ...(images ?? [])]
-        .map((u) => (typeof u === "string" ? u.trim() : ""))
-        .filter(Boolean),
-    ),
-  ].slice(0, FACEBOOK_POST_MAX_PHOTOS);
-}
+type Step = "compose" | "blast" | "done";
 
-type Step = "compose" | "confirm" | "blast" | "done";
-
+/** Mounted only while open, so a page refresh in the middle never resets what was typed. */
 export function FacebookPublishOverlay({
-  open,
   onClose,
   listingId,
+  listingTitle,
   initialCaption,
-  mainImage,
-  images,
-  facebookConnected,
-  facebookPageName,
+  images: allImages,
   groups: initialGroups,
 }: {
-  open: boolean;
   onClose: () => void;
   listingId: string;
+  listingTitle: string;
   initialCaption: string;
-  mainImage?: string | null;
-  images?: string[] | null;
-  facebookConnected: boolean;
-  facebookPageName: string | null;
+  images: string[];
   groups: FacebookGroupOption[];
 }) {
   const { t } = useLocale();
-  const allImages = useMemo(
-    () => listingImageUrls(mainImage, images),
-    [mainImage, images],
-  );
-  const [mounted, setMounted] = useState(false);
   const [groups, setGroups] = useState(initialGroups);
   const [caption, setCaption] = useState(initialCaption);
   const [selectedImages, setSelectedImages] = useState(allImages);
-  const [includePage, setIncludePage] = useState(facebookConnected);
   const [selectedGroupIds, setSelectedGroupIds] = useState<string[]>(() =>
     initialGroups.filter((g) => g.kind === "default").map((g) => g.groupId),
   );
   const [groupUrl, setGroupUrl] = useState("");
   const [step, setStep] = useState<Step>("compose");
   const [error, setError] = useState<string | null>(null);
-  const [pagePermalink, setPagePermalink] = useState<string | null>(null);
-  const [batchId, setBatchId] = useState<string>(() => crypto.randomUUID());
+  const [batchId] = useState<string>(() => crypto.randomUUID());
   const [blastIndex, setBlastIndex] = useState(0);
   const [pending, startTransition] = useTransition();
 
@@ -72,33 +47,13 @@ export function FacebookPublishOverlay({
     [groups, selectedGroupIds],
   );
 
-  useEffect(() => setMounted(true), []);
-
   useEffect(() => {
-    if (!open) return;
-    setGroups(initialGroups);
-    setCaption(initialCaption);
-    setSelectedImages(allImages);
-    setIncludePage(facebookConnected);
-    setSelectedGroupIds(
-      initialGroups.filter((g) => g.kind === "default").map((g) => g.groupId),
-    );
-    setGroupUrl("");
-    setStep("compose");
-    setError(null);
-    setPagePermalink(null);
-    setBatchId(crypto.randomUUID());
-    setBlastIndex(0);
-  }, [open, initialGroups, initialCaption, allImages, facebookConnected]);
-
-  useEffect(() => {
-    if (!open) return;
     function onKey(e: KeyboardEvent) {
       if (e.key === "Escape" && step !== "blast") onClose();
     }
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [open, onClose, step]);
+  }, [onClose, step]);
 
   function toggleGroup(id: string) {
     setSelectedGroupIds((prev) =>
@@ -118,64 +73,21 @@ export function FacebookPublishOverlay({
     }
   }
 
-  function goConfirm() {
+  function startGroups() {
     setError(null);
     if (!caption.trim()) {
       setError(t("composer.errorCaption"));
       return;
     }
-    if (!includePage && selectedGroupIds.length === 0) {
+    if (selectedGroups.length === 0) {
       setError(t("composer.fb.overlay.needDestination"));
       return;
     }
-    if (includePage && !facebookConnected) {
-      setError(t("composer.fb.overlay.needPage"));
-      return;
-    }
-    setStep("confirm");
-  }
-
-  function startPublish() {
-    setError(null);
-    const sessionBatchId = batchId || crypto.randomUUID();
-    setBatchId(sessionBatchId);
-    startTransition(async () => {
-      let permalink: string | null = null;
-
-      if (includePage && facebookConnected) {
-        const result = await publishListingToFacebook({
-          listingId,
-          caption,
-          imageUrls: selectedImages,
-          batchId: sessionBatchId,
-        });
-        if (result.error) {
-          setError(result.error);
-          return;
-        }
-        permalink = result.permalink ?? null;
-        setPagePermalink(permalink);
-        if (result.batchId) setBatchId(result.batchId);
-        capture("facebook_listing_posted", {
-          listing_id: listingId,
-          photo_count: selectedImages.length,
-          group_count: selectedGroups.length,
-        });
-      }
-
-      if (selectedGroups.length > 0) {
-        await copyCaption();
-        setBlastIndex(0);
-        setStep("blast");
-        capture("facebook_group_blast_started", {
-          listing_id: listingId,
-          group_count: selectedGroups.length,
-          posted_to_page: includePage && facebookConnected,
-        });
-        return;
-      }
-
-      setStep("done");
+    void copyCaption();
+    setStep("blast");
+    capture("facebook_group_blast_started", {
+      listing_id: listingId,
+      group_count: selectedGroups.length,
     });
   }
 
@@ -239,9 +151,15 @@ export function FacebookPublishOverlay({
     });
   }
 
-  if (!open || !mounted) return null;
-
   const currentGroup = selectedGroups[blastIndex] ?? null;
+  const download = (
+    <DownloadPostButton
+      listingId={listingId}
+      listingTitle={listingTitle}
+      caption={caption}
+      imageUrls={selectedImages}
+    />
+  );
 
   return createPortal(
     <div
@@ -286,6 +204,11 @@ export function FacebookPublishOverlay({
         <div className="min-h-0 flex-1 overflow-y-auto px-5 py-4 sm:px-6">
           {step === "compose" ? (
             <div className="space-y-5">
+              <div className="flex flex-wrap items-center gap-3 rounded-quieter bg-sand/60 px-3 py-3">
+                {download}
+                <p className="min-w-0 flex-1 text-xs text-muted">{t("composer.download.hint")}</p>
+              </div>
+
               <div>
                 <div className="mb-2 flex items-center justify-between gap-3">
                   <p className="text-sm font-medium text-charcoal">
@@ -306,7 +229,7 @@ export function FacebookPublishOverlay({
                     {t("composer.fb.noPhotos")}
                   </p>
                 ) : (
-                  <ul className="grid grid-cols-3 gap-2 sm:grid-cols-4">
+                  <ul className="grid grid-cols-4 gap-2 sm:grid-cols-6">
                     {selectedImages.map((url) => (
                       <li
                         key={url}
@@ -317,7 +240,7 @@ export function FacebookPublishOverlay({
                         <button
                           type="button"
                           onClick={() => removeImage(url)}
-                          className="absolute right-1 top-1 rounded-md bg-charcoal/80 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-white"
+                          className="absolute right-1 top-1 rounded-md bg-charcoal/80 px-1.5 py-0.5 text-[10px] font-semibold text-white"
                           aria-label={t("composer.fb.removePhoto")}
                         >
                           {t("composer.fb.removePhoto")}
@@ -349,29 +272,6 @@ export function FacebookPublishOverlay({
                 <p className="text-sm font-medium text-charcoal">
                   {t("composer.fb.overlay.destinations")}
                 </p>
-                <label className="flex items-start gap-3 rounded-quieter border border-line/70 bg-white/80 px-3 py-2.5">
-                  <input
-                    type="checkbox"
-                    className="mt-1"
-                    checked={includePage}
-                    disabled={!facebookConnected}
-                    onChange={(e) => setIncludePage(e.target.checked)}
-                  />
-                  <span className="min-w-0">
-                    <span className="block text-sm font-medium text-charcoal">
-                      {t("composer.fb.overlay.pageLabel", {
-                        page:
-                          facebookPageName?.trim() || t("composer.fb.pageFallback"),
-                      })}
-                    </span>
-                    <span className="block text-xs text-muted">
-                      {facebookConnected
-                        ? t("composer.fb.overlay.pageHint")
-                        : t("composer.fb.overlay.pageDisconnected")}
-                    </span>
-                  </span>
-                </label>
-
                 <ul className="divide-y divide-line/50 rounded-quieter border border-line/70 bg-white/80">
                   {groups.map((g) => (
                     <li key={g.groupId}>
@@ -427,52 +327,6 @@ export function FacebookPublishOverlay({
             </div>
           ) : null}
 
-          {step === "confirm" ? (
-            <div className="space-y-4">
-              <div className="rounded-quieter border border-sand bg-white/80 px-4 py-3">
-                <p className="text-sm font-semibold text-charcoal">
-                  {t("composer.fb.overlay.confirmTitle")}
-                </p>
-                <ul className="mt-2 space-y-1 text-sm text-muted">
-                  {includePage ? (
-                    <li>
-                      {t("composer.fb.overlay.confirmPage", {
-                        page:
-                          facebookPageName?.trim() || t("composer.fb.pageFallback"),
-                      })}
-                    </li>
-                  ) : null}
-                  <li>
-                    {t("composer.fb.overlay.confirmGroups", {
-                      count: String(selectedGroups.length),
-                    })}
-                  </li>
-                  <li>
-                    {t("composer.fb.confirmPhotos", {
-                      count: String(selectedImages.length),
-                    })}
-                  </li>
-                </ul>
-              </div>
-              {selectedImages.length > 0 ? (
-                <ul className="flex gap-2 overflow-x-auto pb-1">
-                  {selectedImages.map((url) => (
-                    <li
-                      key={url}
-                      className="h-14 w-14 shrink-0 overflow-hidden rounded-quieter bg-sand"
-                    >
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={url} alt="" className="h-full w-full object-cover" />
-                    </li>
-                  ))}
-                </ul>
-              ) : null}
-              <pre className="max-h-40 overflow-auto whitespace-pre-wrap rounded-quieter bg-sand px-3 py-2 text-xs leading-relaxed text-charcoal">
-                {caption}
-              </pre>
-            </div>
-          ) : null}
-
           {step === "blast" && currentGroup ? (
             <div className="space-y-4">
               <div className="rounded-quieter border border-ocean/20 bg-ocean/5 px-4 py-3">
@@ -503,22 +357,13 @@ export function FacebookPublishOverlay({
                 {caption}
               </pre>
               <p className="text-xs text-muted">{t("composer.fb.overlay.blastCopied")}</p>
+              {download}
             </div>
           ) : null}
 
           {step === "done" ? (
             <div className="space-y-3">
               <p className="text-sm font-semibold text-palm">{t("composer.fb.overlay.doneTitle")}</p>
-              {pagePermalink ? (
-                <a
-                  href={pagePermalink}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-sm font-medium text-ocean underline underline-offset-2"
-                >
-                  {t("composer.fb.viewPost")}
-                </a>
-              ) : null}
               <p className="text-sm text-muted">
                 {t("composer.fb.overlay.doneGroups", {
                   count: String(selectedGroups.length),
@@ -545,31 +390,9 @@ export function FacebookPublishOverlay({
                 variant="primary"
                 size="md"
                 disabled={pending}
-                onClick={goConfirm}
+                onClick={startGroups}
               >
                 {t("composer.fb.continue")}
-              </Button>
-            </>
-          ) : null}
-          {step === "confirm" ? (
-            <>
-              <Button
-                type="button"
-                variant="secondary"
-                size="md"
-                disabled={pending}
-                onClick={() => setStep("compose")}
-              >
-                {t("composer.fb.back")}
-              </Button>
-              <Button
-                type="button"
-                variant="primary"
-                size="md"
-                disabled={pending}
-                onClick={startPublish}
-              >
-                {pending ? t("composer.fb.posting") : t("composer.fb.postNow")}
               </Button>
             </>
           ) : null}

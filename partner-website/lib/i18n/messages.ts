@@ -427,29 +427,16 @@ const en = {
   "form.createListing": "Create listing",
 
   "composer.title": "Manual tools",
-  "composer.subtitle": "Copy the caption or save a draft without posting from here.",
+  "composer.subtitle": "Copy the text or download everything to post it anywhere yourself.",
   "composer.copyCaption": "Copy caption",
   "composer.copied": "Copied!",
   "composer.saveDraft": "Save draft",
   "composer.draftSaved": "Draft saved.",
   "composer.errorCaption": "Add a caption before posting.",
-  "composer.posted": "Posted to Facebook.",
   "composer.fb.title": "Post to Facebook",
   "composer.fb.promoteSubtitle":
-    "Open the publisher to pick photos, caption, your Page, and Facebook groups.",
-  "composer.fb.publishCta": "Publish on Facebook",
-  "composer.fb.promotePageOptional":
-    "Page connect is optional for group posting — groups open one-by-one with caption ready to paste.",
-  "composer.fb.promoteConnected":
-    "Posts to {page} automatically; {count} major groups are pre-selected.",
-  "composer.fb.subtitle":
-    "Preview photos and caption, then confirm to publish on {page}.",
-  "composer.fb.subtitleDisconnected":
-    "Connect a Facebook Page in Settings to post listings in one click.",
-  "composer.fb.connectHint":
-    "Page connect stores a token so Partner Studio can publish for you.",
-  "composer.fb.goSettings": "Open Settings",
-  "composer.fb.pageFallback": "your Page",
+    "We prepare the photos and text, then open each Facebook group so you can paste and post.",
+  "composer.fb.publishCta": "Post on Facebook",
   "composer.fb.photos": "{count} photos in this post",
   "composer.fb.photosHint":
     "Removing a photo here only excludes it from this post — listing photos stay unchanged.",
@@ -457,32 +444,18 @@ const en = {
   "composer.fb.restorePhotos": "Restore all photos",
   "composer.fb.noPhotos": "No photos selected — caption-only post.",
   "composer.fb.captionLabel": "Caption",
-  "composer.fb.continue": "Review & confirm",
-  "composer.fb.confirmTitle": "Post to {page}?",
-  "composer.fb.confirmPhotos": "{count} photos will be included with this caption.",
-  "composer.fb.postNow": "Post now",
-  "composer.fb.posting": "Posting…",
-  "composer.fb.back": "Back",
-  "composer.fb.viewPost": "View Page post",
-  "composer.fb.overlay.title": "Publish on Facebook",
+  "composer.fb.continue": "Continue to groups",
+  "composer.fb.overlay.title": "Post on Facebook",
   "composer.fb.overlay.subtitle":
-    "Choose photos, edit the caption, and pick where to send this listing.",
+    "Check the photos and text, then pick the groups to post in.",
   "composer.fb.overlay.close": "Close",
   "composer.fb.overlay.destinations": "Where to post",
-  "composer.fb.overlay.pageLabel": "Facebook Page · {page}",
-  "composer.fb.overlay.pageHint": "Published automatically via your connected Page.",
-  "composer.fb.overlay.pageDisconnected":
-    "Connect a Page in Settings to enable automatic Page posts.",
   "composer.fb.overlay.groupDefault": "Suggested",
   "composer.fb.overlay.groupYours": "Your group",
   "composer.fb.overlay.groupsApiNote":
-    "Meta no longer lets apps post into groups automatically. We’ll open each selected group with the caption copied so you can paste and attach photos in a few taps.",
+    "Facebook does not let apps post into groups. We open each group with the text copied, so you only paste and add the photos.",
   "composer.fb.overlay.addGroup": "Add another group URL",
-  "composer.fb.overlay.needDestination": "Select your Page and/or at least one group.",
-  "composer.fb.overlay.needPage": "Connect Facebook in Settings, or turn off Page posting.",
-  "composer.fb.overlay.confirmTitle": "Ready to publish?",
-  "composer.fb.overlay.confirmPage": "Page: auto-post to {page}",
-  "composer.fb.overlay.confirmGroups": "Groups: {count} (guided paste)",
+  "composer.fb.overlay.needDestination": "Pick at least one group, or download the photos and text to post elsewhere.",
   "composer.fb.overlay.blastProgress": "Group {current} of {total}",
   "composer.fb.overlay.blastHint":
     "Caption is on your clipboard. Open the group, start a post, paste, and attach the photos below.",
@@ -630,29 +603,6 @@ const en = {
   "settings.company.saving": "Saving…",
   "settings.company.saved": "Company saved.",
 
-  "settings.integrations.title": "Integrations",
-  "settings.integrations.subtitle":
-    "Link accounts so Partner Studio can help you post later. More apps can land here over time.",
-  "settings.fb.title": "Facebook",
-  "settings.fb.description":
-    "Connect a Facebook Page so you can post listings from the studio later.",
-  "settings.fb.comingSoon":
-    "Post from Promote — Page auto-posts; groups use a guided paste flow.",
-  "settings.fb.status.connected": "Connected",
-  "settings.fb.status.disconnected": "Not connected",
-  "settings.fb.connectedAs": "Connected as {name}",
-  "settings.fb.notConnected": "Not connected",
-  "settings.fb.connect": "Connect",
-  "settings.fb.disconnect": "Disconnect",
-  "settings.fb.disconnecting": "Disconnecting…",
-  "settings.fb.notConfigured":
-    "Facebook App not configured. Ask the team to set FACEBOOK_APP_ID and FACEBOOK_APP_SECRET.",
-  "settings.fb.flash.connected": "Facebook Page connected.",
-  "settings.fb.flash.disconnected": "Facebook disconnected.",
-  "settings.fb.flash.denied": "Facebook connection was cancelled.",
-  "settings.fb.flash.error": "Could not connect Facebook. Try again.",
-  "settings.fb.flash.noPage":
-    "No Facebook Page found on that account. Create or claim a Page, then try again.",
 
   "settings.groups.title": "Facebook groups",
   "settings.groups.subtitle":
@@ -720,7 +670,7 @@ const en = {
   "visibility.label": "Show this company as a verified seller",
   "visibility.hint": "Its listings show the company name, its uploaded logo or photo, and a Partner account tag. Contact details stay private.",
   "visibility.unclaimed": "Turns on after someone from this company signs in.",
-  "tour.open": "How to get more clicks",
+  "tour.open": "How it works",
   "tour.step": "Step {n} of {total}",
   "tour.skip": "Skip",
   "tour.back": "Back",
@@ -1221,29 +1171,16 @@ const vi: Record<MessageKey, string> = {
   "form.createListing": "Tạo tin đăng",
 
   "composer.title": "Công cụ thủ công",
-  "composer.subtitle": "Sao chép caption hoặc lưu nháp để tự đăng sau.",
+  "composer.subtitle": "Sao chép nội dung hoặc tải tất cả về để tự đăng ở bất kỳ đâu.",
   "composer.copyCaption": "Sao chép caption",
   "composer.copied": "Đã sao chép!",
   "composer.saveDraft": "Lưu nháp",
   "composer.draftSaved": "Đã lưu nháp.",
   "composer.errorCaption": "Thêm caption trước khi đăng.",
-  "composer.posted": "Đã đăng lên Facebook.",
   "composer.fb.title": "Đăng Facebook",
   "composer.fb.promoteSubtitle":
-    "Chọn ảnh, viết caption rồi chọn fanpage và nhóm Facebook muốn đăng.",
-  "composer.fb.publishCta": "Đăng trên Facebook",
-  "composer.fb.promotePageOptional":
-    "Đăng vào nhóm không cần kết nối fanpage. Từng nhóm sẽ được mở lần lượt, caption đã sao chép sẵn để bạn dán.",
-  "composer.fb.promoteConnected":
-    "Tự động đăng lên {page}. Đã chọn sẵn {count} nhóm lớn.",
-  "composer.fb.subtitle":
-    "Xem trước ảnh và caption, rồi xác nhận để đăng lên {page}.",
-  "composer.fb.subtitleDisconnected":
-    "Kết nối fanpage trong Cài đặt để đăng tin chỉ với một chạm.",
-  "composer.fb.connectHint":
-    "Khi kết nối fanpage, Partner Studio được cấp quyền đăng bài thay bạn.",
-  "composer.fb.goSettings": "Mở Cài đặt",
-  "composer.fb.pageFallback": "fanpage của bạn",
+    "Chúng tôi chuẩn bị sẵn ảnh và nội dung, rồi mở từng nhóm Facebook để bạn dán và đăng.",
+  "composer.fb.publishCta": "Đăng lên Facebook",
   "composer.fb.photos": "{count} ảnh trong bài này",
   "composer.fb.photosHint":
     "Gỡ ảnh ở đây chỉ bỏ ảnh khỏi bài này, ảnh trong tin đăng vẫn giữ nguyên.",
@@ -1251,32 +1188,18 @@ const vi: Record<MessageKey, string> = {
   "composer.fb.restorePhotos": "Khôi phục tất cả ảnh",
   "composer.fb.noPhotos": "Chưa chọn ảnh, bài chỉ có caption.",
   "composer.fb.captionLabel": "Caption",
-  "composer.fb.continue": "Xem lại & xác nhận",
-  "composer.fb.confirmTitle": "Đăng lên {page}?",
-  "composer.fb.confirmPhotos": "{count} ảnh sẽ kèm caption này.",
-  "composer.fb.postNow": "Đăng ngay",
-  "composer.fb.posting": "Đang đăng…",
-  "composer.fb.back": "Quay lại",
-  "composer.fb.viewPost": "Xem bài trên fanpage",
-  "composer.fb.overlay.title": "Đăng trên Facebook",
+  "composer.fb.continue": "Tiếp tục đến các nhóm",
+  "composer.fb.overlay.title": "Đăng lên Facebook",
   "composer.fb.overlay.subtitle":
-    "Chọn ảnh, sửa caption và chọn nơi muốn đăng.",
+    "Kiểm tra ảnh và nội dung, rồi chọn nhóm muốn đăng.",
   "composer.fb.overlay.close": "Đóng",
   "composer.fb.overlay.destinations": "Đăng ở đâu",
-  "composer.fb.overlay.pageLabel": "Fanpage · {page}",
-  "composer.fb.overlay.pageHint": "Tự động đăng lên fanpage đã kết nối.",
-  "composer.fb.overlay.pageDisconnected":
-    "Kết nối fanpage trong Cài đặt để đăng tự động.",
   "composer.fb.overlay.groupDefault": "Gợi ý",
   "composer.fb.overlay.groupYours": "Nhóm của bạn",
   "composer.fb.overlay.groupsApiNote":
-    "Facebook không còn cho ứng dụng tự đăng vào nhóm. Chúng tôi sẽ mở từng nhóm bạn chọn và sao chép sẵn caption, bạn chỉ cần dán và thêm ảnh.",
+    "Facebook không cho ứng dụng tự đăng vào nhóm. Chúng tôi mở từng nhóm và sao chép sẵn nội dung, bạn chỉ cần dán và thêm ảnh.",
   "composer.fb.overlay.addGroup": "Thêm link nhóm khác",
-  "composer.fb.overlay.needDestination": "Hãy chọn fanpage hoặc ít nhất một nhóm.",
-  "composer.fb.overlay.needPage": "Kết nối Facebook trong Cài đặt, hoặc bỏ chọn fanpage.",
-  "composer.fb.overlay.confirmTitle": "Sẵn sàng đăng?",
-  "composer.fb.overlay.confirmPage": "Fanpage: tự động đăng lên {page}",
-  "composer.fb.overlay.confirmGroups": "Nhóm: {count} (bạn tự dán bài)",
+  "composer.fb.overlay.needDestination": "Hãy chọn ít nhất một nhóm, hoặc tải ảnh và nội dung về để đăng ở nơi khác.",
   "composer.fb.overlay.blastProgress": "Nhóm {current}/{total}",
   "composer.fb.overlay.blastHint":
     "Caption đã được sao chép. Mở nhóm, tạo bài viết, dán caption và thêm các ảnh bên dưới.",
@@ -1424,29 +1347,6 @@ const vi: Record<MessageKey, string> = {
   "settings.company.saving": "Đang lưu…",
   "settings.company.saved": "Đã lưu công ty.",
 
-  "settings.integrations.title": "Kết nối ứng dụng",
-  "settings.integrations.subtitle":
-    "Kết nối tài khoản để Partner Studio hỗ trợ bạn đăng bài.",
-  "settings.fb.title": "Facebook",
-  "settings.fb.description":
-    "Kết nối fanpage để đăng tin ngay từ Partner Studio.",
-  "settings.fb.comingSoon":
-    "Đăng ở mục Đăng tin trong từng tin: fanpage được đăng tự động, nhóm thì có hướng dẫn dán bài.",
-  "settings.fb.status.connected": "Đã kết nối",
-  "settings.fb.status.disconnected": "Chưa kết nối",
-  "settings.fb.connectedAs": "Đã kết nối với {name}",
-  "settings.fb.notConnected": "Chưa kết nối",
-  "settings.fb.connect": "Kết nối",
-  "settings.fb.disconnect": "Ngắt kết nối",
-  "settings.fb.disconnecting": "Đang ngắt…",
-  "settings.fb.notConfigured":
-    "Chưa cấu hình Facebook App. Nhờ đội ngũ đặt FACEBOOK_APP_ID và FACEBOOK_APP_SECRET.",
-  "settings.fb.flash.connected": "Đã kết nối fanpage.",
-  "settings.fb.flash.disconnected": "Đã ngắt kết nối Facebook.",
-  "settings.fb.flash.denied": "Đã hủy kết nối Facebook.",
-  "settings.fb.flash.error": "Không kết nối được Facebook. Thử lại.",
-  "settings.fb.flash.noPage":
-    "Tài khoản này chưa có fanpage. Hãy tạo fanpage hoặc nhận quyền quản lý rồi thử lại.",
 
   "settings.groups.title": "Nhóm Facebook",
   "settings.groups.subtitle":
@@ -1514,7 +1414,7 @@ const vi: Record<MessageKey, string> = {
   "visibility.label": "Hiển thị công ty này là người đăng đã xác minh",
   "visibility.hint": "Tin đăng hiển thị tên công ty, logo hoặc ảnh đã tải lên và nhãn Tài khoản đối tác. Thông tin liên hệ được giữ riêng tư.",
   "visibility.unclaimed": "Bật sau khi có người của công ty này đăng nhập.",
-  "tour.open": "Cách để có thêm lượt xem",
+  "tour.open": "Cách hoạt động",
   "tour.step": "Bước {n}/{total}",
   "tour.skip": "Bỏ qua",
   "tour.back": "Quay lại",

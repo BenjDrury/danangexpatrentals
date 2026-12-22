@@ -30,8 +30,6 @@ The wizard has completed a full PostHog integration for the Da Nang Expat Rental
 | `post_draft_saved` | A partner saves a social-media post draft caption for a listing. | `app/(studio)/listings/[id]/PostComposer.tsx` |
 | `team_member_invited` | A partner or admin generates an invite link for a new team member. | `app/(studio)/settings/SettingsView.tsx` |
 | `team_invite_accepted` | A new team member accepts their invite and joins the studio. | `app/invite/[token]/InviteAcceptView.tsx` |
-| `facebook_integration_connected` | A partner successfully completes the Facebook OAuth flow and connects their Page. | `app/api/integrations/facebook/callback/route.ts` |
-| `facebook_integration_disconnected` | A partner disconnects their Facebook Page integration. | `app/(studio)/settings/SettingsView.tsx` |
 
 ## Next steps
 

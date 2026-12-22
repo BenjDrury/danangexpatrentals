@@ -10,7 +10,8 @@ import {
 type AreaBlurb = { name: string; vibe?: string | null };
 
 /**
- * Build a ready-to-copy Facebook-style caption with neighbourhood context.
+ * Ready-to-copy Facebook text: price, size, terms and every amenity from the listing form,
+ * plus its description and neighbourhood.
  */
 export function buildListingCaption(
   apt: Apartment,
@@ -42,9 +43,20 @@ export function buildListingCaption(
   if (apt.utilities_included) {
     terms.push(`Utilities: ${utilitiesIncludedLabel(apt.utilities_included)}`);
   }
+  if (apt.available_from) {
+    const from = apt.available_from.slice(0, 10);
+    const today = new Date().toISOString().slice(0, 10);
+    const day = new Date(`${from}T00:00:00Z`).toLocaleDateString("en-GB", {
+      day: "numeric",
+      month: "short",
+      year: "numeric",
+      timeZone: "UTC",
+    });
+    terms.push(from <= today ? "Available now" : `Available from ${day}`);
+  }
   if (terms.length) {
     bits.push("");
-    bits.push(terms.join(" · "));
+    bits.push(terms.map((term) => `• ${term}`).join("\n"));
   }
 
   if (area) {
@@ -54,11 +66,11 @@ export function buildListingCaption(
   }
   if (apt.description?.trim()) {
     bits.push("");
-    bits.push(apt.description.trim().slice(0, 280) + (apt.description.length > 280 ? "…" : ""));
+    bits.push(apt.description.trim());
   }
   if (apt.features?.length) {
     bits.push("");
-    bits.push(apt.features.slice(0, 6).map((f) => `✓ ${f}`).join("\n"));
+    bits.push(apt.features.map((f) => `✓ ${f}`).join("\n"));
   }
   bits.push("");
   bits.push(`Photos & details: ${publicUrl}`);

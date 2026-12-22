@@ -7,6 +7,7 @@ import type { TaskView } from "@/lib/data/tasks";
 import { logOutgoingMessage } from "../comms-actions";
 import { CompanyInvite } from "../partner-applications/CompanyInvite";
 import { addTask, deleteTask, setTaskDone } from "./actions";
+import { ChatButton } from "./ChatPanel";
 
 export function AddTaskForm() {
   const [title, setTitle] = useState("");
@@ -170,6 +171,17 @@ export function TaskCard({ task, compact = false }: { task: TaskView; compact?: 
             </>
           ) : null}
         </p>
+      ) : null}
+
+      {(r && r.messageCount > 0) || task.lead ? (
+        <div className="mt-3 flex flex-wrap gap-2">
+          {r && r.messageCount > 0 ? (
+            <ChatButton who={{ companyId: r.id }} name={r.name} label={`Messages with realtor (${r.messageCount})`} />
+          ) : null}
+          {task.lead ? (
+            <ChatButton who={{ leadId: task.lead.id }} name={task.lead.email ?? "Renter"} label="Messages with renter" />
+          ) : null}
+        </div>
       ) : null}
 
       {task.messages && !done ? (

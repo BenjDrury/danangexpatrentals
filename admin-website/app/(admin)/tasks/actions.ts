@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { followUpState, loadCommStats } from "@/lib/data/company-follow-up";
+import { getChatWith, type ChatWith, type InboxMessage } from "@/lib/data/inbox";
 import { inviteFollowUpDueAt } from "@/lib/follow-up";
 import { requireAdmin } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
@@ -88,4 +89,15 @@ async function pendingInviteFollowUp(supabase: Awaited<ReturnType<typeof createC
   ]);
   const claimed = !!(co?.claimed_at || co?.profile_user_id);
   return inviteFollowUpDueAt(followUpState("invite_realtor", claimed, stats.get(companyId)));
+}
+
+/** The logged chat with a task's realtor or renter, for the panel on the task. */
+export async function loadChat(who: ChatWith): Promise<{ messages: InboxMessage[]; key: string | null; error?: string }> {
+  if (!(await requireAdmin())) return { messages: [], key: null, error: "You are signed out. Sign in again to see the messages." };
+  try {
+    const chat = await getChatWith(who);
+    return { messages: chat?.messages ?? [], key: chat?.key ?? null };
+  } catch {
+    return { messages: [], key: null, error: "Could not load the messages. Close this and try again." };
+  }
 }

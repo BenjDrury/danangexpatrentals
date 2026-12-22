@@ -10,7 +10,8 @@ export async function loadCommStats(supabase: SupabaseClient, companyIds: string
   const { data } = await supabase
     .from("partner_communications")
     .select("estate_company_id, direction, created_at")
-    .in("estate_company_id", companyIds);
+    .in("estate_company_id", companyIds)
+    .neq("direction", "internal"); // status notes are not messages
   for (const c of (data ?? []) as Record<string, unknown>[]) {
     const k = String(c.estate_company_id);
     const s = stats.get(k) ?? { n: 0, outbound: 0, replied: false, lastOutboundAt: null };

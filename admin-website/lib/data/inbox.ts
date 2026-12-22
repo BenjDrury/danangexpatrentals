@@ -337,3 +337,27 @@ export async function getInboxThreads(): Promise<InboxThread[]> {
   }
   return list.sort((a, b) => b.lastAt.localeCompare(a.lastAt));
 }
+
+export type ChatWith = { companyId: string } | { leadId: string };
+
+/** The inbox chat with one realtor or renter; null when nothing is logged with them yet. */
+export async function getChatWith(who: ChatWith): Promise<InboxThread | null> {
+  if (!(await requireAdmin())) return null;
+  // Found by one of its messages: a merged chat keeps the id of only one of its companies or requests.
+  let messageId: string | null = null;
+  if ("leadId" in who) messageId = `req:${who.leadId}`;
+  else {
+    const supabase = await createClient();
+    const { data, error } = await supabase
+      .from("partner_communications")
+      .select("id")
+      .eq("estate_company_id", who.companyId)
+      .order("created_at", { ascending: false })
+      .limit(1);
+    if (error) throw new Error(error.message);
+    messageId = data?.[0] ? String(data[0].id) : null;
+  }
+  if (!messageId) return null;
+  const threads = await getInboxThreads();
+  return threads.find((t) => t.messages.some((m) => m.id === messageId)) ?? null;
+}

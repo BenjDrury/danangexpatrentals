@@ -33,6 +33,8 @@ export async function logOutgoingMessage(input: {
     });
     if (error) return { error: error.message };
     revalidatePath(`/leads/${t.leadId}`);
+    // Closes the "update the renter" task (67-update-renter-tasks.sql).
+    revalidatePath("/tasks");
     return { ok: true };
   }
 

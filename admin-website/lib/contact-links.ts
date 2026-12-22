@@ -31,6 +31,7 @@ export function mailtoHref(email: string, subject?: string, body?: string): stri
   const params = new URLSearchParams();
   if (subject?.trim()) params.set("subject", subject);
   if (body?.trim()) params.set("body", body);
-  const qs = params.toString();
+  // Mail apps show "+" as a plus sign, so spaces must be %20.
+  const qs = params.toString().replace(/\+/g, "%20");
   return qs ? `mailto:${email}?${qs}` : `mailto:${email}`;
 }

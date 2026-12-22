@@ -44,7 +44,7 @@ export async function GET(request: NextRequest) {
   const items = tasks.map((t) => {
     const lead = t.lead_id ? leadMap.get(t.lead_id) : undefined;
     const who = lead ? [lead.email, lead.whatsapp].filter(Boolean).join(" · ") : null;
-    const link = t.lead_id && t.kind !== "follow_up" ? `${appUrl}/leads/${t.lead_id}` : `${appUrl}/tasks`;
+    const link = t.lead_id && t.kind !== "follow_up" && t.kind !== "update_renter" ? `${appUrl}/leads/${t.lead_id}` : `${appUrl}/tasks`;
     const due = new Date(t.due_at).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "Asia/Ho_Chi_Minh" });
     return { ...t, who, link, due };
   });

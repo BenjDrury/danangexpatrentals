@@ -6,6 +6,7 @@ export const NOT_RELEVANT = "not relevant";
 /** The filters on the Tasks page: who the message is for, and whether it opens or continues the chat. */
 export const TASK_TYPES = [
   { key: "send-access", label: "Send login link", kind: "send_access", variant: null },
+  { key: "update-renter", label: "Update a renter", kind: "update_renter", variant: null },
   { key: "waiting", label: "Waiting on a realtor", kind: "follow_up", variant: null },
   { key: "lead-first", label: "Renter wants a listing: first message", kind: "contact_realtor", variant: "first" },
   { key: "lead-followup", label: "Renter wants a listing: follow-up", kind: "contact_realtor", variant: "followup" },

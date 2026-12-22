@@ -1,7 +1,7 @@
 import { createClient } from "@/lib/supabase/server";
 import { requireAdmin } from "@/lib/auth";
 import { apartmentSlugUrl } from "@/lib/apartment-slug";
-import { buildFollowUpMessage, buildInviteMessages, buildRealtorMessages } from "@/lib/outreach-messages";
+import { buildFollowUpMessage, buildInviteMessages, buildRealtorMessages, buildRenterUpdateMessage } from "@/lib/outreach-messages";
 import { normalizeWhatsApp } from "@/lib/whatsapp-account";
 import { inviteFollowUpDueAt, inviteGiveUpDueAt, laterDate } from "@/lib/follow-up";
 import { followUpState, loadCommStats } from "@/lib/data/company-follow-up";
@@ -11,12 +11,12 @@ export type TaskView = {
   createdAt: string;
   dueAt: string | null;
   doneAt: string | null;
-  kind: "contact_realtor" | "invite_realtor" | "send_access" | "follow_up" | "custom" | "reminder";
+  kind: "contact_realtor" | "invite_realtor" | "send_access" | "follow_up" | "update_renter" | "custom" | "reminder";
   /** Where the wait for the realtor stands (64-renter-follow-ups.sql). Account offers only use "give_up". */
   stage: "no_reply" | "replied" | "give_up" | null;
   title: string;
   notes: string | null;
-  lead: { id: string; email: string | null; moveDate: string | null; budget: string | null; area: string | null } | null;
+  lead: { id: string; email: string | null; whatsapp: string | null; moveDate: string | null; budget: string | null; area: string | null } | null;
   apartment: { id: string; title: string; price: string | null; url: string } | null;
   realtor: {
     id: string;
@@ -73,7 +73,7 @@ export async function getTasks(): Promise<{
 
   const [leads, apts, companies, commStats, companyListings] = await Promise.all([
     leadIds.length
-      ? supabase.from("leads").select("id, email, move_date, budget_range, preferred_area").in("id", leadIds)
+      ? supabase.from("leads").select("id, customer_id, email, whatsapp, move_date, budget_range, preferred_area").in("id", leadIds)
       : { data: [] as Row[] },
     aptIds.length
       ? supabase.from("apartments").select("id, title, price_display, public_slug").in("id", aptIds)
@@ -104,6 +104,19 @@ export async function getTasks(): Promise<{
   const leadMap = byId(leads.data as Row[] | null);
   const aptMap = byId(apts.data as Row[] | null);
   const coMap = byId(companies.data as Row[] | null);
+
+  /** For "update_renter": the listings whose realtor we asked, by lead id. */
+  const askedTitles = new Map<string, string[]>();
+  await Promise.all(
+    tasks
+      .filter((t) => t.kind === "update_renter" && !t.done_at)
+      .map(async (t) => {
+        const customerId = str(leadMap.get(String(t.lead_id))?.customer_id);
+        if (!customerId) return;
+        const { data: asked } = await supabase.rpc("renter_asked_listings", { p_customer: customerId });
+        askedTitles.set(String(t.lead_id), ((asked ?? []) as Row[]).map((r) => String(r.title ?? "Apartment")));
+      }),
+  );
 
   const renterMessageDue = new Set(
     tasks
@@ -140,7 +153,7 @@ export async function getTasks(): Promise<{
         }
       : null;
     const kind: TaskView["kind"] =
-      t.kind === "contact_realtor" || t.kind === "invite_realtor" || t.kind === "send_access" || t.kind === "follow_up" || t.kind === "reminder"
+      t.kind === "contact_realtor" || t.kind === "invite_realtor" || t.kind === "send_access" || t.kind === "follow_up" || t.kind === "update_renter" || t.kind === "reminder"
         ? t.kind
         : "custom";
     const state = followUpState(kind, realtor?.claimed ?? false, stats);
@@ -150,6 +163,8 @@ export async function getTasks(): Promise<{
       kind === "follow_up" && aptView
         ? buildFollowUpMessage({ title: aptView.title, priceDisplay: aptView.price, url: aptView.url, replied: stage === "replied" })
         : null;
+    const titles = kind === "update_renter" ? askedTitles.get(String(t.lead_id)) ?? [] : [];
+    const update = titles.length ? buildRenterUpdateMessage({ titles }) : null;
     const followUpAt = realtor ? inviteFollowUpDueAt(state) : null;
     return {
       id: String(t.id),
@@ -164,6 +179,7 @@ export async function getTasks(): Promise<{
         ? {
             id: String(lead.id),
             email: str(lead.email),
+            whatsapp: str(lead.whatsapp),
             moveDate: str(lead.move_date),
             budget: str(lead.budget_range),
             area: str(lead.preferred_area),
@@ -184,6 +200,8 @@ export async function getTasks(): Promise<{
             })
           : nudge
           ? { first: nudge, followup: nudge }
+          : update
+          ? { first: update, followup: update }
           : null,
       suggested: (stats?.outbound ?? 0) > 0 ? "followup" : "first",
       followUpPending: !!followUpAt,
@@ -197,7 +215,7 @@ export async function getTasks(): Promise<{
   const notDone = views.filter((v) => !v.doneAt);
   // Oldest first within each group: people waiting for us come before account offers.
   const rank = (v: TaskView) =>
-    v.kind === "send_access" ? 0 : v.kind === "follow_up" ? 1 : v.kind === "contact_realtor" ? 2 : v.kind === "invite_realtor" ? 4 : 3;
+    v.kind === "send_access" || v.kind === "update_renter" ? 0 : v.kind === "follow_up" ? 1 : v.kind === "contact_realtor" ? 2 : v.kind === "invite_realtor" ? 4 : 3;
   const open = notDone.filter((v) => !later(v)).reverse().sort((a, b) => rank(a) - rank(b));
   return {
     open,

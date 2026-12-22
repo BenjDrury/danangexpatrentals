@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { whatsappHref } from "@/lib/contact-links";
+import { mailtoHref, whatsappHref } from "@/lib/contact-links";
 import { timeAgo } from "@/lib/format";
 import type { TaskView } from "@/lib/data/tasks";
 import { NOT_RELEVANT } from "@/lib/task-types";
@@ -57,7 +57,19 @@ export function TaskCard({ task, compact = false }: { task: TaskView; compact?: 
 
   const message = text ?? task.messages?.[variant] ?? "";
   const r = task.realtor;
-  const wa = r?.whatsapp && message ? whatsappHref(r.whatsapp, message) : null;
+  /** This message goes to the renter instead of a realtor. */
+  const renter = task.kind === "update_renter" ? task.lead : null;
+  const number = renter ? renter.whatsapp : r?.whatsapp;
+  const wa = number && message ? whatsappHref(number, message) : null;
+  const mail = renter?.email && message ? mailtoHref(renter.email, "Your apartment request in Da Nang", message) : null;
+  const logSent = (channel: "whatsapp" | "email") =>
+    void logOutgoingMessage({
+      target: renter ? { leadId: renter.id } : { companyId: r?.id, phone: r?.whatsapp, name: r?.name },
+      channel,
+      source: "opened",
+      subject: channel === "email" ? "Your apartment request in Da Nang" : undefined,
+      body: message,
+    });
   const done = !!task.doneAt;
 
   const toggleDone = (notRelevant = false) =>
@@ -215,7 +227,7 @@ export function TaskCard({ task, compact = false }: { task: TaskView; compact?: 
       ) : null}
       {task.messages && !done ? (
         <div className="mt-3 space-y-2">
-          {task.kind === "follow_up" ? null : (
+          {task.kind === "follow_up" || renter ? null : (
             <div className="flex gap-1.5 text-xs">
               {(["first", "followup"] as const).map((v) => (
                 <button
@@ -239,29 +251,27 @@ export function TaskCard({ task, compact = false }: { task: TaskView; compact?: 
             className="field-input min-h-[10rem] text-sm"
             value={message}
             onChange={(e) => setText(e.target.value)}
-            aria-label="Message to the realtor"
+            aria-label={renter ? "Message to the renter" : "Message to the realtor"}
           />
           <div className="flex flex-wrap gap-2">
-            {wa && r ? (
+            {wa ? (
               <a
                 href={wa}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="btn-primary"
-                onClick={() =>
-                  void logOutgoingMessage({
-                    target: { companyId: r.id, phone: r.whatsapp, name: r.name },
-                    channel: "whatsapp",
-                    source: "opened",
-                    body: message,
-                  })
-                }
+                onClick={() => logSent("whatsapp")}
               >
                 Open WhatsApp
               </a>
-            ) : (
+            ) : renter ? null : (
               <span className="text-sm text-muted">No WhatsApp number for this realtor. Copy the message and use Facebook.</span>
             )}
+            {mail ? (
+              <a href={mail} className={wa ? "btn-secondary" : "btn-primary"} onClick={() => logSent("email")}>
+                Open email
+              </a>
+            ) : null}
             <button
               type="button"
               className="btn-secondary"

@@ -109,3 +109,16 @@ export function buildInviteMessages(i: { name: string; listings: number }): { fi
 
   return { first, followup };
 }
+
+/** To a renter, in English: the realtors of what they asked about have been messaged. */
+export function buildRenterUpdateMessage(i: { titles: string[] }): string {
+  const one = i.titles.length === 1;
+  return [
+    "Hi, this is Benji from Da Nang Expat Rentals. Thanks for your request!",
+    one
+      ? `I've messaged the realtor of "${i.titles[0]}" and I'm waiting for their answer.`
+      : [`I've messaged the realtors of the ${i.titles.length} homes you asked about and I'm waiting for their answers:`, ...i.titles.map((t) => `- ${t}`)].join("\n"),
+    `I'll write to you as soon as ${one ? "I hear back" : "one of them gets back to me"}. If anything changes on your side, like your dates or budget, just tell me here.`,
+    "Benji",
+  ].join("\n\n");
+}

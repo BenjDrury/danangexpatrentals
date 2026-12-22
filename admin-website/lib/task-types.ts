@@ -1,5 +1,8 @@
 import type { TaskView } from "@/lib/data/tasks";
 
+/** Stored in admin_tasks.auto_closed when you drop a task by hand instead of finishing it. */
+export const NOT_RELEVANT = "not relevant";
+
 /** The filters on the Tasks page: who the message is for, and whether it opens or continues the chat. */
 export const TASK_TYPES = [
   { key: "send-access", label: "Send login link", kind: "send_access", variant: null },

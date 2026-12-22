@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import { whatsappHref } from "@/lib/contact-links";
 import { timeAgo } from "@/lib/format";
 import type { TaskView } from "@/lib/data/tasks";
+import { NOT_RELEVANT } from "@/lib/task-types";
 import { logOutgoingMessage } from "../comms-actions";
 import { CompanyInvite } from "../partner-applications/CompanyInvite";
 import { addTask, deleteTask, setTaskDone } from "./actions";
@@ -59,9 +60,9 @@ export function TaskCard({ task, compact = false }: { task: TaskView; compact?: 
   const wa = r?.whatsapp && message ? whatsappHref(r.whatsapp, message) : null;
   const done = !!task.doneAt;
 
-  const toggleDone = (closeForGood = false) =>
+  const toggleDone = (notRelevant = false) =>
     start(async () => {
-      const res = await setTaskDone(task.id, !done, { closeForGood });
+      const res = await setTaskDone(task.id, !done, { notRelevant });
       setError(res.error ?? null);
       setFollowUpOn(res.followUpOn ?? null);
     });
@@ -73,7 +74,11 @@ export function TaskCard({ task, compact = false }: { task: TaskView; compact?: 
       <li className="flex items-center justify-between gap-3 text-sm text-muted">
         <span className="min-w-0 truncate">
           <span className="line-through">{task.title}</span>
-          {task.autoClosed ? <span className="ml-2 text-xs">Closed by itself: {task.autoClosed}</span> : null}
+          {task.autoClosed ? (
+            <span className="ml-2 text-xs">
+              {task.autoClosed === NOT_RELEVANT ? "Not relevant" : `Closed by itself: ${task.autoClosed}`}
+            </span>
+          ) : null}
         </span>
         <button className="shrink-0 text-xs text-ocean hover:underline" onClick={() => toggleDone()} disabled={pending}>
           Reopen
@@ -103,14 +108,14 @@ export function TaskCard({ task, compact = false }: { task: TaskView; compact?: 
           <button className="btn-secondary !px-3 !py-1.5 !text-xs" onClick={() => toggleDone()} disabled={pending}>
             Mark done
           </button>
-          {task.kind === "invite_realtor" && !done ? (
+          {task.kind !== "custom" && task.kind !== "reminder" && !done ? (
             <button
               className="btn-secondary !px-3 !py-1.5 !text-xs"
-              title="Close without a follow-up"
+              title="Drop this task without a follow-up"
               onClick={() => toggleDone(true)}
               disabled={pending}
             >
-              Close for good
+              Not relevant
             </button>
           ) : null}
           {task.kind === "custom" || task.kind === "reminder" ? (
@@ -283,7 +288,7 @@ export function TaskCard({ task, compact = false }: { task: TaskView; compact?: 
       ) : null}
       {followUpOn ? (
         <p className="mt-2 text-sm text-muted" role="status">
-          No reply yet, so this comes back for a follow-up on {fmtDay(followUpOn)}. Use Close for good to drop it.
+          No reply yet, so this comes back for a follow-up on {fmtDay(followUpOn)}. Use Not relevant to drop it.
         </p>
       ) : null}
       {error ? <p className="mt-2 text-sm text-coral">{error}</p> : null}

@@ -38,7 +38,7 @@ export type TaskView = {
   followUpPending: boolean;
   /** An account offer held back while a renter message to the same realtor is still to send. */
   onHold: boolean;
-  /** Why the task closed by itself (63-task-tidy-up.sql); null when closed by hand. */
+  /** Why the task closed by itself (63-task-tidy-up.sql); null when marked done by hand, NOT_RELEVANT when dropped. */
   autoClosed: string | null;
 };
 

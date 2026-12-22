@@ -1,5 +1,5 @@
 import { groupAreaRequests } from "@/lib/area-requests";
-import { getLeadsForCompany, pickAlertEmail, type PartnerLead } from "@/lib/data/leads";
+import { getCompanyEmail, getLeadsForCompany, pickAlertEmail, type PartnerLead } from "@/lib/data/leads";
 import { sendTransactionalEmail } from "@/lib/email/resend";
 import { captureForUser } from "@/lib/analytics-server";
 import { getServiceRoleClient } from "@/lib/supabase/server";
@@ -156,6 +156,7 @@ export async function runLeadAlerts(opts: { kinds: ("own" | "similar")[]; leadId
       chosen: (pref?.email as string | null) || reminderEmail.get(person.id) || null,
       contactEmail: person.contact_email,
       loginEmail: authUser?.user?.email,
+      companyEmail: authUser?.user?.last_sign_in_at ? await getCompanyEmail(person.estate_company_id) : null,
     });
     if (!to) { skipped++; continue; }
 

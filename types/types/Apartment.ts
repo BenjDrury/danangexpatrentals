@@ -61,6 +61,8 @@ export interface Apartment {
   sort_order: number;
   /** True when the listing carries a review flag (unknown bedrooms, price outlier). Used to rank it lower. */
   review_flagged?: boolean;
+  /** The realtor is a verified partner ("Partner account"). These come first in search. */
+  from_partner?: boolean;
   /** Reference to estate company / agent (e.g. Facebook page). */
   estate_company_id?: string | null;
   /** Original source URL (e.g. Facebook post permalink). */

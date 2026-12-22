@@ -3,11 +3,12 @@
 import { T } from "@/components/T";
 import Link from "next/link";
 import type { Apartment } from "types";
-import { useMemo } from "react";
+import { Fragment, useMemo } from "react";
 import { useBrowseMemory } from "@/app/hooks/useBrowseMemory";
 import { Section } from "@/app/components/sections";
 import { CtaButton } from "@/app/components/CtaButton";
 import { ApartmentCard } from "./ApartmentCard";
+import { UnverifiedDivider, startsUnverified } from "./UnverifiedDivider";
 import {
   FilterBar,
   createDefaultAreaListFilters,
@@ -95,13 +96,15 @@ export function AreaApartmentsSection({
 
       {filtered.length > 0 ? (
         <div onClickCapture={remember} className="mt-8 grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3">
-          {filtered.map((apt) => (
-            <ApartmentCard
-              key={apt.id}
-              apartment={apt}
-              areaName={areaName}
-              contactHref={buildContactHref(areaId, areaName, apt.id)}
-            />
+          {filtered.map((apt, i) => (
+            <Fragment key={apt.id}>
+              {startsUnverified(filtered, i) ? <UnverifiedDivider /> : null}
+              <ApartmentCard
+                apartment={apt}
+                areaName={areaName}
+                contactHref={buildContactHref(areaId, areaName, apt.id)}
+              />
+            </Fragment>
           ))}
         </div>
       ) : (

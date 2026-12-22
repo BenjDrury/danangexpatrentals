@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import type { Apartment } from "types";
-import { pickAlertEmail } from "@/lib/data/leads";
+import { getCompanyEmail, pickAlertEmail } from "@/lib/data/leads";
 import { buildHomeFeed } from "@/lib/listing-validity";
 import { renderReminder, taskKey } from "@/lib/reminders/digest";
 import { sendTransactionalEmail } from "@/lib/email/resend";
@@ -14,7 +14,7 @@ export const maxDuration = 60;
 /** Reminders are on by default: gives every partner with a real address and no choice yet a row. */
 async function addDefaultReminders(service: NonNullable<ReturnType<typeof getServiceRoleClient>>) {
   const [{ data: profiles }, { data: existing }, { data: prefs }] = await Promise.all([
-    service.from("profiles").select("id, contact_email").eq("role", "partner").not("estate_company_id", "is", null),
+    service.from("profiles").select("id, contact_email, estate_company_id").eq("role", "partner").not("estate_company_id", "is", null),
     service.from("task_reminders").select("user_id"),
     service.from("partner_lead_alerts").select("user_id, email, locale"),
   ]);
@@ -29,6 +29,7 @@ async function addDefaultReminders(service: NonNullable<ReturnType<typeof getSer
       chosen: (pref?.email as string | null) ?? null,
       contactEmail: person.contact_email,
       loginEmail: data?.user?.email,
+      companyEmail: data?.user?.last_sign_in_at ? await getCompanyEmail(person.estate_company_id) : null,
     });
     if (!email) continue;
     await service

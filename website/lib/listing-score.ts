@@ -63,6 +63,11 @@ export function listingValueScore(apt: Apartment): number {
   return score;
 }
 
+/** Listings of verified partners first, otherwise in the order given. Mirrors search_public_apartments. */
+export function partnersFirst<T extends Apartment>(list: T[]): T[] {
+  return [...list.filter((a) => a.from_partner), ...list.filter((a) => !a.from_partner)];
+}
+
 /** Best value first. Ties go to the newest listing. */
 export function sortByRelevance<T extends Apartment>(list: T[]): T[] {
   return [...list].sort((a, b) => {

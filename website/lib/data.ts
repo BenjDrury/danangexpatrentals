@@ -31,7 +31,7 @@ const AREAS_SELECT =
 
 /** Card/list fields only — skip long description and gallery arrays. */
 const APARTMENT_LIST_SELECT =
-  "id, area_id, review:attributes->review, lat, lng, location_precision, title, price, price_display, price_amount, price_currency, price_usd, price_vnd, main_image, bedrooms, bathrooms, size_sqm, features, available_from, min_lease_months, property_type, deposit_months, agency_fee_months, utilities_included, sort_order, created_at, updated_at, public_slug, last_validity_check";
+  "id, area_id, review:attributes->review, lat, lng, location_precision, title, price, price_display, price_amount, price_currency, price_usd, price_vnd, main_image, bedrooms, bathrooms, size_sqm, features, available_from, min_lease_months, property_type, deposit_months, agency_fee_months, utilities_included, sort_order, created_at, updated_at, public_slug, last_validity_check, estate_company_id";
 
 const APARTMENT_DETAIL_SELECT =
   "id, area_id, estate_company_id, source_url, lat, lng, location_precision, title, description, price, price_display, price_amount, price_currency, price_usd, price_vnd, main_image, images, bedrooms, bathrooms, size_sqm, features, available_from, min_lease_months, property_type, deposit_months, agency_fee_months, utilities_included, sort_order, created_at, updated_at, status, public_slug, last_validity_check";
@@ -95,6 +95,19 @@ function mapApartmentRow(row: Record<string, unknown>): Apartment {
     updated_at: row.updated_at as string | undefined,
     last_validity_check: (row.last_validity_check as string | null) ?? null,
   };
+}
+
+/** Companies shown as partners. Empty when it cannot be read: listings then keep their normal order. */
+const getVerifiedCompanyIds = cache(async function getVerifiedCompanyIds(): Promise<Set<string>> {
+  const supabase = getAnonClient();
+  if (!supabase) return new Set();
+  const { data } = await supabase.rpc("verified_company_ids");
+  return new Set((data as string[] | null) ?? []);
+});
+
+/** A listing for a list or card: says whether a partner posted it, without naming the company. */
+function mapListRow(row: Record<string, unknown>, verified: Set<string>): Apartment {
+  return { ...mapApartmentRow(row), estate_company_id: null, from_partner: verified.has(String(row.estate_company_id)) };
 }
 
 export const getAreas = cache(async function getAreas(): Promise<Area[]> {
@@ -230,10 +243,10 @@ export const getApartments = cache(async function getApartments(opts?: {
       .order("id", { ascending: true }); // stable order so 1000-row pages don't overlap
 
     if (opts?.area_id) query = query.eq("area_id", opts.area_id);
-    const data = await fetchAllPages(query);
+    const [data, verified] = await Promise.all([fetchAllPages(query), getVerifiedCompanyIds()]);
     if (!data) return [];
     // Default order everywhere (home page, listings, areas): best value first.
-    return sortByRelevance(data.map((row) => mapApartmentRow(row as Record<string, unknown>)));
+    return sortByRelevance(data.map((row) => mapListRow(row, verified)));
   } catch {
     return [];
   }
@@ -278,13 +291,16 @@ export async function searchPublicApartments(
 ): Promise<{ apartments: Apartment[]; total: number }> {
   const supabase = getAnonClient();
   if (!supabase) return { apartments: [], total: 0 };
-  const { data, error, count } = await supabase
-    .rpc("search_public_apartments", { cutoff: validityPublicCutoffIso(), f: filters, sort }, { count: "exact" })
-    .select(APARTMENT_LIST_SELECT)
-    .range(offset, offset + limit - 1);
+  const [{ data, error, count }, verified] = await Promise.all([
+    supabase
+      .rpc("search_public_apartments", { cutoff: validityPublicCutoffIso(), f: filters, sort }, { count: "exact" })
+      .select(APARTMENT_LIST_SELECT)
+      .range(offset, offset + limit - 1),
+    getVerifiedCompanyIds(),
+  ]);
   if (error || !data) return { apartments: [], total: 0 };
   const rows = data as unknown as Record<string, unknown>[];
-  return { apartments: rows.map(mapApartmentRow), total: count ?? rows.length };
+  return { apartments: rows.map((row) => mapListRow(row, verified)), total: count ?? rows.length };
 }
 
 const APARTMENT_PIN_SELECT =

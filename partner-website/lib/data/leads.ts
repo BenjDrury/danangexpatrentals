@@ -281,16 +281,28 @@ export async function saveAlertPrefs(
   return error ? { error: "Could not save. Try again." } : {};
 }
 
-/** Where alerts go: the address they chose, else their contact email, else a real login email. */
+/**
+ * Where alerts go: the address they chose, else their contact email, else a real login email,
+ * else the company email. Pass companyEmail only for someone who has signed in: before that it may be one we
+ * found online ourselves.
+ */
 export function pickAlertEmail(input: {
   chosen: string | null;
   contactEmail: string | null | undefined;
   loginEmail: string | null | undefined;
+  companyEmail?: string | null;
 }): string | null {
-  const candidates = [input.chosen, input.contactEmail, input.loginEmail];
+  const candidates = [input.chosen, input.contactEmail, input.loginEmail, input.companyEmail];
   for (const c of candidates) {
     const email = c?.trim().toLowerCase();
     if (email && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) && !isWhatsAppLoginEmail(email)) return email;
   }
   return null;
+}
+
+export async function getCompanyEmail(companyId: string): Promise<string | null> {
+  const service = getServiceRoleClient();
+  if (!service) return null;
+  const { data } = await service.from("estate_companies").select("contact_email").eq("id", companyId).maybeSingle();
+  return (data?.contact_email as string | null | undefined) ?? null;
 }

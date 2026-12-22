@@ -170,7 +170,7 @@ export async function getTasks(): Promise<{
   return {
     open: notDone.filter((v) => !later(v)).reverse(),
     upcoming: notDone.filter(later).sort((a, b) => a.dueAt!.localeCompare(b.dueAt!)),
-    done: views.filter((v) => v.doneAt).slice(0, 15),
+    done: views.filter((v) => v.doneAt),
     missingTable: false,
   };
 }

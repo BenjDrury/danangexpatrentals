@@ -1,10 +1,27 @@
+import Link from "next/link";
 import { getTasks } from "@/lib/data/tasks";
+import { TASK_TYPES, matchesTaskType } from "@/lib/task-types";
 import { AddTaskForm, TaskCard } from "./TaskCard";
 
 export const dynamic = "force-dynamic";
 
-export default async function TasksPage() {
-  const { open, upcoming, done, missingTable } = await getTasks();
+const DONE_SHOWN = 15;
+
+export default async function TasksPage({ searchParams }: { searchParams: Promise<{ type?: string }> }) {
+  const [{ type }, all] = await Promise.all([searchParams, getTasks()]);
+  const active = TASK_TYPES.find((t) => t.key === type) ?? null;
+  const pick = (list: typeof all.open) => (active ? list.filter((t) => matchesTaskType(t, active)) : list);
+  const open = pick(all.open);
+  const upcoming = pick(all.upcoming);
+  const done = pick(all.done).slice(0, DONE_SHOWN);
+
+  // Counts are tasks to do now, like the list below. Types with nothing open or upcoming are left out.
+  const filters = [
+    { key: null, label: "All", count: all.open.length },
+    ...TASK_TYPES.filter(
+      (t) => t === active || [...all.open, ...all.upcoming].some((task) => matchesTaskType(task, t)),
+    ).map((t) => ({ key: t.key, label: t.label, count: all.open.filter((task) => matchesTaskType(task, t)).length })),
+  ];
 
   return (
     <div className="animate-fade-up">
@@ -15,15 +32,35 @@ export default async function TasksPage() {
         listing target and has never been messaged gets a task to invite them to Partner Studio.
       </p>
 
-      {missingTable ? (
+      {all.missingTable ? (
         <p className="surface mt-6 px-5 py-6 text-sm text-muted">
           The tasks table is missing. Run supabase/53-admin-tasks-and-auto-reply.sql.
         </p>
       ) : (
         <div className="mt-6 space-y-6">
           <AddTaskForm />
+          <nav aria-label="Filter by message type" className="flex flex-wrap gap-1.5 text-xs">
+            {filters.map((f) => {
+              const on = f.key === (active?.key ?? null);
+              return (
+                <Link
+                  key={f.label}
+                  href={f.key ? `/tasks?type=${f.key}` : "/tasks"}
+                  scroll={false}
+                  aria-current={on ? "true" : undefined}
+                  className={`rounded-full border px-3 py-1 font-medium transition ${
+                    on ? "border-ocean bg-ocean/10 text-ocean" : "border-line text-muted hover:text-charcoal"
+                  }`}
+                >
+                  {f.label} ({f.count})
+                </Link>
+              );
+            })}
+          </nav>
           {open.length === 0 ? (
-            <p className="surface px-5 py-10 text-center text-muted">Nothing to do. New leads will show up here.</p>
+            <p className="surface px-5 py-10 text-center text-muted">
+              {active ? "Nothing of this type to do now." : "Nothing to do. New leads will show up here."}
+            </p>
           ) : (
             <ul className="space-y-3">
               {open.map((t) => (

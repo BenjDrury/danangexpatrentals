@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 import { saveEmailSettings } from "@/app/(studio)/email-settings-actions";
 import { Button, inputClass } from "@/components/ui";
+import { rememberOff } from "@/lib/email-ask";
 import type { EmailSettings } from "@/lib/email-settings";
 import { useLocale } from "@/lib/i18n/LocaleProvider";
 import type { MessageKey } from "@/lib/i18n/messages";
@@ -85,10 +86,12 @@ export function EmailSettingsCard({
   settings,
   readOnly,
   source,
+  onSaved,
 }: {
   settings: EmailSettings;
   readOnly: boolean;
   source: "inbox" | "settings";
+  onSaved?: (saved: EmailSettings) => void;
 }) {
   const { t, locale } = useLocale();
   const [saved, setSaved] = useState(settings);
@@ -96,8 +99,6 @@ export function EmailSettingsCard({
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
-  // In the inbox the address folds away once emails work, so requests stay near the top.
-  const [showAddress, setShowAddress] = useState(source === "settings" || !settings.email);
 
   const anyOn = !!(saved.own || saved.similar || saved.tasks);
   const working = anyOn && !!saved.email;
@@ -114,7 +115,9 @@ export function EmailSettingsCard({
         setValue({ ...saved, email: next.email });
         return;
       }
+      rememberOff(next);
       setSaved(next);
+      onSaved?.(next);
       setMessage(t("emails.saved"));
     });
   }
@@ -135,17 +138,7 @@ export function EmailSettingsCard({
         <EmailSwitches value={value} disabled={readOnly || pending} onChange={save} />
       </div>
 
-      {showAddress ? null : (
-        <button
-          type="button"
-          className="mt-1 text-sm font-semibold text-ocean hover:underline"
-          onClick={() => setShowAddress(true)}
-        >
-          {t("emails.more")}
-        </button>
-      )}
       <form
-        hidden={!showAddress}
         className="mt-2 border-t border-line/70 pt-3"
         onSubmit={(e) => {
           e.preventDefault();

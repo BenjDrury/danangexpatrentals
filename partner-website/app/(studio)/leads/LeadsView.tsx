@@ -2,12 +2,12 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { EmailSettingsCard } from "@/components/EmailSettingsCard";
-import { PageHeader, Section } from "@/components/ui";
+import { Section } from "@/components/ui";
 import type { PartnerLead } from "@/lib/data/leads";
 import type { EmailSettings } from "@/lib/email-settings";
 import { useLocale } from "@/lib/i18n/LocaleProvider";
 import { ExampleLead } from "./ExampleLead";
+import { InboxTop } from "./InboxTop";
 import { LeadDetails } from "./LeadDetails";
 import { LeadFitBadge } from "./LeadFitBadge";
 import { PersonCard } from "./PersonCard";
@@ -43,8 +43,7 @@ export function LeadsView({
 
   return (
     <div className="space-y-6 animate-fade-up">
-      <PageHeader title={t("leads.title")} subtitle={t("leads.subtitle")} />
-      <EmailSettingsCard settings={emails} readOnly={readOnly} source="inbox" />
+      <InboxTop emails={emails} readOnly={readOnly} />
 
       {hiddenCount > 0 || (emails.onlyFitting && showUnfit) ? (
         <p className="text-sm text-muted">

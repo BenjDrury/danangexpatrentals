@@ -3,7 +3,18 @@ import type { ContactKind } from "@/lib/contact-kind";
 import type { DealRole } from "@/lib/deal-role";
 import { createClient } from "@/lib/supabase/server";
 
-export async function getPartnerListings(estateCompanyId: string): Promise<Apartment[]> {
+/** View counts are for admins only for now, so they never reach a partner's browser. */
+function withoutViews(listing: Apartment): Apartment {
+  const out = { ...listing };
+  delete out.view_count;
+  delete out.unique_view_count;
+  return out;
+}
+
+export async function getPartnerListings(
+  estateCompanyId: string,
+  { views = false }: { views?: boolean } = {}
+): Promise<Apartment[]> {
   // Never query without a company scope — authenticated RLS allows SELECT on all apartments.
   if (!estateCompanyId?.trim()) return [];
 
@@ -14,7 +25,7 @@ export async function getPartnerListings(estateCompanyId: string): Promise<Apart
     .eq("estate_company_id", estateCompanyId)
     .order("updated_at", { ascending: false });
   if (error || !data) return [];
-  return data as Apartment[];
+  return views ? (data as Apartment[]) : (data as Apartment[]).map(withoutViews);
 }
 
 /** Contact + commission summary for a listing, derived from partner_deals. */
@@ -141,7 +152,8 @@ export async function getListingRelationSummaries(
 
 export async function getPartnerListing(
   estateCompanyId: string,
-  id: string
+  id: string,
+  { views = false }: { views?: boolean } = {}
 ): Promise<Apartment | null> {
   if (!estateCompanyId?.trim() || !id?.trim()) return null;
 
@@ -153,7 +165,7 @@ export async function getPartnerListing(
     .eq("estate_company_id", estateCompanyId)
     .single();
   if (error || !data) return null;
-  return data as Apartment;
+  return views ? (data as Apartment) : withoutViews(data as Apartment);
 }
 
 export async function getAreasForSelect(): Promise<Pick<Area, "id" | "name" | "vibe">[]> {

@@ -1,25 +1,25 @@
 import type { EmailSettings } from "@/lib/email-settings";
 import { getAlertPrefs, pickAlertEmail } from "@/lib/data/leads";
-import { getReminderEmail } from "@/lib/data/reminders";
+import { getReminderState } from "@/lib/data/reminders";
 
 export async function getEmailSettings(session: {
   user: { id: string; email?: string };
   profile: { contact_email?: string | null };
 }): Promise<EmailSettings> {
-  const [prefs, reminderEmail] = await Promise.all([
+  const [prefs, reminders] = await Promise.all([
     getAlertPrefs(session.user.id),
-    getReminderEmail(session.user.id),
+    getReminderState(session.user.id),
   ]);
   return {
     email:
       pickAlertEmail({
-        chosen: prefs.email ?? reminderEmail ?? null,
+        chosen: prefs.email ?? reminders?.email ?? null,
         contactEmail: session.profile.contact_email,
         loginEmail: session.user.email,
       }) ?? "",
     own: prefs.notifyOwn,
     similar: prefs.notifySimilar,
-    tasks: reminderEmail === undefined ? null : reminderEmail !== null,
+    tasks: reminders ? reminders.on : null,
     onlyFitting: prefs.onlyFitting,
   };
 }

@@ -110,12 +110,15 @@ export async function runLeadAlerts(opts: { kinds: ("own" | "similar")[]; leadId
   if (!people.length) return { sent: 0, failed: 0, skipped: 0 };
 
   const ids = people.map((p) => p.id);
-  const [{ data: prefRows }, { data: doneRows }] = await Promise.all([
+  const [{ data: prefRows }, { data: doneRows }, { data: reminderRows }] = await Promise.all([
     service.from("partner_lead_alerts").select("user_id, email, locale, notify_own, notify_similar, only_fitting, unsubscribe_token").in("user_id", ids),
     service.from("partner_lead_notified").select("user_id, lead_id, kind").in("user_id", ids),
+    service.from("task_reminders").select("user_id, email").in("user_id", ids),
   ]);
   const prefs = new Map((prefRows ?? []).map((r) => [r.user_id as string, r]));
   const done = new Set((doneRows ?? []).map((r) => `${r.user_id}:${r.lead_id}:${r.kind}`));
+  /** Settings show one address for all emails, so one typed for reminders counts here too. */
+  const reminderEmail = new Map((reminderRows ?? []).map((r) => [r.user_id as string, r.email as string]));
   const cutoff = Date.now() - MAX_AGE_DAYS * 24 * 3600 * 1000;
 
   const byCompany = new Map<string, PartnerLead[]>();
@@ -143,7 +146,7 @@ export async function runLeadAlerts(opts: { kinds: ("own" | "similar")[]; leadId
 
     const { data: authUser } = await service.auth.admin.getUserById(person.id);
     const to = pickAlertEmail({
-      chosen: (pref?.email as string | null) ?? null,
+      chosen: (pref?.email as string | null) || reminderEmail.get(person.id) || null,
       contactEmail: person.contact_email,
       loginEmail: authUser?.user?.email,
     });

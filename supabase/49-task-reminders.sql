@@ -1,4 +1,5 @@
--- Opt-in email reminders for Partner Studio tasks, one row per person.
+-- Email reminders for Partner Studio tasks, one row per person. On by default: the daily job adds
+-- a row for partners without one, and turning them off keeps a row with enabled = false.
 -- RLS is on with no policies: only the server (service role) reads or writes.
 -- Run: node scripts/run/run-sql.mjs supabase/49-task-reminders.sql
 

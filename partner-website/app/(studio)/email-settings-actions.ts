@@ -36,7 +36,7 @@ export async function saveEmailSettings(
   if (input.tasks !== null) {
     const reminders = input.tasks
       ? await saveReminder(session.user.id, email, vi ? "vi" : "en")
-      : await disableReminder({ userId: session.user.id });
+      : await disableReminder({ userId: session.user.id, email, locale: vi ? "vi" : "en" });
     if (reminders.error) return reminders;
   }
 

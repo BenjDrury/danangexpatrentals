@@ -8,8 +8,10 @@ function reminderClient() {
   return getServiceRoleClient();
 }
 
-/** Undefined when reminders are unavailable; null when this person has not turned them on. */
-export async function getReminderEmail(userId: string): Promise<string | null | undefined> {
+/** Undefined when reminders are unavailable. On unless this person turned them off. */
+export async function getReminderState(
+  userId: string,
+): Promise<{ on: boolean; email: string | null } | undefined> {
   const service = reminderClient();
   if (!service) return undefined;
   const { data, error } = await service
@@ -18,7 +20,7 @@ export async function getReminderEmail(userId: string): Promise<string | null | 
     .eq("user_id", userId)
     .maybeSingle();
   if (error) return undefined;
-  return data?.enabled ? (data.email as string) : null;
+  return { on: data?.enabled ?? true, email: (data?.email as string | undefined) || null };
 }
 
 export async function saveReminder(
@@ -39,17 +41,17 @@ export async function saveReminder(
 }
 
 export async function disableReminder(
-  by: { userId: string } | { token: string },
+  by: { userId: string; email: string; locale: string } | { token: string },
 ): Promise<{ error?: string }> {
   const service = getServiceRoleClient();
   if (!service) return { error: "Reminders are not available." };
-  const update = service
-    .from("task_reminders")
-    .update({ enabled: false, updated_at: new Date().toISOString() });
+  const off = { enabled: false, updated_at: new Date().toISOString() };
+  const table = service.from("task_reminders");
   const { error } =
     "userId" in by
-      ? await update.eq("user_id", by.userId)
-      : await update.eq("unsubscribe_token", by.token);
+      ? // Stored even if there was no row yet: no row means on.
+        await table.upsert({ user_id: by.userId, email: by.email, locale: by.locale, ...off })
+      : await table.update(off).eq("unsubscribe_token", by.token);
   return error ? { error: "Could not turn reminders off. Try again." } : {};
 }
 
@@ -59,13 +61,14 @@ export async function getReminderView(session: {
   user: { id: string; email?: string };
   profile: { contact_email?: string | null };
 }): Promise<ReminderView | null> {
-  const email = await getReminderEmail(session.user.id);
-  if (email === undefined) return null;
+  const state = await getReminderState(session.user.id);
+  if (!state) return null;
   const loginEmail = session.user.email ?? "";
+  const suggestedEmail =
+    session.profile.contact_email || (isWhatsAppLoginEmail(loginEmail) ? "" : loginEmail);
   return {
-    email,
-    suggestedEmail:
-      session.profile.contact_email || (isWhatsAppLoginEmail(loginEmail) ? "" : loginEmail),
+    email: state.on ? state.email || suggestedEmail || null : null,
+    suggestedEmail,
     disabled: session.isAdmin,
   };
 }

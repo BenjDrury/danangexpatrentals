@@ -334,20 +334,22 @@ export function ListingWorkspace({
                     <dd className="font-medium text-charcoal">{validityLabel}</dd>
                   </div>
                   <div>
-                    <dt className="text-xs text-muted">{t("workspace.views")}</dt>
-                    <dd className="font-medium text-charcoal">{listing.view_count ?? 0}</dd>
-                  </div>
-                  <div>
-                    <dt className="text-xs text-muted">{t("workspace.uniqueViews")}</dt>
-                    <dd className="font-medium text-charcoal">
-                      {listing.unique_view_count ?? 0}
-                    </dd>
-                  </div>
-                  <div>
                     <dt className="text-xs text-muted">{t("workspace.photoCount")}</dt>
                     <dd className="font-medium text-charcoal">{photoCount}</dd>
                   </div>
                 </dl>
+                {isAdmin ? (
+                  <dl className="mt-3 grid grid-cols-2 gap-x-3 rounded-md bg-admin-soft px-3 py-2 text-sm text-admin-deep">
+                    <div>
+                      <dt className="text-xs">{t("workspace.views")}</dt>
+                      <dd className="font-semibold">{listing.view_count ?? 0}</dd>
+                    </div>
+                    <div>
+                      <dt className="text-xs">{t("workspace.uniqueViews")}</dt>
+                      <dd className="font-semibold">{listing.unique_view_count ?? 0}</dd>
+                    </div>
+                  </dl>
+                ) : null}
                 <div className="mt-3 flex flex-col gap-1.5">
                   <Button
                     href={`/listings/${listing.id}?tab=details`}

@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import type { Apartment } from "types";
+import { pickAlertEmail } from "@/lib/data/leads";
 import { buildHomeFeed } from "@/lib/listing-validity";
 import { renderReminder, taskKey } from "@/lib/reminders/digest";
 import { sendTransactionalEmail } from "@/lib/email/resend";
@@ -9,6 +10,32 @@ import { createQuickLinkToken, quickLinkUrl } from "@/lib/quick-links";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
+
+/** Reminders are on by default: gives every partner with a real address and no choice yet a row. */
+async function addDefaultReminders(service: NonNullable<ReturnType<typeof getServiceRoleClient>>) {
+  const [{ data: profiles }, { data: existing }, { data: prefs }] = await Promise.all([
+    service.from("profiles").select("id, contact_email").eq("role", "partner").not("estate_company_id", "is", null),
+    service.from("task_reminders").select("user_id"),
+    service.from("partner_lead_alerts").select("user_id, email, locale"),
+  ]);
+  // Without the full list, someone who turned reminders off could look like they never chose.
+  if (!existing) return;
+  const chosen = new Set(existing.map((r) => r.user_id as string));
+  for (const person of profiles ?? []) {
+    if (chosen.has(person.id)) continue;
+    const pref = prefs?.find((p) => p.user_id === person.id);
+    const { data } = await service.auth.admin.getUserById(person.id);
+    const email = pickAlertEmail({
+      chosen: (pref?.email as string | null) ?? null,
+      contactEmail: person.contact_email,
+      loginEmail: data?.user?.email,
+    });
+    if (!email) continue;
+    await service
+      .from("task_reminders")
+      .upsert({ user_id: person.id, email, locale: pref?.locale ?? "en" }, { onConflict: "user_id", ignoreDuplicates: true });
+  }
+}
 
 /** Daily (see vercel.json): emails each subscriber once when new tasks have come due. */
 export async function GET(request: NextRequest) {
@@ -22,6 +49,8 @@ export async function GET(request: NextRequest) {
   const appUrl = (
     process.env.NEXT_PUBLIC_PARTNER_URL || "https://partner.danangexpatrentals.com"
   ).replace(/\/$/, "");
+
+  await addDefaultReminders(service);
 
   const { data: reminders, error } = await service
     .from("task_reminders")

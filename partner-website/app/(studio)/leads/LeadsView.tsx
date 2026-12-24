@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Section } from "@/components/ui";
+import { capture } from "@/lib/analytics";
 import { groupAreaRequests } from "@/lib/area-requests";
 import type { PartnerLead } from "@/lib/data/leads";
 import type { EmailSettings } from "@/lib/email-settings";
@@ -31,6 +32,14 @@ export function LeadsView({
 }) {
   const { t } = useLocale();
   const [showUnfit, setShowUnfit] = useState(false);
+
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get("from") !== "alert") return;
+    capture("lead_alert_email_clicked");
+    // Off the address, so a reload does not count as another click.
+    window.history.replaceState(window.history.state, "", window.location.pathname);
+  }, []);
+
   const hideUnfit = emails.onlyFitting && !showUnfit;
   const visible = hideUnfit ? leads.filter((l) => l.fit.level !== "poor") : leads;
   const hiddenCount = leads.length - visible.length;

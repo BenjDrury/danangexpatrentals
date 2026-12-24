@@ -16,6 +16,7 @@ import { Tour } from "./Tour";
 const CYCLE_SEEN = "ps_tour_seen_v3";
 
 const CYCLE_STEPS = (["live", "ask", "yes", "hidden", "post"] as const).map((scene) => ({
+  id: scene,
   title: `cycle.${scene}.title` as const,
   body: `cycle.${scene}.body` as const,
   vars: { days: scene === "hidden" ? VALIDITY_STALE_DAYS : VALIDITY_FEED_DAYS },
@@ -25,6 +26,7 @@ const CYCLE_STEPS = (["live", "ask", "yes", "hidden", "post"] as const).map((sce
 const PREVIEW_EMAILS: EmailSettings = { email: "", own: true, similar: true, tasks: true, onlyFitting: false };
 
 const TIP_STEPS = (["more", "rank", "filters", "fresh"] as const).map((s) => ({
+  id: s,
   title: `tour.${s}.title` as const,
   body: `tour.${s}.body` as const,
   visual: <ClickTips scene={s} />,
@@ -40,6 +42,7 @@ export function WelcomeTour({ emails }: { emails: EmailSettings | null }) {
   const [choice, setChoice] = useState(emails ?? PREVIEW_EMAILS);
 
   const emailStep = {
+    id: "emails",
     title: "tour.emails.title" as const,
     body: "tour.emails.body" as const,
     ...(preview
@@ -75,12 +78,14 @@ export function WelcomeTour({ emails }: { emails: EmailSettings | null }) {
   return (
     <>
       <Tour
+        name="listing_cycle"
         seenKey={CYCLE_SEEN}
         openLabel="tour.open"
         steps={[...CYCLE_STEPS, emailStep]}
         onComplete={() => capture("partner_cycle_tour_completed")}
       />
       <Tour
+        name="click_tips"
         seenKey="ps_tour_seen_v1"
         afterKey={CYCLE_SEEN}
         openLabel="tour.tips.open"

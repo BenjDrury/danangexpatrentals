@@ -95,6 +95,31 @@ export async function captureServer(
 }
 
 /**
+ * Something we did to a company's data, such as approving a listing. Counted for the company only:
+ * no partner is named, so our work never looks like a visit of theirs.
+ */
+export async function captureForCompany(
+  companyId: string,
+  event: string,
+  properties: AnalyticsProperties = {},
+): Promise<void> {
+  const posthog = getPostHogClient();
+  if (!posthog) return;
+  try {
+    posthog.capture({
+      distinctId: `company:${companyId}`,
+      event,
+      // Keep the profile: PostHog drops the company from events sent without one.
+      properties: { ...properties, estate_company_id: companyId },
+      groups: { [COMPANY_GROUP_TYPE]: companyId },
+    });
+    await posthog.flush();
+  } catch {
+    /* analytics must never break an approval */
+  }
+}
+
+/**
  * Capture for a known partner when there is no live session (cron emails, email
  * unsubscribe links). Attaches the company group but does not re-identify.
  */

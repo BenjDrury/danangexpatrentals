@@ -174,7 +174,7 @@ export async function runLeadAlerts(opts: { kinds: ("own" | "similar")[]; leadId
       own: fresh.filter((l) => l.kind === "own"),
       similar: fresh.filter((l) => l.kind === "similar"),
       locale: (pref?.locale as string) ?? "en",
-      leadsUrl: `${appUrl}/leads`,
+      leadsUrl: `${appUrl}/leads?from=alert`,
       unsubscribeUrl: `${appUrl}/alerts/unsubscribe?token=${token ?? ""}`,
     });
     const result = await sendTransactionalEmail({ to, ...message });

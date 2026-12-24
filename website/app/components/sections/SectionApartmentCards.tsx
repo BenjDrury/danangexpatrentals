@@ -4,7 +4,6 @@ import Image from "next/image";
 import Link from "next/link";
 import { capture } from "@/lib/analytics";
 import type { ReactNode } from "react";
-import type { Apartment } from "types";
 import { PartnerBadge } from "@/components/PartnerBadge";
 import { T } from "@/components/T";
 import { CtaButton } from "../CtaButton";
@@ -33,7 +32,7 @@ export type ApartmentCard = {
   type?: ReactNode;
   features: string[];
   href?: string;
-  partnerBadge?: Apartment["partner_badge"];
+  fromPartner?: boolean;
 };
 
 type SectionApartmentCardsProps = {
@@ -78,7 +77,7 @@ export function SectionApartmentCards({
                     className="object-cover transition duration-700 ease-soft group-hover:scale-[1.03]"
                     sizes="(max-width: 768px) 100vw, 18rem"
                   />
-                  {card.partnerBadge ? <PartnerBadge badge={card.partnerBadge} /> : null}
+                  {card.fromPartner ? <PartnerBadge /> : null}
                 </div>
                 <div className="flex flex-1 flex-col p-5">
                   <div className="flex items-baseline justify-between gap-3">

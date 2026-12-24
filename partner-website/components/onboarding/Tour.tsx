@@ -1,18 +1,23 @@
 "use client";
 
-import { useEffect, useState, useTransition, type ReactNode } from "react";
+import { useEffect, useRef, useState, useTransition, type ReactNode } from "react";
 import { createPortal } from "react-dom";
+import { capture } from "@/lib/analytics";
 import { useLocale } from "@/lib/i18n/LocaleProvider";
 import type { MessageKey } from "@/lib/i18n/messages";
 import { Button } from "@/components/ui";
 
 type Props = {
+  /** Names this walkthrough in analytics. */
+  name: string;
   /** localStorage key that records this walkthrough as seen. */
   seenKey: string;
   openLabel: MessageKey;
   /** Only open by itself once this other walkthrough was seen on an earlier visit. */
   afterKey?: string;
   steps: readonly {
+    /** Names this step in analytics. */
+    id: string;
     title: MessageKey;
     body: MessageKey;
     vars?: Record<string, string | number>;
@@ -29,12 +34,40 @@ type Props = {
 };
 
 /** Opens by itself on the first visit; its button reopens it any time. */
-export function Tour({ seenKey, afterKey, openLabel, steps, onComplete }: Props) {
+export function Tour({ name, seenKey, afterKey, openLabel, steps, onComplete }: Props) {
   const { t } = useLocale();
   const [step, setStep] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [saving, startSaving] = useTransition();
   const [skipped, setSkipped] = useState(false);
+  const shownAt = useRef(0);
+  const opened = useRef<"auto" | "button">("auto");
+
+  const stepId = step == null ? null : steps[step].id;
+  const total = steps.length;
+  useEffect(() => {
+    if (step == null || !stepId) return;
+    shownAt.current = Date.now();
+    capture("partner_tour_step_viewed", {
+      tour: name,
+      step: stepId,
+      step_number: step + 1,
+      total_steps: total,
+      opened: opened.current,
+    });
+  }, [name, step, stepId, total]);
+
+  /** How long a step was on screen shows whether it was read or clicked away. */
+  function leave(from: number, action: "next" | "back" | "skip") {
+    capture("partner_tour_step_left", {
+      tour: name,
+      step: steps[from].id,
+      step_number: from + 1,
+      total_steps: total,
+      seconds: Math.round((Date.now() - shownAt.current) / 100) / 10,
+      action,
+    });
+  }
 
   useEffect(() => {
     try {
@@ -47,6 +80,7 @@ export function Tour({ seenKey, afterKey, openLabel, steps, onComplete }: Props)
 
   function skip(from: number) {
     setError(null);
+    leave(from, "skip");
     let seen = false;
     try {
       seen = !!window.localStorage.getItem(seenKey);
@@ -68,6 +102,7 @@ export function Tour({ seenKey, afterKey, openLabel, steps, onComplete }: Props)
   function next(from: number) {
     setError(null);
     const forward = () => {
+      leave(from, "next");
       if (from < steps.length - 1) return setStep(from + 1);
       if (!skipped) onComplete();
       close();
@@ -88,7 +123,10 @@ export function Tour({ seenKey, afterKey, openLabel, steps, onComplete }: Props)
     <>
       <button
         type="button"
-        onClick={() => setStep(0)}
+        onClick={() => {
+          opened.current = "button";
+          setStep(0);
+        }}
         className="text-sm font-semibold text-ocean hover:text-ocean-deep"
       >
         {t(openLabel)}
@@ -122,7 +160,10 @@ export function Tour({ seenKey, afterKey, openLabel, steps, onComplete }: Props)
                   </button>
                   <div className="flex gap-2">
                     {step > 0 ? (
-                      <Button type="button" variant="secondary" size="sm" onClick={() => setStep(step - 1)}>
+                      <Button type="button" variant="secondary" size="sm" onClick={() => {
+                        leave(step, "back");
+                        setStep(step - 1);
+                      }}>
                         {t("tour.back")}
                       </Button>
                     ) : null}

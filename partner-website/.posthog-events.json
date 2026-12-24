@@ -40,11 +40,6 @@
     "file": "app/(studio)/listings/[id]/StatusToggle.tsx"
   },
   {
-    "event_name": "listing_approved",
-    "event_description": "Admin approves a pending-review listing.",
-    "file": "app/(studio)/listings/[id]/StatusToggle.tsx"
-  },
-  {
     "event_name": "listing_rejected",
     "event_description": "Admin rejects a pending-review listing.",
     "file": "app/(studio)/listings/actions.ts"
@@ -228,5 +223,25 @@
     "event_name": "renter_intro_requested",
     "event_description": "Partner asks to be introduced to a renter looking in their areas. Properties: lead_id, listing_id, request_count, fit, emailed.",
     "file": "app/(studio)/leads/actions.ts"
+  },
+  {
+    "event_name": "partner_tour_step_viewed",
+    "event_description": "A walkthrough step is shown. Properties: tour (listing_cycle, click_tips, contacts), step, step_number, total_steps, opened (auto, button).",
+    "file": "components/onboarding/Tour.tsx"
+  },
+  {
+    "event_name": "partner_tour_step_left",
+    "event_description": "Partner leaves a walkthrough step. Properties: tour, step, step_number, total_steps, seconds (time on the step), action (next, back, skip).",
+    "file": "components/onboarding/Tour.tsx"
+  },
+  {
+    "event_name": "lead_alert_email_clicked",
+    "event_description": "Partner opens the inbox from a renter alert email.",
+    "file": "app/(studio)/leads/LeadsView.tsx"
+  },
+  {
+    "event_name": "listing_went_live",
+    "event_description": "We publish a partner's draft or submitted listing. Counted for the company, not a person. Properties: listing_id, previous_status, via (approval, status_change, edit).",
+    "file": "app/(studio)/listings/actions.ts"
   }
 ]

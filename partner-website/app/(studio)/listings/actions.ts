@@ -21,7 +21,7 @@ import { buildListingCaption } from "@/lib/post-composer";
 import { apartmentPublicUrl } from "@/lib/public-url";
 import { filterListingFeatures } from "@/lib/listing-features";
 import { parseCommissionFormData } from "@/lib/deal-commission";
-import { captureServer } from "@/lib/analytics-server";
+import { captureForCompany, captureServer } from "@/lib/analytics-server";
 import {
   clearListingFacebookPosts,
   recordListingFacebookGroupPost,
@@ -374,6 +374,9 @@ export async function updateListing(
     return { error: "Status could not be updated." };
   }
 
+  if (fields.status === "available") {
+    await captureWentLive(id, session.estateCompanyId, existing.status as string | null, "edit");
+  }
   await captureServer(
     "listing_updated",
     {
@@ -389,6 +392,12 @@ export async function updateListing(
 
   revalidateListingPaths(id);
   return { ok: true };
+}
+
+/** First time a listing goes public, whichever admin screen did it. */
+async function captureWentLive(id: string, companyId: string | null, from: string | null, via: string) {
+  if (!companyId || (from !== "draft" && from !== "pending_review")) return;
+  await captureForCompany(companyId, "listing_went_live", { listing_id: id, previous_status: from, via });
 }
 
 export async function updateListingStatus(id: string, status: string): Promise<ListingFormState> {
@@ -417,6 +426,13 @@ export async function updateListingStatus(id: string, status: string): Promise<L
     patch.live_requested_at = null;
   }
 
+  const { data: before } = await supabase
+    .from("apartments")
+    .select("status")
+    .eq("id", id)
+    .eq("estate_company_id", session.estateCompanyId)
+    .maybeSingle();
+
   const { data, error } = await supabase
     .from("apartments")
     .update(patch)
@@ -436,6 +452,9 @@ export async function updateListingStatus(id: string, status: string): Promise<L
     { listing_id: id, status },
     session,
   );
+  if (status === "available") {
+    await captureWentLive(id, session.estateCompanyId, before?.status ?? null, "status_change");
+  }
 
   revalidateListingPaths(id);
   return { ok: true };
@@ -503,13 +522,13 @@ export async function approveListingLive(id: string): Promise<ListingFormState> 
     })
     .eq("id", id)
     .eq("status", "pending_review")
-    .select("id")
+    .select("id, estate_company_id")
     .maybeSingle();
 
   if (error) return { error: error.message };
   if (!data) return { error: "Listing is not pending review." };
 
-  await captureServer("listing_approved", { listing_id: id });
+  await captureWentLive(id, data.estate_company_id as string | null, "pending_review", "approval");
 
   revalidateListingPaths(id);
   return { ok: true };

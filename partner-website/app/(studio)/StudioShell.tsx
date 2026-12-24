@@ -2,6 +2,7 @@
 
 import { Suspense } from "react";
 import { CopyDeepLinkButton } from "@/components/CopyDeepLinkButton";
+import { FeedbackButton } from "@/components/FeedbackButton";
 import { LanguageFeedbackLayer } from "@/components/LanguageFeedbackLayer";
 import { SignOutButton } from "@/components/SignOutButton";
 import { StudioNav } from "@/components/StudioNav";
@@ -66,8 +67,9 @@ export function StudioShell({
         </div>
       </header>
       <div className="lg:pl-60">
-        <main className="relative mx-auto max-w-6xl px-4 py-5 sm:px-6 sm:py-6">{children}</main>
+        <main className="relative mx-auto max-w-6xl px-4 pb-24 pt-5 sm:px-6 sm:pt-6">{children}</main>
       </div>
+      <FeedbackButton />
       {isAdmin ? <LanguageFeedbackLayer /> : null}
     </div>
   );

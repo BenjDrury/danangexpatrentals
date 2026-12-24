@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useLocale } from "@/lib/i18n/LocaleProvider";
 import { LegalSection, LegalShell } from "../legal/LegalShell";
 
-const UPDATED = "26 July 2026";
+const UPDATED = "24 December 2026";
 
 export function PrivacyContent() {
   const { locale } = useLocale();
@@ -79,6 +79,11 @@ function PrivacyEn() {
           <li>
             <span className="font-medium text-charcoal">Facebook groups:</span>{" "}
             links to groups you add, and which groups you mark a listing as posted in.
+          </li>
+          <li>
+            <span className="font-medium text-charcoal">Feedback:</span>{" "}
+            your message, the page you sent it from, your browser and screen size,
+            and that page&apos;s recent technical log.
           </li>
           <li>
             <span className="font-medium text-charcoal">Technical logs:</span>{" "}
@@ -225,6 +230,11 @@ function PrivacyVi() {
           <li>
             <span className="font-medium text-charcoal">Nhóm Facebook:</span>{" "}
             link các nhóm bạn thêm, và những nhóm bạn đánh dấu đã đăng tin.
+          </li>
+          <li>
+            <span className="font-medium text-charcoal">Góp ý:</span>{" "}
+            nội dung bạn gửi, trang bạn đang mở, trình duyệt và kích thước màn hình,
+            cùng nhật ký kỹ thuật gần nhất của trang đó.
           </li>
           <li>
             <span className="font-medium text-charcoal">Nhật ký kỹ thuật:</span> nhật ký

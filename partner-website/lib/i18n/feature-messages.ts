@@ -5,6 +5,20 @@
  */
 
 export const featureMessagesEn = {
+  "feedback.open": "Give feedback",
+  "feedback.close": "Close",
+  "feedback.title": "Tell us what you think",
+  "feedback.body": "Something broken, unclear or missing? Write it here in English or Vietnamese.",
+  "feedback.placeholder": "For example: I can't change the price on my listing.",
+  "feedback.includes": "We also receive the page you are on and its technical log, so we can find the problem.",
+  "feedback.send": "Send feedback",
+  "feedback.thanksTitle": "Thank you, we got your feedback",
+  "feedback.thanksBody": "We'll message you if we have a question about it.",
+  "feedback.error.empty": "Write a message first.",
+  "feedback.error.signedOut": "You are signed out. Sign in again to send your feedback.",
+  "feedback.error.tooMany": "You have sent a lot of feedback in the last hour. Try again later.",
+  "feedback.error.failed": "Could not send your feedback. Your message is still here, so try again.",
+
   "duplicate.button": "Duplicate",
   "duplicate.working": "Copying…",
   "duplicate.hint": "Copy this listing as a new draft, for another unit in the same building",
@@ -178,6 +192,20 @@ export const featureMessagesEn = {
 } as const;
 
 export const featureMessagesVi: Record<keyof typeof featureMessagesEn, string> = {
+  "feedback.open": "Góp ý",
+  "feedback.close": "Đóng",
+  "feedback.title": "Cho chúng tôi biết ý kiến của bạn",
+  "feedback.body": "Có gì bị lỗi, khó hiểu hoặc còn thiếu? Hãy viết ở đây bằng tiếng Việt hoặc tiếng Anh.",
+  "feedback.placeholder": "Ví dụ: Tôi không đổi được giá trong tin đăng.",
+  "feedback.includes": "Chúng tôi cũng nhận được trang bạn đang mở và nhật ký kỹ thuật của trang để tìm ra lỗi.",
+  "feedback.send": "Gửi góp ý",
+  "feedback.thanksTitle": "Cảm ơn bạn, chúng tôi đã nhận được góp ý",
+  "feedback.thanksBody": "Nếu cần hỏi thêm, chúng tôi sẽ nhắn cho bạn.",
+  "feedback.error.empty": "Hãy viết nội dung trước.",
+  "feedback.error.signedOut": "Bạn đã đăng xuất. Hãy đăng nhập lại để gửi góp ý.",
+  "feedback.error.tooMany": "Bạn đã gửi nhiều góp ý trong một giờ qua. Vui lòng thử lại sau.",
+  "feedback.error.failed": "Không gửi được góp ý. Nội dung của bạn vẫn còn ở đây, hãy thử lại.",
+
   "duplicate.button": "Nhân bản",
   "duplicate.working": "Đang sao chép…",
   "duplicate.hint": "Sao chép tin này thành bản nháp mới, cho căn khác trong cùng tòa nhà",

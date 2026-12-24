@@ -1,6 +1,9 @@
 import posthog from "posthog-js";
 import { ANALYTICS_OPT_OUT_COOKIE } from "@/lib/analytics-constants";
+import { installConsoleLog } from "@/lib/console-log";
 import { getSharedCookieDomain } from "@/lib/shared-cookie-domain";
+
+installConsoleLog();
 
 const token = process.env.NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN;
 

@@ -258,5 +258,15 @@
     "event_name": "partner_profile_tour_completed",
     "event_description": "Partner reaches the end of the company profile tour (what renters see).",
     "file": "components/onboarding/ProfileTour.tsx"
+  },
+  {
+    "event_name": "partner_feedback_opened",
+    "event_description": "Partner opens the feedback form from the floating button.",
+    "file": "components/FeedbackButton.tsx"
+  },
+  {
+    "event_name": "partner_feedback_sent",
+    "event_description": "Partner sends feedback. Properties: page, message_length, has_console_logs. Never the message itself.",
+    "file": "app/(studio)/feedback-actions.ts"
   }
 ]

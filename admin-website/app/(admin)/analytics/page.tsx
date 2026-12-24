@@ -49,12 +49,19 @@ export default async function AnalyticsPage({
         </p>
       ) : null}
 
-      <div className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-5">
+      <div className="mt-6 grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
         <StatCard label="Visitors" {...a.visitors} />
         <StatCard label="Pageviews" {...a.views} />
         <StatCard label="Leads" {...a.leads} />
         <StatCard label="WhatsApp clicks" {...a.whatsappClicks} />
         <StatCard label="Partner applications" {...a.partnerApplications} />
+        {a.realtorLogins ? (
+          <StatCard
+            label="Realtors logged in"
+            value={a.realtorLogins.signedIn}
+            note={`of ${a.realtorLogins.accounts} account${a.realtorLogins.accounts === 1 ? "" : "s"}, all time`}
+          />
+        ) : null}
       </div>
 
       {a.configured && !a.error ? (

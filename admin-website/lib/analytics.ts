@@ -1,6 +1,7 @@
 import { hogql, posthogConfigured } from "@/lib/posthog";
 import { getLeads } from "@/lib/data/leads";
 import { getPartnerApplications } from "@/lib/data/partner-applications";
+import { getRealtorLogins, type RealtorLogins } from "@/lib/data/realtor-logins";
 
 export type Range = 7 | 30 | 90;
 
@@ -15,6 +16,8 @@ export type Analytics = {
   leads: Kpi;
   partnerApplications: Kpi;
   whatsappClicks: Kpi;
+  /** Null when the service role key is missing or the lookup failed. */
+  realtorLogins: RealtorLogins | null;
   daily: { day: string; visitors: number; leads: number }[];
   topPages: { path: string; views: number; visitors: number }[];
   sources: { source: string; visitors: number }[];
@@ -31,6 +34,7 @@ const EMPTY = (range: Range): Analytics => ({
   leads: ZERO,
   partnerApplications: ZERO,
   whatsappClicks: ZERO,
+  realtorLogins: null,
   daily: [],
   topPages: [],
   sources: [],
@@ -55,7 +59,12 @@ export async function getAnalytics(range: Range): Promise<Analytics> {
 
   // Leads and partner applications come from our own database — the source of truth,
   // unaffected by ad-blockers.
-  const [leads, partners] = await Promise.all([getLeads(), getPartnerApplications()]);
+  const [leads, partners, realtorLogins] = await Promise.all([
+    getLeads(),
+    getPartnerApplications(),
+    getRealtorLogins(),
+  ]);
+  out.realtorLogins = realtorLogins;
   out.leads = split(leads, range);
   out.partnerApplications = split(partners, range);
 

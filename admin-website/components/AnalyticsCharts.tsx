@@ -16,10 +16,13 @@ export function StatCard({
   label,
   value,
   previous,
+  note,
 }: {
   label: string;
   value: number;
-  previous: number;
+  previous?: number;
+  /** Shown instead of the comparison, for totals that have no previous period. */
+  note?: string;
 }) {
   return (
     <div className="surface px-4 py-4">
@@ -28,8 +31,14 @@ export function StatCard({
         {value.toLocaleString()}
       </p>
       <p className="mt-1 text-xs">
-        <Delta value={value} previous={previous} />
-        <span className="text-muted"> vs previous period</span>
+        {previous === undefined ? (
+          <span className="text-muted">{note}</span>
+        ) : (
+          <>
+            <Delta value={value} previous={previous} />
+            <span className="text-muted"> vs previous period</span>
+          </>
+        )}
       </p>
     </div>
   );

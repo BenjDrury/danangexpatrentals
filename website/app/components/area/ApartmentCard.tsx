@@ -4,6 +4,7 @@ import Link from "next/link";
 import Image from "next/image";
 import type { Apartment } from "types";
 import { listingPriceLabel, propertyTypeLabel } from "types";
+import { PartnerBadge } from "@/components/PartnerBadge";
 import { T } from "@/components/T";
 import { propertyTypeLabelVi } from "@/lib/listing-labels-vi";
 import { capture } from "@/lib/analytics";
@@ -48,6 +49,7 @@ export function ApartmentCard({ apartment, areaName }: ApartmentCardProps) {
           className="object-cover transition duration-700 ease-soft group-hover:scale-[1.03]"
           sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
         />
+        {apartment.partner_badge ? <PartnerBadge badge={apartment.partner_badge} /> : null}
       </span>
       <span className="mt-4 flex items-baseline justify-between gap-3">
         <span className="font-display text-xl font-semibold tracking-tight text-charcoal transition group-hover:text-ocean">

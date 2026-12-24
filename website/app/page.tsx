@@ -94,6 +94,7 @@ export default async function Home() {
         type: bedroomLabel(apt.bedrooms),
         features: (apt.features ?? []).slice(0, 3).map(String),
         href: apartmentPath(apt),
+        partnerBadge: apt.partner_badge,
       };
     });
 

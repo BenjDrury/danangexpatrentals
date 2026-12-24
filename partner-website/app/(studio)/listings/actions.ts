@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { after } from "next/server";
 import {
   convertPrice,
   sanitizeListingDescription,
@@ -22,6 +23,7 @@ import { apartmentPublicUrl } from "@/lib/public-url";
 import { filterListingFeatures } from "@/lib/listing-features";
 import { parseCommissionFormData } from "@/lib/deal-commission";
 import { captureForCompany, captureServer } from "@/lib/analytics-server";
+import { sendListingLiveEmail } from "@/lib/listing-live-email";
 import {
   clearListingFacebookPosts,
   recordListingFacebookGroupPost,
@@ -375,7 +377,7 @@ export async function updateListing(
   }
 
   if (fields.status === "available") {
-    await captureWentLive(id, session.estateCompanyId, existing.status as string | null, "edit");
+    await wentLive(id, session.estateCompanyId, existing.status as string | null, "edit");
   }
   await captureServer(
     "listing_updated",
@@ -394,10 +396,14 @@ export async function updateListing(
   return { ok: true };
 }
 
-/** First time a listing goes public, whichever admin screen did it. */
-async function captureWentLive(id: string, companyId: string | null, from: string | null, via: string) {
+/** A listing goes public, whichever admin screen did it. If they sent it for review, they get an email. */
+async function wentLive(id: string, companyId: string | null, from: string | null, via: string) {
   if (!companyId || (from !== "draft" && from !== "pending_review")) return;
   await captureForCompany(companyId, "listing_went_live", { listing_id: id, previous_status: from, via });
+  if (from === "pending_review") {
+    // After the response: a slow or failed email must not hold up or undo the approval.
+    after(() => sendListingLiveEmail(id, companyId).catch((e) => console.error("listing live email failed", id, e)));
+  }
 }
 
 export async function updateListingStatus(id: string, status: string): Promise<ListingFormState> {
@@ -453,7 +459,7 @@ export async function updateListingStatus(id: string, status: string): Promise<L
     session,
   );
   if (status === "available") {
-    await captureWentLive(id, session.estateCompanyId, before?.status ?? null, "status_change");
+    await wentLive(id, session.estateCompanyId, before?.status ?? null, "status_change");
   }
 
   revalidateListingPaths(id);
@@ -528,7 +534,7 @@ export async function approveListingLive(id: string): Promise<ListingFormState> 
   if (error) return { error: error.message };
   if (!data) return { error: "Listing is not pending review." };
 
-  await captureWentLive(id, data.estate_company_id as string | null, "pending_review", "approval");
+  await wentLive(id, data.estate_company_id as string | null, "pending_review", "approval");
 
   revalidateListingPaths(id);
   return { ok: true };

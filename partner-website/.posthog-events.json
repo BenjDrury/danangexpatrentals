@@ -243,5 +243,10 @@
     "event_name": "listing_went_live",
     "event_description": "We publish a partner's draft or submitted listing. Counted for the company, not a person. Properties: listing_id, previous_status, via (approval, status_change, edit).",
     "file": "app/(studio)/listings/actions.ts"
+  },
+  {
+    "event_name": "listing_live_email_sent",
+    "event_description": "Partner is emailed that the listing they sent for review was approved. Property: listing_id.",
+    "file": "lib/listing-live-email.ts"
   }
 ]

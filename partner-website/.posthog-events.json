@@ -251,7 +251,7 @@
   },
   {
     "event_name": "partner_profile_photo_added",
-    "event_description": "Partner adds their profile picture and it is saved right away. Property: via (home_task, home_task_facebook, settings_facebook).",
+    "event_description": "Partner adds their profile picture from the task on Home; it is saved right away. Property: via.",
     "file": "app/(studio)/settings/actions.ts"
   },
   {

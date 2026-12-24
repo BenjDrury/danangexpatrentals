@@ -3,7 +3,7 @@ import { getLatestFacebookPublishByListingIds } from "@/lib/data/facebook-posts"
 import { getCompanyName, getPartnerListings } from "@/lib/data/listings";
 import { buildHomeFeed, upcomingTasks } from "@/lib/listing-validity";
 import { getEstateCompany } from "@/lib/data/company";
-import { facebookPicturePath, isOwnLogo } from "@/lib/own-logo";
+import { isOwnLogo } from "@/lib/own-logo";
 import { GOOD_SCORE, listingQuality } from "@/lib/listing-quality";
 import { getEmailSettings } from "@/lib/data/email-settings";
 import { getReminderView } from "@/lib/data/reminders";
@@ -54,15 +54,7 @@ export default async function HomePage() {
       listingsEmpty={listings.length === 0}
       onboarding={onboarding}
       emails={emails}
-      photoTask={
-        company && !isOwnLogo(company.id, company.logoUrl)
-          ? {
-              companyId: company.id,
-              facebookPicture: facebookPicturePath(company.logoUrl) ? company.logoUrl : null,
-              isAdmin: session.isAdmin,
-            }
-          : null
-      }
+      photoTaskCompanyId={company && !company.logoFromFacebook && !isOwnLogo(company.id, company.logoUrl) ? company.id : null}
     />
   );
 }

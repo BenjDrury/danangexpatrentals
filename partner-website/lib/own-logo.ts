@@ -4,11 +4,8 @@ export function isOwnLogo(estateCompanyId: string, url: string | null | undefine
   return Boolean(base && url?.startsWith(`${base}/storage/v1/object/public/apartments/${estateCompanyId}/logo-`));
 }
 
-/** Storage path of a picture our Facebook import copied. Renters only see it once the realtor confirms it. */
-export function facebookPicturePath(url: string | null | undefined): string | null {
+/** The other half of that rule: the picture our import copied from the company's own Facebook. */
+export function isFacebookLogo(facebookId: string | null | undefined, url: string | null | undefined): boolean {
   const base = process.env.NEXT_PUBLIC_SUPABASE_URL?.replace(/\/$/, "");
-  const prefix = `${base}/storage/v1/object/public/apartments/`;
-  if (!base || !url?.startsWith(prefix)) return null;
-  const path = url.slice(prefix.length).split("?")[0];
-  return /^scraped\/authors\/[\w-]+\.(jpe?g|png|webp)$/i.test(path) ? path : null;
+  return Boolean(base && facebookId && url === `${base}/storage/v1/object/public/apartments/scraped/authors/${facebookId}.jpg`);
 }

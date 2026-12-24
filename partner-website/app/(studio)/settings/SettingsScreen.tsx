@@ -14,12 +14,12 @@ export async function SettingsScreen({ section }: { section: SettingsSection }) 
   return (
     <SettingsView
       section={section}
-      isAdmin={session.isAdmin}
       visibility={session.isAdmin ? visibility : null}
       company={{
         id: session.estateCompanyId,
         name: company?.name?.trim() || "",
         logoUrl: company?.logoUrl?.trim() || "",
+        logoFromFacebook: company?.logoFromFacebook ?? false,
         contactPhone: company?.contactPhone?.trim() || "",
         contactWhatsapp: company?.contactWhatsapp?.trim() || "",
         contactEmail: company?.contactEmail?.trim() || "",

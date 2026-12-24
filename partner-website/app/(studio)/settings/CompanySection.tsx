@@ -4,8 +4,7 @@ import { useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { LOGO_ACCEPT, uploadCompanyLogo } from "@/lib/company-logo";
 import { capture } from "@/lib/analytics";
-import { facebookPicturePath, isOwnLogo } from "@/lib/own-logo";
-import { UseFacebookPicture } from "../UseFacebookPicture";
+import { isOwnLogo } from "@/lib/own-logo";
 import { ProfileTour } from "@/components/onboarding/ProfileTour";
 import { useLocale } from "@/lib/i18n/LocaleProvider";
 import { saveCompanySettings } from "./actions";
@@ -14,12 +13,13 @@ export type CompanyView = {
   id: string;
   name: string;
   logoUrl: string;
+  logoFromFacebook: boolean;
   contactPhone: string;
   contactWhatsapp: string;
   contactEmail: string;
 };
 
-export function CompanySection({ company, isAdmin }: { company: CompanyView; isAdmin: boolean }) {
+export function CompanySection({ company }: { company: CompanyView }) {
   const { t } = useLocale();
   const router = useRouter();
   const fileRef = useRef<HTMLInputElement>(null);
@@ -79,7 +79,7 @@ export function CompanySection({ company, isAdmin }: { company: CompanyView; isA
         <div className="mt-2">
           <ProfileTour
             name={company.name || t("settings.company.name")}
-            photo={isOwnLogo(company.id, company.logoUrl) ? company.logoUrl : null}
+            photo={company.logoFromFacebook || isOwnLogo(company.id, company.logoUrl) ? company.logoUrl : null}
           />
         </div>
       </div>
@@ -153,22 +153,8 @@ export function CompanySection({ company, isAdmin }: { company: CompanyView; isA
               </button>
             ) : null}
           </div>
-          {logoUrl && !isOwnLogo(company.id, logoUrl) ? (
-            <div className="flex w-full flex-wrap items-center gap-2">
-              <p className="w-full text-xs text-muted">{t("settings.company.logoFromFacebook")}</p>
-              {facebookPicturePath(logoUrl) ? (
-                <UseFacebookPicture
-                  isAdmin={isAdmin}
-                  via="settings"
-                  onDone={(url) => {
-                    setLogoUrl(url);
-                    setError(null);
-                    setMessage(t("facebookPicture.done"));
-                  }}
-                  className="rounded-quieter bg-ocean px-3 py-2 text-sm font-semibold text-white transition hover:bg-ocean-deep disabled:opacity-50"
-                />
-              ) : null}
-            </div>
+          {company.logoFromFacebook && logoUrl === company.logoUrl ? (
+            <p className="w-full text-xs text-muted">{t("settings.company.logoFromFacebook")}</p>
           ) : null}
         </div>
 

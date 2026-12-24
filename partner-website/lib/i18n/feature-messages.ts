@@ -5,15 +5,6 @@
  */
 
 export const featureMessagesEn = {
-  "facebookPicture.title": "Show this picture on your listings?",
-  "facebookPicture.body": "It's from your Facebook. If you use it, renters see it on every listing you post, next to the partner checkmark.",
-  "facebookPicture.use": "Use this picture",
-  "facebookPicture.other": "Choose another",
-  "facebookPicture.saving": "Saving…",
-  "facebookPicture.done": "Your picture is saved. Renters now see it on your listings.",
-  "facebookPicture.adminNote": "Only the realtor can confirm this.",
-  "facebookPicture.error": "Could not save the picture. Try again, or upload one.",
-
   "feedback.open": "Give feedback",
   "feedback.close": "Close",
   "feedback.title": "Tell us what you think",
@@ -201,15 +192,6 @@ export const featureMessagesEn = {
 } as const;
 
 export const featureMessagesVi: Record<keyof typeof featureMessagesEn, string> = {
-  "facebookPicture.title": "Hiển thị ảnh này trên tin đăng của bạn?",
-  "facebookPicture.body": "Ảnh này lấy từ Facebook của bạn. Nếu bạn dùng ảnh, khách thuê sẽ thấy ảnh trên mọi tin bạn đăng, bên cạnh dấu tích đối tác.",
-  "facebookPicture.use": "Dùng ảnh này",
-  "facebookPicture.other": "Chọn ảnh khác",
-  "facebookPicture.saving": "Đang lưu…",
-  "facebookPicture.done": "Đã lưu ảnh của bạn. Khách thuê sẽ thấy ảnh trên tin đăng.",
-  "facebookPicture.adminNote": "Chỉ môi giới mới có thể xác nhận.",
-  "facebookPicture.error": "Không lưu được ảnh. Hãy thử lại hoặc tải ảnh khác lên.",
-
   "feedback.open": "Góp ý",
   "feedback.close": "Đóng",
   "feedback.title": "Cho chúng tôi biết ý kiến của bạn",

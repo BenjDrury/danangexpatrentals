@@ -6,7 +6,7 @@ import { listingPriceLabel } from "types";
 import type { HomeFeedItem, UpcomingTask } from "@/lib/listing-validity";
 import { ReminderEntry } from "./ReminderEntry";
 import { RelistCard } from "./RelistCard";
-import { ProfilePhotoCard, type PhotoTask } from "./ProfilePhotoCard";
+import { ProfilePhotoCard } from "./ProfilePhotoCard";
 import { LeaseEndPicker } from "@/components/lease/LeaseEndPicker";
 import type { ReminderView } from "./ReminderForm";
 import { confirmListingValidity } from "./listings/actions";
@@ -28,7 +28,7 @@ type Props = {
   onboarding: OnboardingSummary;
   emails: EmailSettings | null;
   /** Set while the company has not uploaded its own picture. */
-  photoTask: PhotoTask | null;
+  photoTaskCompanyId: string | null;
 };
 
 type Outcome = "available" | "reserved" | "rented";
@@ -283,7 +283,7 @@ function UpcomingList({ tasks, action }: { tasks: UpcomingTask[]; action: React.
   );
 }
 
-export function HomeView({ displayName, feed, upcoming, reminder, listingsEmpty, onboarding, emails, photoTask }: Props) {
+export function HomeView({ displayName, feed, upcoming, reminder, listingsEmpty, onboarding, emails, photoTaskCompanyId }: Props) {
   const { t } = useLocale();
   const name = displayName?.trim() || t("home.thereFallback");
   const [, startTransition] = useTransition();
@@ -292,7 +292,7 @@ export function HomeView({ displayName, feed, upcoming, reminder, listingsEmpty,
   const [visibleFeed, hideValidity] = useOptimistic(feed, (current, listingId: string) =>
     current.filter((i) => !(i.type === "validity" && i.listing.id === listingId))
   );
-  const taskCount = visibleFeed.length + (photoTask ? 1 : 0);
+  const taskCount = visibleFeed.length + (photoTaskCompanyId ? 1 : 0);
   const noListingTasks = !listingsEmpty && visibleFeed.length === 0;
   const caughtUp = !listingsEmpty && taskCount === 0;
   // Sits on the "Next up" line, or on the tasks heading when that list is not shown.
@@ -354,7 +354,7 @@ export function HomeView({ displayName, feed, upcoming, reminder, listingsEmpty,
           </p>
         ) : null}
 
-        {photoTask ? <ProfilePhotoCard {...photoTask} /> : null}
+        {photoTaskCompanyId ? <ProfilePhotoCard companyId={photoTaskCompanyId} /> : null}
 
         {listingsEmpty ? (
           <div className="rounded-lg border border-dashed border-line bg-white/50 px-5 py-8 text-center">

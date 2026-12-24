@@ -8,7 +8,7 @@ import {
   removeCompanyFacebookGroup,
   type FacebookGroupOption,
 } from "@/lib/data/facebook-groups";
-import { adoptFacebookLogo, setCompanyLogo, setCompanyShowOnSite, updateEstateCompany } from "@/lib/data/company";
+import { setCompanyLogo, setCompanyShowOnSite, updateEstateCompany } from "@/lib/data/company";
 import { createPartnerInvite, revokePartnerInvite } from "@/lib/data/team";
 
 export async function saveCompanySettings(input: {
@@ -56,26 +56,6 @@ export async function saveCompanyLogo(logoUrl: string): Promise<{ error?: string
   await captureServer("partner_profile_photo_added", { via: "home_task" }, session);
   revalidatePath("/", "layout");
   return { ok: true };
-}
-
-/**
- * The realtor agrees to show the picture we copied from their Facebook. Never on their behalf.
- * No revalidatePath: on the Company page it would reset fields they are still editing.
- */
-export async function confirmFacebookPicture(via: string): Promise<{ error?: string; url?: string }> {
-  const session = await requirePartner();
-  if (!session || session.isAdmin) return { error: "Unauthorized." };
-  const result = await adoptFacebookLogo(session.estateCompanyId);
-  if (!result.url) {
-    console.error("facebook picture not saved", session.estateCompanyId, result.error);
-    return { error: "failed" };
-  }
-  await captureServer(
-    "partner_profile_photo_added",
-    { via: via === "settings" ? "settings_facebook" : "home_task_facebook" },
-    session,
-  );
-  return { url: result.url };
 }
 
 export async function addFacebookGroup(

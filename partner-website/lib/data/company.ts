@@ -1,11 +1,13 @@
-import { facebookPicturePath, isOwnLogo } from "@/lib/own-logo";
-import { createClient, getServiceRoleClient } from "@/lib/supabase/server";
+import { isFacebookLogo, isOwnLogo } from "@/lib/own-logo";
+import { createClient } from "@/lib/supabase/server";
 
 export type EstateCompany = {
   id: string;
   name: string;
   pageUrl: string | null;
   logoUrl: string | null;
+  /** The picture came from their Facebook; renters see it like an uploaded one. */
+  logoFromFacebook: boolean;
   contactPhone: string | null;
   contactWhatsapp: string | null;
   contactEmail: string | null;
@@ -22,6 +24,7 @@ function mapCompany(data: Record<string, unknown>): EstateCompany {
     name: (data.name as string) ?? "",
     pageUrl: (data.page_url as string | null) ?? null,
     logoUrl: (data.logo_url as string | null) ?? null,
+    logoFromFacebook: isFacebookLogo(data.facebook_id as string | null, data.logo_url as string | null),
     contactPhone: (data.contact_phone as string | null) ?? null,
     contactWhatsapp: (data.contact_whatsapp as string | null) ?? null,
     contactEmail: (data.contact_email as string | null) ?? null,
@@ -29,7 +32,7 @@ function mapCompany(data: Record<string, unknown>): EstateCompany {
 }
 
 const COMPANY_SELECT =
-  "id, name, page_url, logo_url, contact_phone, contact_whatsapp, contact_email";
+  "id, name, facebook_id, page_url, logo_url, contact_phone, contact_whatsapp, contact_email";
 
 export async function getEstateCompany(
   estateCompanyId: string,
@@ -117,19 +120,4 @@ export async function setCompanyLogo(estateCompanyId: string, logoUrl: string): 
     .maybeSingle();
   if (error) return { error: error.message };
   return data ? {} : { error: "Could not save the picture." };
-}
-
-/** Copies the picture from our Facebook import into the company's own folder, which makes it public. */
-export async function adoptFacebookLogo(estateCompanyId: string): Promise<{ error?: string; url?: string }> {
-  const service = getServiceRoleClient();
-  const company = await getEstateCompany(estateCompanyId);
-  const from = facebookPicturePath(company?.logoUrl);
-  if (!service || !from) return { error: "There is no Facebook picture to use." };
-  const to = `${estateCompanyId}/logo-${Date.now()}.${from.split(".").pop()}`;
-  const bucket = service.storage.from("apartments");
-  const { error } = await bucket.copy(from, to);
-  if (error) return { error: error.message };
-  const url = bucket.getPublicUrl(to).data.publicUrl;
-  const saved = await setCompanyLogo(estateCompanyId, url);
-  return saved.error ? saved : { url };
 }

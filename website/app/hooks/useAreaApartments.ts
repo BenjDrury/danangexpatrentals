@@ -92,6 +92,6 @@ export function useAreaApartments(
       });
     }
 
-    return mixPartners(list);
+    return mixPartners(list, sort === "recommended");
   }, [apartments, filters]);
 }

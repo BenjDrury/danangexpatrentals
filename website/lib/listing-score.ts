@@ -63,13 +63,32 @@ export function listingValueScore(apt: Apartment): number {
   return score;
 }
 
-/** Two listings of verified partners, then one of the others, otherwise in the order given. Mirrors search_public_listings. */
-export function mixPartners<T extends Apartment>(list: T[]): T[] {
-  const partners = list.filter((a) => a.from_partner);
+/** Which of every three places goes to a listing without a partner. Varies, so they do not line up in one column. */
+const OTHER_SLOTS = [2, 3, 2, 1, 3, 2, 1];
+
+/** Partners take turns, each with their next best listing. */
+function takeTurns<T extends Apartment>(list: T[]): T[] {
+  const byCompany = new Map<string | null | undefined, T[]>();
+  for (const a of list) byCompany.set(a.estate_company_id, [...(byCompany.get(a.estate_company_id) ?? []), a]);
+  const queues = [...byCompany.values()];
+  return Array.from({ length: Math.max(0, ...queues.map((q) => q.length)) }, (_, i) => queues.flatMap((q) => q.slice(i, i + 1))).flat();
+}
+
+/**
+ * Two listings of verified partners to every other one, otherwise in the order given.
+ * `rotate` for best value only: prices and dates keep their order. Mirrors search_public_listings.
+ */
+export function mixPartners<T extends Apartment>(list: T[], rotate: boolean): T[] {
+  const verified = list.filter((a) => a.from_partner);
+  const partners = rotate ? takeTurns(verified) : verified;
   const others = list.filter((a) => !a.from_partner);
   const mixed: T[] = [];
-  while (partners.length && others.length) mixed.push(...partners.splice(0, 2), ...others.splice(0, 1));
-  return [...mixed, ...partners, ...others];
+  for (let g = 0; partners.length || others.length; g++) {
+    const three = partners.splice(0, 2);
+    three.splice(OTHER_SLOTS[g % OTHER_SLOTS.length] - 1, 0, ...others.splice(0, 1));
+    mixed.push(...three);
+  }
+  return mixed;
 }
 
 /** Best value first. Ties go to the newest listing. */

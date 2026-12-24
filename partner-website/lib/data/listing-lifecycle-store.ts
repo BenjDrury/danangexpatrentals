@@ -1,4 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { queueApprovalRequestEmail } from "@/lib/approval-request-email";
 import { lifecyclePatch, type LifecycleAction } from "@/lib/listing-lifecycle";
 
 /**
@@ -32,5 +33,7 @@ export async function applyLifecycleAction(
     .eq("id", listingId)
     .eq("estate_company_id", estateCompanyId);
   if (error) return { error: error.message };
+  // Relisting a rented or reserved home asks for approval again.
+  if (result.patch.status === "pending_review") await queueApprovalRequestEmail(supabase, listingId);
   return { status: String(result.patch.status ?? existing.status ?? "") };
 }

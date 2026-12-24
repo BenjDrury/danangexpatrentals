@@ -1,12 +1,14 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useState, useTransition } from "react";
 import type { AdminApartmentRow } from "@/lib/data/apartments";
 import { SearchInput } from "@/components/SearchInput";
+import { approveListing } from "./actions";
 
 type ApartmentsListProps = {
   apartments: AdminApartmentRow[];
   areaNames: Record<string, string>;
+  studioUrl: string;
 };
 
 const TYPE_LABEL: Record<string, string> = {
@@ -16,7 +18,37 @@ const TYPE_LABEL: Record<string, string> = {
   serviced: "Serviced",
 };
 
-export function ApartmentsList({ apartments, areaNames }: ApartmentsListProps) {
+const STATUS_LABEL: Record<string, string> = { pending_review: "waiting for approval" };
+
+function ApproveButton({ id }: { id: string }) {
+  const [pending, start] = useTransition();
+  const [error, setError] = useState<string | null>(null);
+  return (
+    <>
+      <button
+        type="button"
+        disabled={pending}
+        className="btn-primary whitespace-nowrap"
+        onClick={() =>
+          start(async () => {
+            setError(null);
+            const result = await approveListing(id);
+            if (result.error) setError(result.error);
+          })
+        }
+      >
+        {pending ? "Approving…" : "Approve"}
+      </button>
+      {error ? (
+        <p className="mt-1 text-xs text-red-700" role="alert">
+          {error}
+        </p>
+      ) : null}
+    </>
+  );
+}
+
+export function ApartmentsList({ apartments, areaNames, studioUrl }: ApartmentsListProps) {
   const [query, setQuery] = useState("");
   const [areaId, setAreaId] = useState("all");
   const [type, setType] = useState("all");
@@ -49,7 +81,7 @@ export function ApartmentsList({ apartments, areaNames }: ApartmentsListProps) {
       if (lease != null && (apt.min_lease_months == null || apt.min_lease_months > lease)) return false;
       if (reviewOnly && apt.review.length === 0) return false;
       if (!q) return true;
-      return [apt.title, areaNames[apt.area_id] ?? "", String(apt.price)].join(" ").toLowerCase().includes(q);
+      return [apt.title, apt.company_name ?? "", areaNames[apt.area_id] ?? "", String(apt.price)].join(" ").toLowerCase().includes(q);
     });
   }, [apartments, query, areaId, type, status, source, maxLease, reviewOnly, areaNames]);
 
@@ -57,7 +89,7 @@ export function ApartmentsList({ apartments, areaNames }: ApartmentsListProps) {
     <div className="mt-6 space-y-4">
       <div className="flex flex-wrap gap-2">
         <div className="min-w-[14rem] flex-1">
-          <SearchInput value={query} onChange={setQuery} placeholder="Search title, area, price…" />
+          <SearchInput value={query} onChange={setQuery} placeholder="Search title, realtor, area, price…" />
         </div>
         <select value={areaId} onChange={(e) => setAreaId(e.target.value)} className="field-select" aria-label="Filter by area">
           <option value="all">All areas</option>
@@ -87,7 +119,7 @@ export function ApartmentsList({ apartments, areaNames }: ApartmentsListProps) {
           <option value="all">All statuses</option>
           {statuses.map((s) => (
             <option key={s} value={s}>
-              {s}
+              {STATUS_LABEL[s] ?? s}
             </option>
           ))}
         </select>
@@ -110,9 +142,9 @@ export function ApartmentsList({ apartments, areaNames }: ApartmentsListProps) {
             <table className="min-w-full divide-y divide-line/80">
               <thead className="bg-sand/50">
                 <tr>
-                  {["Title", "Area", "Type", "Min lease", "Status", "Price", "Size"].map((h, i) => (
+                  {["Title", "Area", "Type", "Min lease", "Status", "Price", "Size", ""].map((h, i) => (
                     <th
-                      key={h}
+                      key={h || "actions"}
                       className={`px-4 py-2.5 text-xs font-semibold uppercase tracking-wide text-muted ${
                         i >= 5 ? "text-right" : "text-left"
                       }`}
@@ -136,6 +168,7 @@ export function ApartmentsList({ apartments, areaNames }: ApartmentsListProps) {
                           review
                         </span>
                       )}
+                      {apt.company_name ? <span className="block text-xs text-muted">{apt.company_name}</span> : null}
                     </td>
                     <td className="px-4 py-3 text-sm text-muted">{areaNames[apt.area_id] ?? apt.area_id}</td>
                     <td className="px-4 py-3 text-sm text-muted">
@@ -144,10 +177,25 @@ export function ApartmentsList({ apartments, areaNames }: ApartmentsListProps) {
                     <td className="px-4 py-3 text-sm text-muted">
                       {apt.min_lease_months != null ? `${apt.min_lease_months} mo` : "—"}
                     </td>
-                    <td className="px-4 py-3 text-sm text-muted">{apt.status ?? "—"}</td>
+                    <td className="px-4 py-3 text-sm text-muted">{apt.status ? STATUS_LABEL[apt.status] ?? apt.status : "—"}</td>
                     <td className="px-4 py-3 text-right text-sm font-medium tabular-nums text-charcoal">${apt.price}</td>
                     <td className="px-4 py-3 text-right text-sm tabular-nums text-muted">
                       {apt.size_sqm != null ? `${apt.size_sqm} m²` : "—"}
+                    </td>
+                    <td className="px-4 py-3 text-right text-sm">
+                      <div className="flex items-center justify-end gap-3">
+                        {apt.company_id ? (
+                          <a
+                            href={`${studioUrl}/admin/view?company=${apt.company_id}&next=${encodeURIComponent(`/listings/${apt.id}`)}`}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="whitespace-nowrap text-ocean hover:underline"
+                          >
+                            Manage ↗
+                          </a>
+                        ) : null}
+                        {apt.status === "pending_review" ? <ApproveButton id={apt.id} /> : null}
+                      </div>
                     </td>
                   </tr>
                 ))}

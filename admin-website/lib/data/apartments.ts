@@ -66,28 +66,50 @@ export type AdminApartmentRow = {
   status: string | null;
   scraped: boolean;
   review: string[];
+  company_id: string | null;
+  company_name: string | null;
 };
 
-/** Admin list: includes drafts (signed-in admin client), with type, lease, status and review flags. */
+const ADMIN_FIELDS =
+  "id, area_id, title, price, bedrooms, size_sqm, property_type, min_lease_months, status, source_post_id, attributes, estate_company_id, estate_companies ( name )";
+
+/**
+ * Admin list: includes drafts (signed-in admin client), with type, lease, status and review flags. Listings
+ * waiting for approval come first, longest wait on top, and are loaded apart so the limit never hides one.
+ */
 export async function getAdminApartments(): Promise<AdminApartmentRow[]> {
   const supabase = await createClient();
-  const { data, error } = await supabase
-    .from("apartments")
-    .select("id, area_id, title, price, bedrooms, size_sqm, property_type, min_lease_months, status, source_post_id, attributes")
-    .order("created_at", { ascending: false })
-    .limit(2000);
-  if (error || !data) return [];
-  return data.map((r) => ({
-    id: String(r.id),
-    area_id: r.area_id,
-    title: r.title,
-    price: r.price,
-    bedrooms: r.bedrooms,
-    size_sqm: r.size_sqm ?? null,
-    property_type: r.property_type ?? null,
-    min_lease_months: r.min_lease_months ?? null,
-    status: r.status ?? null,
-    scraped: !!r.source_post_id,
-    review: Array.isArray(r.attributes?.review) ? r.attributes.review : [],
-  }));
+  const [waiting, rest] = await Promise.all([
+    supabase
+      .from("apartments")
+      .select(ADMIN_FIELDS)
+      .eq("status", "pending_review")
+      .order("live_requested_at", { ascending: true, nullsFirst: false }),
+    supabase
+      .from("apartments")
+      .select(ADMIN_FIELDS)
+      .or("status.is.null,status.neq.pending_review")
+      .order("created_at", { ascending: false })
+      .limit(2000),
+  ]);
+  return [...(waiting.data ?? []), ...(rest.data ?? [])].map((r) => {
+    const company = (Array.isArray(r.estate_companies) ? r.estate_companies[0] : r.estate_companies) as
+      | { name: string | null }
+      | null;
+    return {
+      id: String(r.id),
+      area_id: r.area_id,
+      title: r.title,
+      price: r.price,
+      bedrooms: r.bedrooms,
+      size_sqm: r.size_sqm ?? null,
+      property_type: r.property_type ?? null,
+      min_lease_months: r.min_lease_months ?? null,
+      status: r.status ?? null,
+      scraped: !!r.source_post_id,
+      review: Array.isArray(r.attributes?.review) ? r.attributes.review : [],
+      company_id: r.estate_company_id ?? null,
+      company_name: company?.name ?? null,
+    };
+  });
 }

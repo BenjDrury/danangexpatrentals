@@ -23,6 +23,7 @@ import { apartmentPublicUrl } from "@/lib/public-url";
 import { filterListingFeatures } from "@/lib/listing-features";
 import { parseCommissionFormData } from "@/lib/deal-commission";
 import { captureForCompany, captureServer } from "@/lib/analytics-server";
+import { queueApprovalRequestEmail } from "@/lib/approval-request-email";
 import { sendListingLiveEmail } from "@/lib/listing-live-email";
 import {
   clearListingFacebookPosts,
@@ -503,6 +504,8 @@ export async function requestListingLive(id: string): Promise<ListingFormState> 
     { listing_id: id },
     session,
   );
+  // Once per request: pressing it again while it waits does not email again.
+  if (existing.status === "draft" && !session.isAdmin) await queueApprovalRequestEmail(supabase, id);
 
   revalidateListingPaths(id);
   return { ok: true };

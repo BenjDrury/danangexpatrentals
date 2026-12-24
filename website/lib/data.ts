@@ -105,9 +105,28 @@ const getVerifiedCompanyIds = cache(async function getVerifiedCompanyIds(): Prom
   return new Set((data as string[] | null) ?? []);
 });
 
+/** Pictures partners uploaded themselves, by company. The view leaves out logos copied from Facebook. */
+const getPartnerPhotos = cache(async function getPartnerPhotos(): Promise<Map<string, string>> {
+  const supabase = getAnonClient();
+  if (!supabase) return new Map();
+  const { data } = await supabase
+    .from("public_realtors")
+    .select("id, photo_url")
+    .eq("verified", true)
+    .not("photo_url", "is", null);
+  return new Map((data ?? []).map((r) => [String(r.id), String(r.photo_url)]));
+});
+
 /** A listing for a list or card: says whether a partner posted it, without naming the company. */
-function mapListRow(row: Record<string, unknown>, verified: Set<string>): Apartment {
-  return { ...mapApartmentRow(row), estate_company_id: null, from_partner: verified.has(String(row.estate_company_id)) };
+function mapListRow(row: Record<string, unknown>, verified: Set<string>, photos: Map<string, string>): Apartment {
+  const companyId = String(row.estate_company_id);
+  const fromPartner = verified.has(companyId);
+  return {
+    ...mapApartmentRow(row),
+    estate_company_id: null,
+    from_partner: fromPartner,
+    partner_photo: fromPartner ? photos.get(companyId) ?? null : null,
+  };
 }
 
 export const getAreas = cache(async function getAreas(): Promise<Area[]> {
@@ -243,10 +262,14 @@ export const getApartments = cache(async function getApartments(opts?: {
       .order("id", { ascending: true }); // stable order so 1000-row pages don't overlap
 
     if (opts?.area_id) query = query.eq("area_id", opts.area_id);
-    const [data, verified] = await Promise.all([fetchAllPages(query), getVerifiedCompanyIds()]);
+    const [data, verified, photos] = await Promise.all([
+      fetchAllPages(query),
+      getVerifiedCompanyIds(),
+      getPartnerPhotos(),
+    ]);
     if (!data) return [];
     // Default order everywhere (home page, listings, areas): best value first.
-    return sortByRelevance(data.map((row) => mapListRow(row, verified)));
+    return sortByRelevance(data.map((row) => mapListRow(row, verified, photos)));
   } catch {
     return [];
   }
@@ -291,16 +314,17 @@ export async function searchPublicApartments(
 ): Promise<{ apartments: Apartment[]; total: number }> {
   const supabase = getAnonClient();
   if (!supabase) return { apartments: [], total: 0 };
-  const [{ data, error, count }, verified] = await Promise.all([
+  const [{ data, error, count }, verified, photos] = await Promise.all([
     supabase
       .rpc("search_public_apartments", { cutoff: validityPublicCutoffIso(), f: filters, sort }, { count: "exact" })
       .select(APARTMENT_LIST_SELECT)
       .range(offset, offset + limit - 1),
     getVerifiedCompanyIds(),
+    getPartnerPhotos(),
   ]);
   if (error || !data) return { apartments: [], total: 0 };
   const rows = data as unknown as Record<string, unknown>[];
-  return { apartments: rows.map((row) => mapListRow(row, verified)), total: count ?? rows.length };
+  return { apartments: rows.map((row) => mapListRow(row, verified, photos)), total: count ?? rows.length };
 }
 
 const APARTMENT_PIN_SELECT =

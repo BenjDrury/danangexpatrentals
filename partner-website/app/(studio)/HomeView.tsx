@@ -6,6 +6,7 @@ import { listingPriceLabel } from "types";
 import type { HomeFeedItem, UpcomingTask } from "@/lib/listing-validity";
 import { ReminderEntry } from "./ReminderEntry";
 import { RelistCard } from "./RelistCard";
+import { ProfilePhotoCard } from "./ProfilePhotoCard";
 import { LeaseEndPicker } from "@/components/lease/LeaseEndPicker";
 import type { ReminderView } from "./ReminderForm";
 import { confirmListingValidity } from "./listings/actions";
@@ -26,6 +27,8 @@ type Props = {
   listingsEmpty: boolean;
   onboarding: OnboardingSummary;
   emails: EmailSettings | null;
+  /** Set while the company has not uploaded its own picture. */
+  photoTaskCompanyId: string | null;
 };
 
 type Outcome = "available" | "reserved" | "rented";
@@ -280,7 +283,7 @@ function UpcomingList({ tasks, action }: { tasks: UpcomingTask[]; action: React.
   );
 }
 
-export function HomeView({ displayName, feed, upcoming, reminder, listingsEmpty, onboarding, emails }: Props) {
+export function HomeView({ displayName, feed, upcoming, reminder, listingsEmpty, onboarding, emails, photoTaskCompanyId }: Props) {
   const { t } = useLocale();
   const name = displayName?.trim() || t("home.thereFallback");
   const [, startTransition] = useTransition();
@@ -289,9 +292,11 @@ export function HomeView({ displayName, feed, upcoming, reminder, listingsEmpty,
   const [visibleFeed, hideValidity] = useOptimistic(feed, (current, listingId: string) =>
     current.filter((i) => !(i.type === "validity" && i.listing.id === listingId))
   );
-  const caughtUp = !listingsEmpty && visibleFeed.length === 0;
+  const taskCount = visibleFeed.length + (photoTaskCompanyId ? 1 : 0);
+  const noListingTasks = !listingsEmpty && visibleFeed.length === 0;
+  const caughtUp = !listingsEmpty && taskCount === 0;
   // Sits on the "Next up" line, or on the tasks heading when that list is not shown.
-  const showUpcoming = caughtUp && upcoming.length > 0;
+  const showUpcoming = noListingTasks && upcoming.length > 0;
   const reminderEntry = reminder && !listingsEmpty ? <ReminderEntry {...reminder} /> : null;
 
   function resolveValidity(listingId: string, outcome: Outcome, leaseEndsOn?: string | null) {
@@ -334,9 +339,9 @@ export function HomeView({ displayName, feed, upcoming, reminder, listingsEmpty,
             {t("feed.title")}
           </h2>
           <div className="flex items-center gap-4">
-            {visibleFeed.length > 0 ? (
+            {taskCount > 0 ? (
               <span className="text-xs font-medium text-muted">
-                {t("feed.count", { count: visibleFeed.length })}
+                {t("feed.count", { count: taskCount })}
               </span>
             ) : null}
             {showUpcoming ? null : reminderEntry}
@@ -348,6 +353,8 @@ export function HomeView({ displayName, feed, upcoming, reminder, listingsEmpty,
             {error}
           </p>
         ) : null}
+
+        {photoTaskCompanyId ? <ProfilePhotoCard companyId={photoTaskCompanyId} /> : null}
 
         {listingsEmpty ? (
           <div className="rounded-lg border border-dashed border-line bg-white/50 px-5 py-8 text-center">
@@ -369,7 +376,7 @@ export function HomeView({ displayName, feed, upcoming, reminder, listingsEmpty,
               {t("feed.caughtUpCta")}
             </Button>
           </div>
-        ) : (
+        ) : noListingTasks ? null : (
           <ul className="space-y-2.5">
             {visibleFeed.map((item) => {
               if (item.type === "validity") {

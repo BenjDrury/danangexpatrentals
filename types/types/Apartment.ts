@@ -63,6 +63,8 @@ export interface Apartment {
   review_flagged?: boolean;
   /** The realtor is a verified partner ("Partner account"). These come first in search. */
   from_partner?: boolean;
+  /** A picture the partner uploaded themselves, for the badge on cards. */
+  partner_photo?: string | null;
   /** Reference to estate company / agent (e.g. Facebook page). */
   estate_company_id?: string | null;
   /** Original source URL (e.g. Facebook post permalink). */

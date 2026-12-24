@@ -2,8 +2,10 @@
 
 import { useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { createClient } from "@/lib/supabase/client";
+import { LOGO_ACCEPT, uploadCompanyLogo } from "@/lib/company-logo";
 import { capture } from "@/lib/analytics";
+import { isOwnLogo } from "@/lib/own-logo";
+import { ProfileTour } from "@/components/onboarding/ProfileTour";
 import { useLocale } from "@/lib/i18n/LocaleProvider";
 import { saveCompanySettings } from "./actions";
 
@@ -38,22 +40,6 @@ export function CompanySection({ company }: { company: CompanyView }) {
     setContactEmail(company.contactEmail);
   }, [company]);
 
-  async function uploadLogo(file: File): Promise<string | null> {
-    const supabase = createClient();
-    const ext = file.name.split(".").pop()?.toLowerCase() || "jpg";
-    const path = `${company.id}/logo-${Date.now()}.${ext}`;
-    const { error: uploadError } = await supabase.storage.from("apartments").upload(path, file, {
-      upsert: true,
-      contentType: file.type || "image/jpeg",
-    });
-    if (uploadError) {
-      setError(uploadError.message);
-      return null;
-    }
-    const { data } = supabase.storage.from("apartments").getPublicUrl(path);
-    return data.publicUrl;
-  }
-
   function onPickLogo(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -61,8 +47,9 @@ export function CompanySection({ company }: { company: CompanyView }) {
     setError(null);
     setMessage(null);
     void (async () => {
-      const url = await uploadLogo(file);
+      const { url, error: uploadError } = await uploadCompanyLogo(company.id, file);
       setUploading(false);
+      if (uploadError) setError(uploadError);
       if (url) {
         setLogoUrl(url);
         capture("partner_company_logo_uploaded");
@@ -88,6 +75,12 @@ export function CompanySection({ company }: { company: CompanyView }) {
         <p className="mt-1 max-w-lg text-sm text-muted">
           {t("settings.company.subtitle")}
         </p>
+        <div className="mt-2">
+          <ProfileTour
+            name={company.name || t("settings.company.name")}
+            photo={isOwnLogo(company.id, company.logoUrl) ? company.logoUrl : null}
+          />
+        </div>
       </div>
 
       <form
@@ -135,7 +128,7 @@ export function CompanySection({ company }: { company: CompanyView }) {
             <input
               ref={fileRef}
               type="file"
-              accept="image/*"
+              accept={LOGO_ACCEPT}
               className="hidden"
               onChange={onPickLogo}
             />
@@ -159,6 +152,9 @@ export function CompanySection({ company }: { company: CompanyView }) {
               </button>
             ) : null}
           </div>
+          {logoUrl && !isOwnLogo(company.id, logoUrl) ? (
+            <p className="w-full text-xs text-muted">{t("settings.company.logoFromFacebook")}</p>
+          ) : null}
         </div>
 
         <div>

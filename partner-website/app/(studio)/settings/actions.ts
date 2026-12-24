@@ -8,7 +8,7 @@ import {
   removeCompanyFacebookGroup,
   type FacebookGroupOption,
 } from "@/lib/data/facebook-groups";
-import { setCompanyShowOnSite, updateEstateCompany } from "@/lib/data/company";
+import { setCompanyLogo, setCompanyShowOnSite, updateEstateCompany } from "@/lib/data/company";
 import { createPartnerInvite, revokePartnerInvite } from "@/lib/data/team";
 
 export async function saveCompanySettings(input: {
@@ -43,6 +43,17 @@ export async function saveCompanySettings(input: {
   );
 
   revalidatePath("/settings", "layout");
+  revalidatePath("/", "layout");
+  return { ok: true };
+}
+
+/** The picture task on Home: saves right after the upload, nothing else changes. */
+export async function saveCompanyLogo(logoUrl: string): Promise<{ error?: string; ok?: boolean }> {
+  const session = await requirePartner();
+  if (!session) return { error: "Unauthorized." };
+  const result = await setCompanyLogo(session.estateCompanyId, logoUrl);
+  if (result.error) return { error: result.error };
+  await captureServer("partner_profile_photo_added", { via: "home_task" }, session);
   revalidatePath("/", "layout");
   return { ok: true };
 }

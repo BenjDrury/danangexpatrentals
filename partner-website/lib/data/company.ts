@@ -1,3 +1,4 @@
+import { isOwnLogo } from "@/lib/own-logo";
 import { createClient } from "@/lib/supabase/server";
 
 export type EstateCompany = {
@@ -103,4 +104,17 @@ export async function setCompanyShowOnSite(
     .update({ show_on_site: showOnSite })
     .eq("id", estateCompanyId);
   return error ? { error: error.message } : {};
+}
+
+export async function setCompanyLogo(estateCompanyId: string, logoUrl: string): Promise<{ error?: string }> {
+  if (!isOwnLogo(estateCompanyId, logoUrl)) return { error: "Could not save the picture." };
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("estate_companies")
+    .update({ logo_url: logoUrl, updated_at: new Date().toISOString() })
+    .eq("id", estateCompanyId)
+    .select("id")
+    .maybeSingle();
+  if (error) return { error: error.message };
+  return data ? {} : { error: "Could not save the picture." };
 }

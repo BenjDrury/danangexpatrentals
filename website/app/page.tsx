@@ -95,6 +95,7 @@ export default async function Home() {
         features: (apt.features ?? []).slice(0, 3).map(String),
         href: apartmentPath(apt),
         fromPartner: apt.from_partner,
+        partnerPhoto: apt.partner_photo,
       };
     });
 

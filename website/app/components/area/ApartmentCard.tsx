@@ -49,7 +49,7 @@ export function ApartmentCard({ apartment, areaName }: ApartmentCardProps) {
           className="object-cover transition duration-700 ease-soft group-hover:scale-[1.03]"
           sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
         />
-        {apartment.from_partner ? <PartnerBadge /> : null}
+        {apartment.from_partner ? <PartnerBadge photo={apartment.partner_photo} /> : null}
       </span>
       <span className="mt-4 flex items-baseline justify-between gap-3">
         <span className="font-display text-xl font-semibold tracking-tight text-charcoal transition group-hover:text-ocean">

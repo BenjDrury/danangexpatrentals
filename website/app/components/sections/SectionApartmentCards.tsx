@@ -33,6 +33,7 @@ export type ApartmentCard = {
   features: string[];
   href?: string;
   fromPartner?: boolean;
+  partnerPhoto?: string | null;
 };
 
 type SectionApartmentCardsProps = {
@@ -77,7 +78,7 @@ export function SectionApartmentCards({
                     className="object-cover transition duration-700 ease-soft group-hover:scale-[1.03]"
                     sizes="(max-width: 768px) 100vw, 18rem"
                   />
-                  {card.fromPartner ? <PartnerBadge /> : null}
+                  {card.fromPartner ? <PartnerBadge photo={card.partnerPhoto} /> : null}
                 </div>
                 <div className="flex flex-1 flex-col p-5">
                   <div className="flex items-baseline justify-between gap-3">

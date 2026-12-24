@@ -14,6 +14,7 @@ export async function SettingsScreen({ section }: { section: SettingsSection }) 
   return (
     <SettingsView
       section={section}
+      isAdmin={session.isAdmin}
       visibility={session.isAdmin ? visibility : null}
       company={{
         id: session.estateCompanyId,

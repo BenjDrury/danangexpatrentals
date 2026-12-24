@@ -22,6 +22,7 @@ export function SettingsView({
   members,
   invites,
   missingServiceRole,
+  isAdmin,
 }: {
   section: SettingsSection;
   visibility: { claimed: boolean; showOnSite: boolean } | null;
@@ -29,6 +30,7 @@ export function SettingsView({
   members: TeamMember[];
   invites: TeamInviteRow[];
   missingServiceRole?: boolean;
+  isAdmin: boolean;
 }) {
   const { t } = useLocale();
   const router = useRouter();
@@ -58,7 +60,7 @@ export function SettingsView({
 
       {section === "company" ? (
         <>
-          <CompanySection company={company} />
+          <CompanySection company={company} isAdmin={isAdmin} />
           {visibility ? <VisibilitySection {...visibility} /> : null}
         </>
       ) : null}

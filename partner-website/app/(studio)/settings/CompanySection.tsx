@@ -4,7 +4,8 @@ import { useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { LOGO_ACCEPT, uploadCompanyLogo } from "@/lib/company-logo";
 import { capture } from "@/lib/analytics";
-import { isOwnLogo } from "@/lib/own-logo";
+import { facebookPicturePath, isOwnLogo } from "@/lib/own-logo";
+import { UseFacebookPicture } from "../UseFacebookPicture";
 import { ProfileTour } from "@/components/onboarding/ProfileTour";
 import { useLocale } from "@/lib/i18n/LocaleProvider";
 import { saveCompanySettings } from "./actions";
@@ -18,7 +19,7 @@ export type CompanyView = {
   contactEmail: string;
 };
 
-export function CompanySection({ company }: { company: CompanyView }) {
+export function CompanySection({ company, isAdmin }: { company: CompanyView; isAdmin: boolean }) {
   const { t } = useLocale();
   const router = useRouter();
   const fileRef = useRef<HTMLInputElement>(null);
@@ -153,7 +154,21 @@ export function CompanySection({ company }: { company: CompanyView }) {
             ) : null}
           </div>
           {logoUrl && !isOwnLogo(company.id, logoUrl) ? (
-            <p className="w-full text-xs text-muted">{t("settings.company.logoFromFacebook")}</p>
+            <div className="flex w-full flex-wrap items-center gap-2">
+              <p className="w-full text-xs text-muted">{t("settings.company.logoFromFacebook")}</p>
+              {facebookPicturePath(logoUrl) ? (
+                <UseFacebookPicture
+                  isAdmin={isAdmin}
+                  via="settings"
+                  onDone={(url) => {
+                    setLogoUrl(url);
+                    setError(null);
+                    setMessage(t("facebookPicture.done"));
+                  }}
+                  className="rounded-quieter bg-ocean px-3 py-2 text-sm font-semibold text-white transition hover:bg-ocean-deep disabled:opacity-50"
+                />
+              ) : null}
+            </div>
           ) : null}
         </div>
 

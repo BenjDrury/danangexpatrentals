@@ -1,5 +1,5 @@
-import { isOwnLogo } from "@/lib/own-logo";
-import { createClient } from "@/lib/supabase/server";
+import { facebookPicturePath, isOwnLogo } from "@/lib/own-logo";
+import { createClient, getServiceRoleClient } from "@/lib/supabase/server";
 
 export type EstateCompany = {
   id: string;
@@ -117,4 +117,19 @@ export async function setCompanyLogo(estateCompanyId: string, logoUrl: string): 
     .maybeSingle();
   if (error) return { error: error.message };
   return data ? {} : { error: "Could not save the picture." };
+}
+
+/** Copies the picture from our Facebook import into the company's own folder, which makes it public. */
+export async function adoptFacebookLogo(estateCompanyId: string): Promise<{ error?: string; url?: string }> {
+  const service = getServiceRoleClient();
+  const company = await getEstateCompany(estateCompanyId);
+  const from = facebookPicturePath(company?.logoUrl);
+  if (!service || !from) return { error: "There is no Facebook picture to use." };
+  const to = `${estateCompanyId}/logo-${Date.now()}.${from.split(".").pop()}`;
+  const bucket = service.storage.from("apartments");
+  const { error } = await bucket.copy(from, to);
+  if (error) return { error: error.message };
+  const url = bucket.getPublicUrl(to).data.publicUrl;
+  const saved = await setCompanyLogo(estateCompanyId, url);
+  return saved.error ? saved : { url };
 }

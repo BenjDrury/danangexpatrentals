@@ -1,7 +1,7 @@
 import { listingPriceLabel } from "types";
 import { T } from "@/components/T";
 import { WHATSAPP_URL } from "./lib/contact-links";
-import { getApartments, getAreas } from "@/lib/data";
+import { getAreas, searchPublicApartments } from "@/lib/data";
 import { apartmentPath, areaDisplayName, areaPath } from "@/lib/area-utils";
 import {
   SectionApartmentCards,
@@ -78,7 +78,8 @@ function bedroomLabel(bedrooms: number) {
 }
 
 export default async function Home() {
-  const [apartments, areas] = await Promise.all([getApartments(), getAreas()]);
+  // The first homes of the apartments page, in its order (partners first, then best value).
+  const [{ apartments }, areas] = await Promise.all([searchPublicApartments({}, "recommended", 0, 9), getAreas()]);
   const areaById = new Map(areas.map((a) => [a.id, a]));
 
   const cards = apartments

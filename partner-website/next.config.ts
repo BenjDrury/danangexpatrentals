@@ -10,6 +10,8 @@ const nextConfig: NextConfig = {
     staleTimes: { dynamic: 30, static: 180 },
   },
   images: {
+    // Vercel bills every resize, so keep them for a month. Uploads get a new address; a re-imported photo may lag.
+    minimumCacheTTL: 60 * 60 * 24 * 31,
     remotePatterns: [
       { protocol: "https", hostname: "**.supabase.co", pathname: "/storage/v1/object/public/**" },
       { protocol: "https", hostname: "**.fbcdn.net", pathname: "/**" },

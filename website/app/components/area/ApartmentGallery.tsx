@@ -206,7 +206,6 @@ export function ApartmentGallery({
                         alt={current ? t(`${title} — photo ${i + 1}`, `${title} — ảnh ${i + 1}`) : ""}
                         fill
                         sizes="(max-width: 1024px) 100vw, 1024px"
-                        quality={80}
                         priority={current}
                         loading="eager"
                         aria-hidden={!current}

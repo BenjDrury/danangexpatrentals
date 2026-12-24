@@ -57,7 +57,8 @@ export async function uploadAreaImage(
   if (!file?.size) return { error: "No file selected." };
   const supabase = getServiceRoleClient();
   if (!supabase) return { error: "Storage not configured. Set SUPABASE_SERVICE_ROLE_KEY in .env." };
-  const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+  // A new address each time: the site keeps resized pictures for a month.
+  const safeName = `${Date.now()}-${file.name.replace(/[^a-zA-Z0-9._-]/g, "_")}`;
   const { data, error } = await supabase.storage.from(AREAS_BUCKET).upload(safeName, file, { upsert: true });
   if (error) return { error: error.message };
   const baseUrl = `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/${AREAS_BUCKET}`;

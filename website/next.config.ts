@@ -83,6 +83,11 @@ const nextConfig: NextConfig = {
     staleTimes: { dynamic: 30, static: 180 },
   },
   images: {
+    // Vercel bills every resize, so keep them for a month. Uploads get a new address; a re-imported photo may lag.
+    minimumCacheTTL: 60 * 60 * 24 * 31,
+    // Fewer sizes, fewer resizes: the next size up is used, so nothing gets blurrier.
+    deviceSizes: [640, 828, 1200, 1920, 3840],
+    imageSizes: [64, 128, 256, 384],
     remotePatterns: [
       { protocol: "https", hostname: "images.unsplash.com", pathname: "/**" },
       { protocol: "https", hostname: "images.pexels.com", pathname: "/**" },

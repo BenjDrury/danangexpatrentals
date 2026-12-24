@@ -29,8 +29,8 @@ export function CreateAccountBox() {
         </span>
         <span className="mt-0.5 block text-muted">
           {t(
-            "See the status of each request and whether the home is still listed. We email you a link to sign in.",
-            "Xem trạng thái từng yêu cầu và căn nhà có còn được đăng hay không. Chúng tôi gửi liên kết đăng nhập qua email.",
+            "Optional. We email you a link to sign in, so you don't need a password.",
+            "Không bắt buộc. Chúng tôi gửi liên kết đăng nhập qua email, bạn không cần mật khẩu.",
           )}
         </span>
       </span>
@@ -49,7 +49,10 @@ export function AccountAfterRequest({ account }: { account?: "sent" | "failed" }
         {t(
           "We're also sending you a link to sign in to My requests. It works for 1 hour.",
           "Chúng tôi cũng gửi cho bạn liên kết để đăng nhập vào Yêu cầu của tôi. Liên kết dùng được trong 1 giờ.",
-        )}
+        )}{" "}
+        <Link href="/sign-in" className={link}>
+          {t("Didn't get it?", "Chưa nhận được?")}
+        </Link>
       </p>
     );
   }

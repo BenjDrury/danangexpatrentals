@@ -6,6 +6,8 @@
 export const RENTER_SESSION_COOKIE = "dner-renter";
 /** Readable by the browser, holds no secret: only tells the header which link to show. */
 export const RENTER_HINT_COOKIE = "dner_renter_in";
+/** Set for an hour in the browser that asked for a sign-in link, so the link can sign it in without a click. */
+export const RENTER_ASKED_COOKIE = "dner_renter_asked";
 export const RENTER_COOKIE_MAX_AGE = 60 * 60 * 24 * 90;
 
 export const MIN_PASSWORD = 8;

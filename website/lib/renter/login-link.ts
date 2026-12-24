@@ -1,5 +1,6 @@
 import "server-only";
 import { cookies } from "next/headers";
+import { RENTER_ASKED_COOKIE } from "@/lib/renter/constants";
 
 /** Partner Studio holds the key that can create accounts, so it sends the email (/api/renter-login-link). */
 function partnerAppUrl(): string {
@@ -22,6 +23,15 @@ export async function requestLoginLink(email: string): Promise<boolean> {
       cache: "no-store",
       signal: AbortSignal.timeout(5000),
     });
+    if (res.ok) {
+      (await cookies()).set(RENTER_ASKED_COOKIE, "1", {
+        path: "/sign-in",
+        sameSite: "lax",
+        httpOnly: true,
+        secure: process.env.NODE_ENV === "production",
+        maxAge: 60 * 60,
+      });
+    }
     if (!res.ok) console.error("Renter login link request failed:", res.status);
     return res.ok;
   } catch (e) {

@@ -57,7 +57,6 @@ export function MyRequests({ email, requests }: { email: string; requests: Rente
       await signOutRenter();
       capture("renter_signed_out");
       router.replace("/");
-      router.refresh();
     });
   }
 
@@ -69,7 +68,7 @@ export function MyRequests({ email, requests }: { email: string; requests: Rente
             <h1 className="font-display text-3xl font-semibold tracking-tight text-charcoal sm:text-4xl">
               {t("My requests", "Yêu cầu của tôi")}
             </h1>
-            <p className="ph-no-capture mt-2 break-all text-sm text-muted">{email}</p>
+            <p className="ph-no-capture mt-2 text-sm [overflow-wrap:anywhere] text-muted">{email}</p>
           </div>
           <button
             type="button"
@@ -77,7 +76,7 @@ export function MyRequests({ email, requests }: { email: string; requests: Rente
             disabled={leaving}
             className="rounded-quieter border border-line bg-white px-4 py-2 text-sm font-semibold text-charcoal transition hover:bg-sand disabled:opacity-60"
           >
-            {t("Sign out", "Đăng xuất")}
+            {leaving ? t("Signing out…", "Đang đăng xuất…") : t("Sign out", "Đăng xuất")}
           </button>
         </div>
 
@@ -155,6 +154,13 @@ function RequestCard({ request: r }: { request: RenterRequest }) {
         <span className="mt-1 block text-sm text-muted">
           {t("Sent", "Đã gửi")} {date}
         </span>
+        {r.home?.href ? (
+          <span className="mt-3 block text-sm font-semibold text-ocean">{t("See the home", "Xem căn nhà")} →</span>
+        ) : r.isListing ? (
+          <Link href="/apartments" className="mt-3 inline-block py-1 text-sm font-semibold text-ocean transition hover:text-ocean-deep">
+            {t("See homes listed now", "Xem các căn đang được đăng")} →
+          </Link>
+        ) : null}
       </span>
     </>
   );
@@ -222,7 +228,7 @@ function PasswordForm({ email }: { email: string }) {
           disabled={pending}
           className="shrink-0 rounded-quieter bg-ocean px-5 py-3 text-sm font-semibold text-white transition hover:bg-ocean-deep disabled:opacity-60"
         >
-          {t("Save password", "Lưu mật khẩu")}
+          {pending ? t("Saving…", "Đang lưu…") : t("Save password", "Lưu mật khẩu")}
         </button>
       </form>
       {state !== "idle" ? (

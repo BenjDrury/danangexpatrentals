@@ -86,7 +86,8 @@ export async function sendRenterLoginLink(email: string, lang: Lang): Promise<vo
     const token = link.data?.properties?.hashed_token;
     if (link.error || !token) return console.error("renter login link:", link.error?.message);
 
-    const url = `${getPublicSiteUrl()}/sign-in/confirm?token_hash=${encodeURIComponent(token)}`;
+    // Straight to the main host: www only redirects there.
+    const url = `${getPublicSiteUrl().replace("://www.", "://")}/sign-in/confirm?token_hash=${encodeURIComponent(token)}`;
     if (process.env.NODE_ENV !== "production") console.info("[dev] renter sign-in link:", url);
     const sent = await sendTransactionalEmail({ to: email, ...render(LINK_COPY[lang], url) });
     if (sent.error) console.error("renter login email:", sent.error);

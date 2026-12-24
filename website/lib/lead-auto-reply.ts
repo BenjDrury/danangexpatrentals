@@ -41,11 +41,10 @@ export async function sendLeadAutoReply(lead: Lead & { email: string }): Promise
 
     const [apartmentsRes, areasRes] = await Promise.all([
       lead.apartment_id
-        ? supabase.from("apartments").select(APARTMENT_COLUMNS).eq("id", lead.apartment_id)
+        ? supabase.from("public_listings").select(APARTMENT_COLUMNS).eq("id", lead.apartment_id)
         : supabase
-            .from("apartments")
+            .from("public_listings")
             .select(APARTMENT_COLUMNS)
-            .or("status.is.null,status.eq.available")
             .order("created_at", { ascending: false })
             .limit(300),
       supabase.from("areas").select("id, name").order("id"),

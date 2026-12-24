@@ -143,7 +143,6 @@ export async function createPartnerInvite(
 ): Promise<{
   invite?: TeamInviteRow;
   inviteUrl?: string;
-  loginUrl?: string;
   emailed?: boolean;
   emailError?: string;
   error?: string;
@@ -217,7 +216,6 @@ export async function createPartnerInvite(
   const result: {
     invite: TeamInviteRow;
     inviteUrl: string;
-    loginUrl?: string;
     emailed?: boolean;
     emailError?: string;
   } = {
@@ -248,7 +246,8 @@ export async function createPartnerInvite(
     return result;
   }
 
-  result.loginUrl = generated.link.actionLink;
+  // This link signs in as the invited person, whoever that is. It only ever goes to their mailbox:
+  // the inviter gets the plain invite page.
   const emailed = await sendPartnerInviteEmail({
     to: email,
     companyName: (company?.name as string) || "your team",

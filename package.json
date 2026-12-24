@@ -14,6 +14,7 @@
     "start": "npm run start --workspace=website",
     "dev:admin": "cd admin-website && npm run dev",
     "dev:partner": "cd partner-website && npm run dev",
+    "check-access": "node scripts/run/check-access.mjs",
     "make-admin": "node scripts/run/make-admin.mjs",
     "make-partner": "node scripts/run/make-partner.mjs",
     "setup-supabase": "node scripts/run/setup-supabase.mjs",

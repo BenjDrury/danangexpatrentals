@@ -31,10 +31,10 @@ const AREAS_SELECT =
 
 /** Card/list fields only — skip long description and gallery arrays. */
 const APARTMENT_LIST_SELECT =
-  "id, area_id, review:attributes->review, lat, lng, location_precision, title, price, price_display, price_amount, price_currency, price_usd, price_vnd, main_image, bedrooms, bathrooms, size_sqm, features, available_from, min_lease_months, property_type, deposit_months, agency_fee_months, utilities_included, sort_order, created_at, updated_at, public_slug, last_validity_check, estate_company_id";
+  "id, area_id, review_flagged, lat, lng, location_precision, title, price, price_display, price_amount, price_currency, price_usd, price_vnd, main_image, bedrooms, bathrooms, size_sqm, features, available_from, min_lease_months, property_type, deposit_months, agency_fee_months, utilities_included, sort_order, created_at, updated_at, public_slug, last_validity_check, estate_company_id";
 
 const APARTMENT_DETAIL_SELECT =
-  "id, area_id, estate_company_id, source_url, lat, lng, location_precision, title, description, price, price_display, price_amount, price_currency, price_usd, price_vnd, main_image, images, bedrooms, bathrooms, size_sqm, features, available_from, min_lease_months, property_type, deposit_months, agency_fee_months, utilities_included, sort_order, created_at, updated_at, status, public_slug, last_validity_check";
+  "id, area_id, estate_company_id, lat, lng, location_precision, title, description, price, price_display, price_amount, price_currency, price_usd, price_vnd, main_image, images, bedrooms, bathrooms, size_sqm, features, available_from, min_lease_months, property_type, deposit_months, agency_fee_months, utilities_included, sort_order, created_at, updated_at, status, public_slug, last_validity_check";
 
 function mapApartmentRow(row: Record<string, unknown>): Apartment {
   const propertyType = row.property_type;
@@ -83,8 +83,7 @@ function mapApartmentRow(row: Record<string, unknown>): Apartment {
     status: (row.status as Apartment["status"]) ?? undefined,
     public_slug: (row.public_slug as string | null) ?? null,
     estate_company_id: (row.estate_company_id as string | null) ?? null,
-    review_flagged: Array.isArray(row.review) && row.review.length > 0,
-    source_url: (row.source_url as string | null) ?? null,
+    review_flagged: row.review_flagged === true,
     lat: row.lat != null ? Number(row.lat) : null,
     lng: row.lng != null ? Number(row.lng) : null,
     location_precision:
@@ -253,9 +252,8 @@ export const getApartments = cache(async function getApartments(opts?: {
     if (!supabase) return [];
 
     let query = supabase
-      .from("apartments")
+      .from("public_listings")
       .select(APARTMENT_LIST_SELECT)
-      .or("status.is.null,status.eq.available")
       .gte("last_validity_check", validityPublicCutoffIso())
       .order("sort_order", { ascending: true })
       .order("created_at", { ascending: false })
@@ -290,7 +288,7 @@ async function fetchAllPages(query: any): Promise<Record<string, unknown>[] | nu
   }
 }
 
-/** Filters accepted by search_public_apartments (supabase/61-apartment-browse.sql). */
+/** Filters accepted by search_public_listings (supabase/70-access-rules.sql). */
 export type ApartmentSearchFilters = {
   areaId?: string;
   unitType?: string;
@@ -316,7 +314,7 @@ export async function searchPublicApartments(
   if (!supabase) return { apartments: [], total: 0 };
   const [{ data, error, count }, verified, photos] = await Promise.all([
     supabase
-      .rpc("search_public_apartments", { cutoff: validityPublicCutoffIso(), f: filters, sort }, { count: "exact" })
+      .rpc("search_public_listings", { cutoff: validityPublicCutoffIso(), f: filters, sort }, { count: "exact" })
       .select(APARTMENT_LIST_SELECT)
       .range(offset, offset + limit - 1),
     getVerifiedCompanyIds(),
@@ -335,7 +333,7 @@ export async function searchPublicApartmentPins(filters: ApartmentSearchFilters)
   const supabase = getAnonClient();
   if (!supabase) return [];
   const query = supabase
-    .rpc("search_public_apartments", { cutoff: validityPublicCutoffIso(), f: filters, sort: "recommended" })
+    .rpc("search_public_listings", { cutoff: validityPublicCutoffIso(), f: filters, sort: "recommended" })
     .select(APARTMENT_PIN_SELECT)
     .not("lat", "is", null)
     .not("lng", "is", null)
@@ -380,11 +378,10 @@ export const getApartmentsPaginated = cache(async function getApartmentsPaginate
     const to = from + limit - 1;
 
     const { data, error, count } = await supabase
-      .from("apartments")
+      .from("public_listings")
       .select(APARTMENT_LIST_SELECT, {
         count: "exact",
       })
-      .or("status.is.null,status.eq.available")
       .gte("last_validity_check", validityPublicCutoffIso())
       .order("created_at", { ascending: false })
       .range(from, to);
@@ -406,6 +403,14 @@ export const getApartmentsPaginated = cache(async function getApartmentsPaginate
   } catch {
     return { apartments: [], total: 0, page: 1, limit, totalPages: 0 };
   }
+});
+
+/** Link to the Facebook post a listing came from. The database gives none once the realtor has claimed their account. */
+export const getListingSource = cache(async function getListingSource(id: string): Promise<string | null> {
+  const supabase = getAnonClient();
+  if (!supabase) return null;
+  const { data } = await supabase.rpc("public_listing_source", { p_id: id });
+  return typeof data === "string" && /^https:\/\//.test(data) ? data : null;
 });
 
 export type PublicRealtor = {
@@ -454,9 +459,8 @@ export const getApartmentById = cache(async function getApartmentById(
     const cutoff = validityPublicCutoffIso();
     const available = () =>
       supabase
-        .from("apartments")
+        .from("public_listings")
         .select(APARTMENT_DETAIL_SELECT)
-        .or("status.is.null,status.eq.available")
         .gte("last_validity_check", cutoff);
 
     // Only query uuid column with real UUIDs — invalid values can throw and

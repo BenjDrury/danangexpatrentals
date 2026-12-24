@@ -13,7 +13,7 @@ import { ApartmentGallery } from "@/app/components/area/ApartmentGallery";
 import { ApartmentInquiryButton } from "@/app/components/area/ApartmentInquiryButton";
 import { ListingGuides } from "@/app/components/area/ListingGuides";
 import { CONTENT_CONTAINER, SECTION_PADDING } from "../../lib/constants";
-import { getApartmentById, getAreaById, getPublicRealtor } from "@/lib/data";
+import { getApartmentById, getAreaById, getListingSource, getPublicRealtor } from "@/lib/data";
 import {
   apartmentPath,
   areaDisplayName,
@@ -75,7 +75,10 @@ export default async function ApartmentPage({ params }: Props) {
   }
 
   const area = await getAreaById(apartment.area_id);
-  const realtor = await getPublicRealtor(apartment.estate_company_id);
+  const [realtor, sourceUrl] = await Promise.all([
+    getPublicRealtor(apartment.estate_company_id),
+    getListingSource(apartment.id),
+  ]);
   const allImages = [apartment.main_image, ...apartment.images].filter(Boolean);
   const areaName = area ? areaDisplayName(area) : "Da Nang";
   const areaHref = area ? areaPath(area) : "/apartments";
@@ -168,14 +171,14 @@ export default async function ApartmentPage({ params }: Props) {
               {apartment.title}
             </h1>
             {/* Once the realtor has signed in and claimed their account, the scraped-from-Facebook note goes away. */}
-            {apartment.source_url && !realtor?.verified && (
+            {sourceUrl && !realtor?.verified && (
               <p className="mt-2 text-sm leading-snug text-charcoal/60">
                 <T
                   en={`Sourced from ${realtor ? `${realtor.name}’s` : "the realtor’s"} public Facebook post.`}
                   vi={`Nguồn: bài đăng công khai trên Facebook của ${realtor ? realtor.name : "môi giới"}.`}
                 />{" "}
                 <a
-                  href={apartment.source_url}
+                  href={sourceUrl}
                   target="_blank"
                   rel="noopener noreferrer nofollow"
                   className="font-medium text-charcoal/70 underline decoration-charcoal/30 underline-offset-2 hover:text-ocean"

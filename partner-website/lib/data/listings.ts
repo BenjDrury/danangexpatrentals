@@ -15,7 +15,7 @@ export async function getPartnerListings(
   estateCompanyId: string,
   { views = false }: { views?: boolean } = {}
 ): Promise<Apartment[]> {
-  // Never query without a company scope — authenticated RLS allows SELECT on all apartments.
+  // An admin viewing a company can read every listing, so always ask for this company only.
   if (!estateCompanyId?.trim()) return [];
 
   const supabase = await createClient();

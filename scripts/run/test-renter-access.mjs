@@ -71,7 +71,7 @@ try {
   // Every table and view of the API: never more than a visitor gets.
   const spec = await (await fetch(`${URL_}/rest/v1/`, { headers: { apikey: KEY, authorization: `Bearer ${KEY}` } })).json();
   const tables = Object.keys(spec.definitions);
-  const PUBLIC = new Set(["apartments", "areas", "apartment_types", "app_settings", "public_realtors", "activities", "coworking_spaces"]);
+  const PUBLIC = new Set(["public_listings", "areas", "apartment_types", "app_settings", "public_realtors", "activities", "coworking_spaces"]);
   const reads = await Promise.all(tables.map(async (t) => {
     const [r, v] = await Promise.all([a.client, anon].map((c) => c.from(t).select("*", { count: "exact" }).limit(1)));
     return { t, renter: r.error ? 0 : r.count ?? 0, visitor: v.error ? 0 : v.count ?? 0 };

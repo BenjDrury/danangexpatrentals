@@ -137,7 +137,7 @@ export function SettingsView({
                   result.inviteUrl ??
                   (result.token ? `/invite/${result.token}` : null);
                 if (path) {
-                  setLastInviteUrl(result.loginUrl ?? absoluteInviteUrl(path));
+                  setLastInviteUrl(absoluteInviteUrl(path));
                   if (result.emailed) {
                     setMessage(t("settings.team.inviteEmailed"));
                   } else if (result.emailError) {

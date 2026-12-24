@@ -114,7 +114,6 @@ export async function inviteTeamMember(
 ): Promise<{
   error?: string;
   inviteUrl?: string;
-  loginUrl?: string;
   token?: string;
   emailed?: boolean;
   emailError?: string;
@@ -132,7 +131,6 @@ export async function inviteTeamMember(
   revalidatePath("/settings", "layout");
   return {
     inviteUrl: result.inviteUrl,
-    loginUrl: result.loginUrl,
     token: result.invite?.token,
     emailed: result.emailed,
     emailError: result.emailError,

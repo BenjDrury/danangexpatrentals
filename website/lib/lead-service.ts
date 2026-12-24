@@ -38,7 +38,7 @@ export type LeadResult = { ok: true } | { ok: false; error: string };
 async function listingSummary(apartmentId: string | null): Promise<string | null> {
   if (!apartmentId) return null;
   const { data, error } = await supabase
-    .from("apartments")
+    .from("public_listings")
     .select("id, title, public_slug")
     .eq("id", apartmentId)
     .maybeSingle();

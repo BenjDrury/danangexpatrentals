@@ -210,8 +210,10 @@ export async function getLeadsForCompany(companyId: string): Promise<PartnerLead
     const askedAbout = [...new Set(out.flatMap((l) => (l.apartment ? [l.apartment.id] : [])))];
     const { data: ownerRows } = await service
       .from("partner_deals")
-      .select("apartment_id, partner_contacts ( id, name, phone, whatsapp, email )")
+      .select("apartment_id, partner_contacts!inner ( id, name, phone, whatsapp, email )")
       .eq("estate_company_id", companyId)
+      // The link could name any contact; only this company's own may be shown.
+      .eq("partner_contacts.estate_company_id", companyId)
       .eq("role", "owner")
       .in("apartment_id", askedAbout);
     for (const row of ownerRows ?? []) {

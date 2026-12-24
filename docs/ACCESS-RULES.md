@@ -1,0 +1,71 @@
+# Who can see what
+
+The rules for every table, page and server action. The list the computer checks is
+[`scripts/lib/access-rules.mjs`](../scripts/lib/access-rules.mjs). If this page and that list disagree, fix one of them.
+
+```bash
+npm run check-access
+```
+
+This compares the live database and the code with the rules. It changes nothing. Run it after every new
+table, column, function, server action or route.
+
+## The people
+
+| Who | Sees |
+|---|---|
+| **Visitor** | Live listings, area guides, and each realtor's name, picture, badge and number of listings. |
+| **Renter with an account** | The same, plus their own requests. |
+| **Realtor** | Their own company, listings, contacts and team. A renter's contact details only when that renter asked about one of their listings. |
+| **Admin** | Everything. |
+| **Our server** | Everything. It uses the all-access key (`SUPABASE_SERVICE_ROLE_KEY`). |
+
+## Never public
+
+- Phone numbers, WhatsApp, Zalo and email of renters, realtors and owners.
+- Messages, requests, tasks and our notes about people or companies.
+- Private notes on a listing, why it was turned down, when its lease ends, and how often it was viewed.
+- Drafts and listings waiting for approval.
+- Links that sign someone in. They go only to that person's own mailbox, never back to whoever asked for one.
+
+The link to the original Facebook post is a source credit. Visitors get it for one listing at a time
+(`public_listing_source`), and never for a realtor who has claimed their account.
+
+Hiding something in the page is not enough. If the browser receives it, it is public.
+
+## The three layers
+
+1. **Database.** Everything starts closed. Visitors read listings only from the view `public_listings`, which
+   names each public column. Realtors and admins are limited by row rules (`my_company_id()`, `is_admin()`).
+2. **Server code.** Every server action, route and loader checks the login itself: `requireAdmin()`,
+   `requirePartner()` or `requireStudioCompany()`. A layout or the middleware does not count, because actions can be
+   called without them.
+3. **What we send to the browser.** Pass a client component only the fields it shows, never a whole row.
+
+## Adding something
+
+**A table.** Turn on row level security, write its rules, grant only what is needed, and add it to `TABLES`:
+
+```sql
+alter table public.things enable row level security;
+create policy "Own company things" on public.things for all to authenticated
+  using (estate_company_id = (select public.my_company_id()) or (select public.is_admin()))
+  with check (estate_company_id = (select public.my_company_id()) or (select public.is_admin()));
+grant select, insert, update, delete on public.things to authenticated;
+grant all on public.things to service_role;
+```
+
+**A public listing field.** Add the column to the view `public_listings` and to `PUBLIC_COLUMNS`. Until then it is private.
+
+**A column on `estate_companies`.** Signed-in users can read only the columns granted by name. Grant it only if
+the realtor may see it, and add it to `estate_companies_lock_columns()` if they may change it.
+
+**A database function.** It starts closed. Grant it to the people who need it and add it to the list. If it is
+`security definer`, set `search_path` and check who is asking inside it.
+
+**A server action or route.** Check the login first, then use the company from that session, never an id from the
+browser. When a query uses the all-access key, filter by that company yourself: row rules do not apply to it.
+If it is open on purpose, add it to `NO_LOGIN_CHECK` with the reason.
+
+**A file upload.** Realtors write only inside `apartments/<their company id>/`. A file opens for anyone who has its
+address, so never store private documents in these buckets.

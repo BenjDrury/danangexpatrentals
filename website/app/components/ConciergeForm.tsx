@@ -5,6 +5,7 @@ import { capture } from "@/lib/analytics";
 import { T } from "@/components/T";
 import { usePick } from "@/components/useLang";
 import { submitLead, type LeadState } from "@/app/actions/lead";
+import { AccountAfterRequest, CreateAccountBox } from "@/app/components/RenterAccount";
 import { useSavedRequestDetails } from "@/app/hooks/useSavedRequestDetails";
 
 const initialState: LeadState = { ok: false, error: "" };
@@ -45,6 +46,7 @@ export function ConciergeForm({
           preferred_contact: String(formData.get("preferred_contact") || "") || null,
           has_apartment_id: !!formData.get("apartment_id"),
           has_area_id: !!formData.get("area_id"),
+          wants_account: formData.get("create_account") === "on",
           source: initialApartmentId ? "concierge_form_listing" : "concierge_form",
         });
       } else {
@@ -77,6 +79,7 @@ export function ConciergeForm({
             <T en="Watch for a message from us." vi="Hãy chú ý tin nhắn từ chúng tôi." />
           )}
         </p>
+        <AccountAfterRequest account={state.account} />
       </div>
     );
   }
@@ -235,6 +238,7 @@ export function ConciergeForm({
       {initialApartmentId && (
         <input type="hidden" name="apartment_id" value={initialApartmentId} />
       )}
+      <CreateAccountBox />
       <button
         type="submit"
         disabled={isPending}

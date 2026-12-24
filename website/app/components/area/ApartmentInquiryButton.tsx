@@ -5,6 +5,7 @@ import { createPortal } from "react-dom";
 import { capture } from "@/lib/analytics";
 import { usePick } from "@/components/useLang";
 import { submitLead, type LeadState } from "@/app/actions/lead";
+import { AccountAfterRequest, CreateAccountBox } from "@/app/components/RenterAccount";
 import { useSavedRequestDetails } from "@/app/hooks/useSavedRequestDetails";
 
 const initialState: LeadState = { ok: false, error: "" };
@@ -151,6 +152,7 @@ function InquiryForm({
           has_whatsapp: !!String(formData.get("whatsapp") || "").trim(),
           has_apartment_id: true,
           has_area_id: !!formData.get("area_id"),
+          wants_account: formData.get("create_account") === "on",
           source: "listing_inquiry_overlay",
         });
       } else {
@@ -173,6 +175,7 @@ function InquiryForm({
         <p className="mt-2 text-muted">
           {t("Watch for an email about this apartment.", "Hãy kiểm tra email để biết thông tin về căn hộ này.")}
         </p>
+        <AccountAfterRequest account={state.account} />
         <button
           type="button"
           onClick={onDone}
@@ -265,6 +268,8 @@ function InquiryForm({
           />
         </div>
       </div>
+
+      <CreateAccountBox />
 
       <button
         type="submit"

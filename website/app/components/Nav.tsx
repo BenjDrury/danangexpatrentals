@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { capture } from "@/lib/analytics";
 import { LanguageToggle } from "@/components/LanguageToggle";
 import { T } from "@/components/T";
+import { useRenterHint } from "@/app/components/RenterAccount";
 import { twinPath } from "@/lib/landlord/content";
 
 const NAV_LINKS: { label: string; vi?: string; href: string }[] = [
@@ -37,6 +38,15 @@ function TwinToggle({ current, href }: { current: "vi" | "en"; href: string }) {
         </>
       )}
     </div>
+  );
+}
+
+function PersonIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" className="size-5 shrink-0" aria-hidden>
+      <circle cx="12" cy="8" r="4" />
+      <path d="M4 20c1.5-3.5 4.5-5 8-5s6.5 1.5 8 5" />
+    </svg>
   );
 }
 
@@ -73,6 +83,15 @@ export function Nav() {
     <T en="For realtors & owners" vi="Dành cho môi giới & chủ nhà" />
   );
 
+  // Renters only: the landlord pages have no requests to follow.
+  const signedIn = useRenterHint();
+  const account =
+    isVi || isLandlordEn
+      ? null
+      : signedIn
+        ? { href: "/my-requests", label: <T en="My requests" vi="Yêu cầu của tôi" /> }
+        : { href: "/sign-in", label: <T en="Sign in" vi="Đăng nhập" /> };
+
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 16);
     onScroll();
@@ -104,7 +123,7 @@ export function Nav() {
           <span className="sm:hidden">DN Expat Rentals</span>
         </Link>
 
-        <nav className="hidden flex-1 items-center justify-center gap-6 whitespace-nowrap md:flex lg:gap-9" aria-label="Main">
+        <nav className="hidden flex-1 items-center justify-center gap-6 whitespace-nowrap md:flex" aria-label="Main">
           {links.map((link) => (
             <Link
               key={link.href}
@@ -119,17 +138,30 @@ export function Nav() {
           ))}
         </nav>
 
-        <div className="ml-auto flex shrink-0 items-center gap-2 sm:gap-3 md:ml-0">
+        <div className="ml-auto flex shrink-0 items-center gap-2 md:ml-0">
           <Link
             href={applyHref}
             onClick={() => {
               closeMenu();
               capture("partner_apply_clicked", { source: "nav_desktop" });
             }}
-            className="hidden whitespace-nowrap rounded-lg px-3 py-2 text-sm font-medium text-muted transition hover:text-charcoal xl:inline-flex"
+            className={`hidden whitespace-nowrap rounded-lg px-2 py-2 text-sm font-medium text-muted transition hover:text-charcoal ${account && signedIn ? "" : "xl:inline-flex"}`}
           >
             {applyLabel}
           </Link>
+          {account ? (
+            <Link
+              href={account.href}
+              prefetch={false}
+              onClick={() => capture("nav_link_clicked", { href: account.href, label: signedIn ? "My requests" : "Sign in", source: "desktop" })}
+              className="hidden items-center gap-1.5 whitespace-nowrap rounded-lg px-2 py-2 text-sm font-medium text-muted transition hover:text-charcoal md:inline-flex"
+            >
+              <span className="lg:hidden">
+                <PersonIcon />
+              </span>
+              <span className="sr-only lg:not-sr-only">{account.label}</span>
+            </Link>
+          ) : null}
           {twin ? <TwinToggle current={isVi ? "vi" : "en"} href={twin.href} /> : <LanguageToggle source="nav" />}
           <Link
             href="/apartments"
@@ -137,7 +169,7 @@ export function Nav() {
               closeMenu();
               capture("explore_apartments_clicked", { source: "nav_desktop" });
             }}
-            className="hidden whitespace-nowrap rounded-xl px-4 py-2.5 text-sm font-semibold transition sm:inline-flex"
+            className="hidden whitespace-nowrap rounded-xl px-4 py-2.5 text-sm font-semibold transition sm:inline-flex md:hidden lg:inline-flex"
             style={{ backgroundColor: "#2f6f7e", color: "#ffffff" }}
           >
             {exploreLabel}
@@ -180,6 +212,21 @@ export function Nav() {
                 </Link>
               </li>
             ))}
+            {account ? (
+              <li>
+                <Link
+                  href={account.href}
+                  prefetch={false}
+                  onClick={() => {
+                    closeMenu();
+                    capture("nav_link_clicked", { href: account.href, label: signedIn ? "My requests" : "Sign in", source: "mobile" });
+                  }}
+                  className="block rounded-xl px-4 py-3 text-base font-medium text-charcoal hover:bg-sand"
+                >
+                  {account.label}
+                </Link>
+              </li>
+            ) : null}
             <li className="mt-2 border-t border-line pt-3">
               <Link
                 href="/apartments"

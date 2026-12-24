@@ -1,4 +1,4 @@
-import posthog from "posthog-js";
+import posthog, { type CaptureResult } from "posthog-js";
 import { ANALYTICS_OPT_OUT_COOKIE } from "@/lib/analytics-constants";
 import { getSharedCookieDomain } from "@/lib/shared-cookie-domain";
 
@@ -16,6 +16,20 @@ function isOptedOutByCookie(): boolean {
   return document.cookie.split("; ").some((c) => c === `${ANALYTICS_OPT_OUT_COOKIE}=1`);
 }
 
+const CONFIRM_PATH = "/sign-in/confirm";
+
+/** Sign-in links carry a one-time token in the address: keep it out of analytics and recordings. */
+function hideLoginToken(event: CaptureResult | null): CaptureResult | null {
+  if (!event) return event;
+  if (event.event === "$snapshot" && window.location.pathname === CONFIRM_PATH) return null;
+  for (const props of [event.properties, event.$set, event.$set_once]) {
+    for (const key in props) {
+      if (typeof props[key] === "string") props[key] = props[key].replace(/token_hash=[^&#]+/g, "token_hash=hidden");
+    }
+  }
+  return event;
+}
+
 if (token) {
   const optedOut = isOptedOutByCookie();
   const crossSubdomain = Boolean(getSharedCookieDomain());
@@ -26,6 +40,7 @@ if (token) {
     capture_exceptions: !optedOut,
     opt_out_capturing_by_default: optedOut,
     cross_subdomain_cookie: crossSubdomain,
+    before_send: hideLoginToken,
     debug: process.env.NODE_ENV === "development",
   });
 }

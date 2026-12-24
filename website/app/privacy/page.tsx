@@ -13,7 +13,7 @@ export const metadata: Metadata = buildPageMetadata({
 
 export default function PrivacyPage() {
   return (
-    <LegalDoc title="Imprint & Privacy" updated="22 December 2026">
+    <LegalDoc title="Imprint & Privacy" updated="24 December 2026">
       <LegalSection title="A. Imprint / provider information">
         <p>
           Information about the service provider of this website and related
@@ -84,6 +84,13 @@ export default function PrivacyPage() {
             or area IDs you came from.
           </li>
           <li>
+            <span className="font-medium text-charcoal">Account (optional):</span>{" "}
+            If you create an account to follow your requests, we keep your email
+            address, when you signed in and, if you set one, your password in
+            encrypted form. Your account shows the requests sent with that email
+            address.
+          </li>
+          <li>
             <span className="font-medium text-charcoal">Messages:</span> Content you
             send via WhatsApp, email, or other channels you choose.
           </li>
@@ -151,8 +158,8 @@ export default function PrivacyPage() {
         <p>
           Lead and message data are kept for as long as needed to handle your
           request, maintain useful partner coordination history, and meet legal or
-          operational needs. You can ask us to delete or update your data (see
-          below).
+          operational needs. You can ask us to delete or update your data,
+          including your account (see below).
         </p>
       </LegalSection>
 
@@ -161,7 +168,8 @@ export default function PrivacyPage() {
           We use a first-party anonymous visitor cookie to count listing page
           views and unique visitors on our website. This helps partners see how
           their listings perform. The cookie does not identify you by name and is
-          not used for advertising. We do not use third-party marketing analytics
+          not used for advertising. If you sign in to your account, a cookie keeps
+          you signed in until you sign out. We do not use third-party marketing analytics
           cookies. If that changes, we will update this notice and, where
           required, seek consent.
         </p>

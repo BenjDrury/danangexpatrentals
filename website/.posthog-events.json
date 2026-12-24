@@ -193,5 +193,40 @@
     "event_name": "activity_filters_reset",
     "event_description": "User reset activities registry filters.",
     "file": "app/components/guide/ActivitiesRegistry.tsx"
+  },
+  {
+    "event_name": "renter_login_link_requested",
+    "event_description": "Renter asked for a sign-in email on the sign-in page. Ticking the box in a request form is lead_submitted with wants_account. Property: source.",
+    "file": "app/sign-in/SignInForm.tsx"
+  },
+  {
+    "event_name": "renter_signed_in",
+    "event_description": "Renter signed in to My requests. Property: method (link or password).",
+    "file": "app/sign-in/confirm/ConfirmSignIn.tsx"
+  },
+  {
+    "event_name": "renter_sign_in_failed",
+    "event_description": "A sign-in link or password was refused. Properties: method, reason.",
+    "file": "app/sign-in/confirm/ConfirmSignIn.tsx"
+  },
+  {
+    "event_name": "renter_requests_viewed",
+    "event_description": "Signed-in renter opened My requests. Properties: request_count, live_home_count.",
+    "file": "app/my-requests/MyRequests.tsx"
+  },
+  {
+    "event_name": "renter_request_home_clicked",
+    "event_description": "Renter opened a home they asked about from My requests. Property: status.",
+    "file": "app/my-requests/MyRequests.tsx"
+  },
+  {
+    "event_name": "renter_password_set",
+    "event_description": "Renter set or changed their password.",
+    "file": "app/my-requests/MyRequests.tsx"
+  },
+  {
+    "event_name": "renter_signed_out",
+    "event_description": "Renter signed out of My requests.",
+    "file": "app/my-requests/MyRequests.tsx"
   }
 ]

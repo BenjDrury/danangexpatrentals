@@ -8,7 +8,7 @@ import { areaSlug } from "@/lib/area-utils";
 
 /** Bump when static page copy meaningfully changes (used as their lastmod). */
 const STATIC_CONTENT_UPDATED = "2026-12-06";
-const LEGAL_CONTENT_UPDATED = "2026-12-22";
+const LEGAL_CONTENT_UPDATED = "2026-12-24";
 
 type Entry = {
   path: string;

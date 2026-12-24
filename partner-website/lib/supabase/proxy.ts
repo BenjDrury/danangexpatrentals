@@ -58,6 +58,8 @@ function isPublicPath(pathname: string): boolean {
     pathname === "/privacy" ||
     pathname === "/reminders/unsubscribe" ||
     pathname === "/alerts/unsubscribe" ||
+    // Renters on the public site ask for their sign-in email here.
+    pathname === "/api/renter-login-link" ||
     // Checks its own secret.
     pathname.startsWith("/api/cron/")
   );

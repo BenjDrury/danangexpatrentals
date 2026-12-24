@@ -288,7 +288,7 @@ async function fetchAllPages(query: any): Promise<Record<string, unknown>[] | nu
   }
 }
 
-/** Filters accepted by search_public_listings (supabase/70-access-rules.sql). */
+/** Filters accepted by search_public_listings (supabase/74-mix-partners.sql). */
 export type ApartmentSearchFilters = {
   areaId?: string;
   unitType?: string;

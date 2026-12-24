@@ -2,7 +2,7 @@
 
 import { useMemo } from "react";
 import type { Apartment } from "types";
-import { partnersFirst, sortByRelevance } from "@/lib/listing-score";
+import { mixPartners, sortByRelevance } from "@/lib/listing-score";
 import type {
   AreaListFilters,
   UnitFilter,
@@ -92,6 +92,6 @@ export function useAreaApartments(
       });
     }
 
-    return partnersFirst(list);
+    return mixPartners(list);
   }, [apartments, filters]);
 }

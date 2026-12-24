@@ -1,11 +1,10 @@
 "use client";
 
-import { Fragment, useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useBrowseMemory } from "@/app/hooks/useBrowseMemory";
 import type { Apartment } from "types";
 import { TrackedLink } from "@/app/components/TrackedLink";
 import { ApartmentCard } from "@/app/components/area/ApartmentCard";
-import { UnverifiedDivider, startsUnverified } from "@/app/components/area/UnverifiedDivider";
 import {
   FilterSidebar,
   SortSelect,
@@ -284,7 +283,7 @@ export function ApartmentsBrowse({ initial, counts, areas }: Props) {
             aria-busy={loading}
             className={`${loading && !isCurrent ? "opacity-50" : ""} transition-opacity mt-5 grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 xl:grid-cols-3`}
           >
-            {pageItems.map((apt, i) => {
+            {pageItems.map((apt) => {
               const area = areaById.get(apt.area_id);
               const areaName = area ? areaDisplayName(area) : "Da Nang";
               const contactHref = `/contact?${new URLSearchParams({
@@ -293,10 +292,7 @@ export function ApartmentsBrowse({ initial, counts, areas }: Props) {
                 apartmentId: apt.id,
               }).toString()}`;
               return (
-                <Fragment key={apt.id}>
-                  {startsUnverified(pageItems, i) ? <UnverifiedDivider /> : null}
-                  <ApartmentCard apartment={apt} areaName={areaName} contactHref={contactHref} />
-                </Fragment>
+                <ApartmentCard key={apt.id} apartment={apt} areaName={areaName} contactHref={contactHref} />
               );
             })}
           </div>

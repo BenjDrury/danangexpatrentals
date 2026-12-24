@@ -78,7 +78,7 @@ function bedroomLabel(bedrooms: number) {
 }
 
 export default async function Home() {
-  // The first homes of the apartments page, in its order (partners first, then best value).
+  // The first homes of the apartments page, in its order (partners first with others mixed in, then best value).
   const [{ apartments }, areas] = await Promise.all([searchPublicApartments({}, "recommended", 0, 9), getAreas()]);
   const areaById = new Map(areas.map((a) => [a.id, a]));
 

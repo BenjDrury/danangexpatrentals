@@ -63,9 +63,13 @@ export function listingValueScore(apt: Apartment): number {
   return score;
 }
 
-/** Listings of verified partners first, otherwise in the order given. Mirrors search_public_listings. */
-export function partnersFirst<T extends Apartment>(list: T[]): T[] {
-  return [...list.filter((a) => a.from_partner), ...list.filter((a) => !a.from_partner)];
+/** Two listings of verified partners, then one of the others, otherwise in the order given. Mirrors search_public_listings. */
+export function mixPartners<T extends Apartment>(list: T[]): T[] {
+  const partners = list.filter((a) => a.from_partner);
+  const others = list.filter((a) => !a.from_partner);
+  const mixed: T[] = [];
+  while (partners.length && others.length) mixed.push(...partners.splice(0, 2), ...others.splice(0, 1));
+  return [...mixed, ...partners, ...others];
 }
 
 /** Best value first. Ties go to the newest listing. */

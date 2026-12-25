@@ -4,6 +4,7 @@ import { getCustomerShortlist, getListingOptions, getRealtorContext, type Realto
 import { isRealtorActive } from "@/lib/pipeline";
 import { ChatLayout } from "./ChatLayout";
 import { ChatMessages } from "./ChatMessages";
+import { HomesOverview, type HomeRow } from "./HomesOverview";
 import { ImportChat } from "./ImportChat";
 import { getCustomerReminders } from "@/lib/data/tasks";
 import { PipelineStatus } from "./PipelineStatus";
@@ -99,6 +100,19 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
       forwardHref: i.companyId ? inboxHref(existing ?? `c:${i.companyId}`, i.forwardMessage) : null,
     };
   });
+  const homes: HomeRow[] = shortlist.map((i, n) => ({
+    apartmentId: i.apartmentId,
+    title: i.title,
+    url: i.url,
+    priceDisplay: i.priceDisplay,
+    companyName: i.companyName,
+    listingStatus: i.listingStatus,
+    chatHref: shortlistRows[n].chatHref,
+    askHref: shortlistRows[n].forwardHref,
+    status: i.status,
+    answer: i.answer,
+    note: i.note,
+  }));
   const hotListings = realtor?.listings.filter((l) => l.openCustomerIds.length > 0) ?? [];
   const otherListings = realtor?.listings.filter((l) => l.openCustomerIds.length === 0) ?? [];
   const waText = draft ? `?text=${encodeURIComponent(draft)}` : "";
@@ -166,6 +180,8 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
                 </>
               }
               messages={
+                <>
+                {customerId && homes.length ? <HomesOverview key={customerId} customerId={customerId} homes={homes} /> : null}
                 <ScrollToEnd watch={`${selected.key}:${selected.messages.length}`} className="min-h-0 flex-1 space-y-2 overflow-y-auto bg-foam/50 px-3 py-4 sm:px-5">
                   {selected.messages.length === 0 ? (
                     <p className="mx-auto mt-10 max-w-xs text-center text-sm text-muted">
@@ -174,6 +190,7 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
                   ) : null}
                   <ChatMessages messages={selected.messages} />
                 </ScrollToEnd>
+                </>
               }
               composer={<ThreadComposer key={`${selected.key}|${draft ?? ""}`} threadKey={selected.key} initialBody={draft ?? ""} />}
               details={

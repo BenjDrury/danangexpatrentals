@@ -322,6 +322,47 @@ export async function setCustomerListing(
 }
 
 /**
+ * Sets by hand what the realtor said about one of a renter's homes. An answer of null clears it, and the inbox goes
+ * back to working it out from the messages.
+ */
+export async function setHomeAnswer(
+  customerId: string,
+  apartmentId: string,
+  answer: string | null,
+  note: string
+): Promise<{ ok?: true; error?: string }> {
+  if (!(await requireAdmin())) return { error: "Unauthorized." };
+  const { HOME_NOTE_MAX, isHomeAnswer } = await import("@/lib/home-answers");
+  if (!UUID.test(customerId) || !UUID.test(apartmentId)) return { error: "Invalid listing." };
+  if (answer !== null && !isHomeAnswer(answer)) return { error: "Invalid answer." };
+  const text = note.trim();
+  if (text.length > HOME_NOTE_MAX) return { error: `Keep the note under ${HOME_NOTE_MAX} characters.` };
+  const supabase = await createClient();
+  const { data: before, error: readError } = await supabase
+    .from("customer_listings")
+    .select("realtor_answer, realtor_answer_at")
+    .eq("customer_id", customerId)
+    .eq("apartment_id", apartmentId)
+    .maybeSingle();
+  if (readError) return { error: readError.message };
+  if (!before) return { error: "This home is no longer on the renter's list." };
+  // Editing only the note keeps the date of the answer.
+  const at = answer && before.realtor_answer === answer && before.realtor_answer_at ? before.realtor_answer_at : new Date().toISOString();
+  const { error } = await supabase
+    .from("customer_listings")
+    .update(
+      answer
+        ? { realtor_answer: answer, realtor_answer_note: text || null, realtor_answer_at: at }
+        : { realtor_answer: null, realtor_answer_note: null, realtor_answer_at: null }
+    )
+    .eq("customer_id", customerId)
+    .eq("apartment_id", apartmentId);
+  if (error) return { error: error.message };
+  revalidatePath("/inbox");
+  return { ok: true };
+}
+
+/**
  * Approves an introduction a realtor asked for, or takes the approval back. Approved, that one realtor sees that
  * one renter's contact details in Partner Studio. Nothing is sent to anyone.
  */

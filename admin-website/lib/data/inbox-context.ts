@@ -1,5 +1,6 @@
 import { createClient } from "@/lib/supabase/server";
 import { apartmentSlugUrl } from "@/lib/apartment-slug";
+import { homeStatus, isHomeAnswer, type HomeAnswer, type HomeStatus, type RealtorMessage } from "@/lib/home-answers";
 import { leadForwardMessage } from "@/lib/lead-forward";
 import { OPEN_CUSTOMER_STATUSES } from "@/lib/pipeline";
 
@@ -18,15 +19,20 @@ export type ShortlistItem = {
   companyName: string | null;
   /** Ready-to-send message that forwards this renter to the realtor. */
   forwardMessage: string;
+  /** Where we stand with the realtor on this home: set by hand, else worked out from the messages. */
+  status: HomeStatus;
+  /** The outcome set by hand, if any. */
+  answer: HomeAnswer | null;
+  note: string | null;
 };
 
 /** The listings a customer is considering, with the realtor behind each one. */
 export async function getCustomerShortlist(customerId: string): Promise<ShortlistItem[]> {
   const supabase = await createClient();
-  const [list, latest] = await Promise.all([
+  const [list, latest, first] = await Promise.all([
     supabase
       .from("customer_listings")
-      .select("apartment_id, source, created_at, apartments(id, title, public_slug, price_display, status, estate_company_id, estate_companies(id, name))")
+      .select("apartment_id, source, created_at, realtor_answer, realtor_answer_note, realtor_answer_at, apartments(id, title, public_slug, price_display, status, estate_company_id, estate_companies(id, name))")
       .eq("customer_id", customerId)
       .order("created_at", { ascending: false }),
     supabase
@@ -36,13 +42,36 @@ export async function getCustomerShortlist(customerId: string): Promise<Shortlis
       .order("created_at", { ascending: false })
       .limit(1)
       .maybeSingle(),
+    supabase.from("leads").select("created_at").eq("customer_id", customerId).order("created_at").limit(1).maybeSingle(),
   ]);
   const request = (latest.data as Row | null) ?? null;
-  return ((list.data ?? []) as Row[]).flatMap((r) => {
+  const rows = (list.data ?? []) as Row[];
+
+  // Everything said with these realtors since the renter first wrote to us.
+  const companyIds = [...new Set(rows.map((r) => str(one(r.apartments as Row | Row[] | null)?.estate_company_id)).filter((v): v is string => !!v))];
+  const since = str((first.data as Row | null)?.created_at);
+  const talk = new Map<string, RealtorMessage[]>();
+  if (companyIds.length && since) {
+    const { data } = await supabase
+      .from("partner_communications")
+      .select("estate_company_id, created_at, direction, body")
+      .in("estate_company_id", companyIds)
+      .in("direction", ["inbound", "outbound"])
+      .gte("created_at", since)
+      .order("created_at", { ascending: false })
+      .limit(1000);
+    for (const m of ((data ?? []) as Row[]).reverse()) {
+      const k = String(m.estate_company_id);
+      talk.set(k, [...(talk.get(k) ?? []), { at: String(m.created_at), direction: String(m.direction), body: String(m.body ?? "") }]);
+    }
+  }
+
+  return rows.flatMap((r) => {
     const a = one(r.apartments as Row | Row[] | null);
     if (!a) return [];
     const co = one(a.estate_companies as Row | Row[] | null);
     const listing = { id: String(a.id), title: String(a.title ?? "Listing"), public_slug: str(a.public_slug) };
+    const answer = isHomeAnswer(r.realtor_answer) ? r.realtor_answer : null;
     return [
       {
         apartmentId: listing.id,
@@ -64,6 +93,13 @@ export async function getCustomerShortlist(customerId: string): Promise<Shortlis
               }
             : null,
         }),
+        status: homeStatus(
+          { id: listing.id, title: listing.title, publicSlug: listing.public_slug },
+          talk.get(str(a.estate_company_id) ?? "") ?? [],
+          answer ? { answer, at: str(r.realtor_answer_at) ?? String(r.created_at) } : null,
+        ),
+        answer,
+        note: str(r.realtor_answer_note),
       } satisfies ShortlistItem,
     ];
   });

@@ -14,5 +14,6 @@ Numbered files in this folder (`01` … `25`). Notable recent:
 - **60-realtor-qol.sql** — `apartments.lease_ends_on` (relist reminders), `partner_lead_alerts.only_fitting`, `ai_usage` ledger for Partner Studio AI caps
 - **70-access-rules.sql**, **72-close-public-tables.sql** — who can see what: visitors read `public_listings`, realtors only their own company, everything new starts closed. Rules: `docs/ACCESS-RULES.md`
 - **76-approve-introductions.sql** — `renter_intro_requests.approved_at` / `approved_by`: an approved realtor sees that renter's contact
+- **77-realtor-answers.sql** — `customer_listings.realtor_answer` / `_note` / `_at`: what the realtor said about a home, set in the admin inbox
 
 Use the same Supabase project for the main website, admin-website, and partner-website.

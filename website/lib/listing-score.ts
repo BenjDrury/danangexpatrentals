@@ -91,11 +91,20 @@ export function mixPartners<T extends Apartment>(list: T[], rotate: boolean): T[
   return mixed;
 }
 
-/** Best value first. Ties go to the newest listing. */
+/** This many of the best value listings without a partner go last: the cheapest for their size are usually poor listings. */
+const SKIPPED_OTHERS = 30;
+
+/**
+ * Best value first, ties to the newest listing. The first 30 without a partner (at most a third of them) go last.
+ * Mirrors search_public_listings.
+ */
 export function sortByRelevance<T extends Apartment>(list: T[]): T[] {
-  return [...list].sort((a, b) => {
+  const sorted = [...list].sort((a, b) => {
     const d = listingValueScore(b) - listingValueScore(a);
     if (d !== 0) return d;
     return (b.created_at ?? "").localeCompare(a.created_at ?? "");
   });
+  const others = sorted.filter((a) => !a.from_partner);
+  const skipped = new Set(others.slice(0, Math.min(SKIPPED_OTHERS, Math.floor(others.length / 3))));
+  return [...sorted.filter((a) => !skipped.has(a)), ...skipped];
 }

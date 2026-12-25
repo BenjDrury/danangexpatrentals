@@ -4,7 +4,7 @@ import Image from "next/image";
 import { useLocale } from "@/lib/i18n/LocaleProvider";
 
 /** A square photo in partner-website/public, for example "/benji.jpg". */
-const PHOTO: string | null = null;
+const PHOTO: string | null = "/benji.jpg";
 const LINKEDIN_URL: string | null = null;
 
 /** Who runs Da Nang Expat Rentals. */

@@ -79,6 +79,18 @@ export function StudioNav({ isAdmin }: { isAdmin?: boolean }) {
           </Link>
         );
       })}
+      <Link
+        href="/about"
+        aria-current={pathname === "/about" ? "page" : undefined}
+        className={`relative shrink-0 rounded-t-md px-3 py-2 text-sm font-medium transition lg:rounded-md ${
+          pathname === "/about" ? "text-ocean lg:bg-ocean/10" : "text-muted hover:text-charcoal lg:hover:bg-ocean/5"
+        }`}
+      >
+        {t("nav.about")}
+        {pathname === "/about" && (
+          <span className="absolute inset-x-3 bottom-0 h-0.5 rounded-full bg-ocean lg:hidden" aria-hidden />
+        )}
+      </Link>
       {isAdmin ? (
         <>
           <Link

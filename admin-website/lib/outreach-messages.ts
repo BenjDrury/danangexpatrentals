@@ -122,3 +122,12 @@ export function buildRenterUpdateMessage(i: { titles: string[] }): string {
     "Benji",
   ].join("\n\n");
 }
+
+/** After approving an introduction: where the realtor finds the renter's contact. No renter details in the message. */
+export function buildIntroApprovedMessage(): string {
+  const studioUrl = (process.env.NEXT_PUBLIC_PARTNER_URL || "https://partner.danangexpatrentals.com").replace(/\/$/, "");
+  return [
+    `Chào anh/chị, thông tin liên hệ của khách mà anh/chị muốn được giới thiệu đã có trên trang khách của anh/chị: ${studioUrl}/leads`,
+    "Benji",
+  ].join("\n\n");
+}

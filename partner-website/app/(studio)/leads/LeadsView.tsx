@@ -41,10 +41,11 @@ export function LeadsView({
   }, []);
 
   const hideUnfit = emails.onlyFitting && !showUnfit;
-  const visible = hideUnfit ? leads.filter((l) => l.fit.level !== "poor") : leads;
+  const visible = hideUnfit ? leads.filter((l) => l.fit.level !== "poor" || l.introApprovedAt) : leads;
   const hiddenCount = leads.length - visible.length;
   const own = byPerson(visible.filter((l) => l.kind === "own"));
-  const similar = groupAreaRequests(visible);
+  // The renters we introduced come first: those are waiting to hear from the realtor.
+  const similar = groupAreaRequests(visible).sort((a, b) => Number(!!b.approvedAt) - Number(!!a.approvedAt));
   const hasRealLead = leads.some((l) => l.kind === "own");
 
   return (
@@ -81,7 +82,7 @@ export function LeadsView({
           <ul className="space-y-3">
             {similar.map((request) => (
               <li key={request.personId}>
-                <AreaRequestCard request={request} readOnly={readOnly} />
+                <AreaRequestCard request={request} senderName={senderName} readOnly={readOnly} />
               </li>
             ))}
           </ul>

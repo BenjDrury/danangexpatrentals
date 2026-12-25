@@ -320,3 +320,27 @@ export async function setCustomerListing(
   revalidatePath("/inbox");
   return { ok: true };
 }
+
+/**
+ * Approves an introduction a realtor asked for, or takes the approval back. Approved, that one realtor sees that
+ * one renter's contact details in Partner Studio. Nothing is sent to anyone.
+ */
+export async function setIntroApproved(
+  requestId: string,
+  approved: boolean
+): Promise<{ approvedAt?: string | null; error?: string }> {
+  const session = await requireAdmin();
+  if (!session) return { error: "Unauthorized." };
+  if (!UUID.test(requestId)) return { error: "Invalid request." };
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("renter_intro_requests")
+    .update(approved ? { approved_at: new Date().toISOString(), approved_by: session.user.id } : { approved_at: null, approved_by: null })
+    .eq("id", requestId)
+    .select("approved_at")
+    .maybeSingle();
+  if (error) return { error: error.message };
+  if (!data) return { error: "This request no longer exists." };
+  revalidatePath("/inbox");
+  return { approvedAt: (data.approved_at as string | null) ?? null };
+}

@@ -16,7 +16,7 @@ table, column, function, server action or route.
 |---|---|
 | **Visitor** | Live listings, area guides, and each realtor's name, picture, badge and number of listings. |
 | **Renter with an account** | The same, plus their own requests. |
-| **Realtor** | Their own company, listings, contacts and team. A renter's contact details only when that renter asked about one of their listings. |
+| **Realtor** | Their own company, listings, contacts and team. A renter's contact details only when that renter asked about one of their listings, or when the admin approved an introduction to that renter. |
 | **Admin** | Everything. |
 | **Our server** | Everything. It uses the all-access key (`SUPABASE_SERVICE_ROLE_KEY`). |
 

@@ -1,4 +1,4 @@
-import type { PartnerLead } from "@/lib/data/leads";
+import type { LeadContact, PartnerLead } from "@/lib/data/leads";
 import type { LeadFit } from "@/lib/lead-fit";
 
 /** One renter looking in the company's areas, with everything they asked for in one place. */
@@ -16,7 +16,17 @@ export type AreaRequest = {
   fit: LeadFit;
   /** When this company asked to be introduced. */
   requestedAt: string | null;
+  /** When we approved it. Only then is there a contact. */
+  approvedAt: string | null;
+  contact: LeadContact | null;
+  closed: boolean;
 };
+
+/** The latest value the person gave for each way to reach them. Newest request first. */
+export function latestContact(requests: Pick<PartnerLead, "contact">[]): LeadContact {
+  const pick = (key: keyof LeadContact) => requests.map((r) => r.contact?.[key]).find(Boolean) ?? null;
+  return { email: pick("email"), whatsapp: pick("whatsapp"), zalo: pick("zalo") };
+}
 
 const RANK: Record<LeadFit["level"], number> = { fits: 0, unclear: 1, poor: 2 };
 
@@ -49,6 +59,9 @@ export function groupAreaRequests(leads: PartnerLead[]): AreaRequest[] {
       listings: [...listings.values()],
       fit: best[0].fit,
       requestedAt: requests.find((r) => r.introRequestedAt)?.introRequestedAt ?? null,
+      approvedAt: requests.find((r) => r.introApprovedAt)?.introApprovedAt ?? null,
+      contact: requests.some((r) => r.contact) ? latestContact(requests) : null,
+      closed: requests.every((r) => r.closed),
     };
   });
 }

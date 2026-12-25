@@ -3,14 +3,24 @@
 import Link from "next/link";
 import { useState, useTransition } from "react";
 import { Button } from "@/components/ui";
+import { capture } from "@/lib/analytics";
 import type { AreaRequest } from "@/lib/area-requests";
 import { useLocale } from "@/lib/i18n/LocaleProvider";
 import { requestIntro } from "./actions";
+import { ContactButtons } from "./ContactButtons";
 import { LeadDetails } from "./LeadDetails";
 import { LeadFitBadge } from "./LeadFitBadge";
 
-/** A renter looking in the company's areas. Who they are stays with us until we introduce them. */
-export function AreaRequestCard({ request, readOnly }: { request: AreaRequest; readOnly: boolean }) {
+/** A renter looking in the company's areas. Who they are stays with us until we approve the introduction. */
+export function AreaRequestCard({
+  request,
+  senderName,
+  readOnly,
+}: {
+  request: AreaRequest;
+  senderName: string | null;
+  readOnly: boolean;
+}) {
   const { t, locale } = useLocale();
   const [requestedAt, setRequestedAt] = useState(request.requestedAt);
   const [error, setError] = useState<string | null>(null);
@@ -31,7 +41,10 @@ export function AreaRequestCard({ request, readOnly }: { request: AreaRequest; r
     <article className="rounded-lg border border-line/80 bg-white p-4">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h3 className="font-display text-base font-semibold text-charcoal">{request.areas.join(", ") || t("leads.area")}</h3>
-        <span className="text-xs text-muted">{day(request.createdAt)}</span>
+        <span className="text-xs text-muted">
+          {request.closed ? `${t("leads.closed")} · ` : ""}
+          {day(request.createdAt)}
+        </span>
       </div>
       {request.leadIds.length > 1 ? (
         <p className="mt-0.5 text-sm text-muted">{t("leads.askedHomes", { count: String(request.leadIds.length) })}</p>
@@ -55,7 +68,9 @@ export function AreaRequestCard({ request, readOnly }: { request: AreaRequest; r
         </div>
       ) : null}
       <div className="mt-3" aria-live="polite">
-        {requestedAt ? (
+        {request.approvedAt ? (
+          <Introduced request={request} senderName={senderName} date={day(request.approvedAt)} />
+        ) : requestedAt ? (
           <div className="rounded-md bg-palm/10 px-3 py-2.5 text-sm">
             <p className="font-semibold text-palm">{t("leads.requestedOn", { date: day(requestedAt) })}</p>
             <p className="mt-0.5 text-muted">{t("leads.requestedNext")}</p>
@@ -68,5 +83,31 @@ export function AreaRequestCard({ request, readOnly }: { request: AreaRequest; r
         {error ? <p role="alert" className="mt-2 text-sm text-coral-deep">{error}</p> : null}
       </div>
     </article>
+  );
+}
+
+/** We approved the introduction: who the renter is, and a button per way to reach them. */
+function Introduced({ request, senderName, date }: { request: AreaRequest; senderName: string | null; date: string }) {
+  const { t } = useLocale();
+  const contact = request.contact;
+  const ways = [contact?.whatsapp, contact?.zalo, contact?.email].filter((v, i, all): v is string => !!v && all.indexOf(v) === i);
+  return (
+    <div className="rounded-md bg-palm/10 px-3 py-2.5 text-sm">
+      <p className="font-semibold text-palm">{t("leads.introducedOn", { date })}</p>
+      {contact && ways.length ? (
+        <>
+          <p className="mt-0.5 text-muted">{t("leads.introducedNext")}</p>
+          <p className="mb-2 mt-2 break-words font-medium text-charcoal">{ways.join(" · ")}</p>
+          <ContactButtons
+            person={contact}
+            prominent
+            message={t(senderName ? "leads.helloIntroduced" : "leads.helloIntroducedNoName", { name: senderName ?? "" })}
+            onUse={(via) => capture("lead_contact_used", { via, lead_id: request.leadIds[0] })}
+          />
+        </>
+      ) : (
+        <p className="mt-0.5 text-muted">{t("leads.noContact")}</p>
+      )}
+    </div>
   );
 }

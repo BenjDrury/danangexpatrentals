@@ -19,17 +19,17 @@ export type ListingOwner = {
 /**
  * What a realtor may know about a lead. Whoever asked about one of their own listings expects an
  * answer about that home, so the realtor gets the contact details. Everyone else ("similar") never
- * contacted this realtor: area, budget and dates only, and Da Nang Expat Rentals stays in the middle.
+ * contacted this realtor: area, budget and dates only, until the admin approves an introduction.
  */
 export type PartnerLead = {
   id: string;
   /** Same value for every request from one person. */
   personId: string;
-  /** Only ever set when kind is "own". */
+  /** Only ever set when kind is "own", or when the admin approved introducing this company to this person. */
   contact: LeadContact | null;
   /** Owners the company linked to the listing asked about. */
   owners: ListingOwner[];
-  /** We no longer work on this request. Only "own" leads are still listed then. */
+  /** We no longer work on this request. Only "own" and introduced leads are still listed then. */
   closed: boolean;
   createdAt: string;
   /** "own": asked about one of this company's listings. "similar": wants an area the company lists in. */
@@ -50,6 +50,8 @@ export type PartnerLead = {
   reply: { message: string; createdAt: string } | null;
   /** When the company asked to be introduced to this person ("similar" only). */
   introRequestedAt: string | null;
+  /** When the admin approved that introduction ("similar" only). */
+  introApprovedAt: string | null;
 };
 
 const OPEN_STATUSES = ["open", "waiting_realtor"];
@@ -105,6 +107,36 @@ type LeadRow = {
   zalo: string | null;
 };
 
+const LEAD_COLUMNS =
+  "id, created_at, area_id, preferred_area, budget_range, move_date, length_of_stay, apartment_id, customer_id, email, whatsapp, zalo";
+
+type Intro = { leadId: string; customerId: string | null; requestedAt: string; approvedAt: string | null };
+
+/** The introductions this company asked for, by person (see PartnerLead.personId). */
+async function getIntros(
+  service: NonNullable<ReturnType<typeof getServiceRoleClient>>,
+  companyId: string,
+): Promise<Map<string, Intro>> {
+  const { data } = await service
+    .from("renter_intro_requests")
+    .select("lead_id, created_at, approved_at, leads ( customer_id )")
+    .eq("estate_company_id", companyId);
+  const intros = new Map<string, Intro>();
+  for (const r of data ?? []) {
+    // Through the lead, not person_id: when two customers turn out to be one person, the lead moves along.
+    const lead = [r.leads].flat()[0] as { customer_id: string | null } | undefined;
+    const intro: Intro = {
+      leadId: r.lead_id as string,
+      customerId: lead?.customer_id ?? null,
+      requestedAt: r.created_at as string,
+      approvedAt: (r.approved_at as string | null) ?? null,
+    };
+    const personId = intro.customerId ?? intro.leadId;
+    if (!intros.get(personId)?.approvedAt) intros.set(personId, intro);
+  }
+  return intros;
+}
+
 /** Recent leads about this company's listings, and open ones in its areas, newest first. Empty when the server is not configured. */
 export async function getLeadsForCompany(companyId: string): Promise<PartnerLead[]> {
   const service = getServiceRoleClient();
@@ -130,13 +162,23 @@ export async function getLeadsForCompany(companyId: string): Promise<PartnerLead
   const areaName = new Map((areaRows ?? []).map((a) => [a.id as string, a.name as string]));
 
   const since = new Date(Date.now() - 120 * 24 * 3600 * 1000).toISOString();
-  const { data: leadRows } = await service
-    .from("leads")
-    .select("id, created_at, area_id, preferred_area, budget_range, move_date, length_of_stay, apartment_id, customer_id, email, whatsapp, zalo")
-    .gte("created_at", since)
-    .order("created_at", { ascending: false })
-    .limit(500);
-  const leads = (leadRows ?? []) as LeadRow[];
+  const [{ data: leadRows }, intros] = await Promise.all([
+    service.from("leads").select(LEAD_COLUMNS).gte("created_at", since).order("created_at", { ascending: false }).limit(500),
+    getIntros(service, companyId),
+  ]);
+  let leads = (leadRows ?? []) as LeadRow[];
+
+  // Someone we introduced stays listed, however old their request is.
+  const introduced = [...intros.values()].filter((i) => i.approvedAt);
+  if (introduced.length) {
+    const introducedCustomers = introduced.flatMap((i) => (i.customerId ? [i.customerId] : []));
+    const [byCustomer, byId] = await Promise.all([
+      service.from("leads").select(LEAD_COLUMNS).in("customer_id", introducedCustomers),
+      service.from("leads").select(LEAD_COLUMNS).in("id", introduced.map((i) => i.leadId)),
+    ]);
+    const all = new Map([...leads, ...((byCustomer.data ?? []) as LeadRow[]), ...((byId.data ?? []) as LeadRow[])].map((l) => [l.id, l]));
+    leads = [...all.values()].sort((a, b) => b.created_at.localeCompare(a.created_at));
+  }
 
   // A lead about someone else's listing counts for the area that listing is in.
   const otherIds = [...new Set(leads.map((l) => l.apartment_id).filter((id): id is string => !!id && !ownIds.has(id)))];
@@ -158,12 +200,15 @@ export async function getLeadsForCompany(companyId: string): Promise<PartnerLead
     const st = l.customer_id ? status.get(l.customer_id) : "open";
     const own = !!l.apartment_id && ownIds.has(l.apartment_id);
     const closed = !OPEN_STATUSES.includes(st ?? "open");
-    if (closed && !own) continue;
+    const personId = l.customer_id ?? l.id;
+    const intro = own ? undefined : intros.get(personId);
+    const approved = !!intro?.approvedAt;
+    if (closed && !own && !approved) continue;
     const area =
       l.area_id ?? (l.apartment_id ? otherArea.get(l.apartment_id) ?? null : null) ?? areaFromText(l.preferred_area);
     const ownListing = own ? listings.find((x) => x.id === l.apartment_id)! : null;
     const effectiveArea = area ?? ownListing?.area_id ?? null;
-    if (!own && !(effectiveArea && liveAreas.has(effectiveArea))) continue;
+    if (!own && !approved && !(effectiveArea && liveAreas.has(effectiveArea))) continue;
     const request = { budget: l.budget_range, stay: l.length_of_stay, moveDate: l.move_date };
     const best = effectiveArea
       ? bestFittingListing(request, liveAreas.get(effectiveArea) ?? [], { usdVndRate })
@@ -173,8 +218,8 @@ export async function getLeadsForCompany(companyId: string): Promise<PartnerLead
       : best?.fit ?? { level: "unclear" as const, reasons: [] };
     out.push({
       id: l.id,
-      personId: l.customer_id ?? l.id,
-      contact: own ? { email: l.email, whatsapp: l.whatsapp, zalo: l.zalo } : null,
+      personId,
+      contact: own || approved ? { email: l.email, whatsapp: l.whatsapp, zalo: l.zalo } : null,
       owners: [],
       closed,
       createdAt: l.created_at,
@@ -190,7 +235,8 @@ export async function getLeadsForCompany(companyId: string): Promise<PartnerLead
       matchingListing: best ? { id: best.listing.id, title: best.listing.title } : null,
       fit,
       reply: null,
-      introRequestedAt: null,
+      introRequestedAt: intro?.requestedAt ?? null,
+      introApprovedAt: intro?.approvedAt ?? null,
     });
   }
 
@@ -225,14 +271,6 @@ export async function getLeadsForCompany(companyId: string): Promise<PartnerLead
   // Someone who asked about one of their homes is already listed there, with contact details.
   const known = new Set(out.filter((l) => l.kind === "own").map((l) => l.personId));
   const shown = out.filter((l) => l.kind === "own" || !known.has(l.personId));
-  if (shown.some((l) => l.kind === "similar")) {
-    const { data } = await service
-      .from("renter_intro_requests")
-      .select("person_id, created_at")
-      .eq("estate_company_id", companyId);
-    const asked = new Map((data ?? []).map((r) => [r.person_id as string, r.created_at as string]));
-    for (const l of shown) if (l.kind === "similar") l.introRequestedAt = asked.get(l.personId) ?? null;
-  }
 
   // Their own listing first, then the rest by date.
   return shown.sort((a, b) => (a.kind === b.kind ? 0 : a.kind === "own" ? -1 : 1));

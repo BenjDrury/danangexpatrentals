@@ -1,5 +1,6 @@
 import type { InboxMessage } from "@/lib/data/inbox";
 import { fullDate } from "@/lib/format";
+import { IntroApproval } from "./IntroApproval";
 
 const CHANNEL_LABEL: Record<string, string> = { whatsapp: "WhatsApp", email: "Email", zalo: "Zalo", phone: "Phone", note: "Note", website: "Website form", studio: "Partner Studio" };
 
@@ -56,6 +57,7 @@ export function ChatMessages({ messages }: { messages: InboxMessage[] }) {
         </div>
       ) : null}
       <Bubble m={m} />
+      {m.intro ? <IntroApproval key={m.intro.id} intro={m.intro} /> : null}
     </div>
   ));
 }

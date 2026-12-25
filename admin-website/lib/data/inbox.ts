@@ -3,6 +3,16 @@ import { requireAdmin } from "@/lib/auth";
 import { emailId, phoneId } from "@/lib/contact-identity";
 import { isCustomerActive, isRealtorActive } from "@/lib/pipeline";
 
+/** A realtor's request to meet a renter, with what approving it would show them. */
+export type IntroRequest = {
+  id: string;
+  companyName: string;
+  companyWhatsapp: string | null;
+  /** What the realtor sees once approved: the latest of each the renter gave. */
+  renter: { email: string | null; whatsapp: string | null; zalo: string | null };
+  approvedAt: string | null;
+};
+
 export type InboxMessage = {
   id: string;
   at: string;
@@ -12,6 +22,8 @@ export type InboxMessage = {
   subject: string | null;
   /** "sent", "opened", "whatsapp_import" for partners; the realtor's name for a lead thread. */
   note: string | null;
+  /** Set on a request for an introduction: it can be approved right there. */
+  intro?: IntroRequest;
 };
 
 export type InboxThread = {
@@ -132,7 +144,7 @@ export async function getInboxThreads(): Promise<InboxThread[]> {
     supabase.from("realtor_status").select("estate_company_id, status"),
     supabase
       .from("renter_intro_requests")
-      .select("id, created_at, estate_company_id, lead_id, apartment_id")
+      .select("id, created_at, estate_company_id, lead_id, apartment_id, approved_at")
       .order("created_at", { ascending: false })
       .limit(1000),
   ]);
@@ -286,6 +298,13 @@ export async function getInboxThreads(): Promise<InboxThread[]> {
     );
   }
 
+  /** Same rule as Partner Studio (latestContact there): the newest value of each, over all their requests. */
+  const renterContact = (l: Row | undefined): IntroRequest["renter"] => {
+    const theirs = !l ? [] : str(l.customer_id) ? requestRows.filter((x) => x.customer_id === l.customer_id) : [l];
+    const pick = (key: string) => theirs.map((x) => str(x[key])).find(Boolean) ?? null;
+    return { email: pick("email"), whatsapp: pick("whatsapp"), zalo: pick("zalo") };
+  };
+
   // A realtor asked in Partner Studio to meet a renter: a message from them, and a note on the renter's thread.
   for (const r of introRows) {
     const companyId = String(r.estate_company_id);
@@ -294,6 +313,13 @@ export async function getInboxThreads(): Promise<InboxThread[]> {
     const name = str(co?.name) || "A realtor";
     const coPhone = str(co?.contact_whatsapp) || str(co?.contact_phone);
     const apt = str(r.apartment_id) ? aptTitle.get(String(r.apartment_id)) : null;
+    const intro: IntroRequest = {
+      id: String(r.id),
+      companyName: name,
+      companyWhatsapp: coPhone,
+      renter: renterContact(l),
+      approvedAt: str(r.approved_at),
+    };
     const key = `c:${companyId}`;
     addIdents(key, phoneId(coPhone), phoneId(str(co?.contact_phone)), emailId(str(co?.contact_email)));
     add(
@@ -314,7 +340,7 @@ export async function getInboxThreads(): Promise<InboxThread[]> {
         channel: "studio",
         direction: "inbound",
         body: [
-          "Wants to be introduced to this renter (they cannot see who it is):",
+          "Wants to be introduced to this renter:",
           str(l?.email) && `Email: ${str(l?.email)}`,
           str(l?.whatsapp) && `WhatsApp: ${str(l?.whatsapp)}`,
           str(l?.preferred_area) && `Area: ${str(l?.preferred_area)}`,
@@ -327,6 +353,7 @@ export async function getInboxThreads(): Promise<InboxThread[]> {
           .join("\n"),
         subject: "Requested a renter",
         note: null,
+        intro,
       }
     );
     const leadKey = `l:${r.lead_id}`;
@@ -340,6 +367,7 @@ export async function getInboxThreads(): Promise<InboxThread[]> {
         body: `${name} asked to be introduced to this renter${apt ? ` for "${apt}"` : ""}.`,
         subject: null,
         note: null,
+        intro,
       });
   }
 

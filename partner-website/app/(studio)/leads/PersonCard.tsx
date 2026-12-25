@@ -2,18 +2,13 @@
 
 import Link from "next/link";
 import { capture } from "@/lib/analytics";
-import type { LeadContact, ListingOwner, PartnerLead } from "@/lib/data/leads";
+import { latestContact } from "@/lib/area-requests";
+import type { ListingOwner, PartnerLead } from "@/lib/data/leads";
 import { useLocale } from "@/lib/i18n/LocaleProvider";
 import { ContactButtons } from "./ContactButtons";
 import { LeadDetails } from "./LeadDetails";
 import { LeadFitBadge } from "./LeadFitBadge";
 import { ViewingForm } from "./ViewingForm";
-
-/** The latest value the person gave for each way to reach them. */
-function latestContact(requests: PartnerLead[]): LeadContact {
-  const pick = (key: keyof LeadContact) => requests.map((r) => r.contact?.[key]).find(Boolean) ?? null;
-  return { email: pick("email"), whatsapp: pick("whatsapp"), zalo: pick("zalo") };
-}
 
 export function OwnerLine({ owners, listingId, example }: { owners: ListingOwner[]; listingId?: string; example?: boolean }) {
   const { t } = useLocale();

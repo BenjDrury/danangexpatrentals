@@ -42,7 +42,7 @@ function iso(d?: string): string | undefined {
   return Number.isNaN(t.getTime()) ? undefined : t.toISOString();
 }
 
-function latestListingDate(list: { last_validity_check?: string | null; updated_at?: string }[]): string | undefined {
+export function latestListingDate(list: { last_validity_check?: string | null; updated_at?: string }[]): string | undefined {
   let best: string | undefined;
   for (const l of list) {
     const d = iso(l.last_validity_check ?? l.updated_at);

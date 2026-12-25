@@ -65,9 +65,10 @@ export function GuideArticlePage({ locale, slug }: { locale: Locale; slug: strin
           ...(faqs.length ? [faqPageJsonLd(faqs)] : []),
         ]}
       />
+      <article>
       <SectionHero variant="page" title={g.title} subtitle={g.intro} />
       <Section bg="bg-foam">
-        <article className="mx-auto max-w-2xl">
+        <div className="mx-auto max-w-2xl">
           {g.sections.map((s) => (
             <section key={s.h} className="mb-10">
               <h2 className="font-display text-2xl font-semibold text-charcoal">{s.h}</h2>
@@ -109,6 +110,7 @@ export function GuideArticlePage({ locale, slug }: { locale: Locale; slug: strin
             {t.lastReviewed}: {guide.updated}
           </p>
 
+          <aside>
           <div className="mt-10 rounded-soft border border-line bg-white p-6">
             <p className="font-semibold text-charcoal">{t.calcCtaBox}</p>
             <div className="mt-4 flex flex-wrap gap-3">
@@ -131,8 +133,10 @@ export function GuideArticlePage({ locale, slug }: { locale: Locale; slug: strin
               </li>
             ))}
           </ul>
-        </article>
+          </aside>
+        </div>
       </Section>
+      </article>
     </div>
   );
 }

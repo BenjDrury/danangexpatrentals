@@ -9,6 +9,8 @@ export function landlordMetadata(opts: {
   description: string;
   vi: string;
   en: string;
+  /** Guides only: the date the text last changed. Marks the page as an article. */
+  articleUpdated?: string;
 }): Metadata {
   const path = opts.locale === "vi" ? opts.vi : opts.en;
   const base = buildPageMetadata({ title: opts.title, description: opts.description, path });
@@ -26,6 +28,7 @@ export function landlordMetadata(opts: {
       ...base.openGraph,
       locale: opts.locale === "vi" ? "vi_VN" : "en_US",
       alternateLocale: opts.locale === "vi" ? ["en_US"] : ["vi_VN"],
+      ...(opts.articleUpdated ? { type: "article" as const, modifiedTime: opts.articleUpdated } : {}),
     },
   };
 }

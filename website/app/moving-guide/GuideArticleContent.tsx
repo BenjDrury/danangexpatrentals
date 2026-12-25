@@ -341,6 +341,7 @@ export function GuideArticleContent({
   const answer = GUIDE_ANSWERS[article.slug];
   return (
     <>
+      <article>
       <header className="relative isolate flex min-h-[340px] items-end overflow-hidden bg-charcoal sm:min-h-[440px]">
         {article.heroImage && (
           <Image
@@ -474,7 +475,7 @@ export function GuideArticleContent({
           {rents && <AreaRentTable rents={rents} />}
 
           {article.showListings && listings && listings.length > 0 && (
-            <div className="mt-14">
+            <aside className="mt-14">
               <h2 className="font-display text-xl font-semibold text-charcoal sm:text-2xl">
                 <T en="Latest apartment listings" vi="Tin căn hộ mới nhất" />
               </h2>
@@ -512,11 +513,11 @@ export function GuideArticleContent({
                   <T en="See all apartments →" vi="Xem tất cả căn hộ →" />
                 </Link>
               </p>
-            </div>
+            </aside>
           )}
 
           {platformAreas && platformAreas.length > 0 && (
-            <div className="mt-14">
+            <aside className="mt-14">
               <h2 className="font-display text-xl font-semibold text-charcoal sm:text-2xl">
                 <T en="All neighbourhoods on the site" vi="Tất cả khu vực trên website" />
               </h2>
@@ -553,10 +554,10 @@ export function GuideArticleContent({
                   <T en="Browse all neighbourhood guides →" vi="Xem tất cả cẩm nang khu vực →" />
                 </Link>
               </p>
-            </div>
+            </aside>
           )}
 
-          <div className="mt-14 rounded-2xl border border-line bg-white px-6 py-8 text-center sm:px-8">
+          <aside className="mt-14 rounded-2xl border border-line bg-white px-6 py-8 text-center sm:px-8">
             <p className="font-display text-xl font-semibold text-charcoal">
               <T en="Looking for a place to stay?" vi="Bạn đang tìm nơi ở?" />
             </p>
@@ -574,12 +575,14 @@ export function GuideArticleContent({
                 <T en="Browse neighbourhoods" vi="Xem các khu vực" />
               </CtaButton>
             </div>
-          </div>
+          </aside>
           </div>
         </div>
       </Section>
+      </article>
 
       {related.length > 0 && (
+        <aside>
         <Section bg="bg-white" className="!py-12 sm:!py-16">
           <div className="mx-auto max-w-5xl">
             <p className="text-sm font-medium text-ocean"><T en="More from the guide" vi="Thêm trong cẩm nang" /></p>
@@ -615,6 +618,7 @@ export function GuideArticleContent({
             </ul>
           </div>
         </Section>
+        </aside>
       )}
     </>
   );

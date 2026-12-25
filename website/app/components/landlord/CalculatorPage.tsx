@@ -4,6 +4,7 @@ import { areaDisplayName } from "@/lib/area-utils";
 import { absoluteUrl, breadcrumbJsonLd, getSiteUrl } from "@/lib/seo";
 import { areaOptions, toComps } from "@/lib/landlord/rent-estimate";
 import { BASE, GUIDES, PATHS, UI, guidePath, type Locale } from "@/lib/landlord/content";
+import { latestListingDate } from "@/lib/sitemaps";
 import { JsonLd } from "@/lib/landlord/JsonLd";
 import Link from "next/link";
 import { RentCalculator } from "./RentCalculator";
@@ -29,6 +30,8 @@ export async function CalculatorPage({ locale }: { locale: Locale }) {
             operatingSystem: "Any",
             inLanguage: locale,
             url: absoluteUrl(PATHS[locale].calc),
+            // The estimates come from live listings, so they change when a listing does.
+            dateModified: latestListingDate(apartments),
             offers: { "@type": "Offer", price: "0", priceCurrency: "VND" },
             provider: { "@id": `${getSiteUrl()}/#organization` },
           },

@@ -19,6 +19,7 @@ export async function generateMetadata({ params }: Props) {
     description: g.vi.description,
     vi: guidePath(g, "vi"),
     en: guidePath(g, "en"),
+    articleUpdated: g.updated,
   });
 }
 

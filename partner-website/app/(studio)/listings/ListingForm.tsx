@@ -362,7 +362,7 @@ export function ListingForm({
                 name="price_amount"
                 type="number"
                 min={1}
-                step={currency === "VND" ? 1000 : 1}
+                step={1} // counted from min: 1000 here refused round VND prices like 8,000,000
                 required
                 value={amountStr}
                 onChange={(e) => setAmountStr(e.target.value)}

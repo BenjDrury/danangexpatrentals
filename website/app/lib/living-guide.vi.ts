@@ -4,6 +4,7 @@ import { GUIDE_VI_B } from "./guide-vi/b";
 import { GUIDE_VI_C } from "./guide-vi/c";
 import { GUIDE_VI_D } from "./guide-vi/d";
 import { GUIDE_VI_E } from "./guide-vi/e";
+import { GUIDE_VI_F } from "./guide-vi/f";
 
 /**
  * Vietnamese overlay for the guides in living-guide.ts. English stays the source of truth (URLs, SEO, structure);
@@ -24,7 +25,7 @@ export type GuideArticleVi = {
 
 export type GuideVi = Record<string, GuideArticleVi>;
 
-const ALL: GuideVi = { ...GUIDE_VI_A, ...GUIDE_VI_B, ...GUIDE_VI_C, ...GUIDE_VI_D, ...GUIDE_VI_E };
+const ALL: GuideVi = { ...GUIDE_VI_A, ...GUIDE_VI_B, ...GUIDE_VI_C, ...GUIDE_VI_D, ...GUIDE_VI_E, ...GUIDE_VI_F };
 
 export function getGuideVi(slug: string): GuideArticleVi | undefined {
   const vi = ALL[slug];

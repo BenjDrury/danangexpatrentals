@@ -31,7 +31,8 @@ Any copy that describes us (service, listings, fees, trust) follows `docs/WRITIN
 6. Guides' Vietnamese text is matched by block position (`app/lib/guide-vi/`): add to both when inserting blocks.
 7. Dates: each guide has `published` (from git, never change it) and `updated` (bump only when the text really changes). They feed `<time>`, `article:published_time` / `article:modified_time` and the Article JSON-LD.
 8. Year in titles: time-sensitive guides use `{year}` in the title (EN and VI); it is filled from `updated`. **Each January, review those guides** (cost of living, best areas, visas, daily life, renting as a foreigner, where to find rentals, first-month budget, utility bills) and bump `updated` so the title moves to the new year. Don't hard-code a year.
-9. Every content image needs real alt text; purely decorative ones get `alt="" role="presentation"`.
+9. Guides carry the byline "Benji" (`GUIDE_AUTHOR` in `website/lib/seo.ts`), shown on the page and as the Article's `Person` author. Approved 26 Dec 2026 for the guides and `/why-us`: first name only, no surname, photo, contact or biography facts unless Benji supplies them.
+10. Every content image needs real alt text; purely decorative ones get `alt="" role="presentation"`.
 
 ## Technical state
 - Markdown twins: all guides, landlord pages, `/`, `/avoid-scams`, `/how-it-works`, `/faq`.
@@ -78,7 +79,6 @@ Any copy that describes us (service, listings, fees, trust) follows `docs/WRITIN
 - "Verified" wording: imported listings come from public posts. Either write down what we really check, or soften the wording.
 - Property management: AI answers ask about it; we don't offer it, but have an owner guide on it. Decide whether to offer it.
 - Google Search Console is not connected, so we cannot see which searches show us.
-- A named person on `/why-us` and the guides: needs Benji's approval.
 - Google Business Profile: only if we meet customers in person; Google excludes lead-generation businesses.
 
 ## Claims about listings

@@ -153,6 +153,9 @@ export function breadcrumbJsonLd(items: BreadcrumbItem[]) {
   };
 }
 
+/** Who writes the guides: the visible byline and the Article author. First name only, as agreed. */
+export const GUIDE_AUTHOR = "Benji";
+
 export function articleJsonLd({
   title,
   description,
@@ -177,9 +180,10 @@ export function articleJsonLd({
     url: absoluteUrl(path),
     image: absoluteUrl(image && image.trim() ? image.trim() : DEFAULT_OG_IMAGE_PATH),
     author: {
-      "@type": "Organization",
-      name: SITE_NAME,
-      url: getSiteUrl(),
+      "@type": "Person",
+      name: GUIDE_AUTHOR,
+      url: absoluteUrl("/why-us"),
+      worksFor: { "@id": `${getSiteUrl()}/#organization` },
     },
     publisher: {
       "@type": "Organization",

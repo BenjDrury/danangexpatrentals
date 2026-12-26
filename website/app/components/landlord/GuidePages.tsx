@@ -2,7 +2,7 @@ import Link from "@/components/Link";
 import { notFound } from "next/navigation";
 import { Section, SectionHero } from "@/app/components/sections";
 import { CtaButton } from "@/app/components/CtaButton";
-import { articleJsonLd, breadcrumbJsonLd, faqPageJsonLd } from "@/lib/seo";
+import { GUIDE_AUTHOR, articleJsonLd, breadcrumbJsonLd, faqPageJsonLd } from "@/lib/seo";
 import { BASE, GUIDES, PATHS, UI, findGuide, guidePath, type Locale, applyHref } from "@/lib/landlord/content";
 import { JsonLd } from "@/lib/landlord/JsonLd";
 
@@ -107,7 +107,7 @@ export function GuideArticlePage({ locale, slug }: { locale: Locale; slug: strin
             </section>
           ))}
           <p className="text-sm text-muted">
-            {t.lastReviewed}: {guide.updated}
+            {t.author}: {GUIDE_AUTHOR} · {t.lastReviewed}: {guide.updated}
           </p>
 
           <aside>

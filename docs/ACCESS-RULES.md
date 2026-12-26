@@ -55,6 +55,10 @@ grant select, insert, update, delete on public.things to authenticated;
 grant all on public.things to service_role;
 ```
 
+**Which listings are public.** `public_listings` decides (supabase/79-only-strong-listings.sql): all available listings of
+realtors who have logged in and listings we added by hand; for everyone else only strong listings from realtors with 5 or
+more. The rest stay in `apartments` untouched.
+
 **A public listing field.** Add the column to the view `public_listings` and to `PUBLIC_COLUMNS`. Until then it is private.
 
 **A column on `estate_companies`.** Signed-in users can read only the columns granted by name. Grant it only if

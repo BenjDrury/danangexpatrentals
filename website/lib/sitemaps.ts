@@ -1,6 +1,7 @@
 import { getAllGuideSlugs } from "@/app/lib/living-guide";
 import { getApartments, getAreas } from "@/lib/data";
 import { apartmentPath, areaPath } from "@/lib/area-utils";
+import { homeFacts } from "@/lib/home-facts";
 import { LANDING_QUERIES, browseLink } from "@/lib/apartment-search-params";
 import { isLocalized, toViPath } from "@/lib/i18n";
 import { getSiteUrl } from "@/lib/seo";
@@ -106,12 +107,20 @@ export async function buildSitemap(file: string): Promise<string | null> {
     case "areas.xml": {
       const [areas, listings] = await Promise.all([getAreas(), getApartments()]);
       return urlset(
-        areas.map((a) => ({
-          path: areaPath(a),
-          lastmod: latestListingDate(listings.filter((l) => l.area_id === a.id)) ?? iso(a.created_at),
-          changefreq: "weekly" as const,
-          priority: 0.8,
-        }))
+        areas.flatMap((a) => {
+          const homes = listings.filter((l) => l.area_id === a.id);
+          const lastmod = latestListingDate(homes) ?? iso(a.created_at);
+          return [
+            { path: areaPath(a), lastmod, changefreq: "daily" as const, priority: 0.8 },
+            // "Studio apartments for rent in Son Tra": only sizes with enough homes.
+            ...homeFacts(homes).rows.map((r) => ({
+              path: browseLink({ areaId: a.id, unitType: r.unitType }, areas),
+              lastmod,
+              changefreq: "daily" as const,
+              priority: 0.8,
+            })),
+          ];
+        })
       );
     }
     case "moving-guide.xml":

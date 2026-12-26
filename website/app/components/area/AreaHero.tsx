@@ -12,6 +12,7 @@ import {
   parseIntensity,
   titleCasePhrase,
 } from "@/lib/area-display";
+import { searchPlace } from "@/lib/apartment-search-params";
 import { areaDisplayName, formatAliases, getWhoTags } from "@/lib/area-utils";
 import {
   LeaseMeter,
@@ -39,6 +40,7 @@ export function AreaHero({ area }: AreaHeroProps) {
       ? area.avg_lease_term_months
       : null;
 
+  const place = searchPlace(area.id);
   const image = area.images?.find(Boolean) ?? null;
   const aliases = formatAliases(area.aliases);
   const vibe = area.vibe?.trim() ? titleCasePhrase(area.vibe.trim()) : null;
@@ -79,10 +81,10 @@ export function AreaHero({ area }: AreaHeroProps) {
         </Link>
 
         <p className="animate-fade-up mt-6 font-display text-sm font-medium hero-copy sm:text-base">
-          <T en="Neighbourhood guide" vi="Cẩm nang khu vực" />
+          <T en="Homes and neighbourhood guide" vi="Nhà cho thuê và cẩm nang khu vực" />
         </p>
         <h1 className="animate-fade-up-delay mt-3 font-display text-4xl font-semibold tracking-tight text-balance hero-copy sm:text-5xl lg:text-[3.5rem]">
-          <T en={areaDisplayName(area)} vi={vi.name ?? areaDisplayName(area)} />
+          <T en={`Apartments for rent in ${place.en}`} vi={`Căn hộ cho thuê tại ${place.vi}`} />
         </h1>
         {(aliases || vibe) && (
           <p className="animate-fade-up-delay mt-3 max-w-xl text-lg hero-copy-muted sm:text-xl">

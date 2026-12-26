@@ -15,6 +15,11 @@ Always judge progress on the **non-branded** tag. The blended figure (about 22%)
 - Winners elsewhere are long, specific how-to pages: mvpvietnam's scam guide (713 citations), dananghomii's "best areas + rents" page (375), HelpRent's "deposit, contract, electricity, scams" guide (262).
 - The engines' own searches often include: neighbourhood comparisons ("An Thuong vs Son Tra"), "quiet", "reliable internet", "remote workers", and the current year.
 
+## Specific apartment searches (26 Dec 2026)
+Baseline, 6–26 December: for "studio near the beach", "furnished apartment for three months" and "studio in Ngu Hanh Son", ChatGPT, Gemini and AI Overviews never opened our site. They opened danangflats.com in 35–48% of answers, and also cited FazWaz, xmetr and dananghomii area pages. What those pages share: one area, "apartments for rent" in the title, the number of homes and typical rent in text near the top, and a page that is quick to read.
+
+What we changed: area pages open with live rents (`website/lib/home-facts.ts`) and show 24 homes instead of all of them; the February 2026 rent ranges are gone; area + bedrooms searches with 5 or more homes have their own indexed address, in the sitemap and `llms.txt`. Check these prompts in Peec again in mid-January 2027.
+
 ## Rules for new content
 Any copy that describes us (service, listings, fees, trust) follows `docs/WRITING-STYLE.md`.
 

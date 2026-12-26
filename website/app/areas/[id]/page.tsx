@@ -7,19 +7,19 @@ import {
   AreaIntro,
   AreaLocation,
   AreaOverview,
+  AreaRentFacts,
   StickyAreaCta,
 } from "@/app/components/area";
 import { getAreaBySlugOrId, getApartments, getAreas } from "@/lib/data";
 import {
   areaDisplayName,
   areaPath,
-  formatAreaPriceDisplay,
 } from "@/lib/area-utils";
 import { searchPlace } from "@/lib/apartment-search-params";
+import { homeFacts, factsSummary } from "@/lib/home-facts";
 import {
   breadcrumbJsonLd,
   buildPageMetadata,
-  truncateMeta,
 } from "@/lib/seo";
 
 export const revalidate = 600;
@@ -31,25 +31,6 @@ export async function generateStaticParams() {
   return (await getAreas()).map((a) => ({ id: areaPath(a).replace("/areas/", "") }));
 }
 
-function buildMetaDescription(area: {
-  name: string;
-  vibe?: string | null;
-  who?: string | null;
-  price_range?: string | null;
-  canonical_area_name?: string | null;
-}): string {
-  const label = areaDisplayName(area);
-  const price = formatAreaPriceDisplay(area as Parameters<typeof formatAreaPriceDisplay>[0]);
-  const parts = [
-    area.vibe?.trim(),
-    price ?? area.price_range,
-    area.who?.trim() ? `Best for ${area.who.trim()}` : null,
-  ].filter(Boolean);
-  return truncateMeta(
-    `${label}: ${parts.join(". ")} English-friendly agents. Get matched in 24h.`
-  );
-}
-
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params;
   const area = await getAreaBySlugOrId(id);
@@ -58,7 +39,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const label = areaDisplayName(area);
   return buildPageMetadata({
     title: `Apartments for rent in ${searchPlace(area.id).en}: homes and area guide`,
-    description: buildMetaDescription(area),
+    description: factsSummary(homeFacts(await getApartments({ area_id: area.id })), area.id).en,
     path: areaPath(area),
     image,
     imageAlt: `${label}, Da Nang`,
@@ -77,6 +58,7 @@ export default async function AreaPage({ params }: Props) {
   }
 
   const [apartments, allAreas] = await Promise.all([getApartments({ area_id: area.id }), getAreas()]);
+  const facts = homeFacts(apartments);
   const label = areaDisplayName(area);
   const crumbs = breadcrumbJsonLd([
     { name: "Home", path: "/" },
@@ -93,14 +75,11 @@ export default async function AreaPage({ params }: Props) {
       />
       </EnglishOnly>
       <AreaHero area={area} />
+      <AreaRentFacts area={area} facts={facts} />
       <AreaIntro area={area} />
-      <AreaOverview area={area} />
+      <AreaApartmentsSection area={area} apartments={apartments} facts={facts} />
       <AreaLocation area={area} apartments={apartments} allAreas={allAreas} />
-      <AreaApartmentsSection
-        areaId={area.id}
-        areaName={label}
-        apartments={apartments}
-      />
+      <AreaOverview area={area} />
       <StickyAreaCta areaId={area.id} areaName={label} />
     </div>
   );

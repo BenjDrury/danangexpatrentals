@@ -1,5 +1,6 @@
 import { GUIDE_ARTICLES } from "@/app/lib/living-guide";
-import { getAreas } from "@/lib/data";
+import { getApartments, getAreas } from "@/lib/data";
+import { homeFacts } from "@/lib/home-facts";
 import { AMENITIES, LANDING_QUERIES, browseLink, describeBrowse } from "@/lib/apartment-search-params";
 import { areaDisplayName, areaPath } from "@/lib/area-utils";
 import { GUIDES, PATHS, BASE, guidePath } from "@/lib/landlord/content";
@@ -10,7 +11,9 @@ export const revalidate = 3600;
 
 export async function GET() {
   const base = getSiteUrl();
-  const areas = await getAreas();
+  const [areas, homes] = await Promise.all([getAreas(), getApartments()]);
+  const facts = new Map(areas.map((a) => [a.id, homeFacts(homes.filter((h) => h.area_id === a.id))]));
+  const usd = (n: number) => `$${n.toLocaleString("en-US")}`;
   const link = (label: string, path: string, note?: string) =>
     `- [${label}](${base}${path})${note ? `: ${note}` : ""}`;
   // llms.txt format: "# title", "> summary", free text, then "## sections" that only list links.
@@ -54,6 +57,12 @@ export async function GET() {
     "",
     link("1-bedroom in An Thuong & My An under $400", "/apartments?area=an-thuong-my-an&bedrooms=1&max_price=400"),
     ...LANDING_QUERIES.map((q) => link(describeBrowse(q).en, browseLink(q, areas))),
+    ...areas.flatMap((a) =>
+      facts.get(a.id)!.rows.map((r) => {
+        const q = { areaId: a.id, unitType: r.unitType };
+        return link(describeBrowse(q).en, browseLink(q, areas), `${r.homes} homes, typical asking rent ${usd(r.mid)} a month`);
+      })
+    ),
     "",
     "## API and tools",
     link("How to send a request", "/for-ai", "guide with examples"),
@@ -62,7 +71,7 @@ export async function GET() {
     link("Rent estimate", "/api/rent-estimate?area=an-thuong-my-an&bedrooms=2&size_sqm=70", "typical asking rent in VND from live listings"),
     "",
     "## Neighbourhoods",
-    ...areas.map((a) => link(areaDisplayName(a), areaPath(a))),
+    ...areas.map((a) => link(areaDisplayName(a), areaPath(a), `${facts.get(a.id)!.total} homes for rent, live rents, map and area guide`)),
     "",
     "## Moving guide",
     link("All guides in one file", "/llms-full.txt"),

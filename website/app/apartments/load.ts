@@ -4,11 +4,13 @@ import {
   BROWSE_PER_PAGE,
   browseCanonical,
   browseQueryToParams,
+  type BrowseQuery,
   describeBrowse,
   linkToBrowseQuery,
   paramsToBrowseQuery,
 } from "@/lib/apartment-search-params";
-import { getApartmentTypes, getAreas, getPublicApartmentCounts, searchPublicApartments } from "@/lib/data";
+import { MIN_HOMES, factsSentence, homeFacts } from "@/lib/home-facts";
+import { getApartmentTypes, getApartments, getAreas, getPublicApartmentCounts, searchPublicApartments } from "@/lib/data";
 import { buildPageMetadata } from "@/lib/seo";
 
 export type BrowseSearchParams = Promise<Record<string, string | string[] | undefined>>;
@@ -27,6 +29,24 @@ const getHomes = unstable_cache(
   ["browse-homes"],
   { revalidate: 60 },
 );
+
+const getFacts = unstable_cache(
+  async (areaId: string | undefined, unitType: string | undefined) => {
+    const homes = await getApartments(areaId ? { area_id: areaId } : undefined);
+    const bedrooms = unitType === "studio" ? 0 : parseInt(unitType ?? "", 10);
+    return homeFacts(unitType ? homes.filter((h) => (bedrooms === 3 ? h.bedrooms >= 3 : h.bedrooms === bedrooms)) : homes);
+  },
+  ["browse-facts"],
+  { revalidate: 600 },
+);
+
+/** Number of homes and typical rent, for searches by area and bedrooms only. */
+export async function loadBrowseFacts(query: BrowseQuery) {
+  const { areaId, unitType } = query;
+  if (Object.keys(query).some((k) => !["sort", "areaId", "unitType"].includes(k))) return null;
+  const facts = await getFacts(areaId, unitType);
+  return facts.total >= MIN_HOMES ? factsSentence(facts, { areaId, unitType }) : null;
+}
 
 export async function loadBrowse(searchParams: BrowseSearchParams) {
   const [raw, [areas, counts, apartmentTypes]] = await Promise.all([searchParams, getBrowseData()]);
@@ -50,7 +70,7 @@ export async function browseMetadata(searchParams: BrowseSearchParams, lang: "en
     description: vi
       ? `${title}. ${count}Ảnh, giá chào thuê, tiền cọc và thời gian thuê tối thiểu từ môi giới và chủ nhà, trong một danh sách có bộ lọc.`
       : `${title}. ${count}Photos, asking rent, deposit and minimum lease from local agents and owners, in one list with filters.`,
-    path: browseCanonical(query, page, areas),
+    path: browseCanonical(query, page, areas, initial.total),
     noIndexFollow: initial.apartments.length === 0,
   });
 }

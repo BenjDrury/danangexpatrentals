@@ -3,6 +3,7 @@ export { AreaApartmentsSection } from "./AreaApartmentsSection";
 export { AreaConvenience } from "./AreaConvenience";
 export { AreaHero } from "./AreaHero";
 export { AreaLocation } from "./AreaLocation";
+export { AreaRentFacts } from "./AreaRentFacts";
 export {
   InsightCard,
   LeaseMeter,
@@ -14,7 +15,6 @@ export {
 } from "./AreaMeters";
 export { AreaIntro } from "./AreaIntro";
 export { AreaOverview } from "./AreaOverview";
-export { AreaRentSnapshot } from "./AreaRentSnapshot";
 export { AreaRightForYou } from "./AreaRightForYou";
 export { AreaTrustFooter } from "./AreaTrustFooter";
 export {
@@ -25,7 +25,6 @@ export {
   type PropertyTypeFilter,
   type UtilitiesFilter,
 } from "./FilterBar";
-export { RangeBar } from "./RangeBar";
 export { StatBadge } from "./StatBadge";
 export { StickyAreaCta } from "./StickyAreaCta";
 

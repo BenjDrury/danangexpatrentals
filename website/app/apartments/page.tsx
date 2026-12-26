@@ -5,8 +5,9 @@ import { TrackedLink } from "../components/TrackedLink";
 import { CONTENT_CONTAINER, SECTION_PADDING } from "../lib/constants";
 import { browseLink } from "@/lib/apartment-search-params";
 import { PopularSearches } from "../components/PopularSearches";
-import { browseMetadata, loadBrowse, type BrowseSearchParams } from "./load";
+import { browseMetadata, loadBrowse, loadBrowseFacts, type BrowseSearchParams } from "./load";
 import { BrowseHeading } from "./BrowseHeading";
+import { BrowseFacts } from "./BrowseFacts";
 import { ApartmentsBrowse } from "./ApartmentsBrowse";
 
 type Props = { searchParams: BrowseSearchParams };
@@ -17,6 +18,7 @@ export function generateMetadata({ searchParams }: Props): Promise<Metadata> {
 
 export default async function ApartmentsPage({ searchParams }: Props) {
   const { areas, counts, apartmentTypes, query, offset, initial } = await loadBrowse(searchParams);
+  const facts = await loadBrowseFacts(query);
 
   return (
     <div className="min-h-screen bg-foam">
@@ -33,6 +35,7 @@ export default async function ApartmentsPage({ searchParams }: Props) {
                   vi="Khỏi phải lướt từng nhóm Facebook. Nhà từ môi giới và chủ nhà địa phương nằm trong một danh sách, có ảnh, giá thuê và bộ lọc; mỗi căn được gỡ sau 30 ngày kể từ lần đăng hoặc xác nhận gần nhất."
                 />
               </p>
+              {facts && <BrowseFacts facts={facts} areaId={query.areaId} unitType={query.unitType} areas={areas.map(({ id, name, canonical_area_name }) => ({ id, name, canonical_area_name }))} />}
             </div>
             <TrackedLink
               href="/contact"

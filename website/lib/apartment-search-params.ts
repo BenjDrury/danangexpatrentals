@@ -153,6 +153,9 @@ export const LANDING_QUERIES: Partial<BrowseQuery>[] = [
   { features: ["beach"] },
 ];
 
+/** With fewer homes than this, an area + bedrooms search points search engines to the area page instead. */
+export const MIN_LANDING_HOMES = 5;
+
 /** Two- and three-filter examples, linked for visitors. */
 export const EXAMPLE_QUERIES: Partial<BrowseQuery>[] = [
   { areaId: "DN-A", unitType: "1br", maxPrice: 400 },
@@ -163,11 +166,16 @@ export const EXAMPLE_QUERIES: Partial<BrowseQuery>[] = [
 ];
 
 /** URL search engines should index for this search: its own for common searches, otherwise the closest main page. */
-export function browseCanonical(q: BrowseQuery, page: number, areas: AreaRef[]): string {
+export function browseCanonical(q: BrowseQuery, page: number, areas: AreaRef[], total: number): string {
   const url = browseLink(q, areas);
   if (url === "/apartments" || LANDING_QUERIES.some((l) => browseLink(l, areas) === url)) return browseLink(q, areas, page);
   const area = areas.find((a) => a.id === q.areaId);
-  return area && browseLink({ areaId: area.id }, areas) === url ? areaPath(area) : "/apartments";
+  if (!area) return "/apartments";
+  if (browseLink({ areaId: area.id }, areas) === url) return areaPath(area);
+  if (q.unitType && browseLink({ areaId: area.id, unitType: q.unitType }, areas) === url) {
+    return total >= MIN_LANDING_HOMES ? browseLink(q, areas, page) : areaPath(area);
+  }
+  return "/apartments";
 }
 
 /* ---------- Words for a search: "1-bedroom apartments for rent in Son Tra, Da Nang under $400 a month" ---------- */

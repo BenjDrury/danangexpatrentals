@@ -17,15 +17,11 @@ import {
 } from "@/lib/area-display";
 import {
   areaDisplayName,
-  formatAreaPriceDisplay,
-  formatRentRange,
   getWhoTags,
   isEmpty,
   normalizeYesNo,
   parseTransportModes,
-  RENT_UNIT_TYPES,
 } from "@/lib/area-utils";
-import { RangeBar } from "./RangeBar";
 import { TagChip } from "./AreaMeters";
 
 type AreaOverviewProps = { area: Area };
@@ -45,7 +41,6 @@ const TRANSPORT_VI: Record<string, string> = {
 function transportVi(s: string): string {
   return TRANSPORT_VI[s.trim().toLowerCase()] ?? s;
 }
-const UNIT_VI: Record<string, string> = { studio: "Studio", "1br": "1 PN", "2br": "2 PN", "3br": "3 PN" };
 
 function formatTransportLabel(s: string): string {
   if (!s) return s;
@@ -118,29 +113,13 @@ export function AreaOverview({ area }: AreaOverviewProps) {
     notes.push({ label: "Weather", labelVi: "Thời tiết", text: area.flood_typhoon_risk! });
   }
 
-  const ranges = RENT_UNIT_TYPES.map(({ key, label }) => ({
-    key,
-    label,
-    labelVi: UNIT_VI[key] ?? label,
-    range: formatRentRange(area, key),
-  })).filter((r) => r.range != null);
-
-  const scaleMax =
-    ranges.length > 0
-      ? Math.max(...ranges.map((r) => (r.range ? Math.max(r.range.min, r.range.max) : 0)))
-      : 0;
-
-  const budgetLine = formatAreaPriceDisplay(area);
-  const hasSnapshot = area.snapshot_date != null && String(area.snapshot_date).trim() !== "";
-
   const gallery = (area.images ?? []).filter(Boolean);
   const hasGallery = gallery.length > 1;
 
   const hasFit = whoTags.length > 0 || profileLabel != null;
   const hasFacts =
     community != null || weather != null || nearby.length > 0 || transport.length > 0;
-  const hasRent = ranges.length > 0;
-  const hasBody = hasFit || hasFacts || notes.length > 0 || hasRent;
+  const hasBody = hasFit || hasFacts || notes.length > 0;
 
   if (!hasGallery && !hasBody) return null;
 
@@ -238,45 +217,6 @@ export function AreaOverview({ area }: AreaOverviewProps) {
                   <T en={n.text} vi={n.textVi ?? n.text} />
                 </p>
               ))}
-            </div>
-          )}
-
-          {hasRent && (
-            <div className="mt-10">
-              <div className="flex flex-wrap items-baseline justify-between gap-2">
-                <h3 className="font-display text-lg font-semibold text-charcoal"><T en="Rent ranges" vi="Khoảng giá thuê" /></h3>
-                {budgetLine && <p className="text-sm text-muted">{budgetLine}</p>}
-              </div>
-              <div className="mt-5 space-y-4">
-                {ranges.map(({ key, label, labelVi, range }) =>
-                  range ? (
-                    <RangeBar
-                      key={key}
-                      label={<T en={label} vi={labelVi} />}
-                      min={range.min}
-                      max={range.max}
-                      currency={range.currency}
-                      scaleMax={scaleMax}
-                    />
-                  ) : null
-                )}
-              </div>
-              <p className="mt-4 text-xs text-muted">
-                {area.fx_usd_vnd != null && area.fx_usd_vnd > 0
-                  ? `1 USD ≈ ${Math.round(area.fx_usd_vnd).toLocaleString()} ₫`
-                  : null}
-                {area.fx_usd_vnd != null && area.fx_usd_vnd > 0 && hasSnapshot ? " · " : null}
-                {hasSnapshot ? (
-                  <T
-                    en={`As of ${new Date(area.snapshot_date!).toLocaleDateString("en-GB", {
-                      day: "numeric",
-                      month: "short",
-                      year: "numeric",
-                    })}`}
-                    vi={`Cập nhật ngày ${new Date(area.snapshot_date!).toLocaleDateString("vi-VN")}`}
-                  />
-                ) : null}
-              </p>
             </div>
           )}
         </div>

@@ -1,4 +1,4 @@
-# Outreach drafts (not sent)
+# Outreach drafts (1–6 sent 26 December 2026; 7–9 not sent)
 
 Checked 26 December 2026: every page below was opened, except Starting Nowhere (it blocks automated visits; read from Peec's copy of 6 December). Email addresses stay out of this public file.
 

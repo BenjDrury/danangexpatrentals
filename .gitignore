@@ -28,3 +28,4 @@ types/dist
 
 # Temp scrape/debug data
 tmp_fb/
+.indexnow-state.json

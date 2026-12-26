@@ -48,6 +48,7 @@ Any copy that describes us (service, listings, fees, trust) follows `docs/WRITIN
 ## Technical state
 - Markdown twins: all guides, landlord pages, `/`, `/avoid-scams`, `/how-it-works`, `/faq`.
 - `llms.txt` follows the standard layout; `llms-full.txt` has all guides.
+- IndexNow tells Bing, not Google, about new, changed and removed pages every six hours (`scripts/run/indexnow.mjs`, `.github/workflows/indexnow.yml`). It reads the live sitemap, so only public addresses are sent.
 - Not doing: a Universal Commerce Protocol profile (we have no checkout), `sameAs` links (no official social profiles yet; fill `SOCIAL_PROFILES` in `website/lib/seo.ts` when we do), a reviews page (no real reviews yet).
 
 ## Languages
@@ -90,7 +91,7 @@ Any copy that describes us (service, listings, fees, trust) follows `docs/WRITIN
 - Off-site mentions: see `docs/outreach-drafts.md`. This is the biggest lever for non-branded visibility.
 - "Verified" wording: imported listings come from public posts. Either write down what we really check, or soften the wording.
 - Property management: AI answers ask about it; we don't offer it, but have an owner guide on it. Decide whether to offer it.
-- Google Search Console is not connected, so we cannot see which searches show us.
+- Google Search Console: the domain already has a Google verification record (found 26 Dec 2026), so someone started this. Benji opens it, submits `https://danangexpatrentals.com/sitemap.xml`, then imports the site into Bing Webmaster Tools. Keep the DNS record: removing it ends the access.
 - A named person on `/why-us` and the guides: needs Benji's approval.
 - Google Business Profile: only if we meet customers in person; Google excludes lead-generation businesses.
 

@@ -6,7 +6,7 @@ import { areaOptions, toComps } from "@/lib/landlord/rent-estimate";
 import { BASE, GUIDES, PATHS, UI, guidePath, type Locale } from "@/lib/landlord/content";
 import { latestListingDate } from "@/lib/sitemaps";
 import { JsonLd } from "@/lib/landlord/JsonLd";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { RentCalculator } from "./RentCalculator";
 
 export async function CalculatorPage({ locale }: { locale: Locale }) {

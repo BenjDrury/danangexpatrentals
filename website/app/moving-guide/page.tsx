@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { T } from "@/components/T";
-import Link from "next/link";
+import Link from "@/components/Link";
 import Image from "next/image";
 import { getGuideArticlesForHub } from "../lib/living-guide";
 import { getGuideVi } from "../lib/living-guide.vi";

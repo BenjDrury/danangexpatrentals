@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { T } from "@/components/T";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { ActivitiesRegistry } from "@/app/components/guide/ActivitiesRegistry";
 import { CtaButton } from "@/app/components/CtaButton";
 import { Section, SectionHero } from "@/app/components/sections";

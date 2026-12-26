@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/Link";
 import { PartnerApplyForm } from "@/app/partners/apply/PartnerApplyForm";
 import { Section, SectionHero } from "@/app/components/sections";
 import { getAreas } from "@/lib/data";

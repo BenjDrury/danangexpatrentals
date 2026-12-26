@@ -1,3 +1,4 @@
+import { EnglishOnly } from "@/components/EnglishOnly";
 import type { Metadata } from "next";
 import { permanentRedirect, notFound } from "next/navigation";
 import {
@@ -14,15 +15,21 @@ import {
   areaPath,
   formatAreaPriceDisplay,
 } from "@/lib/area-utils";
+import { searchPlace } from "@/lib/apartment-search-params";
 import {
   breadcrumbJsonLd,
   buildPageMetadata,
   truncateMeta,
 } from "@/lib/seo";
 
-export const revalidate = 60;
+export const revalidate = 600;
 
 type Props = { params: Promise<{ id: string }> };
+
+/** Built ahead and refreshed every ten minutes, so the page opens without waiting for the database. */
+export async function generateStaticParams() {
+  return (await getAreas()).map((a) => ({ id: areaPath(a).replace("/areas/", "") }));
+}
 
 function buildMetaDescription(area: {
   name: string;
@@ -50,7 +57,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const image = area.images?.find((url) => Boolean(url?.trim())) ?? null;
   const label = areaDisplayName(area);
   return buildPageMetadata({
-    title: `${label} — Da Nang area guide`,
+    title: `Apartments for rent in ${searchPlace(area.id).en}: homes and area guide`,
     description: buildMetaDescription(area),
     path: areaPath(area),
     image,
@@ -79,10 +86,12 @@ export default async function AreaPage({ params }: Props) {
 
   return (
     <div className="min-h-screen bg-foam pb-24">
+      <EnglishOnly>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(crumbs) }}
       />
+      </EnglishOnly>
       <AreaHero area={area} />
       <AreaIntro area={area} />
       <AreaOverview area={area} />

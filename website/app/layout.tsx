@@ -14,7 +14,9 @@ import {
   absoluteUrl,
   getSiteUrl,
   organizationJsonLd,
+  webSiteJsonLd,
 } from "@/lib/seo";
+import { LangSync } from "@/components/LangSync";
 import { NavProgress } from "@/components/NavProgress";
 import "./globals.css";
 
@@ -85,16 +87,16 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const orgLd = organizationJsonLd();
+  const orgLd = [organizationJsonLd(), webSiteJsonLd()];
 
   return (
     <html lang="en" className={`${outfit.variable} ${manrope.variable}`} suppressHydrationWarning>
       <head>
-        {/* Set the UI language before first paint (cookie `lang`, set by the language toggle or by middleware for visitors in Vietnam). */}
+        {/* Set the UI language before first paint (a /vi address, or the cookie set by the language toggle or by middleware for Vietnamese browsers). */}
         <script
           dangerouslySetInnerHTML={{
             __html:
-              "try{var m=document.cookie.match(/(?:^|; )lang=(vi|en)/);if(m&&m[1]==='vi')document.documentElement.lang='vi'}catch(e){}",
+              "try{var m=document.cookie.match(/(?:^|; )ui_lang=(vi|en)/);if((m&&m[1]==='vi')||/^\\/vi(\\/|$)/.test(location.pathname))document.documentElement.lang='vi'}catch(e){}",
           }}
         />
       </head>
@@ -103,6 +105,7 @@ export default function RootLayout({
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(orgLd) }}
         />
+        <LangSync />
         <NavProgress />
         <AuthAnalytics />
         <Nav />

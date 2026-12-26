@@ -1,6 +1,6 @@
 import type { GuideArticle, GuideBlock } from "@/app/lib/living-guide";
 import { absoluteUrl, SITE_NAME } from "@/lib/seo";
-import { GUIDE_ANSWERS } from "@/app/lib/guide-answers";
+import { GUIDE_ANSWERS, RENTS_FIRST } from "@/app/lib/guide-answers";
 import { rentDate, type AreaRents } from "@/lib/area-rents";
 
 export function rentsToMarkdown(r: AreaRents): string {
@@ -55,7 +55,12 @@ export function guideToMarkdown(a: GuideArticle, rents?: AreaRents): string {
     `# ${a.title}`,
     `> ${a.summary}`,
     `Source: ${SITE_NAME} — ${url}${a.published ? ` — Published ${a.published}` : ""}${a.updated ? ` — Updated ${a.updated}` : ""}`,
-    ...[GUIDE_ANSWERS[a.slug]?.en, ...a.blocks.map(blockToMd), rents ? rentsToMarkdown(rents) : ""].filter(Boolean),
+    ...[
+      GUIDE_ANSWERS[a.slug]?.en,
+      rents && RENTS_FIRST.includes(a.slug) ? rentsToMarkdown(rents) : "",
+      ...a.blocks.map(blockToMd),
+      rents && !RENTS_FIRST.includes(a.slug) ? rentsToMarkdown(rents) : "",
+    ].filter(Boolean),
     `---\nFind apartments in Da Nang: ${absoluteUrl("/apartments")}`,
   ].join("\n\n") + "\n";
 }

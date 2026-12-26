@@ -1,5 +1,5 @@
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/Link";
 import type { GuideArticle, GuideBlock } from "@/app/lib/living-guide";
 import { guideReadingMinutes, guideSectionId, guideSections } from "@/app/lib/living-guide";
 import type { Apartment } from "types";
@@ -9,7 +9,7 @@ import { T } from "@/components/T";
 import { getGuideVi, type GuideArticleVi } from "@/app/lib/living-guide.vi";
 import { CtaButton } from "@/app/components/CtaButton";
 import { Section } from "@/app/components/sections";
-import { GUIDE_ANSWERS } from "@/app/lib/guide-answers";
+import { GUIDE_ANSWERS, RENTS_FIRST } from "@/app/lib/guide-answers";
 import { AreaRentTable } from "@/app/moving-guide/AreaRentTable";
 import type { AreaRents } from "@/lib/area-rents";
 
@@ -339,6 +339,7 @@ export function GuideArticleContent({
     return idx >= 0 ? (vi.blocks[idx] as { title?: string } | undefined)?.title : undefined;
   };
   const answer = GUIDE_ANSWERS[article.slug];
+  const rentsFirst = RENTS_FIRST.includes(article.slug);
   return (
     <>
       <article>
@@ -463,6 +464,7 @@ export function GuideArticleContent({
                 <T en={answer.en} vi={answer.vi} />
               </p>
             )}
+            {rents && rentsFirst && <AreaRentTable rents={rents} />}
             {article.blocks.map((block, i) => {
               const title = (block as { title?: string }).title;
               return (
@@ -472,7 +474,7 @@ export function GuideArticleContent({
               );
             })}
 
-          {rents && <AreaRentTable rents={rents} />}
+          {rents && !rentsFirst && <AreaRentTable rents={rents} />}
 
           {article.showListings && listings && listings.length > 0 && (
             <aside className="mt-14">

@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/Link";
 import { T } from "@/components/T";
 import { CtaButton } from "../CtaButton";
 import { Section } from "./Section";

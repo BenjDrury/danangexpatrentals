@@ -3,6 +3,7 @@ import { T } from "@/components/T";
 import { WHATSAPP_URL } from "./lib/contact-links";
 import { getAreas, searchPublicApartments } from "@/lib/data";
 import { apartmentPath, areaDisplayName, areaPath } from "@/lib/area-utils";
+import { languageUrls } from "@/lib/seo";
 import { PopularSearches } from "./components/PopularSearches";
 import {
   Section,
@@ -15,6 +16,9 @@ import {
 } from "./components/sections";
 
 export const revalidate = 60;
+
+/** Title and description come from the layout; this adds the link to the Vietnamese home page. */
+export const metadata = { alternates: { canonical: "/", languages: languageUrls("/") } };
 
 const HOME_LISTING_COUNT = 3;
 

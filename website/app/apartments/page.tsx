@@ -1,65 +1,22 @@
 import type { Metadata } from "next";
-import { unstable_cache } from "next/cache";
 import { T } from "@/components/T";
 import { Section } from "../components/sections";
 import { TrackedLink } from "../components/TrackedLink";
 import { CONTENT_CONTAINER, SECTION_PADDING } from "../lib/constants";
-import { getAreas, getApartmentTypes, getPublicApartmentCounts, searchPublicApartments } from "@/lib/data";
-import { buildPageMetadata } from "@/lib/seo";
-import {
-  BROWSE_PER_PAGE,
-  browseCanonical,
-  browseLink,
-  browseQueryToParams,
-  describeBrowse,
-  linkToBrowseQuery,
-  paramsToBrowseQuery,
-} from "@/lib/apartment-search-params";
+import { browseLink } from "@/lib/apartment-search-params";
 import { PopularSearches } from "../components/PopularSearches";
+import { browseMetadata, loadBrowse, type BrowseSearchParams } from "./load";
 import { BrowseHeading } from "./BrowseHeading";
 import { ApartmentsBrowse } from "./ApartmentsBrowse";
 
-type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
+type Props = { searchParams: BrowseSearchParams };
 
-// The page reads its filters from the address, so it renders per request; the data behind it is cached for a minute.
-const getBrowseData = unstable_cache(
-  () => Promise.all([getAreas(), getPublicApartmentCounts(), getApartmentTypes()]),
-  ["browse-data"],
-  { revalidate: 60 },
-);
-const getHomes = unstable_cache(
-  (params: string, offset: number) => {
-    const { sort, ...filters } = paramsToBrowseQuery(new URLSearchParams(params));
-    return searchPublicApartments(filters, sort, offset, BROWSE_PER_PAGE);
-  },
-  ["browse-homes"],
-  { revalidate: 60 },
-);
-
-async function load(searchParams: Props["searchParams"]) {
-  const [raw, [areas, counts, apartmentTypes]] = await Promise.all([searchParams, getBrowseData()]);
-  const params = new URLSearchParams();
-  for (const [k, v] of Object.entries(raw)) if (v != null) params.set(k, String(Array.isArray(v) ? v[0] : v));
-  const { query, page } = linkToBrowseQuery(params, areas);
-  const offset = (page - 1) * BROWSE_PER_PAGE;
-  const initial = await getHomes(browseQueryToParams(query).toString(), offset);
-  return { areas, counts, apartmentTypes, query, page, offset, initial };
-}
-
-export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
-  const { query, page, areas, initial } = await load(searchParams);
-  const title = describeBrowse(query).en;
-  const count = initial.total ? `${initial.total.toLocaleString("en-US")} ${initial.total === 1 ? "home" : "homes"}. ` : "";
-  return buildPageMetadata({
-    title: page > 1 ? `${title}, page ${page}` : title,
-    description: `${title}. ${count}Photos, asking rent, deposit and minimum lease from local agents and owners, in one list with filters.`,
-    path: browseCanonical(query, page, areas),
-    noIndexFollow: initial.apartments.length === 0,
-  });
+export function generateMetadata({ searchParams }: Props): Promise<Metadata> {
+  return browseMetadata(searchParams);
 }
 
 export default async function ApartmentsPage({ searchParams }: Props) {
-  const { areas, counts, apartmentTypes, query, offset, initial } = await load(searchParams);
+  const { areas, counts, apartmentTypes, query, offset, initial } = await loadBrowse(searchParams);
 
   return (
     <div className="min-h-screen bg-foam">

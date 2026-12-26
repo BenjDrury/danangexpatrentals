@@ -259,13 +259,7 @@ export function getWhoTags(who: string | null | undefined): string[] {
   if (byComma.length > 1) return byComma;
   const byAnd = s.split(/\s+and\s+/i).map((x) => x.trim()).filter(Boolean);
   if (byAnd.length > 1) return byAnd;
-  const words = s.split(/\s+/).filter(Boolean);
-  if (words.length <= 1) return words.length ? [words[0]] : [];
-  const phrases: string[] = [];
-  for (let i = 0; i < words.length; i += 2) {
-    phrases.push(words.slice(i, i + 2).join(" "));
-  }
-  return phrases;
+  return [s];
 }
 
 /**

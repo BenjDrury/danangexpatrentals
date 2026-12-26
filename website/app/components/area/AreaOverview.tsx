@@ -1,6 +1,7 @@
+import { areaVi } from "@/lib/area-vi";
 import Image from "next/image";
 import { T } from "@/components/T";
-import Link from "next/link";
+import Link from "@/components/Link";
 import type { Area } from "types";
 import { Section } from "@/app/components/sections";
 import { TRANSPORT_COSTS_BLOG_URL } from "@/app/lib/links";
@@ -89,6 +90,8 @@ function FactRow({
 export function AreaOverview({ area }: AreaOverviewProps) {
   const label = areaDisplayName(area);
   const whoTags = getWhoTags(area.who).map(titleCasePhrase);
+  const t = areaVi(area);
+  const whoVi = t.who?.split(", ").map((w) => w.charAt(0).toUpperCase() + w.slice(1));
   const profileLabel = formatTenantProfile(area.tenant_profile_tag);
   const community = parseIntensity(area.expat_community_presence);
   const weather = parseIntensity(area.flood_typhoon_risk);
@@ -104,12 +107,12 @@ export function AreaOverview({ area }: AreaOverviewProps) {
     vi: transportVi(m),
   }));
 
-  const notes: { label: string; labelVi: string; text: string }[] = [];
+  const notes: { label: string; labelVi: string; text: string; textVi?: string }[] = [];
   if (!isEmpty(area.safety_notes) && !parseIntensity(area.safety_notes)) {
-    notes.push({ label: "Safety", labelVi: "An ninh", text: area.safety_notes! });
+    notes.push({ label: "Safety", labelVi: "An ninh", text: area.safety_notes!, textVi: t.safety_notes });
   }
   if (!isEmpty(area.noise_air_quality_notes) && !parseIntensity(area.noise_air_quality_notes)) {
-    notes.push({ label: "Noise & air", labelVi: "Tiếng ồn & không khí", text: area.noise_air_quality_notes! });
+    notes.push({ label: "Noise & air", labelVi: "Tiếng ồn & không khí", text: area.noise_air_quality_notes!, textVi: t.noise_air_quality_notes });
   }
   if (!isEmpty(area.flood_typhoon_risk) && !weather) {
     notes.push({ label: "Weather", labelVi: "Thời tiết", text: area.flood_typhoon_risk! });
@@ -177,8 +180,10 @@ export function AreaOverview({ area }: AreaOverviewProps) {
 
           {hasFit && (
             <div className="mt-6 flex flex-wrap gap-2">
-              {whoTags.map((label) => (
-                <TagChip key={label}>{label}</TagChip>
+              {whoTags.map((label, i) => (
+                <TagChip key={label}>
+                  <T en={label} vi={whoVi?.[i] ?? label} />
+                </TagChip>
               ))}
               {profileLabel && (
                 <TagChip>
@@ -230,7 +235,7 @@ export function AreaOverview({ area }: AreaOverviewProps) {
               {notes.map((n) => (
                 <p key={n.label} className="text-sm leading-relaxed text-muted">
                   <span className="font-medium text-charcoal"><T en={n.label} vi={n.labelVi} />. </span>
-                  {n.text}
+                  <T en={n.text} vi={n.textVi ?? n.text} />
                 </p>
               ))}
             </div>

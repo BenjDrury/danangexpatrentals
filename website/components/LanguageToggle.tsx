@@ -1,6 +1,8 @@
 "use client";
 
 import { capture } from "@/lib/analytics";
+import { usePathname, useRouter } from "next/navigation";
+import { LANG_COOKIE, isLocalized, isViPath, toEnPath, toViPath } from "@/lib/i18n";
 import { useLang, type Lang } from "./useLang";
 
 function GlobeIcon({ className }: { className?: string }) {
@@ -29,12 +31,17 @@ const OPTIONS: { lang: Lang; short: string; long: string; aria: string }[] = [
 /** Always-visible language switch for the header (desktop + mobile). */
 export function LanguageToggle({ source = "nav" }: { source?: string }) {
   const lang = useLang();
+  const pathname = usePathname() ?? "/";
+  const router = useRouter();
 
   function choose(next: Lang) {
     if (next === lang) return;
-    document.cookie = `lang=${next}; path=/; max-age=31536000; SameSite=Lax`;
+    document.cookie = `${LANG_COOKIE}=${next}; path=/; max-age=31536000; SameSite=Lax`;
     document.documentElement.lang = next;
     capture("language_switched", { to: next, source });
+    const { search } = window.location;
+    if (next === "vi" && isLocalized(pathname)) router.push(toViPath(pathname) + search);
+    if (next === "en" && isViPath(pathname)) router.push(toEnPath(pathname) + search);
   }
 
   return (

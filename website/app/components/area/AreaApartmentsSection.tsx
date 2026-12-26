@@ -1,7 +1,7 @@
 "use client";
 
 import { T } from "@/components/T";
-import Link from "next/link";
+import Link from "@/components/Link";
 import type { Apartment } from "types";
 import { useMemo } from "react";
 import { useBrowseMemory } from "@/app/hooks/useBrowseMemory";

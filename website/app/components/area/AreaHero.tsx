@@ -1,6 +1,7 @@
+import { areaVi } from "@/lib/area-vi";
 import Image from "next/image";
 import { T } from "@/components/T";
-import Link from "next/link";
+import Link from "@/components/Link";
 import type { Area } from "types";
 import { CONTENT_CONTAINER } from "@/app/lib/constants";
 import { WHATSAPP_URL } from "@/app/lib/contact-links";
@@ -43,6 +44,8 @@ export function AreaHero({ area }: AreaHeroProps) {
   const vibe = area.vibe?.trim() ? titleCasePhrase(area.vibe.trim()) : null;
   const whoTags = getWhoTags(area.who).map(titleCasePhrase);
 
+  const vi = areaVi(area);
+
   const hasMeters =
     (score10 != null && scoreDisplay != null) ||
     nightlife != null ||
@@ -79,16 +82,19 @@ export function AreaHero({ area }: AreaHeroProps) {
           <T en="Neighbourhood guide" vi="Cẩm nang khu vực" />
         </p>
         <h1 className="animate-fade-up-delay mt-3 font-display text-4xl font-semibold tracking-tight text-balance hero-copy sm:text-5xl lg:text-[3.5rem]">
-          {areaDisplayName(area)}
+          <T en={areaDisplayName(area)} vi={vi.name ?? areaDisplayName(area)} />
         </h1>
         {(aliases || vibe) && (
           <p className="animate-fade-up-delay mt-3 max-w-xl text-lg hero-copy-muted sm:text-xl">
-            {[aliases, vibe].filter(Boolean).join(" · ")}
+            <T
+              en={[aliases, vibe].filter(Boolean).join(" · ")}
+              vi={[vi.aliases ?? aliases, vi.vibe ?? vibe].filter(Boolean).join(" · ")}
+            />
           </p>
         )}
         {whoTags.length > 0 && (
           <p className="animate-fade-up-delay-2 mt-4 max-w-xl text-base leading-relaxed hero-copy-muted">
-            <T en="Best for" vi="Phù hợp với" /> {whoTags.join(" · ")}
+            <T en="Best for" vi="Phù hợp với" /> <T en={whoTags.join(" · ")} vi={vi.who ?? whoTags.join(" · ")} />
           </p>
         )}
 

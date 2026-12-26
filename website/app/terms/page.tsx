@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { LegalDoc, LegalSection } from "../components/LegalDoc";
 import { WHATSAPP_URL } from "../lib/contact-links";
 import { buildPageMetadata } from "@/lib/seo";

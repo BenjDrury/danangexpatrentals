@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/Link";
 import type { Area } from "types";
 import { Section } from "@/app/components/sections";
 import { isEmpty } from "@/lib/area-utils";

@@ -1,3 +1,4 @@
+import { EnglishOnly } from "@/components/EnglishOnly";
 import type { Metadata } from "next";
 import { Section, SectionHero } from "../components/sections";
 import { CtaButton } from "../components/CtaButton";
@@ -21,10 +22,12 @@ export default function HowItWorksPage() {
 
   return (
     <div className="min-h-screen bg-foam">
+      <EnglishOnly>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(faqLd) }}
       />
+      </EnglishOnly>
       <SectionHero
         variant="page"
         title={<T en="How finding your apartment with us works" vi="Tìm căn hộ cùng chúng tôi diễn ra thế nào" />}

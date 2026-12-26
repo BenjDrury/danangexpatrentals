@@ -2,6 +2,7 @@ import { getAllGuideSlugs } from "@/app/lib/living-guide";
 import { getApartments, getAreas } from "@/lib/data";
 import { apartmentPath, areaPath } from "@/lib/area-utils";
 import { LANDING_QUERIES, browseLink } from "@/lib/apartment-search-params";
+import { isLocalized, toViPath } from "@/lib/i18n";
 import { getSiteUrl } from "@/lib/seo";
 import { GUIDES, PATHS, BASE, guidePath } from "@/lib/landlord/content";
 import { areaBedroomStats, toComps } from "@/lib/landlord/rent-estimate";
@@ -55,11 +56,12 @@ export function latestListingDate(list: { last_validity_check?: string | null; u
 function urlset(entries: Entry[]): string {
   const base = getSiteUrl();
   const body = entries
+    .flatMap((e) => (isLocalized(e.path) ? [e, { ...e, path: toViPath(e.path), priority: Math.max(0.1, e.priority - 0.2) }] : [e]))
     .map(
       (e) =>
         `<url><loc>${esc(`${base}${e.path === "/" ? "" : e.path}`)}</loc>` +
         `<lastmod>${e.lastmod ?? STATIC_CONTENT_UPDATED}</lastmod>` +
-        `<changefreq>${e.changefreq}</changefreq><priority>${e.priority}</priority></url>`
+        `<changefreq>${e.changefreq}</changefreq><priority>${Number(e.priority.toFixed(2))}</priority></url>`
     )
     .join("");
   return `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${body}</urlset>`;

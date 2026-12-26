@@ -100,7 +100,7 @@ const RAW_GUIDE_ARTICLES: GuideArticle[] = [
     description:
       "Da Nang cost of living guide for expats: restaurant prices, coffee, Grab, surf lessons, gyms, utilities, and monthly budget examples.",
     published: "2026-07-26",
-    updated: "2026-12-06",
+    updated: "2026-12-26",
     blocks: [
       {
         type: "intro",
@@ -856,7 +856,7 @@ const RAW_GUIDE_ARTICLES: GuideArticle[] = [
     description:
       "Where to find a long-term rental in Da Nang: Facebook groups, Vietnamese portals, English-language listing sites, agents, and walking neighbourhoods — pros, cons, and rules for each.",
     published: "2026-12-06",
-    updated: "2026-12-20",
+    updated: "2026-12-26",
     blocks: [
       {
         type: "intro",
@@ -879,7 +879,7 @@ const RAW_GUIDE_ARTICLES: GuideArticle[] = [
       {
         type: "paragraph",
         title: "Option 2: Listing sites built for foreign renters",
-        text: "Sites and agencies built for foreign renters make comparison easy: English descriptions, clear terms, and help with paperwork. Prices can include a service margin, so compare against what you see elsewhere. Look for sites that show the deposit, minimum lease and agency fee up front, and say plainly how listings are sourced and whether availability has been checked.",
+        text: "Sites and agencies built for foreign renters make comparison easy: English descriptions, clear terms, and help with paperwork. Prices can include a service margin, so compare against what you see elsewhere. Look for sites that show the deposit, minimum lease and agency fee up front, and say plainly how listings are sourced and whether availability has been checked. Our own site, Da Nang Expat Rentals, belongs here: homes come from local agents and owners, including their public Facebook posts, and we check with the agent when you ask about one. It is free for renters.",
         href: "/apartments",
         linkLabel: "Browse our apartments",
       },

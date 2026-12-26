@@ -1,3 +1,4 @@
+import { EnglishOnly } from "@/components/EnglishOnly";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import {
@@ -113,6 +114,7 @@ export default async function LivingGuideArticlePage({ params }: Props) {
 
   return (
     <div className="min-h-screen bg-foam">
+      <EnglishOnly>
       {jsonLd.map((ld, i) => (
         <script
           key={i}
@@ -120,6 +122,7 @@ export default async function LivingGuideArticlePage({ params }: Props) {
           dangerouslySetInnerHTML={{ __html: JSON.stringify(ld) }}
         />
       ))}
+      </EnglishOnly>
       <GuideArticleContent
         article={article}
         related={related}

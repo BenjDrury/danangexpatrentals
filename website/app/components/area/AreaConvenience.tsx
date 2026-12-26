@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/Link";
 import type { Area } from "types";
 import { Section } from "@/app/components/sections";
 import { TRANSPORT_COSTS_BLOG_URL } from "@/app/lib/links";

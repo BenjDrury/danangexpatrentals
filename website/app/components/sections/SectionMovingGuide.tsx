@@ -1,5 +1,5 @@
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { Section } from "./Section";
 import { T } from "@/components/T";
 import { CtaButton } from "../CtaButton";

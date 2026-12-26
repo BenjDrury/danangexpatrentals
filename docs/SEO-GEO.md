@@ -22,7 +22,7 @@ Any copy that describes us (service, listings, fees, trust) follows `docs/WRITIN
 2. Prefer numbers only we have: live asking rents (`website/lib/area-rents.ts`), with sample size and date.
 3. Deepen an existing page instead of adding a near-duplicate. Peec proposes many briefs on the same topic.
 4. Never claim checks, reviews or services we don't have.
-5. One language per HTML response. The server renders English; `<T>` swaps to Vietnamese in the browser.
+5. One language per HTML response. Main pages have two addresses: `/areas` (English) and `/vi/areas` (Vietnamese), linked with hreflang. `<T>` picks the language from the address, on the server too. See "Languages" below.
 6. Guides' Vietnamese text is matched by block position (`app/lib/guide-vi/`): add to both when inserting blocks.
 7. Dates: each guide has `published` (from git, never change it) and `updated` (bump only when the text really changes). They feed `<time>`, `article:published_time` / `article:modified_time` and the Article JSON-LD.
 8. Year in titles: time-sensitive guides use `{year}` in the title (EN and VI); it is filled from `updated`. **Each January, review those guides** (cost of living, best areas, visas, daily life, renting as a foreigner, where to find rentals, first-month budget, utility bills) and bump `updated` so the title moves to the new year. Don't hard-code a year.
@@ -32,6 +32,24 @@ Any copy that describes us (service, listings, fees, trust) follows `docs/WRITIN
 - Markdown twins: all guides, landlord pages, `/`, `/avoid-scams`, `/how-it-works`, `/faq`.
 - `llms.txt` follows the standard layout; `llms-full.txt` has all guides.
 - Not doing: a Universal Commerce Protocol profile (we have no checkout), `sameAs` links (no official social profiles yet; fill `SOCIAL_PROFILES` in `website/lib/seo.ts` when we do), a reviews page (no real reviews yet).
+
+## Languages
+- `website/lib/i18n.ts` lists the pages with a `/vi` address. `app/vi/**` re-exports the English page and only sets the Vietnamese title and description, so there is one page to maintain.
+- To add a page: add its path to `LOCALIZED`, add `app/vi/<path>/page.tsx`. Sitemap, hreflang, links (`@/components/Link`) and the language switch follow.
+- Listing pages have no `/vi` address on purpose: their titles and descriptions exist in English only, so a second address would be a near-copy. Landlord pages have their own Vietnamese addresses under `/chu-nha`.
+- The default language follows the browser and the visitor's own choice, not the country: in 30 days, 97 of 120 visitors in Vietnam had a non-Vietnamese browser and 22 of those switched to English.
+- Russian and Korean: the text is in `en`/`vi` pairs, so a third language needs a translation file per page, a prefix in `i18n.ts` and a native check. Start with the home page, apartments, areas and three guides.
+- Area texts in the database are English; Vietnamese is in `website/lib/area-vi.ts`.
+
+## Search links (26 Dec 2026)
+- `/apartments` reads its filters from the address (`area`, `bedrooms`, `type`, `max_price`, `has=pets,pool`, …; `website/lib/apartment-search-params.ts`). Only common searches (`LANDING_QUERIES`) are indexed on their own; other combinations point to the area page or `/apartments`.
+- `/api/listings`, `/openapi.json`, `/llms.txt` and `/for-ai` use the same filters and explain who contacts the renter after a request.
+
+## What the 26 Dec 2026 check found
+- Google AI Overviews: we fell from 6.3% of answers (6–15 Dec) to 2.2% (16–25 Dec). Likely a Google ranking change (core update from 2 Dec); similar small sites fell too.
+- ChatGPT, 12–25 Dec: we are named in 4.2% of answers, retrieved in 22%. Alice Rentals is named in 25.6%. Rivals appear as map cards with Google reviews.
+- `/moving-guide/where-to-find-rentals` was our most retrieved page and never named us. Now it does.
+- Do not publish "typical deposit" from our listings: almost every row says 1 month, which looks like a default.
 
 ## Peec briefs handled by deepening existing guides (20 Dec 2026)
 - "Finding and securing rental housing" → `/moving-guide/where-to-find-rentals` (routes by stay length, matching service vs searching yourself, monthly/scam-free FAQs).
@@ -54,6 +72,9 @@ Any copy that describes us (service, listings, fees, trust) follows `docs/WRITIN
 - Off-site mentions: see `docs/outreach-drafts.md`. This is the biggest lever for non-branded visibility.
 - "Verified" wording: imported listings come from public posts. Either write down what we really check, or soften the wording.
 - Property management: AI answers ask about it; we don't offer it, but have an owner guide on it. Decide whether to offer it.
+- Google Search Console is not connected, so we cannot see which searches show us.
+- A named person on `/why-us` and the guides: needs Benji's approval.
+- Google Business Profile: only if we meet customers in person; Google excludes lead-generation businesses.
 
 ## Claims about listings
 

@@ -1,6 +1,7 @@
+import { EnglishOnly } from "@/components/EnglishOnly";
 import type { Metadata } from "next";
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { Section } from "../components/sections";
 import { CtaButton } from "../components/CtaButton";
 import { T } from "@/components/T";
@@ -37,9 +38,11 @@ export default function AvoidScamsPage() {
 
   return (
     <div className="min-h-screen bg-foam">
+      <EnglishOnly>
       {jsonLd.map((ld, i) => (
         <script key={i} type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld) }} />
       ))}
+      </EnglishOnly>
 
       <header className="relative isolate flex min-h-[360px] items-end overflow-hidden bg-charcoal sm:min-h-[460px]">
         <Image

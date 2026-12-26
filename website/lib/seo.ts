@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { isLocalized, toViPath } from "@/lib/i18n";
 import { WHATSAPP_DIGITS, WHATSAPP_URL } from "@/app/lib/contact-links";
 
 export const SITE_NAME = "Da Nang Expat Rentals";
@@ -61,12 +62,20 @@ type BuildPageMetadataOptions = {
   markdownPath?: string;
   /** When true, allow following links but do not index (e.g. paginated lists). */
   noIndexFollow?: boolean;
+  /** `path` is always the English one; "vi" gives the /vi address. */
+  lang?: "en" | "vi";
 };
 
 /**
  * Title, description, canonical, Open Graph, and Twitter card metadata.
  * Always includes a share image so social previews never look blank.
  */
+/** The addresses of one page in each language, for hreflang. Undefined when the page has only one. */
+export function languageUrls(path: string): Record<string, string> | undefined {
+  if (!isLocalized(path)) return undefined;
+  return { en: absoluteUrl(path), vi: absoluteUrl(toViPath(path)), "x-default": absoluteUrl(path) };
+}
+
 export function buildPageMetadata({
   title,
   description,
@@ -77,12 +86,15 @@ export function buildPageMetadata({
   noIndex,
   noIndexFollow,
   markdownPath,
+  lang = "en",
 }: BuildPageMetadataOptions): Metadata {
   const desc = truncateMeta(description);
   const imageUrl = absoluteUrl(
     image && image.trim() ? image.trim() : DEFAULT_OG_IMAGE_PATH
   );
-  const canonical = path ? absoluteUrl(path) : undefined;
+  const canonical = path ? absoluteUrl(lang === "vi" ? toViPath(path) : path) : undefined;
+  // Tells search engines the two addresses are one page in two languages.
+  const languages = path ? languageUrls(path) : undefined;
   const socialTitle = shareTitle(title);
   const robots =
     noIndex || noIndexFollow
@@ -96,6 +108,7 @@ export function buildPageMetadata({
       canonical || markdownPath
         ? {
             ...(canonical ? { canonical } : {}),
+            ...(languages ? { languages } : {}),
             ...(markdownPath ? { types: { "text/markdown": markdownPath } } : {}),
           }
         : undefined,
@@ -105,7 +118,7 @@ export function buildPageMetadata({
       description: desc,
       url: canonical,
       siteName: SITE_NAME,
-      locale: "en_US",
+      locale: lang === "vi" ? "vi_VN" : "en_US",
       type,
       images: [
         {
@@ -226,6 +239,20 @@ export function partnerProgramJsonLd() {
       name: "Apply to partner with Da Nang Expat Rentals",
       target: absoluteUrl("/partners/apply"),
     },
+  };
+}
+
+/** Tells Google which name to show for the site. */
+export function webSiteJsonLd() {
+  return {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "@id": `${getSiteUrl()}/#website`,
+    name: SITE_NAME,
+    alternateName: "DN Expat Rentals",
+    url: getSiteUrl(),
+    inLanguage: ["en", "vi"],
+    publisher: { "@id": `${getSiteUrl()}/#organization` },
   };
 }
 

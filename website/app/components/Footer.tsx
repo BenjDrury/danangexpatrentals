@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/Link";
 import { capture } from "@/lib/analytics";
 import { TrackedLink } from "./TrackedLink";
 import { T } from "@/components/T";

@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { useBrowseMemory } from "@/app/hooks/useBrowseMemory";
-import Link from "next/link";
+import Link from "@/components/Link";
 import type { Apartment } from "types";
 import { TrackedLink } from "@/app/components/TrackedLink";
 import { ApartmentCard } from "@/app/components/area/ApartmentCard";
@@ -18,6 +18,7 @@ import { AreaMapClient } from "@/app/components/area/AreaMapClient";
 import type { Area } from "types";
 import { capture } from "@/lib/analytics";
 import { T } from "@/components/T";
+import { useLocalPath } from "@/components/useLang";
 
 const DEFAULT_FILTERS: AreaListFilters = createDefaultAreaListFilters("recommended");
 
@@ -58,6 +59,7 @@ export function ApartmentsBrowse({ initial, query, offset, counts, areas }: Prop
       return toQueryString(linked) === initialKey ? null : linked;
     }
   );
+  const localPath = useLocalPath();
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [view, setView] = useState<"list" | "map">("list");
   const queryString = toQueryString(filters);
@@ -172,7 +174,7 @@ export function ApartmentsBrowse({ initial, query, offset, counts, areas }: Prop
     setFilters(next);
     setVisible(PER_PAGE);
     // Keep the address in step, so a filtered list can be shared, bookmarked and reopened.
-    window.history.replaceState(null, "", browseLink(next, areas));
+    window.history.replaceState(null, "", localPath(browseLink(next, areas)));
   }
 
   function resetFilters() {
@@ -322,7 +324,7 @@ export function ApartmentsBrowse({ initial, query, offset, counts, areas }: Prop
               {remaining > 0 ? (
               // A real link, so search engines and AI assistants can open the next page; visitors load it in place.
               <a
-                href={browseLink(filters, areas, nextPage)}
+                href={localPath(browseLink(filters, areas, nextPage))}
                 aria-disabled={loading}
                 onClick={(e) => {
                   if (e.metaKey || e.ctrlKey || e.shiftKey) return;

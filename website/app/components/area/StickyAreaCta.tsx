@@ -1,7 +1,7 @@
 "use client";
 
 import { T } from "@/components/T";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { capture } from "@/lib/analytics";
 import { WHATSAPP_URL } from "@/app/lib/contact-links";
 

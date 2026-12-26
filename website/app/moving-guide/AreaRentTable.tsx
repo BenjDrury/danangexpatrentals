@@ -1,11 +1,11 @@
-import Link from "next/link";
+import Link from "@/components/Link";
 import { T } from "@/components/T";
 import { rentDate, type AreaRents } from "@/lib/area-rents";
 
 export function AreaRentTable({ rents }: { rents: AreaRents }) {
   if (rents.rows.length === 0) return null;
   return (
-    <div className="mt-10">
+    <div className="my-10">
       <h2 className="font-display text-xl font-semibold text-charcoal sm:text-2xl">
         <T en="Monthly asking rents by area" vi="Giá thuê đang rao theo khu vực (mỗi tháng)" />
       </h2>
@@ -23,7 +23,7 @@ export function AreaRentTable({ rents }: { rents: AreaRents }) {
             {rents.rows.map((row) => (
               <tr key={row.path}>
                 <th scope="row" className="px-3 py-3 font-medium text-charcoal sm:px-5">
-                  <Link href={row.path} className="hover:text-ocean">{row.name}</Link>
+                  <Link href={row.path} className="hover:text-ocean"><T en={row.name} vi={row.nameVi} /></Link>
                 </th>
                 {row.cells.map((c, i) => (
                   <td key={i} className="whitespace-nowrap px-3 py-3 tabular-nums text-charcoal">

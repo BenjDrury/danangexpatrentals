@@ -3,6 +3,10 @@
  * Markdown twin), so a reader or an AI assistant gets the point in one passage.
  */
 export const GUIDE_ANSWERS: Record<string, { en: string; vi: string }> = {
+  "cost-of-living": {
+    en: "Rent is usually the largest monthly cost of living in Da Nang, and it changes most by area. The table below shows today’s median asking rent for studios, one-bedroom and two-bedroom homes in each area, taken from our live listings. Food, transport, activities and example monthly budgets without rent follow, so you can add the two together.",
+    vi: "Tiền thuê nhà thường là khoản chi lớn nhất mỗi tháng khi sống ở Đà Nẵng và chênh lệch nhiều theo khu vực. Bảng dưới đây cho biết giá rao trung vị hôm nay của studio, căn 1 và 2 phòng ngủ ở từng khu, lấy từ các tin đang đăng của chúng tôi. Tiếp theo là chi phí ăn uống, đi lại, hoạt động và ngân sách tháng mẫu chưa gồm tiền nhà, để bạn cộng hai phần lại.",
+  },
   neighbourhoods: {
     en: "For a first stay in Da Nang, pick by how you want your days to go. My An and An Thuong suit remote workers who want walkable cafés, coworking and an international crowd. Son Tra (Phuoc My) suits people who want beach mornings at a calmer pace. Hai Chau is the city centre by the Han River, more local and less beach. FPT City and Hoa Hai in the south offer more space and quiet, but you will need a motorbike or Grab. Between An Thuong and Son Tra: An Thuong is busier and more social, Son Tra is more relaxed and beach-first.",
     vi: "Lần đầu ở Đà Nẵng, hãy chọn theo nếp sống bạn muốn. Mỹ An và An Thượng hợp người làm việc từ xa thích quán cà phê đi bộ tới được, coworking và cộng đồng quốc tế. Sơn Trà (Phước Mỹ) hợp người thích ra biển buổi sáng, nhịp sống êm hơn. Hải Châu là trung tâm bên sông Hàn, đậm chất địa phương và ít không khí biển. FPT City và Hòa Hải phía nam rộng rãi, yên tĩnh hơn nhưng cần xe máy hoặc Grab. So An Thượng với Sơn Trà: An Thượng đông vui hơn, Sơn Trà thư thả và gần biển hơn.",
@@ -12,8 +16,8 @@ export const GUIDE_ANSWERS: Record<string, { en: string; vi: string }> = {
     vi: "Người nước ngoài có thể thuê căn hộ ở Đà Nẵng trực tiếp từ chủ nhà hoặc qua môi giới. Hãy định ngân sách và thời gian ở, chọn khu vực, xem nhà trực tiếp hoặc qua video, kiểm tra người cho thuê có đúng quyền, ký hợp đồng bằng văn bản, chỉ trả cho bên có tên trong hợp đồng và đăng ký tạm trú khi dọn vào.",
   },
   "where-to-find-rentals": {
-    en: "The main ways to find a long-term rental in Da Nang are listing sites built for foreign renters, local agents, Facebook groups, Vietnamese property portals and “for rent” signs on the street. Most people combine two: one source for a clear shortlist and another to compare prices. Whichever you use, view before you pay.",
-    vi: "Các cách chính để tìm nhà thuê dài hạn ở Đà Nẵng là trang tin dành cho người nước ngoài, môi giới địa phương, nhóm Facebook, trang bất động sản tiếng Việt và biển “cho thuê” ngoài đường. Nhiều người kết hợp hai cách: một nguồn để có danh sách rõ ràng, một nguồn để so giá. Dù dùng cách nào, hãy xem nhà trước khi trả tiền.",
+    en: "The main ways to find a long-term rental in Da Nang are listing sites built for foreign renters, local agents, Facebook groups, Vietnamese property portals and “for rent” signs on the street. Most people combine two: one source for a clear shortlist and another to compare prices. Da Nang Expat Rentals is one of the listing sites: it puts homes from local agents and owners in one list you can filter by area, rent and bedrooms, and is free for renters. Whichever you use, view before you pay.",
+    vi: "Các cách chính để tìm nhà thuê dài hạn ở Đà Nẵng là trang tin dành cho người nước ngoài, môi giới địa phương, nhóm Facebook, trang bất động sản tiếng Việt và biển “cho thuê” ngoài đường. Nhiều người kết hợp hai cách: một nguồn để có danh sách rõ ràng, một nguồn để so giá. Da Nang Expat Rentals là một trong các trang tin đó: nhà từ môi giới và chủ nhà địa phương nằm trong một danh sách, lọc được theo khu vực, giá và số phòng ngủ, miễn phí cho người thuê. Dù dùng cách nào, hãy xem nhà trước khi trả tiền.",
   },
   "lease-and-deposit": {
     en: "Before signing a lease in Da Nang, check who the parties are and that the landlord may rent the place out, then the term, rent and currency, deposit amount and refund deadline, utility prices, who pays for repairs, how either side can end early, and who registers your temporary residence.",
@@ -34,4 +38,7 @@ export const GUIDE_ANSWERS: Record<string, { en: string; vi: string }> = {
 };
 
 /** Guides that also show current asking rents by area. */
-export const GUIDES_WITH_RENTS = ["neighbourhoods", "rent-apartment-as-foreigner", "where-to-find-rentals"];
+export const GUIDES_WITH_RENTS = ["neighbourhoods", "rent-apartment-as-foreigner", "where-to-find-rentals", "cost-of-living"];
+
+/** Of those, the ones people open to compare areas or prices: the table comes before the text. */
+export const RENTS_FIRST = ["neighbourhoods", "cost-of-living"];

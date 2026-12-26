@@ -1,3 +1,4 @@
+import { LANG_COOKIE } from "@/lib/i18n";
 import "server-only";
 import { cookies } from "next/headers";
 import { RENTER_ASKED_COOKIE } from "@/lib/renter/constants";
@@ -15,7 +16,7 @@ function partnerAppUrl(): string {
  */
 export async function requestLoginLink(email: string): Promise<boolean> {
   try {
-    const lang = (await cookies()).get("lang")?.value === "vi" ? "vi" : "en";
+    const lang = (await cookies()).get(LANG_COOKIE)?.value === "vi" ? "vi" : "en";
     const res = await fetch(`${partnerAppUrl()}/api/renter-login-link`, {
       method: "POST",
       headers: { "content-type": "application/json" },

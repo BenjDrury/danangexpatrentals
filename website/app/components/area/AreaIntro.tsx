@@ -1,4 +1,5 @@
-import Link from "next/link";
+import { areaVi } from "@/lib/area-vi";
+import Link from "@/components/Link";
 import { T } from "@/components/T";
 import type { Area } from "types";
 import { Section } from "@/app/components/sections";
@@ -25,24 +26,27 @@ export function AreaIntro({ area }: AreaIntroProps) {
   const pros = area.pros?.trim();
   const cons = area.cons?.trim();
 
+  const t = areaVi(area);
+  const nameVi = t.name ?? label;
+
   const sentences: { en: string; vi: string }[] = [];
   sentences.push({
     en: `${label} is one of the neighbourhoods expats and remote workers consider when renting in Da Nang.`,
-    vi: `${label} là một trong những khu vực mà người nước ngoài và người làm việc từ xa thường cân nhắc khi thuê nhà ở Đà Nẵng.`,
+    vi: `${nameVi} là một trong những khu vực mà người nước ngoài và người làm việc từ xa thường cân nhắc khi thuê nhà ở Đà Nẵng.`,
   });
   if (vibe) {
     const v = vibe.replace(/\.$/, "").toLowerCase();
-    sentences.push({ en: `The area feels ${v}.`, vi: `Cảm nhận chung về khu vực: ${v}.` });
+    sentences.push({ en: `The area feels ${v}.`, vi: `Cảm nhận chung về khu vực: ${(t.vibe ?? v).toLowerCase()}.` });
   }
   if (who.length > 0) {
     const w = who.join(", ").toLowerCase();
-    sentences.push({ en: `It tends to suit ${w}.`, vi: `Thường phù hợp với: ${w}.` });
+    sentences.push({ en: `It tends to suit ${w}.`, vi: `Thường phù hợp với: ${t.who ?? w}.` });
   }
   if (rent) {
     sentences.push({ en: `Typical rents sit around ${rent}.`, vi: `Giá thuê thường vào khoảng ${rent}.` });
   }
   if (aliases) {
-    sentences.push({ en: `You may also hear it called ${aliases}.`, vi: `Bạn cũng có thể nghe khu này được gọi là ${aliases}.` });
+    sentences.push({ en: `You may also hear it called ${aliases}.`, vi: `Bạn cũng có thể nghe khu này được gọi là ${t.aliases ?? aliases}.` });
   }
 
   return (
@@ -50,7 +54,7 @@ export function AreaIntro({ area }: AreaIntroProps) {
       <div className="mx-auto max-w-3xl">
         <p className="text-sm font-medium text-ocean"><T en="Living here" vi="Sống ở đây" /></p>
         <h2 className="mt-1 font-display text-2xl font-semibold tracking-tight text-charcoal sm:text-3xl">
-          <T en={`Is ${label} right for you?`} vi={`${label} có phù hợp với bạn không?`} />
+          <T en={`Is ${label} right for you?`} vi={`${nameVi} có phù hợp với bạn không?`} />
         </h2>
         <div className="mt-6 space-y-4 text-base leading-relaxed text-muted sm:text-lg">
           {sentences.map((s) => (
@@ -61,13 +65,13 @@ export function AreaIntro({ area }: AreaIntroProps) {
           {pros ? (
             <p>
               <span className="font-medium text-charcoal"><T en="What people like: " vi="Điểm được yêu thích: " /></span>
-              {pros}
+              <T en={pros} vi={t.pros ?? pros} />
             </p>
           ) : null}
           {cons ? (
             <p>
               <span className="font-medium text-charcoal"><T en="What to weigh: " vi="Điểm cần cân nhắc: " /></span>
-              {cons}
+              <T en={cons} vi={t.cons ?? cons} />
             </p>
           ) : null}
         </div>

@@ -136,7 +136,7 @@ export const GUIDE_VI_B: GuideVi = {
       },
       {
         title: "Cách 2: Trang tin dành cho người nước ngoài thuê nhà",
-        text: "Các trang và đơn vị dành cho người nước ngoài thuê nhà giúp so sánh dễ dàng: mô tả bằng tiếng Anh, điều khoản rõ ràng và hỗ trợ giấy tờ. Giá có thể đã gồm phần phí dịch vụ, vì vậy hãy so với những gì bạn thấy ở nơi khác. Hãy chọn những trang ghi rõ ngay từ đầu tiền cọc, thời hạn thuê tối thiểu và phí môi giới, đồng thời nói rõ tin đăng lấy từ đâu và tình trạng còn trống đã được kiểm tra hay chưa.",
+        text: "Các trang và đơn vị dành cho người nước ngoài thuê nhà giúp so sánh dễ dàng: mô tả bằng tiếng Anh, điều khoản rõ ràng và hỗ trợ giấy tờ. Giá có thể đã gồm phần phí dịch vụ, vì vậy hãy so với những gì bạn thấy ở nơi khác. Hãy chọn những trang ghi rõ ngay từ đầu tiền cọc, thời hạn thuê tối thiểu và phí môi giới, đồng thời nói rõ tin đăng lấy từ đâu và tình trạng còn trống đã được kiểm tra hay chưa. Trang của chúng tôi, Da Nang Expat Rentals, thuộc nhóm này: nhà đến từ môi giới và chủ nhà địa phương, gồm cả bài đăng công khai của họ trên Facebook, và chúng tôi hỏi lại môi giới khi bạn quan tâm một căn. Miễn phí cho người thuê.",
         linkLabel: "Xem các căn hộ của chúng tôi",
       },
       {

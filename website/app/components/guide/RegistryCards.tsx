@@ -1,7 +1,7 @@
 "use client";
 
 import { usePick } from "@/components/useLang";
-import Link from "next/link";
+import Link from "@/components/Link";
 import type { Activity, CoworkingSpace } from "types";
 import { capture } from "@/lib/analytics";
 import { categoryLabel, featureLabel, viLabel } from "@/lib/registry-filters";

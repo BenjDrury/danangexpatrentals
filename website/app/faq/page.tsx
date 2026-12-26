@@ -1,5 +1,6 @@
+import { EnglishOnly } from "@/components/EnglishOnly";
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { Section, SectionHero } from "../components/sections";
 import { TrackedLink } from "../components/TrackedLink";
 import { SITE_FAQS, SITE_FAQS_VI } from "../lib/faqs";
@@ -20,10 +21,12 @@ export default function FaqPage() {
 
   return (
     <div className="min-h-screen bg-foam">
+      <EnglishOnly>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(faqLd) }}
       />
+      </EnglishOnly>
       <SectionHero
         variant="page"
         title={<T en="Frequently asked questions" vi="Câu hỏi thường gặp" />}

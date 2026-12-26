@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/Link";
 import { useMemo, useRef, useState } from "react";
 import { capture } from "@/lib/analytics";
 import { CtaButton } from "@/app/components/CtaButton";

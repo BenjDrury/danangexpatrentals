@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { PartnerApplyForm } from "./PartnerApplyForm";
 import { Section, SectionHero } from "@/app/components/sections";
 import { TrackedLink } from "@/app/components/TrackedLink";

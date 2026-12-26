@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { capture } from "@/lib/analytics";
 import type { ReactNode } from "react";
 import { PartnerBadge } from "@/components/PartnerBadge";

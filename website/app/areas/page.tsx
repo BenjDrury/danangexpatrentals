@@ -1,5 +1,6 @@
+import { areaVi } from "@/lib/area-vi";
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/Link";
 import Image from "next/image";
 import { Section, SectionHero } from "../components/sections";
 import { TrackedLink } from "../components/TrackedLink";
@@ -80,21 +81,23 @@ export default async function AreasPage() {
                   <div className={imageLeft ? "lg:order-2" : "lg:order-1"}>
                     {area.vibe?.trim() && (
                       <p className="text-sm font-medium tracking-wide text-ocean">
-                        {area.vibe.trim()}
+                        <T en={area.vibe.trim()} vi={areaVi(area).vibe ?? area.vibe.trim()} />
                       </p>
                     )}
                     <Link
                       href={href}
                       className="mt-2 block font-display text-3xl font-semibold tracking-tight text-charcoal transition hover:text-ocean"
                     >
-                      {label}
+                      <T en={label} vi={areaVi(area).name ?? label} />
                     </Link>
                     {formatAliases(area.aliases) && (
-                      <p className="mt-2 text-sm text-muted">{formatAliases(area.aliases)}</p>
+                      <p className="mt-2 text-sm text-muted">
+                        <T en={formatAliases(area.aliases)} vi={areaVi(area).aliases ?? formatAliases(area.aliases)} />
+                      </p>
                     )}
                     {area.who?.trim() && (
                       <p className="mt-5 text-lg leading-relaxed text-muted">
-                        <T en="Best for" vi="Phù hợp nhất với" /> {area.who.trim()}.
+                        <T en="Best for" vi="Phù hợp nhất với" /> <T en={area.who.trim()} vi={areaVi(area).who ?? area.who.trim()} />.
                       </p>
                     )}
                     <div className="mt-8 flex flex-wrap gap-3">

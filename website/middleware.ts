@@ -1,19 +1,20 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { renterClient, type CookieToSet } from "@/lib/renter/client";
 import { RENTER_COOKIE_MAX_AGE, RENTER_HINT_COOKIE, hasRenterCookie } from "@/lib/renter/constants";
+import { LANG_COOKIE, isViPath } from "@/lib/i18n";
 import { syncSharedAuth } from "@/lib/supabase/auth-proxy";
 
-const LANG_COOKIE = "lang";
 
 /**
- * UI language: an explicit `?lang=vi|en` wins, then an existing cookie, then
- * Vietnamese by default for visitors in Vietnam (Vercel geo header).
+ * UI language: an explicit `?lang=vi|en` wins, then the visitor's earlier choice, then a /vi address or a
+ * Vietnamese browser. Not the country: most visitors in Vietnam are foreigners who want English.
  */
 function resolveLangToSet(request: NextRequest): "vi" | "en" | null {
   const q = request.nextUrl.searchParams.get("lang");
   if (q === "vi" || q === "en") return q;
   if (request.cookies.get(LANG_COOKIE)) return null;
-  if (request.headers.get("x-vercel-ip-country") === "VN") return "vi";
+  if (isViPath(request.nextUrl.pathname)) return "vi";
+  if (/^vi\b/i.test(request.headers.get("accept-language") ?? "")) return "vi";
   return null;
 }
 

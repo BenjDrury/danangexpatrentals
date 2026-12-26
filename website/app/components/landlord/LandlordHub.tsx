@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/Link";
 import { Section, SectionHero } from "@/app/components/sections";
 import { CtaButton } from "@/app/components/CtaButton";
 import { PARTNERS_WHATSAPP_URL } from "@/app/lib/contact-links";

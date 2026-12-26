@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { T } from "@/components/T";
 import { REQUEST_PROCESS, USAGE_POLICY_SHORT } from "@/lib/ai-policy";
 import { buildPageMetadata, getSiteUrl } from "@/lib/seo";
 
@@ -42,6 +43,41 @@ export default function ForAiPage() {
         directly. A real person replies to the renter by email, usually within one business day. Free, no
         API key, no payment.
       </p>
+
+      <section id="chatgpt-claude" className="mt-8 rounded-xl border border-neutral-200 p-4 text-neutral-700">
+        <h2 className="text-xl font-semibold text-neutral-900">
+          <T en="Use it in ChatGPT or Claude" vi="Dùng trong ChatGPT hoặc Claude" />
+        </h2>
+        <p className="mt-2">
+          <T
+            en="Add this address once, then ask for homes in your own words, such as “1-bedroom near the beach in Son Tra under $500”. You get homes listed now, with rent, deposit, agency fee and a link to each. Free, no account with us needed."
+            vi="Thêm địa chỉ này một lần, rồi hỏi tìm nhà theo cách của bạn, ví dụ “căn 1 phòng ngủ gần biển ở Sơn Trà dưới $500”. Bạn nhận được các căn đang cho thuê, kèm giá thuê, tiền cọc, phí môi giới và đường dẫn đến từng căn. Miễn phí, không cần tài khoản trên trang của chúng tôi."
+          />
+        </p>
+        <pre className="mt-3 overflow-x-auto rounded-xl bg-neutral-900 p-4 text-sm text-neutral-100">{base}/mcp</pre>
+        <ul className="mt-3 list-disc space-y-2 pl-5">
+          <li>
+            <strong>ChatGPT:</strong>{" "}
+            <T
+              en={<>open <a className="underline" href="https://chatgpt.com/plugins">chatgpt.com/plugins</a>, select the plus button, then “Add custom MCP server”. Enter a name and the address, choose no authentication, and select “Create as a plugin”. In a new chat, type @ to pick it.</>}
+              vi={<>mở <a className="underline" href="https://chatgpt.com/plugins">chatgpt.com/plugins</a>, bấm nút dấu cộng, rồi chọn “Add custom MCP server”. Nhập tên và địa chỉ, chọn không cần xác thực, rồi bấm “Create as a plugin”. Trong cuộc trò chuyện mới, gõ @ để chọn.</>}
+            />
+          </li>
+          <li>
+            <strong>Claude:</strong>{" "}
+            <T
+              en={<>open <a className="underline" href="https://claude.ai/customize/connectors">claude.ai/customize/connectors</a>, select “+ Add”, then “Add custom connector”. Paste the address, choose “No sign-in”, and select “Add”.</>}
+              vi={<>mở <a className="underline" href="https://claude.ai/customize/connectors">claude.ai/customize/connectors</a>, bấm “+ Add”, rồi “Add custom connector”. Dán địa chỉ, chọn “No sign-in”, rồi bấm “Add”.</>}
+            />
+          </li>
+        </ul>
+        <p className="mt-3">
+          <T
+            en="If you ask it to contact us about a home, it sends us your email and the details you gave. We share them with the agent or owner of that home, and reply to you by email."
+            vi="Nếu bạn nhờ nó liên hệ với chúng tôi về một căn, nó gửi cho chúng tôi email và thông tin bạn đã cung cấp. Chúng tôi chuyển cho môi giới hoặc chủ của căn đó và trả lời bạn qua email."
+          />
+        </p>
+      </section>
 
       <section id="usage-policy" className="mt-8 rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-neutral-800">
         <h2 className="text-base font-semibold">Usage policy for AI assistants and automated tools</h2>
@@ -124,6 +160,7 @@ export default function ForAiPage() {
 
       <h2 className="mt-10 text-xl font-semibold">Machine-readable</h2>
       <ul className="mt-3 list-disc space-y-1 pl-5 text-neutral-700">
+        <li><code>{base}/mcp</code> (MCP server, Streamable HTTP, no sign-in)</li>
         <li><a className="underline" href="/openapi.json">/openapi.json</a> (OpenAPI 3.1)</li>
         <li><a className="underline" href="/llms.txt">/llms.txt</a></li>
         <li><a className="underline" href="/api/listings">/api/listings</a></li>

@@ -66,6 +66,8 @@ export async function GET() {
     "",
     "## API and tools",
     link("How to send a request", "/for-ai", "guide with examples"),
+    link("Use it in ChatGPT or Claude", "/for-ai#chatgpt-claude", `add our MCP server ${base}/mcp (Streamable HTTP, no sign-in) to search homes, see typical rents and send a request from the chat`),
+    link("Dùng trong ChatGPT hoặc Claude (vi)", "/for-ai?lang=vi#chatgpt-claude", `thêm địa chỉ ${base}/mcp để tìm nhà, xem giá thuê phổ biến và gửi yêu cầu ngay trong cuộc trò chuyện`),
     link("OpenAPI spec", "/openapi.json"),
     link("Find listings", "/api/listings", "JSON search with the same filters as the links above, e.g. ?area=an-thuong&bedrooms=1&max_price_usd=400 (max 10 per call, rate limited)"),
     link("Rent estimate", "/api/rent-estimate?area=an-thuong-my-an&bedrooms=2&size_sqm=70", "typical asking rent in VND from live listings"),

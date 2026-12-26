@@ -120,4 +120,5 @@ export const NO_LOGIN_CHECK = {
   "partner-website/lib/listing-live-email.ts": "Called after an admin approves a listing.",
   "partner-website/lib/renter-login.ts": "Emails the link to the address itself, never returns it.",
   "partner-website/lib/supabase/server.ts": "Creates the client.",
+  "website/app/mcp/route.ts": "Open like /api/listings: public listing fields only, same limits; requests go through /api/requests.",
 };

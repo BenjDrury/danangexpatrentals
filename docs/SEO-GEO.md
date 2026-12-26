@@ -62,6 +62,7 @@ Any copy that describes us (service, listings, fees, trust) follows `docs/WRITIN
 ## Search links (26 Dec 2026)
 - `/apartments` reads its filters from the address (`area`, `bedrooms`, `type`, `max_price`, `has=pets,pool`, …; `website/lib/apartment-search-params.ts`). Only common searches (`LANDING_QUERIES`) are indexed on their own; other combinations point to the area page or `/apartments`.
 - `/api/listings`, `/openapi.json`, `/llms.txt` and `/for-ai` use the same filters and explain who contacts the renter after a request.
+- `/mcp` lets people search our homes inside ChatGPT and Claude (`website/lib/mcp-server.ts`). It shares its search with `/api/listings` (`website/lib/listing-search.ts`).
 
 ## What the 26 Dec 2026 check found
 - Google AI Overviews: we fell from 6.3% of answers (6–15 Dec) to 2.2% (16–25 Dec). Likely a Google ranking change (core update from 2 Dec); similar small sites fell too.

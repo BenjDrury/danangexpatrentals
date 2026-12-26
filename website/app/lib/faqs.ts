@@ -23,7 +23,7 @@ export const SITE_FAQS: { question: string; answer: string }[] = [
   {
     question: "How current are the listings?",
     answer:
-      "Listings come from public posts by agents and owners, and each one shows the deposit, agency fee and minimum lease. A listing comes off the site automatically 30 days after it was last posted or confirmed by the agent. When you ask about a home, we check with the agent that it is still available before you arrange a viewing.",
+      "Listings come from public posts by agents and owners, and each one shows the deposit and agency fee, plus the minimum lease when the post states one. A listing comes off the site automatically 30 days after it was last posted or confirmed by the agent. When you ask about a home, we check with the agent that it is still available before you arrange a viewing.",
   },
   {
     question: "Who do I sign the lease with, and who do I pay?",
@@ -92,7 +92,7 @@ export const SITE_FAQS_VI: { question: string; answer: string }[] = [
   {
     question: "Tin đăng có cập nhật không?",
     answer:
-      "Tin đăng lấy từ bài đăng công khai của môi giới và chủ nhà, mỗi tin ghi rõ tiền cọc, phí môi giới và thời hạn thuê tối thiểu. Tin tự động gỡ khỏi trang 30 ngày sau lần đăng hoặc lần môi giới xác nhận gần nhất. Khi bạn hỏi về một căn, chúng tôi hỏi lại môi giới xem nhà còn trống trước khi hẹn xem.",
+      "Tin đăng lấy từ bài đăng công khai của môi giới và chủ nhà, mỗi tin ghi rõ tiền cọc và phí môi giới, cùng thời hạn thuê tối thiểu nếu bài đăng có nêu. Tin tự động gỡ khỏi trang 30 ngày sau lần đăng hoặc lần môi giới xác nhận gần nhất. Khi bạn hỏi về một căn, chúng tôi hỏi lại môi giới xem nhà còn trống trước khi hẹn xem.",
   },
   {
     question: "Mình ký hợp đồng với ai và trả tiền cho ai?",

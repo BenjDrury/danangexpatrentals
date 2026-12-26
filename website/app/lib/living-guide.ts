@@ -727,7 +727,7 @@ const RAW_GUIDE_ARTICLES: GuideArticle[] = [
     description:
       "Step-by-step guide to renting an apartment in Da Nang as a foreigner: budget, visa basics, finding a place, viewing, lease, deposit, and temporary residence registration.",
     published: "2026-12-06",
-    updated: "2026-12-12",
+    updated: "2026-12-26",
     blocks: [
       {
         type: "intro",
@@ -773,7 +773,7 @@ const RAW_GUIDE_ARTICLES: GuideArticle[] = [
       {
         type: "paragraph",
         title: "4. Shortlist and ask the same questions",
-        text: "For each place, ask: monthly rent and what currency it’s paid in, deposit amount, minimum lease, whether utilities are billed at cost or a fixed rate, what furniture and appliances are included, and whether the owner can register your temporary residence. Putting answers side by side makes the best option obvious. Our listings show the deposit, agency fee, and minimum lease up front so you can compare quickly.",
+        text: "For each place, ask: monthly rent and what currency it’s paid in, deposit amount, minimum lease, whether utilities are billed at cost or a fixed rate, what furniture and appliances are included, and whether the owner can register your temporary residence. Putting answers side by side makes the best option obvious. Our listings show the deposit and agency fee, plus the minimum lease when the post states one. If it’s missing, ask.",
         href: "/apartments",
         linkLabel: "Browse apartments",
       },
@@ -830,7 +830,7 @@ const RAW_GUIDE_ARTICLES: GuideArticle[] = [
           {
             question: "Is there a minimum lease length?",
             answer:
-              "Many owners prefer six months or more, while some accept shorter stays at a higher monthly price. Each listing shows its minimum lease.",
+              "Many owners prefer six months or more, while some accept shorter stays at a higher monthly price. Our listings show the minimum lease when the post states one; if it’s missing, ask the agent.",
           },
           {
             question: "Who pays the agent’s fee?",
@@ -1604,7 +1604,7 @@ const RAW_GUIDE_ARTICLES: GuideArticle[] = [
         type: "list",
         title: "What to expect",
         items: [
-          "Some listings state a minimum lease of six months or less; our listings show the minimum.",
+          "Some listings state a minimum lease of six months or less; where a post doesn’t say, ask the agent.",
           "A shorter lease can mean a higher monthly rent than a one-year lease.",
           "Owners may ask for a larger deposit or several months’ rent upfront.",
           "Furnished places are easier to rent for six months than unfurnished ones.",
@@ -1638,7 +1638,7 @@ const RAW_GUIDE_ARTICLES: GuideArticle[] = [
           {
             question: "Will an owner rent for just six months?",
             answer:
-              "Many will, especially for furnished apartments in expat areas. Each of our listings shows its minimum lease so you can filter quickly.",
+              "Many will, especially for furnished apartments in expat areas. You can filter our listings by minimum lease. Many posts don’t state one, so ask about those too.",
           },
           {
             question: "Is a six-month lease more expensive per month?",

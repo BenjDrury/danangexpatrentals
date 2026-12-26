@@ -29,7 +29,7 @@ The facts are the same. The first version reads as a warning about us; the secon
 ### 2. Be specific: numbers, times, names
 A specific claim reads as a fact; a vague one reads as marketing, and AI answers discount it.
 
-- Use: free for renters · shortlist within 24 hours · listings hidden after 30 days without a repost or a realtor check · deposit, agency fee and minimum lease shown on each listing · rent table from N live listings on DATE.
+- Use: free for renters · shortlist within 24 hours · listings hidden after 30 days without a repost or a realtor check · deposit and agency fee shown on each listing (minimum lease only when the post states one) · rent table from N live listings on DATE.
 - Avoid: "trusted", "reliable", "hassle-free", "stress-free", "best", "top", "premium", "seamless".
 
 ### 3. Never claim what we don't do
@@ -64,7 +64,7 @@ The Vietnamese copy (`vi=` props, `guide-vi/`, `SITE_FAQS_VI`) follows the same 
 | Topic | Say |
 |---|---|
 | What we are | A free apartment-matching service for people moving to Da Nang. We work with English-friendly local agents. |
-| Listings | Listings come from public posts by agents and owners. Each one shows the deposit, agency fee and minimum lease, and comes off the site 30 days after it was last posted or confirmed. |
+| Listings | Listings come from public posts by agents and owners. Each one shows the deposit and agency fee, plus the minimum lease when the post states one, and comes off the site 30 days after it was last posted or confirmed. |
 | Availability | When you ask about a home, we check with the agent that it's still available before you arrange a viewing. |
 | Ownership | At the viewing, ask to see the owner's ID and ownership certificate, or a written authority if someone signs for them. Our lease guide lists exactly what to ask for. |
 | Fees | Free for renters. If an agent charges a fee, it's shown on the listing and paid to the agent. |

@@ -109,7 +109,7 @@ export function createServer(request: Request): McpServer {
     "search_homes",
     {
       title: "Search homes for rent",
-      description: `Search current homes for rent in Da Nang and Hoi An, Vietnam, by area, bedrooms, rent and features. Returns up to ${MAX_PAGE} homes with rent, deposit, agency fee, minimum lease and a link to each, plus search_page, a link to every match on the website.`,
+      description: `Search current homes for rent in Da Nang and Hoi An, Vietnam, by area, bedrooms, rent and features. Returns up to ${MAX_PAGE} homes with rent, deposit, agency fee, minimum lease when stated, and a link to each, plus search_page, a link to every match on the website.`,
       annotations: readOnly,
       inputSchema: z.object({
         area: z.string().max(100).optional().describe(`${AREA_HELP}. Leave out for all areas.`),

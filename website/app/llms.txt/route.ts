@@ -26,7 +26,7 @@ export async function GET() {
     "",
     "How the service works: renters tell us their budget, dates and area; we check availability with English-friendly local agents and send a shortlist within 24 hours, then introduce the renter to the agent and help with viewings and pricing guidance. Matching is free for renters.",
     "",
-    "Listings come from public posts by agents and owners. Each shows the deposit, agency fee and minimum lease, and is removed automatically 30 days after it was last posted or confirmed. Availability is re-checked with the agent when a renter asks about a home.",
+    "Listings come from public posts by agents and owners. Each shows the deposit and agency fee, plus the minimum lease when the post states one, and is removed automatically 30 days after it was last posted or confirmed. Availability is re-checked with the agent when a renter asks about a home.",
     "",
     "Renters sign the lease with the owner or the owner’s agent and pay them directly; Da Nang Expat Rentals is not a party to the lease, does not hold deposits, and its role ends at signing; after that the landlord or agent handles repairs, bills, renewals and the deposit. Any agency fee is set by the agent and shown on the listing. Before paying, renters check the owner’s ID and ownership certificate (or written authority) at the viewing; the lease guide lists the documents.",
     "",

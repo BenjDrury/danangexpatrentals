@@ -44,7 +44,7 @@ export const GUIDE_VI_B: GuideVi = {
       },
       {
         title: "4. Lập danh sách rút gọn và hỏi cùng một bộ câu hỏi",
-        text: "Với mỗi căn, hãy hỏi: tiền thuê hằng tháng và trả bằng loại tiền nào, số tiền cọc, thời hạn thuê tối thiểu, điện nước tính theo giá thực tế hay giá cố định, nội thất và thiết bị nào được bao gồm, và chủ nhà có thể đăng ký tạm trú cho bạn không. Đặt các câu trả lời cạnh nhau sẽ cho thấy lựa chọn tốt nhất. Các tin đăng của chúng tôi hiển thị sẵn tiền cọc, phí môi giới và thời hạn thuê tối thiểu để bạn so sánh nhanh.",
+        text: "Với mỗi căn, hãy hỏi: tiền thuê hằng tháng và trả bằng loại tiền nào, số tiền cọc, thời hạn thuê tối thiểu, điện nước tính theo giá thực tế hay giá cố định, nội thất và thiết bị nào được bao gồm, và chủ nhà có thể đăng ký tạm trú cho bạn không. Đặt các câu trả lời cạnh nhau sẽ cho thấy lựa chọn tốt nhất. Các tin đăng của chúng tôi ghi tiền cọc và phí môi giới, cùng thời hạn thuê tối thiểu nếu bài đăng có nêu. Nếu không thấy, hãy hỏi.",
         linkLabel: "Xem các căn hộ",
       },
       {
@@ -91,7 +91,7 @@ export const GUIDE_VI_B: GuideVi = {
           {
             question: "Có thời hạn thuê tối thiểu không?",
             answer:
-              "Nhiều chủ nhà thích sáu tháng trở lên, trong khi một số chấp nhận ở ngắn hơn với giá hằng tháng cao hơn. Mỗi tin đăng đều ghi thời hạn thuê tối thiểu.",
+              "Nhiều chủ nhà thích sáu tháng trở lên, trong khi một số chấp nhận ở ngắn hơn với giá hằng tháng cao hơn. Tin đăng của chúng tôi ghi thời hạn thuê tối thiểu nếu bài đăng có nêu; nếu không thấy, hãy hỏi môi giới.",
           },
           {
             question: "Ai trả phí môi giới?",

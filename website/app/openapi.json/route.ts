@@ -21,7 +21,7 @@ export function GET() {
         get: {
           operationId: "searchListings",
           summary: "Search current listings",
-          description: "Search live homes for rent in Da Nang and Hoi An. Returns up to 10 homes with rent, deposit, agency fee and minimum lease, plus `search_page`, a link to every match on the website. Use a listing `id` or `url` to send an apartment-specific request.",
+          description: "Search live homes for rent in Da Nang and Hoi An. Returns up to 10 homes with rent, deposit, agency fee and, when the post states one, minimum lease, plus `search_page`, a link to every match on the website. Use a listing `id` or `url` to send an apartment-specific request.",
           parameters: [
             { name: "area", in: "query", schema: { type: "string" }, description: "Area slug or short name: an-thuong, son-tra, hai-chau, hoa-xuan, hoa-hai, thanh-khe, lien-chieu, hoi-an" },
             { name: "bedrooms", in: "query", schema: { type: "integer", minimum: 0 }, description: "Exact number; 0 for a studio" },

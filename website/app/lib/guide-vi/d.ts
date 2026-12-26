@@ -75,7 +75,7 @@ export const GUIDE_VI_D: GuideVi = {
       {
         title: "Điều nên chờ đợi",
         items: [
-          "Một số tin đăng ghi thời hạn thuê tối thiểu sáu tháng hoặc ít hơn; các tin đăng của chúng tôi hiển thị mức tối thiểu này.",
+          "Một số tin đăng ghi thời hạn thuê tối thiểu sáu tháng hoặc ít hơn; nếu tin không ghi, hãy hỏi môi giới.",
           "Hợp đồng ngắn hơn có thể đồng nghĩa tiền thuê hằng tháng cao hơn so với hợp đồng một năm.",
           "Chủ nhà có thể yêu cầu tiền cọc lớn hơn hoặc trả trước nhiều tháng tiền thuê.",
           "Căn có nội thất dễ cho thuê sáu tháng hơn căn không nội thất.",
@@ -102,7 +102,7 @@ export const GUIDE_VI_D: GuideVi = {
           {
             question: "Chủ nhà có cho thuê chỉ sáu tháng không?",
             answer:
-              "Nhiều người sẽ đồng ý, nhất là với căn hộ có nội thất ở khu có đông người nước ngoài. Mỗi tin đăng của chúng tôi đều hiển thị thời hạn thuê tối thiểu để bạn lọc nhanh.",
+              "Nhiều người sẽ đồng ý, nhất là với căn hộ có nội thất ở khu có đông người nước ngoài. Bạn có thể lọc tin đăng của chúng tôi theo thời hạn thuê tối thiểu. Nhiều tin không ghi, nên hãy hỏi thêm các căn đó.",
           },
           {
             question: "Hợp đồng sáu tháng có đắt hơn mỗi tháng không?",

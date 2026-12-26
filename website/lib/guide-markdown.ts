@@ -2,6 +2,7 @@ import type { GuideArticle, GuideBlock } from "@/app/lib/living-guide";
 import { absoluteUrl, SITE_NAME } from "@/lib/seo";
 import { GUIDE_ANSWERS, RENTS_FIRST } from "@/app/lib/guide-answers";
 import { rentDate, type AreaRents } from "@/lib/area-rents";
+import type { GuideFacts } from "@/lib/guide-facts";
 
 export function rentsToMarkdown(r: AreaRents): string {
   if (!r.rows.length) return "";
@@ -12,6 +13,20 @@ export function rentsToMarkdown(r: AreaRents): string {
       .map((row) => `| [${row.name}](${absoluteUrl(row.path)}) | ${row.cells.map(cell).join(" | ")} |`)
       .join("\n")}`,
     `Median asking rent in VND from listings live on ${SITE_NAME} on ${rentDate(r.date)}; number of listings in brackets. Advertised prices, not signed rents.`,
+  ].join("\n\n");
+}
+
+const mdRow = (cells: string[]) => `| ${cells.join(" | ")} |`;
+
+function factsToMarkdown(f: GuideFacts): string {
+  return [
+    `## ${f.title.en}`,
+    [
+      mdRow(f.head.map((h) => h.en)),
+      mdRow(f.head.map(() => "---")),
+      ...f.rows.map((r) => mdRow([r.href ? `[${r.label.en}](${absoluteUrl(r.href)})` : r.label.en, ...r.cells.map((c) => c.en)])),
+    ].join("\n"),
+    f.note.en,
   ].join("\n\n");
 }
 
@@ -32,6 +47,12 @@ function blockToMd(b: GuideBlock): string {
       return `## ${b.title}\n\n| Item | Typical price | Notes |\n|---|---|---|\n${b.rows
         .map((r) => `| ${r.item} | ${r.price} | ${r.note ?? ""} |`)
         .join("\n")}${b.footnote ? `\n\n${b.footnote}` : ""}`;
+    case "compare":
+      return `## ${b.title}\n\n${[
+        mdRow(["", ...b.columns]),
+        mdRow(["", ...b.columns].map(() => "---")),
+        ...b.rows.map((r) => mdRow([r.label, ...r.cells])),
+      ].join("\n")}`;
     case "links":
       return `## ${b.title}\n\n${b.items
         .map((i) => `- [${i.label}](${i.href.startsWith("http") ? i.href : absoluteUrl(i.href)})${i.note ? ` — ${i.note}` : ""}`)
@@ -49,14 +70,15 @@ function blockToMd(b: GuideBlock): string {
   }
 }
 
-export function guideToMarkdown(a: GuideArticle, rents?: AreaRents): string {
+export function guideToMarkdown(a: GuideArticle, rents?: AreaRents, facts?: GuideFacts): string {
   const url = absoluteUrl(`/moving-guide/${a.slug}`);
   return [
     `# ${a.title}`,
     `> ${a.summary}`,
     `Source: ${SITE_NAME} — ${url}${a.published ? ` — Published ${a.published}` : ""}${a.updated ? ` — Updated ${a.updated}` : ""}`,
     ...[
-      GUIDE_ANSWERS[a.slug]?.en,
+      [GUIDE_ANSWERS[a.slug]?.en, ...(facts?.text.map((t) => t.en) ?? [])].filter(Boolean).join(" "),
+      facts ? factsToMarkdown(facts) : "",
       rents && RENTS_FIRST.includes(a.slug) ? rentsToMarkdown(rents) : "",
       ...a.blocks.map(blockToMd),
       rents && !RENTS_FIRST.includes(a.slug) ? rentsToMarkdown(rents) : "",

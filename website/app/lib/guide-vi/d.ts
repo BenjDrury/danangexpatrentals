@@ -94,7 +94,7 @@ export const GUIDE_VI_D: GuideVi = {
       {
         title: "Thử ở một tháng trước",
         text: "Nếu bạn chưa chắc về một khu vực, hãy ở thử một tháng trước, rồi ký hợp đồng dài hơn khi đã biết sống ở đó như thế nào.",
-        linkLabel: "Xem căn hộ",
+        linkLabel: "Đọc về thuê từ một đến ba tháng",
       },
       {
         title: "Câu hỏi thường gặp",

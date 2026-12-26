@@ -1,5 +1,6 @@
 import { GUIDE_ARTICLES } from "@/app/lib/living-guide";
 import { guideToMarkdown } from "@/lib/guide-markdown";
+import { getGuideFacts } from "@/lib/guide-facts";
 import { landlordFullText } from "@/lib/landlord/markdown";
 import { pageMarkdown } from "@/lib/page-markdown";
 import { DEFAULT_DESCRIPTION, SITE_NAME, absoluteUrl } from "@/lib/seo";
@@ -13,7 +14,7 @@ export async function GET() {
     `> ${DEFAULT_DESCRIPTION}`,
     `Index: ${absoluteUrl("/llms.txt")}`,
     await pageMarkdown("avoid-scams"),
-    ...GUIDE_ARTICLES.map((a) => guideToMarkdown(a)),
+    ...(await Promise.all(GUIDE_ARTICLES.map(async (a) => guideToMarkdown(a, undefined, await getGuideFacts(a.slug))))),
     landlordFullText(),
   ].join("\n\n");
   return new Response(body, {

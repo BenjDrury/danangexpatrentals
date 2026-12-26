@@ -35,6 +35,18 @@ export const GUIDE_ANSWERS: Record<string, { en: string; vi: string }> = {
     en: "Daily life in Da Nang for a foreigner usually means an early swim or walk while it is cool, work from home or a café, cheap local food, and evenings by the beach or the Han River. Grab covers most trips, a motorbike opens up the rest, and Hoi An is about 45 minutes away.",
     vi: "Nếp sống hằng ngày của người nước ngoài ở Đà Nẵng thường là bơi hoặc đi bộ sớm cho mát, làm việc ở nhà hoặc quán cà phê, ăn món địa phương giá rẻ, tối ra biển hoặc bờ sông Hàn. Đi lại phần lớn dùng Grab, có xe máy thì tiện hơn, và Hội An cách khoảng 45 phút.",
   },
+  "studio-apartments": {
+    en: "To rent a studio in Da Nang, pick the area first, then compare the room and the full monthly cost. An Thuong and My An suit people who want cafés, coworking and the beach on foot; Son Tra is calmer and also by the beach; Hai Chau is the city centre. Before you agree, check the kitchen, the window, the desk, the internet and the electricity price.",
+    vi: "Để thuê studio ở Đà Nẵng, hãy chọn khu vực trước, rồi so căn phòng và tổng chi phí mỗi tháng. An Thượng và Mỹ An hợp người muốn đi bộ tới quán cà phê, coworking và biển; Sơn Trà yên hơn và cũng gần biển; Hải Châu là trung tâm thành phố. Trước khi đồng ý, hãy kiểm tra bếp, cửa sổ, bàn làm việc, internet và giá điện.",
+  },
+  "one-to-three-month-rentals": {
+    en: "You can rent a furnished apartment in Da Nang for one to three months. Three months is much easier to find than one. Look for homes that state a short minimum lease, ask for the price for your exact dates, view before you pay, and keep the lease within the days your visa allows.",
+    vi: "Bạn có thể thuê căn hộ có nội thất ở Đà Nẵng từ một đến ba tháng. Thuê ba tháng dễ tìm hơn nhiều so với một tháng. Hãy tìm căn ghi thời hạn tối thiểu ngắn, hỏi giá cho đúng ngày bạn ở, xem nhà trước khi trả tiền và để thời hạn thuê nằm trong số ngày visa cho phép.",
+  },
+  "serviced-apartment-or-standard-rental": {
+    en: "In Da Nang, a serviced apartment usually bundles furniture, Wi-Fi and cleaning and suits a first stay of one to three months. A standard rental is let by an owner, gives you more space and choice, and suits six months or longer. Electricity is often extra in both.",
+    vi: "Ở Đà Nẵng, căn hộ dịch vụ thường gồm sẵn nội thất, Wi-Fi và dọn phòng, hợp với lần đầu ở từ một đến ba tháng. Nhà thuê thông thường do chủ nhà cho thuê, rộng rãi và nhiều lựa chọn hơn, hợp khi ở từ sáu tháng. Tiền điện thường tính riêng ở cả hai loại.",
+  },
 };
 
 /** Guides that also show current asking rents by area. */

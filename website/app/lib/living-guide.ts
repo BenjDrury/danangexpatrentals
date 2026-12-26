@@ -1,3 +1,5 @@
+import { RENTAL_TYPE_GUIDES } from "./living-guide-rentals";
+
 export type GuidePriceRow = {
   item: string;
   price: string;
@@ -8,6 +10,8 @@ export type GuideBlock =
   | { type: "intro"; text: string }
   | { type: "prices"; title: string; rows: GuidePriceRow[]; footnote?: string }
   | { type: "list"; title: string; items: string[]; variant?: "steps" }
+  /** Options side by side: one cell per column in every row. */
+  | { type: "compare"; title: string; columns: string[]; rows: { label: string; cells: string[] }[] }
   | {
       type: "paragraph";
       title?: string;
@@ -1590,7 +1594,7 @@ const RAW_GUIDE_ARTICLES: GuideArticle[] = [
     description:
       "Renting an apartment in Da Nang for six months: what owners accept, pricing, deposit and payment structure, visa fit, and what to put in the lease.",
     published: "2026-12-06",
-    updated: "2026-12-06",
+    updated: "2026-12-26",
     blocks: [
       {
         type: "intro",
@@ -1624,8 +1628,8 @@ const RAW_GUIDE_ARTICLES: GuideArticle[] = [
         type: "paragraph",
         title: "Try a month first",
         text: "If you aren’t sure about an area, take a one-month stay first, then sign a longer lease once you’ve seen what it’s like to live there.",
-        href: "/apartments",
-        linkLabel: "Browse apartments",
+        href: "/moving-guide/one-to-three-month-rentals",
+        linkLabel: "Read about one to three-month stays",
       },
       {
         type: "faq",
@@ -1986,7 +1990,7 @@ export function fillGuideYear(text: string, updated?: string): string {
   return year ? text.replaceAll("{year}", year) : text.replace(/\s*\(?\{year\}\)?/g, "");
 }
 
-export const GUIDE_ARTICLES: GuideArticle[] = RAW_GUIDE_ARTICLES.map((a) => ({
+export const GUIDE_ARTICLES: GuideArticle[] = [...RAW_GUIDE_ARTICLES, ...RENTAL_TYPE_GUIDES].map((a) => ({
   ...a,
   title: fillGuideYear(a.title, a.updated),
 }));
@@ -2011,21 +2015,24 @@ const GUIDE_RELATED: Record<string, string[]> = {
   "cost-of-living": ["moving-costs", "utility-bills", "rent-apartment-as-foreigner", "neighbourhoods"],
   neighbourhoods: ["da-nang-or-hoi-an", "da-nang-with-kids", "new-ward-names", "apartment-viewing-checklist"],
   visas: ["temporary-residence-registration", "temporary-residence-card", "six-month-lease", "lease-and-deposit"],
-  "remote-work": ["utility-bills", "neighbourhoods", "where-to-find-rentals", "six-month-lease"],
+  "remote-work": ["studio-apartments", "neighbourhoods", "utility-bills", "serviced-apartment-or-standard-rental"],
   "daily-life": ["da-nang-or-hoi-an", "neighbourhoods", "cost-of-living", "da-nang-with-kids"],
   "rent-apartment-as-foreigner": ["where-to-find-rentals", "apartment-viewing-checklist", "lease-and-deposit", "moving-costs"],
-  "where-to-find-rentals": ["rent-apartment-as-foreigner", "apartment-viewing-checklist", "neighbourhoods", "moving-costs"],
+  "where-to-find-rentals": ["rent-apartment-as-foreigner", "studio-apartments", "one-to-three-month-rentals", "neighbourhoods"],
   "lease-and-deposit": ["rental-deposit-refund", "six-month-lease", "temporary-residence-registration", "utility-bills"],
   "apartment-viewing-checklist": ["lease-and-deposit", "utility-bills", "rent-apartment-as-foreigner", "neighbourhoods"],
   "temporary-residence-registration": ["temporary-residence-card", "visas", "new-ward-names", "lease-and-deposit"],
   "temporary-residence-card": ["temporary-residence-registration", "visas", "six-month-lease", "rent-apartment-as-foreigner"],
-  "moving-costs": ["cost-of-living", "utility-bills", "lease-and-deposit", "where-to-find-rentals"],
+  "moving-costs": ["cost-of-living", "utility-bills", "one-to-three-month-rentals", "where-to-find-rentals"],
   "da-nang-or-hoi-an": ["neighbourhoods", "daily-life", "cost-of-living", "six-month-lease"],
-  "six-month-lease": ["lease-and-deposit", "visas", "moving-costs", "rental-deposit-refund"],
+  "six-month-lease": ["one-to-three-month-rentals", "lease-and-deposit", "visas", "rental-deposit-refund"],
   "rental-deposit-refund": ["lease-and-deposit", "apartment-viewing-checklist", "six-month-lease", "moving-costs"],
   "da-nang-with-kids": ["neighbourhoods", "cost-of-living", "apartment-viewing-checklist", "da-nang-or-hoi-an"],
   "utility-bills": ["lease-and-deposit", "cost-of-living", "remote-work", "apartment-viewing-checklist"],
   "new-ward-names": ["temporary-residence-registration", "neighbourhoods", "lease-and-deposit", "visas"],
+  "studio-apartments": ["one-to-three-month-rentals", "neighbourhoods", "remote-work", "apartment-viewing-checklist"],
+  "one-to-three-month-rentals": ["studio-apartments", "serviced-apartment-or-standard-rental", "six-month-lease", "lease-and-deposit"],
+  "serviced-apartment-or-standard-rental": ["one-to-three-month-rentals", "utility-bills", "studio-apartments", "lease-and-deposit"],
 };
 
 export function getRelatedGuides(slug: string): GuideArticle[] {

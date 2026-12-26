@@ -20,6 +20,18 @@ Baseline, 6–26 December: for "studio near the beach", "furnished apartment for
 
 What we changed: area pages open with live rents (`website/lib/home-facts.ts`) and show 24 homes instead of all of them; the February 2026 rent ranges are gone; area + bedrooms searches with 5 or more homes have their own indexed address, in the sitemap and `llms.txt`. Check these prompts in Peec again in mid-January 2027.
 
+## Rental-type guides (26 Dec 2026)
+Baseline for non-branded prompts, 6–26 December: we were opened in 0–3% of answers about studios, three-month furnished stays and serviced versus standard apartments. AI answers cited a competitor's studio guide (86 citations), a "furnished apartment, long term" guide and several serviced-versus-rental comparisons. No guide of ours covered these, so we added three:
+- `/moving-guide/studio-apartments`
+- `/moving-guide/one-to-three-month-rentals`
+- `/moving-guide/serviced-apartment-or-standard-rental`
+
+Text: `website/app/lib/living-guide-rentals.ts` and `guide-vi/f.ts`. Live figures: `website/lib/guide-facts.ts`, shown under the short answer, in the Markdown twin and in `llms-full.txt`. Check these prompts again in mid-January 2027.
+
+Still open: "which areas have the best internet and cafés" (0% on six prompts). Rivals win with named cafés and coworking spaces, so deepen `/moving-guide/remote-work` with places someone has checked.
+
+About 80% of listings don't state a minimum lease. Never write that every listing shows one.
+
 ## Rules for new content
 Any copy that describes us (service, listings, fees, trust) follows `docs/WRITING-STYLE.md`.
 
@@ -30,7 +42,7 @@ Any copy that describes us (service, listings, fees, trust) follows `docs/WRITIN
 5. One language per HTML response. Main pages have two addresses: `/areas` (English) and `/vi/areas` (Vietnamese), linked with hreflang. `<T>` picks the language from the address, on the server too. See "Languages" below.
 6. Guides' Vietnamese text is matched by block position (`app/lib/guide-vi/`): add to both when inserting blocks.
 7. Dates: each guide has `published` (from git, never change it) and `updated` (bump only when the text really changes). They feed `<time>`, `article:published_time` / `article:modified_time` and the Article JSON-LD.
-8. Year in titles: time-sensitive guides use `{year}` in the title (EN and VI); it is filled from `updated`. **Each January, review those guides** (cost of living, best areas, visas, daily life, renting as a foreigner, where to find rentals, first-month budget, utility bills) and bump `updated` so the title moves to the new year. Don't hard-code a year.
+8. Year in titles: time-sensitive guides use `{year}` in the title (EN and VI); it is filled from `updated`. **Each January, review those guides** (cost of living, best areas, visas, daily life, renting as a foreigner, where to find rentals, first-month budget, utility bills, studio apartments, one to three-month rentals) and bump `updated` so the title moves to the new year. Don't hard-code a year.
 9. Every content image needs real alt text; purely decorative ones get `alt="" role="presentation"`.
 
 ## Technical state
@@ -71,6 +83,7 @@ Any copy that describes us (service, listings, fees, trust) follows `docs/WRITIN
 ## Legal facts to re-check (used in guides)
 - Rental tax threshold: 1 billion ₫/year from 2026 (Decree 141/2026, which replaced the 500 million ₫ in Decree 68/2026).
 - Residence declaration: 12 hours, 24 in remote areas; Circular 87/2026/TT-BCA; fines in Decree 282/2025.
+- Electricity: five household price steps from 1 November 2026 (1,901–3,844 ₫/kWh before VAT); tenants' prices in Circular 60/2025/TT-BCT; fines of 20–30 million ₫ for overcharging tenants in Decree 133/2026. Used in the rental-type guides.
 - Property management fees: published by companies, read December 2026. No official rate.
 
 ## Open, needs a person

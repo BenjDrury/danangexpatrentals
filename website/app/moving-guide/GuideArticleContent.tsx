@@ -12,6 +12,8 @@ import { Section } from "@/app/components/sections";
 import { GUIDE_ANSWERS, RENTS_FIRST } from "@/app/lib/guide-answers";
 import { AreaRentTable } from "@/app/moving-guide/AreaRentTable";
 import type { AreaRents } from "@/lib/area-rents";
+import { GuideFactsTable } from "@/app/moving-guide/GuideFactsTable";
+import type { GuideFacts } from "@/lib/guide-facts";
 
 /** Bilingual string: English always, Vietnamese when a translation exists. */
 function V({ en, vi }: { en: string; vi?: string }) {
@@ -310,6 +312,34 @@ function Block({ block, vb }: { block: GuideBlock; vb?: VB }) {
           </div>
         </div>
       );
+    case "compare":
+      return (
+        <div className="mt-12">
+          <SectionTitle title={block.title} vi={vb?.title} />
+          <div className="mt-5 overflow-x-auto rounded-2xl border border-line">
+            <table className="w-full text-left text-sm">
+              <thead className="bg-sand/60 text-muted">
+                <tr>
+                  <td className="px-3 py-3 sm:px-5" />
+                  {block.columns.map((c, ci) => (
+                    <th key={c} scope="col" className="px-3 py-3 font-medium sm:px-5"><V en={c} vi={vb?.columns?.[ci]} /></th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-line bg-white align-top">
+                {block.rows.map((row, ri) => (
+                  <tr key={row.label}>
+                    <th scope="row" className="px-3 py-3 font-medium text-charcoal sm:px-5"><V en={row.label} vi={vb?.rows?.[ri]?.label} /></th>
+                    {row.cells.map((c, ci) => (
+                      <td key={c} className="px-3 py-3 leading-relaxed text-charcoal/80 sm:px-5"><V en={c} vi={vb?.rows?.[ri]?.cells?.[ci]} /></td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      );
     case "prices":
       return <PriceTable title={block.title} rows={block.rows} footnote={block.footnote} vb={vb} />;
     default:
@@ -323,8 +353,10 @@ export function GuideArticleContent({
   platformAreas,
   listings,
   rents,
+  facts,
 }: {
   rents?: AreaRents;
+  facts?: GuideFacts;
   article: GuideArticle;
   related: GuideArticle[];
   listings?: Apartment[];
@@ -462,8 +494,12 @@ export function GuideArticleContent({
             {answer && (
               <p className="mb-10 rounded-2xl border border-ocean/30 bg-white p-5 text-base leading-relaxed text-charcoal/85 sm:p-6">
                 <T en={answer.en} vi={answer.vi} />
+                {facts?.text.map((t) => (
+                  <span key={t.en}>{" "}<T {...t} /></span>
+                ))}
               </p>
             )}
+            {facts && <GuideFactsTable facts={facts} />}
             {rents && rentsFirst && <AreaRentTable rents={rents} />}
             {article.blocks.map((block, i) => {
               const title = (block as { title?: string }).title;

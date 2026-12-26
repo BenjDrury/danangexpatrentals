@@ -17,6 +17,7 @@ import {
 import { GuideArticleContent } from "../GuideArticleContent";
 import { GUIDES_WITH_RENTS } from "@/app/lib/guide-answers";
 import { getAreaRents } from "@/lib/area-rents";
+import { getGuideFacts } from "@/lib/guide-facts";
 
 export const revalidate = 3600;
 
@@ -111,6 +112,7 @@ export default async function LivingGuideArticlePage({ params }: Props) {
       : undefined;
 
   const rents = GUIDES_WITH_RENTS.includes(slug) ? await getAreaRents() : undefined;
+  const facts = await getGuideFacts(slug);
 
   return (
     <div className="min-h-screen bg-foam">
@@ -129,6 +131,7 @@ export default async function LivingGuideArticlePage({ params }: Props) {
         platformAreas={platformAreas}
         listings={listings}
         rents={rents}
+        facts={facts}
       />
     </div>
   );

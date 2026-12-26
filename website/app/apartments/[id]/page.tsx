@@ -14,7 +14,10 @@ import { ApartmentInquiryButton } from "@/app/components/area/ApartmentInquiryBu
 import { MoreHomes } from "@/app/components/area/MoreHomes";
 import { ListingGuides } from "@/app/components/area/ListingGuides";
 import { CONTENT_CONTAINER, SECTION_PADDING } from "../../lib/constants";
-import { getApartmentById, getAreaById, getListingSource, getPublicRealtor } from "@/lib/data";
+import { beachWalkMinutes } from "@/lib/beach";
+import { AskingSteps } from "./AskingSteps";
+import { OtherOffers } from "./OtherOffers";
+import { getOtherOffers, getApartmentById, getAreaById, getListingSource, getPublicRealtor } from "@/lib/data";
 import {
   apartmentPath,
   areaDisplayName,
@@ -76,9 +79,11 @@ export default async function ApartmentPage({ params }: Props) {
   }
 
   const area = await getAreaById(apartment.area_id);
-  const [realtor, sourceUrl] = await Promise.all([
+  const beachWalk = beachWalkMinutes(apartment);
+  const [realtor, sourceUrl, otherOffers] = await Promise.all([
     getPublicRealtor(apartment.estate_company_id),
     getListingSource(apartment.id),
+    getOtherOffers(apartment),
   ]);
   const allImages = [apartment.main_image, ...apartment.images].filter(Boolean);
   const areaName = area ? areaDisplayName(area) : "Da Nang";
@@ -214,6 +219,14 @@ export default async function ApartmentPage({ params }: Props) {
                 {areaName}
               </Link>
             )}
+            {beachWalk ? (
+              <p className="mt-1 text-sm text-muted">
+                <T
+                  en={`About ${beachWalk} min walk to the beach, measured from the ${apartment.location_precision}`}
+                  vi={`Đi bộ ra biển khoảng ${beachWalk} phút, tính từ ${apartment.location_precision === "building" ? "tòa nhà" : "con đường"}`}
+                />
+              </p>
+            ) : null}
             <p className="mt-4 text-2xl font-semibold text-ocean">
               {listingPriceLabel(apartment)}
             </p>
@@ -372,6 +385,8 @@ export default async function ApartmentPage({ params }: Props) {
               </div>
             )}
 
+            <OtherOffers offers={otherOffers} />
+
             <ApartmentInquiryButton
               apartmentId={apartment.id}
               apartmentTitle={apartment.title}
@@ -383,6 +398,7 @@ export default async function ApartmentPage({ params }: Props) {
             <p className="mt-3 text-sm text-muted lg:text-center">
               <T en="Free for renters. We check with the agent and reply within 24 hours." vi="Miễn phí cho người thuê. Chúng tôi hỏi môi giới và trả lời trong vòng 24 giờ." />
             </p>
+            <AskingSteps partner={Boolean(realtor?.verified)} />
           </div>
         </div>
         </div>

@@ -65,6 +65,8 @@ export interface Apartment {
   from_partner?: boolean;
   /** A picture the partner uploaded themselves, for the badge on cards. */
   partner_photo?: string | null;
+  /** About how many minutes' walk to the beach (steps of 5); null when far or the street is unknown. */
+  beach_walk_min?: number | null;
   /** Reference to estate company / agent (e.g. Facebook page). */
   estate_company_id?: string | null;
   /** Original source URL (e.g. Facebook post permalink). */

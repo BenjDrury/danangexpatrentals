@@ -215,7 +215,7 @@ export function ApartmentsBrowse({ initial, query, offset, counts, areas }: Prop
               <T en={`${total} listing${total === 1 ? "" : "s"}`} vi={`${total} căn`} />
             ) : (
               <T
-                en={`${total} of ${allTotal} listing${allTotal === 1 ? "" : "s"} match`}
+                en={`${total.toLocaleString("en-US")} of ${allTotal.toLocaleString("en-US")} listing${allTotal === 1 ? "" : "s"} match`}
                 vi={`${total}/${allTotal} căn phù hợp`}
               />
             )}

@@ -26,6 +26,13 @@ export function ApartmentCard({ apartment, areaName }: ApartmentCardProps) {
     apartment.bathrooms != null ? { en: `${apartment.bathrooms} bath`, vi: `${apartment.bathrooms} WC` } : null,
     apartment.size_sqm != null ? { en: `${apartment.size_sqm} m²`, vi: `${apartment.size_sqm} m²` } : null,
   ].filter(Boolean) as { en: string; vi: string }[];
+  const lease = apartment.min_lease_months;
+  const factParts = [
+    apartment.beach_walk_min
+      ? { en: `About ${apartment.beach_walk_min} min walk to the beach`, vi: `Đi bộ ra biển khoảng ${apartment.beach_walk_min} phút` }
+      : null,
+    lease ? { en: `Min. ${lease} ${lease === 1 ? "month" : "months"}`, vi: `Tối thiểu ${lease} tháng` } : null,
+  ].filter(Boolean) as { en: string; vi: string }[];
 
   const listingProps = {
     apartment_id: apartment.id,
@@ -61,6 +68,11 @@ export function ApartmentCard({ apartment, areaName }: ApartmentCardProps) {
       {metaParts.length > 0 && (
         <span className="mt-1 block text-sm text-muted">
           <T en={metaParts.map((m) => m.en).join(" · ")} vi={metaParts.map((m) => m.vi).join(" · ")} />
+        </span>
+      )}
+      {factParts.length > 0 && (
+        <span className="mt-1 block text-sm text-ocean-deep">
+          <T en={factParts.map((m) => m.en).join(" · ")} vi={factParts.map((m) => m.vi).join(" · ")} />
         </span>
       )}
     </Link>

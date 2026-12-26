@@ -1,3 +1,4 @@
+import { beachWalkMinutes } from "./beach";
 import { cleanKeyword } from "./search-text";
 import { AMENITIES, type AmenityKey } from "@/lib/apartment-search-params";
 import { cache } from "react";
@@ -122,12 +123,67 @@ const getPartnerPhotos = cache(async function getPartnerPhotos(): Promise<Map<st
 function mapListRow(row: Record<string, unknown>, verified: Set<string>, photos: Map<string, string>): Apartment {
   const companyId = String(row.estate_company_id);
   const fromPartner = verified.has(companyId);
+  const mapped = mapApartmentRow(row);
   return {
-    ...mapApartmentRow(row),
+    ...mapped,
     estate_company_id: null,
     from_partner: fromPartner,
     partner_photo: fromPartner ? photos.get(companyId) ?? null : null,
+    beach_walk_min: beachWalkMinutes(mapped),
   };
+}
+
+export type OtherOffer = { apartment: Apartment; agent: string | null };
+
+/** Share of three-letter pieces two texts have in common, 0 to 1. */
+function textOverlap(a: string | null | undefined, b: string | null | undefined): number {
+  const pieces = (s: string) => {
+    const t = s.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ");
+    return new Set(Array.from({ length: Math.max(0, t.length - 2) }, (_, i) => t.slice(i, i + 3)));
+  };
+  if (!a || !b) return 0;
+  const [x, y] = [pieces(a), pieces(b)];
+  const shared = [...x].filter((p) => y.has(p)).length;
+  return shared / (x.size + y.size - shared || 1);
+}
+
+/**
+ * The same home offered by other agents: same street or building, same bedrooms, rent within 8%,
+ * and the same size or a very similar description. One row per agent, cheapest first.
+ */
+export async function getOtherOffers(home: Apartment): Promise<OtherOffer[]> {
+  const supabase = getAnonClient();
+  const placed = home.location_precision === "street" || home.location_precision === "building";
+  if (!supabase || !placed || home.lat == null || home.lng == null || !home.price_usd || !home.estate_company_id) return [];
+  const near = 0.0005; // about 50 m
+  const { data, error } = await supabase
+    .from("public_listings")
+    .select(APARTMENT_DETAIL_SELECT)
+    .gte("last_validity_check", validityPublicCutoffIso())
+    .neq("id", home.id)
+    .neq("estate_company_id", home.estate_company_id)
+    .eq("bedrooms", home.bedrooms)
+    .in("location_precision", ["street", "building"])
+    .gte("price_usd", Math.floor(home.price_usd * 0.92))
+    .lte("price_usd", Math.ceil(home.price_usd * 1.08))
+    .gte("lat", home.lat - near)
+    .lte("lat", home.lat + near)
+    .gte("lng", home.lng - near)
+    .lte("lng", home.lng + near)
+    .limit(40);
+  if (error || !data) return [];
+
+  const byAgent = new Map<string, Apartment>();
+  for (const row of data as Record<string, unknown>[]) {
+    const other = mapApartmentRow(row);
+    const bothSizes = home.size_sqm != null && other.size_sqm != null;
+    const same = bothSizes ? home.size_sqm === other.size_sqm : textOverlap(home.description, other.description) >= 0.5;
+    const agent = String(row.estate_company_id);
+    const kept = byAgent.get(agent);
+    if (same && (!kept || (other.price_usd ?? 0) < (kept.price_usd ?? 0))) byAgent.set(agent, other);
+  }
+  const offers = [...byAgent].sort(([, a], [, b]) => (a.price_usd ?? 0) - (b.price_usd ?? 0)).slice(0, 4);
+  return Promise.all(offers.map(async ([id, apartment]) => ({ apartment, agent: (await getPublicRealtor(id))?.name ?? null })));
 }
 
 export const getAreas = cache(async function getAreas(): Promise<Area[]> {

@@ -13,23 +13,17 @@ function Seal({ className }: { className: string }) {
   );
 }
 
-/** Corner of a partner's listing photo: their own picture with the seal on its edge, or just the seal. */
+/** Corner of a partner's listing photo: their own picture or the seal, with the words next to it. */
 export function PartnerBadge({ photo }: { photo?: string | null }) {
   return (
-    <span className="absolute right-2.5 top-2.5 drop-shadow-md">
+    <span className="absolute left-2.5 top-2.5 inline-flex items-center gap-1.5 rounded-full bg-white/95 py-1 pl-1 pr-3 text-xs font-semibold text-ocean-deep shadow-md">
       {photo ? (
-        <span className="relative block h-9 w-9">
-          <span className="relative block h-full w-full overflow-hidden rounded-full bg-white ring-2 ring-white">
-            <Image src={photo} alt="" fill sizes="36px" className="object-cover" />
-          </span>
-          <Seal className="absolute -bottom-1.5 -right-1.5 h-5 w-5" />
+        <span className="relative block h-6 w-6 overflow-hidden rounded-full bg-white">
+          <Image src={photo} alt="" fill sizes="24px" className="object-cover" />
         </span>
-      ) : (
-        <Seal className="h-6 w-6" />
-      )}
-      <span className="sr-only">
-        <T en="Partner account" vi="Tài khoản đối tác" />
-      </span>
+      ) : null}
+      <Seal className="h-[18px] w-[18px]" />
+      <T en="Partner account" vi="Tài khoản đối tác" />
     </span>
   );
 }

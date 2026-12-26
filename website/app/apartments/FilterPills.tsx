@@ -21,6 +21,8 @@ const pill = "rounded-full border text-sm font-medium transition";
 const on = "border-ocean bg-ocean/10 text-ocean-deep";
 const off = "border-line bg-white text-charcoal hover:border-ocean/50";
 
+const swipe = "flex max-w-full gap-2 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden";
+
 type Option = { value: string; label: string };
 
 /** A native select drawn as a pill: phones show their own picker, and the chosen value is the label. */
@@ -39,23 +41,18 @@ function PillSelect({
   onChange: (v: string) => void;
 }) {
   return (
-    <span className="relative inline-flex">
-      <select
+    <select
         aria-label={name}
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className={`${pill} ${value !== empty ? on : off} max-w-[13rem] cursor-pointer appearance-none truncate py-2.5 pl-4 pr-9 focus:outline-none focus-visible:ring-2 focus-visible:ring-ocean/40`}
+        className={`${pill} ${value !== empty ? on : off} max-w-[13rem] cursor-pointer appearance-none shrink-0 truncate py-2.5 pl-4 pr-9 focus:outline-none focus-visible:ring-2 focus-visible:ring-ocean/40`}
       >
         {options.map((o) => (
           <option key={o.value} value={o.value}>
             {o.label}
           </option>
         ))}
-      </select>
-      <svg viewBox="0 0 20 20" className="pointer-events-none absolute right-3.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-        <path d="m5 8 5 5 5-5" />
-      </svg>
-    </span>
+    </select>
   );
 }
 
@@ -153,6 +150,8 @@ export function FilterPills({ filters, onChange, defaults, areas, areaOptions }:
             <SearchIcon />
           </button>
         </form>
+        {/* One swipeable row on phones, wrapping on larger screens. */}
+        <div className={`${swipe} sm:contents`}>
         <PillSelect
           name={t("Area", "Khu vực")}
           value={filters.areaId}
@@ -192,10 +191,11 @@ export function FilterPills({ filters, onChange, defaults, areas, areaOptions }:
           options={SORT_OPTIONS.map((o) => ({ value: o.value, label: t(o.label, o.vi) }))}
           onChange={(v) => update({ sort: v as AreaListFilters["sort"] })}
         />
+        </div>
       </div>
 
       <div
-        className="mt-3 flex gap-2 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible"
+        className={`${swipe} mt-2.5 sm:flex-wrap sm:overflow-visible`}
         role="group"
         aria-label={t("Must have", "Cần có")}
       >

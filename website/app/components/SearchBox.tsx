@@ -17,6 +17,7 @@ export function SearchBox({ areas }: { areas: Pick<Area, "id" | "name" | "canoni
   const t = usePick();
   const localPath = useLocalPath();
   return (
+    <>
     <form
       action={localPath("/apartments")}
       role="search"
@@ -87,6 +88,21 @@ export function SearchBox({ areas }: { areas: Pick<Area, "id" | "name" | "canoni
         </button>
       </div>
     </form>
+    <ul className="mt-4 flex flex-wrap gap-x-6 gap-y-1.5 text-sm font-medium hero-copy sm:text-base">
+      {[
+        t("Free for renters", "Miễn phí cho người thuê"),
+        t("A reply within 24 hours", "Trả lời trong vòng 24 giờ"),
+        t("Listings come off after 30 days", "Tin đăng tự gỡ sau 30 ngày"),
+      ].map((fact) => (
+        <li key={fact} className="flex items-center gap-2">
+          <svg viewBox="0 0 20 20" className="h-4 w-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+            <path d="m4 10.5 4 4 8-9" />
+          </svg>
+          {fact}
+        </li>
+      ))}
+    </ul>
+    </>
   );
 }
 

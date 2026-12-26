@@ -33,7 +33,7 @@ export const AMENITIES = [
   { key: "sea_view", label: "Sea view", en: "Sea view", vi: "View biển" },
   { key: "balcony", label: "Balcony", en: "Balcony", vi: "Ban công" },
   { key: "washer", label: "Washing machine", en: "Washing machine", vi: "Máy giặt" },
-  { key: "desk", label: "Workspace/desk", en: "Desk", vi: "Bàn làm việc" },
+  { key: "desk", label: "Workspace / desk", en: "Desk", vi: "Bàn làm việc" },
 ] as const;
 export type AmenityKey = (typeof AMENITIES)[number]["key"];
 
@@ -227,6 +227,9 @@ const NOUN: Record<string, { en: string; vi: string }> = {
 
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
+const listOf = (parts: string[], and: string) =>
+  parts.length > 1 ? `${parts.slice(0, -1).join(", ")} ${and} ${parts[parts.length - 1]}` : parts[0];
+
 /** `short` leaves out "for rent in Da Nang", for link labels. */
 export function describeBrowse(q: Partial<BrowseQuery>, opts?: { short?: boolean }): { en: string; vi: string } {
   const has = new Set(q.features ?? []);
@@ -242,7 +245,7 @@ export function describeBrowse(q: Partial<BrowseQuery>, opts?: { short?: boolean
     q.furnishedOnly && "furnished",
     beds && (beds === "studio" ? "studio" : beds === "3" ? "3+ bedroom" : `${beds}-bedroom`),
     noun.en,
-    withEn.length && `with ${withEn.join(", ")}`,
+    withEn.length && `with ${listOf(withEn as string[], "and")}`,
     has.has("beach") && "near the beach",
     !opts?.short && "for rent",
     inPlace && `in ${place.en}`,
@@ -258,7 +261,7 @@ export function describeBrowse(q: Partial<BrowseQuery>, opts?: { short?: boolean
     beds === "studio" ? "căn hộ studio" : noun.vi,
     beds && beds !== "studio" && (beds === "3" ? "từ 3 phòng ngủ" : `${beds} phòng ngủ`),
     q.furnishedOnly && "có nội thất",
-    withVi.length && `có ${withVi.join(", ")}`,
+    withVi.length && `có ${listOf(withVi as string[], "và")}`,
     has.has("beach") && "gần biển",
     has.has("pets") && "cho nuôi thú cưng",
     !opts?.short && "cho thuê",

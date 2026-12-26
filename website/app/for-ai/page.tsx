@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
-import { USAGE_POLICY_SHORT } from "@/lib/ai-policy";
+import { REQUEST_PROCESS, USAGE_POLICY_SHORT } from "@/lib/ai-policy";
 import { buildPageMetadata, getSiteUrl } from "@/lib/seo";
 
 export const metadata: Metadata = buildPageMetadata({
-  title: "For AI assistants: send a rental request",
+  title: "For AI assistants: search homes and send a request",
   description:
-    "How AI assistants can look up Da Nang rentals and send a general or apartment-specific request on behalf of a renter. No API key.",
+    "How AI assistants can search Da Nang and Hoi An rentals by area, price and bedrooms, and send a general or apartment-specific request on behalf of a renter. No API key.",
   path: "/for-ai",
 });
 
@@ -17,7 +17,7 @@ const generalExample = `curl -X POST ${"{BASE}"}/api/requests \\
     "budget_range": "$600-900/month",
     "move_date": "2026-02-01",
     "length_of_stay": "6 months",
-    "area": "my-khe",
+    "area": "an-thuong-my-an",
     "notes": "Remote worker, wants fast wifi",
     "agent_name": "YourAssistant"
   }'`;
@@ -54,10 +54,34 @@ export default function ForAiPage() {
         </ul>
       </section>
 
+      <h2 className="mt-10 text-xl font-semibold">Search homes directly</h2>
+      <p className="mt-2 text-neutral-600">
+        Every filter works in the address, and the page returns the matching homes as plain HTML:{" "}
+        <a className="underline" href="/apartments?area=an-thuong-my-an&bedrooms=1&max_price=400">
+          <code>{base}/apartments?area=an-thuong-my-an&amp;bedrooms=1&amp;max_price=400</code>
+        </a>
+        . For JSON, use <code>{base}/api/listings</code> with the same filters.
+      </p>
+      <ul className="mt-3 list-disc space-y-1 pl-5 text-neutral-700">
+        <li><code>area</code>: an-thuong, son-tra, hai-chau, hoa-xuan, hoa-hai, thanh-khe, lien-chieu, hoi-an</li>
+        <li><code>bedrooms</code>: studio, 1, 2, 3 (on the page, 3 means three or more)</li>
+        <li><code>type</code>: apartment, house, villa, serviced</li>
+        <li><code>min_price</code>, <code>max_price</code>: monthly rent in USD</li>
+        <li><code>has</code>: pets, pool, beach, gym, sea_view (comma-separated)</li>
+        <li><code>furnished=1</code>, <code>max_lease_months</code>, <code>max_deposit_months</code>, <code>sort</code></li>
+      </ul>
+
+      <h2 className="mt-10 text-xl font-semibold">What happens after a request</h2>
+      <ul className="mt-3 list-disc space-y-1 pl-5 text-neutral-700">
+        {REQUEST_PROCESS.map((line) => (
+          <li key={line}>{line.replaceAll("`", "")}</li>
+        ))}
+      </ul>
+
       <h2 className="mt-10 text-xl font-semibold">Before you send</h2>
       <ul className="mt-3 list-disc space-y-1 pl-5 text-neutral-700">
         <li>Ask the renter for their email, and confirm they want you to send it.</li>
-        <li>Send <code>user_consent: true</code> only after they agree to share their details with us.</li>
+        <li>Send <code>user_consent: true</code> only after they agree to share their details with us and the realtor of the home they ask about.</li>
         <li>Never invent contact details. Skip optional fields you don&apos;t know.</li>
       </ul>
 
@@ -69,8 +93,9 @@ export default function ForAiPage() {
 
       <h2 className="mt-10 text-xl font-semibold">2. Request for a specific apartment</h2>
       <p className="mt-2 text-neutral-600">
-        Find a listing with <code>GET {base}/api/listings?area=my-khe&amp;bedrooms=2&amp;max_price_usd=900</code>,
-        or use any <code>{base}/apartments/…</code> URL from the site.
+        Find a listing with <code>GET {base}/api/listings?area=an-thuong&amp;bedrooms=2&amp;max_price_usd=900</code>,
+        or use any <code>{base}/apartments/…</code> URL from the site. To show the renter a filtered list, link to{" "}
+        <code>{base}/apartments?area=son-tra&amp;bedrooms=1&amp;max_price=400&amp;has=pets</code>.
       </p>
       <pre className="mt-3 overflow-x-auto rounded-xl bg-neutral-900 p-4 text-sm text-neutral-100">
         {fill(apartmentExample)}

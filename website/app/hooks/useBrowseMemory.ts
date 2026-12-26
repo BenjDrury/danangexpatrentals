@@ -4,14 +4,15 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react
 
 const useIsoLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
-type Saved<F> = { filters: F; visible: number; scrollY: number };
+type Saved<F> = { filters: F; visible: number; scrollY: number; search: string };
 
 /**
  * Filters, "show more" count and scroll position for a listing browser.
  * They are written to sessionStorage when the visitor opens a listing and restored once when they
- * come back, so Back lands exactly where they left. A fresh visit starts from the defaults.
+ * come back to the same URL, so Back lands exactly where they left. A fresh visit starts from the defaults,
+ * or from `fromUrl` when the address holds filters the server did not render (Back after filtering).
  */
-export function useBrowseMemory<F extends object>(key: string, defaults: F, perPage: number) {
+export function useBrowseMemory<F extends object>(key: string, defaults: F, perPage: number, fromUrl?: () => F | null) {
   const storageKey = `browse:${key}`;
   const [filters, setFilters] = useState<F>(defaults);
   const [visible, setVisible] = useState(perPage);
@@ -20,9 +21,13 @@ export function useBrowseMemory<F extends object>(key: string, defaults: F, perP
   useIsoLayoutEffect(() => {
     try {
       const raw = sessionStorage.getItem(storageKey);
-      if (!raw) return;
       sessionStorage.removeItem(storageKey); // only for the return trip
-      const saved = JSON.parse(raw) as Saved<F>;
+      const saved = raw ? (JSON.parse(raw) as Saved<F>) : null;
+      if (!saved || (saved.search ?? "") !== window.location.search) {
+        const linked = fromUrl?.();
+        if (linked) setFilters(linked);
+        return;
+      }
       setFilters({ ...defaults, ...saved.filters });
       setVisible(Math.max(perPage, saved.visible));
       pendingScroll.current = saved.scrollY;
@@ -42,7 +47,7 @@ export function useBrowseMemory<F extends object>(key: string, defaults: F, perP
 
   const remember = useCallback(() => {
     try {
-      const saved: Saved<F> = { filters, visible, scrollY: window.scrollY };
+      const saved: Saved<F> = { filters, visible, scrollY: window.scrollY, search: window.location.search };
       sessionStorage.setItem(storageKey, JSON.stringify(saved));
     } catch {
       /* ignore */

@@ -1,3 +1,4 @@
+import { AMENITIES, type AmenityKey } from "@/lib/apartment-search-params";
 import { cache } from "react";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import type { Area, Apartment, ApartmentType, CoworkingSpace, Activity } from "types";
@@ -288,7 +289,7 @@ async function fetchAllPages(query: any): Promise<Record<string, unknown>[] | nu
   }
 }
 
-/** Filters accepted by search_public_listings (supabase/78-skip-top-others.sql). */
+/** Filters accepted by search_public_listings (supabase/80-feature-filter.sql). */
 export type ApartmentSearchFilters = {
   areaId?: string;
   unitType?: string;
@@ -299,7 +300,15 @@ export type ApartmentSearchFilters = {
   maxLeaseMonths?: number | null;
   maxDepositMonths?: number | null;
   utilities?: string;
+  /** "Must have" keys from AMENITIES, e.g. ["pets", "pool"]. */
+  features?: AmenityKey[];
 };
+
+/** The search function matches features by the label listings store. */
+function toSearchFilters({ features, ...rest }: ApartmentSearchFilters) {
+  if (!features?.length) return rest;
+  return { ...rest, features: AMENITIES.filter((a) => features.includes(a.key)).map((a) => a.label) };
+}
 
 export type ApartmentSearchSort = "recommended" | "price_asc" | "price_desc" | "newest";
 
@@ -314,7 +323,7 @@ export async function searchPublicApartments(
   if (!supabase) return { apartments: [], total: 0 };
   const [{ data, error, count }, verified, photos] = await Promise.all([
     supabase
-      .rpc("search_public_listings", { cutoff: validityPublicCutoffIso(), f: filters, sort }, { count: "exact" })
+      .rpc("search_public_listings", { cutoff: validityPublicCutoffIso(), f: toSearchFilters(filters), sort }, { count: "exact" })
       .select(APARTMENT_LIST_SELECT)
       .range(offset, offset + limit - 1),
     getVerifiedCompanyIds(),
@@ -333,7 +342,7 @@ export async function searchPublicApartmentPins(filters: ApartmentSearchFilters)
   const supabase = getAnonClient();
   if (!supabase) return [];
   const query = supabase
-    .rpc("search_public_listings", { cutoff: validityPublicCutoffIso(), f: filters, sort: "recommended" })
+    .rpc("search_public_listings", { cutoff: validityPublicCutoffIso(), f: toSearchFilters(filters), sort: "recommended" })
     .select(APARTMENT_PIN_SELECT)
     .not("lat", "is", null)
     .not("lng", "is", null)

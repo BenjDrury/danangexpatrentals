@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import Image from "next/image";
 import { usePick } from "@/components/useLang";
@@ -13,6 +13,8 @@ type Props = {
   images: string[];
   apartmentId: string;
   areaId?: string;
+  /** Stays visible under the photos in the full-screen viewer, which covers the rest of the page. */
+  action?: ReactNode;
 };
 
 export function ApartmentGallery({
@@ -20,6 +22,7 @@ export function ApartmentGallery({
   images,
   apartmentId,
   areaId,
+  action,
 }: Props) {
   const gallery = images.filter((url): url is string => Boolean(url?.trim()));
   const [openIndex, setOpenIndex] = useState<number | null>(null);
@@ -186,7 +189,7 @@ export function ApartmentGallery({
                 </>
               ) : null}
 
-              <div className="relative h-full max-h-dvh w-full max-w-5xl pb-20 pt-14">
+              <div className="relative h-full max-h-dvh w-full max-w-5xl pb-40 pt-14">
                 <div className="relative h-full w-full">
                   {/*
                     Optimised (resized, WebP, edge-cached) instead of the raw original, and the photos next to the
@@ -221,7 +224,7 @@ export function ApartmentGallery({
 
             {gallery.length > 1 ? (
               <div
-                className="absolute inset-x-0 bottom-0 z-20 flex justify-center gap-2 overflow-x-auto px-4 py-4"
+                className="absolute inset-x-0 bottom-20 z-20 flex justify-center gap-2 overflow-x-auto px-4 py-4"
                 onClick={(e) => e.stopPropagation()}
               >
                 {gallery.map((url, i) => (
@@ -247,6 +250,15 @@ export function ApartmentGallery({
                     />
                   </button>
                 ))}
+              </div>
+            ) : null}
+
+            {action ? (
+              <div
+                className="absolute inset-x-0 bottom-0 z-20 flex justify-center px-4 pb-5"
+                onClick={(e) => e.stopPropagation()}
+              >
+                {action}
               </div>
             ) : null}
           </div>,

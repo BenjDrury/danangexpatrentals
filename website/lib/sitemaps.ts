@@ -1,6 +1,7 @@
 import { getAllGuideSlugs } from "@/app/lib/living-guide";
 import { getApartments, getAreas } from "@/lib/data";
 import { apartmentPath, areaPath } from "@/lib/area-utils";
+import { LANDING_QUERIES, browseLink } from "@/lib/apartment-search-params";
 import { getSiteUrl } from "@/lib/seo";
 import { GUIDES, PATHS, BASE, guidePath } from "@/lib/landlord/content";
 import { areaBedroomStats, toComps } from "@/lib/landlord/rent-estimate";
@@ -77,11 +78,17 @@ export async function buildSitemap(file: string): Promise<string | null> {
     case "pages.xml": {
       // Pages fed by listings change when listings do; the rest use the date their copy last changed.
       const latest = latestListingDate(await getApartments());
-      return urlset(
-        CORE_PAGES.map((e) =>
+      return urlset([
+        ...CORE_PAGES.map((e) =>
           ["/", "/apartments", "/areas"].includes(e.path) && latest ? { ...e, lastmod: latest } : e
-        )
-      );
+        ),
+        ...LANDING_QUERIES.map((q) => ({
+          path: browseLink(q, []),
+          lastmod: latest,
+          changefreq: "daily" as const,
+          priority: 0.8,
+        })),
+      ]);
     }
     case "apartments.xml": {
       const apartments = await getApartments();

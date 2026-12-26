@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { useBrowseMemory } from "@/app/hooks/useBrowseMemory";
+import Link from "next/link";
 import type { Apartment } from "types";
 import { TrackedLink } from "@/app/components/TrackedLink";
 import { ApartmentCard } from "@/app/components/area/ApartmentCard";
@@ -11,7 +12,7 @@ import {
   createDefaultAreaListFilters,
   type AreaListFilters,
 } from "@/app/components/area/FilterBar";
-import { browseQueryToParams } from "@/lib/apartment-search-params";
+import { BROWSE_PER_PAGE as PER_PAGE, browseLink, browseQueryToParams, linkToBrowseQuery, type BrowseQuery } from "@/lib/apartment-search-params";
 import { apartmentPath, areaDisplayName } from "@/lib/area-utils";
 import { AreaMapClient } from "@/app/components/area/AreaMapClient";
 import type { Area } from "types";
@@ -20,15 +21,17 @@ import { T } from "@/components/T";
 
 const DEFAULT_FILTERS: AreaListFilters = createDefaultAreaListFilters("recommended");
 
-const PER_PAGE = 9;
-
 /** One stable colour per area, same palette as the area pages. */
 const AREA_COLORS = ["#2f6f7e", "#c0663f", "#3f6b55", "#7a5c8c", "#c9962f", "#4f6b8c", "#b5566f", "#6b8e3d", "#8c6a4f", "#3d8f8a"];
 const DA_NANG = { lat: 16.0544, lng: 108.2022 };
 
 type Props = {
-  /** First page for the default filters, rendered on the server. */
+  /** The homes for the filters in the address, rendered on the server. */
   initial: { apartments: Apartment[]; total: number };
+  /** Filters from the address. */
+  query: BrowseQuery;
+  /** How many homes come before the first one shown (?page=). */
+  offset: number;
   /** Public listings per area id (counts service). */
   counts: Record<string, number>;
   areas: Area[];
@@ -39,20 +42,26 @@ function toQueryString(f: AreaListFilters): string {
   return browseQueryToParams({ ...rest, sort }).toString();
 }
 
-const INITIAL_KEY = toQueryString(DEFAULT_FILTERS);
+const withDefaults = (q: BrowseQuery) => ({ ...DEFAULT_FILTERS, ...q }) as AreaListFilters;
 
-type Loaded = { key: string; items: Apartment[]; total: number };
+type Loaded = { key: string; offset: number; items: Apartment[]; total: number };
 
-export function ApartmentsBrowse({ initial, counts, areas }: Props) {
+export function ApartmentsBrowse({ initial, query, offset, counts, areas }: Props) {
+  const initialFilters = useMemo(() => withDefaults(query), [query]);
+  const initialKey = toQueryString(initialFilters);
   const { filters, setFilters, visible, setVisible, remember } = useBrowseMemory<AreaListFilters>(
     "apartments",
-    DEFAULT_FILTERS,
-    PER_PAGE
+    initialFilters,
+    PER_PAGE,
+    () => {
+      const linked = withDefaults(linkToBrowseQuery(new URLSearchParams(window.location.search), areas).query);
+      return toQueryString(linked) === initialKey ? null : linked;
+    }
   );
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [view, setView] = useState<"list" | "map">("list");
   const queryString = toQueryString(filters);
-  const [loaded, setLoaded] = useState<Loaded>({ key: INITIAL_KEY, items: initial.apartments, total: initial.total });
+  const [loaded, setLoaded] = useState<Loaded>({ key: initialKey, offset, items: initial.apartments, total: initial.total });
   const [loading, setLoading] = useState(false);
   const [pinData, setPinData] = useState<{ key: string; items: Apartment[] } | null>(null);
   const allTotal = useMemo(() => Object.values(counts).reduce((a, b) => a + b, 0), [counts]);
@@ -61,12 +70,12 @@ export function ApartmentsBrowse({ initial, counts, areas }: Props) {
   useEffect(() => {
     const fresh = loaded.key !== queryString;
     const have = fresh ? 0 : loaded.items.length;
-    const want = fresh ? visible : Math.min(visible, loaded.total);
+    const want = fresh ? visible : Math.min(visible, loaded.total - loaded.offset);
     if (have >= want) return;
     let cancelled = false;
     setLoading(true);
     const params = new URLSearchParams(queryString);
-    params.set("offset", String(have));
+    params.set("offset", String(fresh ? 0 : loaded.offset + have));
     params.set("limit", String(want - have));
     fetch(`/api/apartments/search?${params}`)
       .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
@@ -74,8 +83,8 @@ export function ApartmentsBrowse({ initial, counts, areas }: Props) {
         if (cancelled) return;
         setLoaded((prev) =>
           fresh || prev.key !== queryString
-            ? { key: queryString, items: page.apartments, total: page.total }
-            : { key: queryString, items: [...prev.items, ...page.apartments], total: page.total },
+            ? { key: queryString, offset: 0, items: page.apartments, total: page.total }
+            : { key: queryString, offset: prev.offset, items: [...prev.items, ...page.apartments], total: page.total },
         );
       })
       .catch(() => {})
@@ -155,16 +164,19 @@ export function ApartmentsBrowse({ initial, counts, areas }: Props) {
   );
 
   const pageItems = isCurrent ? loaded.items.slice(0, visible) : loaded.items;
-  const remaining = total == null ? 0 : Math.max(0, total - pageItems.length);
+  const remaining = total == null ? 0 : Math.max(0, total - loaded.offset - pageItems.length);
+  const page = isCurrent ? loaded.offset / PER_PAGE + 1 : 1;
+  const nextPage = page + Math.ceil(pageItems.length / PER_PAGE);
 
   function onFiltersChange(next: AreaListFilters) {
     setFilters(next);
     setVisible(PER_PAGE);
+    // Keep the address in step, so a filtered list can be shared, bookmarked and reopened.
+    window.history.replaceState(null, "", browseLink(next, areas));
   }
 
   function resetFilters() {
-    setFilters(DEFAULT_FILTERS);
-    setVisible(PER_PAGE);
+    onFiltersChange(DEFAULT_FILTERS);
     capture("apartment_filters_reset", { source: "apartments_empty_state" });
   }
 
@@ -296,12 +308,26 @@ export function ApartmentsBrowse({ initial, counts, areas }: Props) {
               );
             })}
           </div>
-          {remaining > 0 && isCurrent && (
-            <div className="mt-12 flex justify-center">
-              <button
-                type="button"
-                disabled={loading}
-                onClick={() => {
+          {isCurrent && (remaining > 0 || page > 1) && (
+            <div className="mt-12 flex flex-wrap justify-center gap-3">
+              {page > 1 ? (
+                <Link
+                  href={browseLink(filters, areas, page - 1)}
+                  prefetch={false}
+                  className="rounded-xl border border-line bg-white px-6 py-3 text-sm font-semibold text-charcoal transition hover:border-ocean/50 hover:text-ocean"
+                >
+                  <T en="← Previous homes" vi="← Các căn trước" />
+                </Link>
+              ) : null}
+              {remaining > 0 ? (
+              // A real link, so search engines and AI assistants can open the next page; visitors load it in place.
+              <a
+                href={browseLink(filters, areas, nextPage)}
+                aria-disabled={loading}
+                onClick={(e) => {
+                  if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+                  e.preventDefault();
+                  if (loading) return;
                   setVisible((v) => v + PER_PAGE);
                   capture("apartments_show_more_clicked", { shown: pageItems.length });
                 }}
@@ -311,7 +337,8 @@ export function ApartmentsBrowse({ initial, counts, areas }: Props) {
                 <span className="ml-1.5 font-normal text-muted">
                   <T en={`(${remaining} left)`} vi={`(còn ${remaining})`} />
                 </span>
-              </button>
+              </a>
+              ) : null}
             </div>
           )}
         </>

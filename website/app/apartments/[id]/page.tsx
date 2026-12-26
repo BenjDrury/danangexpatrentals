@@ -11,6 +11,7 @@ import {
 import { TrackListingView } from "@/app/components/TrackListingView";
 import { ApartmentGallery } from "@/app/components/area/ApartmentGallery";
 import { ApartmentInquiryButton } from "@/app/components/area/ApartmentInquiryButton";
+import { MoreHomes } from "@/app/components/area/MoreHomes";
 import { ListingGuides } from "@/app/components/area/ListingGuides";
 import { CONTENT_CONTAINER, SECTION_PADDING } from "../../lib/constants";
 import { getApartmentById, getAreaById, getListingSource, getPublicRealtor } from "@/lib/data";
@@ -18,8 +19,8 @@ import {
   apartmentPath,
   areaDisplayName,
   areaPath,
-  listingSeoTitle,
 } from "@/lib/area-utils";
+import { listingSeoTitle } from "@/lib/apartment-search-params";
 import { T } from "@/components/T";
 import {
   agencyFeeLabelVi,
@@ -56,7 +57,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     null;
 
   return buildPageMetadata({
-    title: listingSeoTitle(apartment.title, areaName),
+    title: listingSeoTitle(apartment),
     description,
     path,
     image,
@@ -163,6 +164,17 @@ export default async function ApartmentPage({ params }: Props) {
             images={allImages}
             apartmentId={apartment.id}
             areaId={apartment.area_id}
+            action={
+              <ApartmentInquiryButton
+                apartmentId={apartment.id}
+                apartmentTitle={apartment.title}
+                priceLabel={priceLabel}
+                areaId={area?.id}
+                areaName={area ? areaName : undefined}
+                source="photo_viewer"
+                className="w-full max-w-sm rounded-xl bg-ocean px-6 py-3.5 text-base font-semibold text-white shadow-lg transition hover:bg-ocean-deep"
+              />
+            }
           />
 
           {/* Details */}
@@ -368,10 +380,15 @@ export default async function ApartmentPage({ params }: Props) {
               areaName={area ? areaName : undefined}
               className="mt-8 hidden w-full justify-center rounded-quieter bg-ocean px-6 py-4 text-base font-semibold text-white transition hover:bg-ocean-deep lg:inline-flex"
             />
+            <p className="mt-3 text-sm text-muted lg:text-center">
+              <T en="Free for renters. We check with the agent and reply within 24 hours." vi="Miễn phí cho người thuê. Chúng tôi hỏi môi giới và trả lời trong vòng 24 giờ." />
+            </p>
           </div>
         </div>
         </div>
       </section>
+
+      <MoreHomes apartment={apartment} area={area} />
 
       <ListingGuides
         apartmentId={apartment.id}

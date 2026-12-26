@@ -20,6 +20,8 @@ type Props = {
   areaId?: string;
   areaName?: string;
   className?: string;
+  /** Where the button is, for analytics. */
+  source?: string;
 };
 
 export function ApartmentInquiryButton({
@@ -29,6 +31,7 @@ export function ApartmentInquiryButton({
   areaId,
   areaName,
   className,
+  source = "apartment_detail",
 }: Props) {
   const [open, setOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
@@ -44,9 +47,9 @@ export function ApartmentInquiryButton({
     capture("apartment_inquiry_clicked", {
       apartment_id: apartmentId,
       area_id: areaId ?? null,
-      source: "apartment_detail",
+      source,
     });
-  }, [apartmentId, areaId]);
+  }, [apartmentId, areaId, source]);
 
   const close = useCallback(() => setOpen(false), []);
 
@@ -67,7 +70,7 @@ export function ApartmentInquiryButton({
   return (
     <>
       <button type="button" onClick={openOverlay} className={className}>
-        {t("Request (digital) viewing", "Đặt lịch xem nhà")}
+        {t("Ask if it’s available", "Hỏi căn này còn trống không")}
       </button>
 
       {mounted &&
@@ -87,7 +90,7 @@ export function ApartmentInquiryButton({
               <div className="sticky top-0 z-10 flex items-start justify-between gap-3 border-b border-line bg-white px-5 py-4 sm:px-6">
                 <div className="min-w-0">
                   <p className="text-xs font-medium uppercase tracking-wide text-ocean">
-                    {t("Request (digital) viewing", "Đặt lịch xem nhà")}
+                    {t("Ask if it’s available", "Hỏi căn này còn trống không")}
                   </p>
                   <h2
                     id={titleId}
@@ -190,7 +193,7 @@ function InquiryForm({
   return (
     <form key={loaded ? "saved" : "initial"} action={formAction} className="flex flex-col gap-4">
       <p className="text-sm leading-relaxed text-muted">
-        {t("Leave your email and we’ll confirm availability within 24 hours.", "Để lại email, chúng tôi sẽ xác nhận căn còn trống hay không trong vòng 24 giờ.")}
+        {t("Leave your email. We check with the agent and reply within 24 hours, then help you set up a viewing in person or by video. Free for renters.", "Để lại email. Chúng tôi hỏi môi giới và trả lời trong vòng 24 giờ, sau đó giúp bạn hẹn xem nhà trực tiếp hoặc qua video. Miễn phí cho người thuê.")}
       </p>
 
       {state.ok === false && state.error ? (

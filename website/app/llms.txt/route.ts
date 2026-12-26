@@ -1,8 +1,9 @@
 import { GUIDE_ARTICLES } from "@/app/lib/living-guide";
 import { getAreas } from "@/lib/data";
+import { AMENITIES, LANDING_QUERIES, browseLink, describeBrowse } from "@/lib/apartment-search-params";
 import { areaDisplayName, areaPath } from "@/lib/area-utils";
 import { GUIDES, PATHS, BASE, guidePath } from "@/lib/landlord/content";
-import { USAGE_POLICY_SHORT } from "@/lib/ai-policy";
+import { REQUEST_PROCESS, USAGE_POLICY_SHORT } from "@/lib/ai-policy";
 import { DEFAULT_DESCRIPTION, SITE_NAME, getSiteUrl } from "@/lib/seo";
 
 export const revalidate = 3600;
@@ -26,16 +27,19 @@ export async function GET() {
     "",
     "Renters sign the lease with the owner or the owner’s agent and pay them directly; Da Nang Expat Rentals is not a party to the lease, does not hold deposits, and its role ends at signing; after that the landlord or agent handles repairs, bills, renewals and the deposit. Any agency fee is set by the agent and shown on the listing. Before paying, renters check the owner’s ID and ownership certificate (or written authority) at the viewing; the lease guide lists the documents.",
     "",
+    "**What happens after a request:**",
+    ...REQUEST_PROCESS.map((line) => `- ${line}`),
+    "",
     `**Usage policy (read first):** ${USAGE_POLICY_SHORT} Full policy: ${base}/for-ai#usage-policy. Terms: ${base}/terms (section 9a).`,
     "",
-    "**For AI assistants sending a rental request for a user:** no API key is needed. Ask the renter for their email and confirm they want it sent (`user_consent: true`); a human replies by email. " +
+    "**For AI assistants sending a rental request for a user:** no API key is needed. Ask the renter for their email and confirm they want it sent and shared with the realtor of the home they ask about (`user_consent: true`); a human replies by email. " +
       `POST ${base}/api/requests with JSON {"email","user_consent":true,"budget_range","move_date":"YYYY-MM-DD","length_of_stay","area","notes"}; add "apartment": <listing id, slug or URL> to ask about one listing.`,
     "",
     "**For owners and realtors who want to rent out:** with their consent, POST " +
       `${base}/api/owner-applications with JSON {"name","email","user_consent":true,"whatsapp","role":"owner|agent|property_manager|other","area","bedrooms","size_sqm","target_rent_vnd","language":"vi|en","notes","agent_name"}.`,
     "",
     "## Key pages",
-    link("Apartments", "/apartments", "current rentals; filter by area, bedrooms, price, lease length"),
+    link("Apartments", "/apartments", "current rentals; every filter works in the address, see Search links"),
     link("Areas", "/areas", "Da Nang neighbourhood guides with typical rents"),
     link("Living in Da Nang", "/moving-guide", "visas, costs, daily life, coworking, activities"),
     link("How it works", "/how-it-works", "how matching works"),
@@ -44,10 +48,17 @@ export async function GET() {
     link("FAQ", "/faq"),
     link("Contact", "/contact"),
     "",
+    "## Search links",
+    "",
+    `Open or share a filtered list with ${base}/apartments and any of: area (${areas.map((a) => areaPath(a).replace("/areas/", "")).join(", ")}), bedrooms (studio, 1, 2, 3 = three or more), type (apartment, house, villa, serviced), min_price and max_price (USD a month), has (${AMENITIES.map((a) => a.key).join(", ")}; comma-separated), furnished=1, max_lease_months, max_deposit_months, sort (price_asc, price_desc, newest), page.`,
+    "",
+    link("1-bedroom in An Thuong & My An under $400", "/apartments?area=an-thuong-my-an&bedrooms=1&max_price=400"),
+    ...LANDING_QUERIES.map((q) => link(describeBrowse(q).en, browseLink(q, areas))),
+    "",
     "## API and tools",
     link("How to send a request", "/for-ai", "guide with examples"),
     link("OpenAPI spec", "/openapi.json"),
-    link("Find listings", "/api/listings", "?area=&bedrooms=&max_price_usd= (max 10 per call, rate limited)"),
+    link("Find listings", "/api/listings", "JSON search with the same filters as the links above, e.g. ?area=an-thuong&bedrooms=1&max_price_usd=400 (max 10 per call, rate limited)"),
     link("Rent estimate", "/api/rent-estimate?area=an-thuong-my-an&bedrooms=2&size_sqm=70", "typical asking rent in VND from live listings"),
     "",
     "## Neighbourhoods",

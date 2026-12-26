@@ -3,7 +3,9 @@ import { T } from "@/components/T";
 import { WHATSAPP_URL } from "./lib/contact-links";
 import { getAreas, searchPublicApartments } from "@/lib/data";
 import { apartmentPath, areaDisplayName, areaPath } from "@/lib/area-utils";
+import { PopularSearches } from "./components/PopularSearches";
 import {
+  Section,
   SectionApartmentCards,
   SectionCta,
   SectionHero,
@@ -79,7 +81,7 @@ function bedroomLabel(bedrooms: number) {
 
 export default async function Home() {
   // The first homes of the apartments page, in its order (partners first with others mixed in, then best value).
-  const [{ apartments }, areas] = await Promise.all([searchPublicApartments({}, "recommended", 0, 9), getAreas()]);
+  const [{ apartments, total }, areas] = await Promise.all([searchPublicApartments({}, "recommended", 0, 9), getAreas()]);
   const areaById = new Map(areas.map((a) => [a.id, a]));
 
   const cards = apartments
@@ -115,8 +117,8 @@ export default async function Home() {
         title={<T en="Find your home in Da Nang" vi="Tìm nhà của bạn tại Đà Nẵng" />}
         subtitle={
           <T
-            en="Apartments for rent and honest neighbourhood guides — for a few months or a few years."
-            vi="Căn hộ cho thuê và hướng dẫn khu vực trung thực — cho vài tháng hoặc vài năm."
+            en={`Skip the Facebook group scroll. ${total.toLocaleString("en-US")} homes from local agents and owners in one place, with rent, photos and filters for area and price.`}
+            vi={`Khỏi phải lướt từng nhóm Facebook. ${total.toLocaleString("vi-VN")} căn nhà từ môi giới và chủ nhà địa phương ở cùng một nơi, có giá thuê, ảnh và bộ lọc theo khu vực, mức giá.`}
           />
         }
         primaryCta={{ href: "/apartments", label: <T en="Explore apartments" vi="Xem căn hộ" /> }}
@@ -150,6 +152,15 @@ export default async function Home() {
           secondaryCta={{ href: "/contact", label: <T en="Get matched" vi="Nhận gợi ý căn hộ" /> }}
         />
       )}
+
+      <Section bg="bg-white">
+        <h2 className="font-display text-3xl font-semibold tracking-tight text-charcoal sm:text-4xl">
+          <T en="Popular searches" vi="Tìm kiếm phổ biến" />
+        </h2>
+        <div className="mt-8">
+          <PopularSearches areas={areas} source="home" />
+        </div>
+      </Section>
 
       <SectionNeighbourhoodGuides
         heading={<T en="Find your neighbourhood" vi="Tìm khu vực phù hợp" />}

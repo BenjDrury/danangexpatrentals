@@ -1,4 +1,5 @@
-import { USAGE_POLICY_SHORT } from "@/lib/ai-policy";
+import { AMENITIES } from "@/lib/apartment-search-params";
+import { REQUEST_PROCESS, USAGE_POLICY_SHORT } from "@/lib/ai-policy";
 import { SITE_NAME, getSiteUrl } from "@/lib/seo";
 
 export const revalidate = 3600;
@@ -12,7 +13,7 @@ export function GET() {
       version: "1.0.0",
       "x-usage-policy": USAGE_POLICY_SHORT,
       description:
-        "Lets AI assistants send a rental request to Da Nang Expat Rentals on behalf of a renter, and look up current listings. Free, no API key. Only submit with the renter's explicit consent. A human replies by email. USAGE POLICY: " + USAGE_POLICY_SHORT,
+        "Lets AI assistants send a rental request to Da Nang Expat Rentals on behalf of a renter, and look up current listings. Free, no API key. Only submit with the renter's explicit consent. A human replies by email. AFTER A REQUEST: " + REQUEST_PROCESS.join(" ") + " USAGE POLICY: " + USAGE_POLICY_SHORT,
     },
     servers: [{ url: base }],
     paths: {
@@ -20,10 +21,16 @@ export function GET() {
         get: {
           operationId: "searchListings",
           summary: "Search current listings",
-          description: "Use this to find a listing `id` or `url` before sending an apartment-specific request.",
+          description: "Search live homes for rent in Da Nang and Hoi An. Returns up to 10 homes with rent, deposit, agency fee and minimum lease, plus `search_page`, a link to every match on the website. Use a listing `id` or `url` to send an apartment-specific request.",
           parameters: [
-            { name: "area", in: "query", schema: { type: "string" }, description: "Area slug, id or name, e.g. my-khe" },
-            { name: "bedrooms", in: "query", schema: { type: "integer" } },
+            { name: "area", in: "query", schema: { type: "string" }, description: "Area slug or short name: an-thuong, son-tra, hai-chau, hoa-xuan, hoa-hai, thanh-khe, lien-chieu, hoi-an" },
+            { name: "bedrooms", in: "query", schema: { type: "integer", minimum: 0 }, description: "Exact number; 0 for a studio" },
+            { name: "type", in: "query", schema: { type: "string", enum: ["apartment", "house", "villa", "serviced"] } },
+            { name: "has", in: "query", schema: { type: "string" }, description: `Comma-separated, all must match: ${AMENITIES.map((a) => a.key).join(", ")}` },
+            { name: "furnished", in: "query", schema: { type: "string", enum: ["1"] } },
+            { name: "max_lease_months", in: "query", schema: { type: "number" }, description: "Homes whose minimum lease is at most this" },
+            { name: "max_deposit_months", in: "query", schema: { type: "number" } },
+            { name: "sort", in: "query", schema: { type: "string", enum: ["recommended", "price_asc", "price_desc", "newest"] } },
             { name: "min_price_usd", in: "query", schema: { type: "number" } },
             { name: "max_price_usd", in: "query", schema: { type: "number" }, description: "Monthly rent ceiling in USD" },
             { name: "limit", in: "query", schema: { type: "integer", minimum: 1, maximum: 10, default: 10 } },
@@ -79,7 +86,7 @@ export function GET() {
                       budget_range: "$500-800/month",
                       move_date: "2026-02-01",
                       length_of_stay: "6 months",
-                      area: "my-khe",
+                      area: "an-thuong-my-an",
                       notes: "Remote worker, needs fast wifi and a desk.",
                       agent_name: "ChatGPT",
                     },
@@ -116,7 +123,7 @@ export function GET() {
             user_consent: {
               type: "boolean",
               const: true,
-              description: "Must be true: the renter asked you to send this and agreed to share their contact details.",
+              description: "Must be true: the renter asked you to send this and agreed to share their contact details with us and the realtor of the home they ask about.",
             },
             apartment: { type: "string", description: "Listing id (UUID), slug, or listing URL. Omit for a general request." },
             area: { type: "string", description: "Preferred area slug/name for general requests." },

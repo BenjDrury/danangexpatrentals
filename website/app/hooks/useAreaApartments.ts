@@ -2,6 +2,7 @@
 
 import { useMemo } from "react";
 import type { Apartment } from "types";
+import { AMENITIES } from "@/lib/apartment-search-params";
 import { mixPartners, sortByRelevance } from "@/lib/listing-score";
 import type {
   AreaListFilters,
@@ -44,6 +45,9 @@ export function useAreaApartments(
       if (filters.minPrice != null && apt.price < filters.minPrice) return false;
       if (filters.maxPrice != null && apt.price > filters.maxPrice) return false;
       if (filters.furnishedOnly && !isFurnished(apt)) return false;
+      for (const a of AMENITIES) {
+        if (filters.features.includes(a.key) && !apt.features.some((f) => f.toLowerCase() === a.label.toLowerCase())) return false;
+      }
       if (filters.maxLeaseMonths != null) {
         // Only keep listings with a known min lease at or under what the renter will accept.
         if (

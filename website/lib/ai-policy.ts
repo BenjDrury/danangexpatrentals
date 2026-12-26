@@ -12,3 +12,10 @@ export function isBulkCrawler(userAgent: string | null): boolean {
   const ua = userAgent.toLowerCase();
   return BULK_CRAWLER_UAS.some((b) => ua.includes(b.toLowerCase()));
 }
+
+/** What happens after a request, for llms.txt, /for-ai and the API description. */
+export const REQUEST_PROCESS = [
+  "Homes from a partner account (`from_partner: true`, shown with a \"Partner account\" badge): the realtor sees the request straight away and contacts the renter directly. We also reply to the renter.",
+  "All other homes: we contact the realtor, check that the home is still available, reply to the renter within 24 hours, and then put the two in touch.",
+  "Both are free for renters. The renter views the home, checks the owner's papers, and signs and pays the owner or their agent directly. Our part ends at signing.",
+] as const;

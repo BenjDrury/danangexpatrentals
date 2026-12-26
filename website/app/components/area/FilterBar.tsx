@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { usePick } from "@/components/useLang";
 import { capture } from "@/lib/analytics";
+import { AMENITIES, type AmenityKey } from "@/lib/apartment-search-params";
 import type { PropertyType, UtilitiesIncluded } from "types";
 
 export type UnitFilter = "all" | "studio" | "1br" | "2br" | "3br";
@@ -23,6 +24,8 @@ export type AreaListFilters = {
   /** Show listings whose deposit is at most this many months of rent (excludes unspecified). */
   maxDepositMonths: number | null;
   utilities: UtilitiesFilter;
+  /** Features a home must all have. */
+  features: AmenityKey[];
   sort: SortOption;
 };
 
@@ -39,6 +42,7 @@ export function createDefaultAreaListFilters(
     maxLeaseMonths: null,
     maxDepositMonths: null,
     utilities: "all",
+    features: [],
     sort,
   };
 }
@@ -57,6 +61,7 @@ export function areaListFiltersAreActive(
     filters.maxLeaseMonths !== defaults.maxLeaseMonths ||
     filters.maxDepositMonths !== defaults.maxDepositMonths ||
     filters.utilities !== defaults.utilities ||
+    filters.features.join() !== defaults.features.join() ||
     filters.sort !== defaults.sort
   );
 }
@@ -128,6 +133,7 @@ export function FilterBar({
       max_lease_months: next.maxLeaseMonths,
       max_deposit_months: next.maxDepositMonths,
       utilities: next.utilities,
+      features: next.features.join(","),
       sort: next.sort,
       changed: Object.keys(patch).join(","),
     });
@@ -140,6 +146,7 @@ export function FilterBar({
     filters.maxLeaseMonths !== null,
     filters.maxDepositMonths !== null,
     filters.utilities !== "all",
+    filters.features.length > 0,
   ].filter(Boolean).length;
 
   const num = (v: string) => (v ? Number(v) : null);
@@ -322,6 +329,9 @@ export function FilterBar({
             />
             <span className="text-sm font-medium text-charcoal">{t("Furnished only", "Chỉ căn có nội thất")}</span>
           </label>
+          <div className="flex flex-wrap gap-x-5 gap-y-2 sm:col-span-2 lg:col-span-4">
+            <AmenityChecks value={filters.features} onChange={(features) => update({ features })} />
+          </div>
         </div>
       ) : null}
     </div>
@@ -347,6 +357,7 @@ function track(next: AreaListFilters, patch: Partial<AreaListFilters>) {
     max_lease_months: next.maxLeaseMonths,
     max_deposit_months: next.maxDepositMonths,
     utilities: next.utilities,
+    features: next.features.join(","),
     sort: next.sort,
     changed: Object.keys(patch).join(","),
   });
@@ -407,6 +418,21 @@ function RadioList<T extends string>({
       ))}
     </div>
   );
+}
+
+function AmenityChecks({ value, onChange }: { value: AmenityKey[]; onChange: (v: AmenityKey[]) => void }) {
+  const t = usePick();
+  return AMENITIES.map((a) => (
+    <label key={a.key} className="flex cursor-pointer items-center gap-2.5 text-sm text-charcoal">
+      <input
+        type="checkbox"
+        checked={value.includes(a.key)}
+        onChange={(e) => onChange(e.target.checked ? [...value, a.key] : value.filter((k) => k !== a.key))}
+        className="h-4 w-4 rounded border-line text-ocean focus:ring-ocean/30"
+      />
+      {t(a.en, a.vi)}
+    </label>
+  ));
 }
 
 /** Booking-style vertical filter panel for the left column. */
@@ -538,6 +564,9 @@ export function FilterSidebar({ filters, onChange, defaults, currencyLabel = "US
             />
             {t("Furnished only", "Chỉ căn có nội thất")}
           </label>
+          <div className="mt-1.5 space-y-1.5">
+            <AmenityChecks value={filters.features} onChange={(features) => update({ features })} />
+          </div>
         </div>
 
         <div className={group}>

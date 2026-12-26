@@ -1,11 +1,33 @@
+import type { Area } from "types";
+import { areaPath, areaSlugAliases } from "./area-utils";
 import type { ApartmentSearchFilters, ApartmentSearchSort } from "./data";
 
-/** Shape the browse page sends: the sidebar filters plus sort. Shared by the client and the API route. */
+/** Shape the browse page sends: the sidebar filters plus sort. Shared by the client, the page and the API route. */
 export type BrowseQuery = ApartmentSearchFilters & { sort: ApartmentSearchSort };
+
+type AreaRef = Pick<Area, "id" | "name" | "canonical_area_name">;
+
+/** Homes per page on /apartments. */
+export const BROWSE_PER_PAGE = 24;
 
 const SORTS: ApartmentSearchSort[] = ["recommended", "price_asc", "price_desc", "newest"];
 const TEXT_KEYS = ["areaId", "unitType", "propertyType", "utilities"] as const;
 const NUM_KEYS = ["minPrice", "maxPrice", "maxLeaseMonths", "maxDepositMonths"] as const;
+
+/** "Must have" filters. `label` is the feature exactly as listings store it. */
+export const AMENITIES = [
+  { key: "pets", label: "Pet friendly", en: "Pets allowed", vi: "Cho nuôi thú cưng" },
+  { key: "pool", label: "Pool", en: "Pool", vi: "Hồ bơi" },
+  { key: "beach", label: "Near beach", en: "Near the beach", vi: "Gần biển" },
+  { key: "gym", label: "Gym", en: "Gym", vi: "Phòng gym" },
+  { key: "sea_view", label: "Sea view", en: "Sea view", vi: "View biển" },
+] as const;
+export type AmenityKey = (typeof AMENITIES)[number]["key"];
+
+function parseAmenities(value: string | null): AmenityKey[] {
+  const wanted = (value ?? "").toLowerCase().split(",");
+  return AMENITIES.map((a) => a.key).filter((k) => wanted.includes(k));
+}
 
 /** Only non-default filters go in the URL, so the common case is a short, cacheable query string. */
 export function browseQueryToParams(q: BrowseQuery): URLSearchParams {
@@ -13,6 +35,7 @@ export function browseQueryToParams(q: BrowseQuery): URLSearchParams {
   for (const k of TEXT_KEYS) if (q[k] && q[k] !== "all") p.set(k, String(q[k]));
   for (const k of NUM_KEYS) if (q[k] != null) p.set(k, String(q[k]));
   if (q.furnishedOnly) p.set("furnishedOnly", "1");
+  if (q.features?.length) p.set("has", q.features.join(","));
   if (q.sort !== "recommended") p.set("sort", q.sort);
   return p;
 }
@@ -31,7 +54,206 @@ export function paramsToBrowseQuery(p: URLSearchParams): BrowseQuery {
     if (Number.isFinite(n)) q[k] = n;
   }
   if (p.get("furnishedOnly") === "1") q.furnishedOnly = true;
+  const features = parseAmenities(p.get("has"));
+  if (features.length) q.features = features;
   const sort = p.get("sort") as ApartmentSearchSort | null;
   if (sort && SORTS.includes(sort)) q.sort = sort;
   return q;
+}
+
+/* ---------- Public links: /apartments?area=an-thuong-my-an&bedrooms=1&max_price=400 ---------- */
+
+const TYPES = ["apartment", "house", "villa", "serviced"];
+const UTILITIES = ["included", "partial", "not_included", "included_or_partial"];
+const UNIT_TO_BEDROOMS: Record<string, string> = { studio: "studio", "1br": "1", "2br": "2", "3br": "3" };
+
+function findArea(value: string, areas: AreaRef[]): AreaRef | undefined {
+  const v = value.trim().toLowerCase().replace(/[\s_]+/g, "-");
+  if (v.length < 3) return undefined;
+  return (
+    areas.find((a) => areaSlugAliases(a).some((s) => s.toLowerCase() === v)) ??
+    // People and AI assistants shorten names: "an-thuong", "son-tra", "hoi-an".
+    areas.find((a) => areaPath(a).includes(v))
+  );
+}
+
+function parseBedrooms(value: string): string | undefined {
+  const v = value.toLowerCase();
+  if (v === "studio") return "studio";
+  const n = parseInt(v, 10);
+  if (!Number.isFinite(n) || n < 0) return undefined;
+  return n === 0 ? "studio" : n >= 3 ? "3br" : `${n}br`;
+}
+
+/** Read a public link. Forgiving about names, strict about values. */
+export function linkToBrowseQuery(p: URLSearchParams, areas: AreaRef[]): { query: BrowseQuery; page: number } {
+  const get = (...names: string[]) => names.map((n) => p.get(n)?.trim()).find(Boolean) ?? null;
+  const num = (...names: string[]) => {
+    const n = Number((get(...names) ?? "").replace(/[$,]/g, "") || NaN);
+    return Number.isFinite(n) && n > 0 && n < 1e6 ? n : undefined;
+  };
+  const q: BrowseQuery = { sort: "recommended" };
+
+  const area = get("area", "areaId");
+  if (area) q.areaId = findArea(area, areas)?.id;
+  const bedrooms = get("bedrooms", "unitType");
+  if (bedrooms) q.unitType = parseBedrooms(bedrooms);
+  const type = get("type", "property_type", "propertyType")?.toLowerCase().replace(/s$/, "");
+  if (type && TYPES.includes(type)) q.propertyType = type;
+  const utilities = get("utilities");
+  if (utilities && UTILITIES.includes(utilities)) q.utilities = utilities;
+  q.minPrice = num("min_price", "min_price_usd", "minPrice");
+  q.maxPrice = num("max_price", "max_price_usd", "maxPrice");
+  q.maxLeaseMonths = num("max_lease_months", "maxLeaseMonths");
+  q.maxDepositMonths = num("max_deposit_months", "maxDepositMonths");
+  if (get("furnished", "furnishedOnly") === "1") q.furnishedOnly = true;
+  const flags = AMENITIES.map((a) => a.key).filter((k) => ["1", "true"].includes(p.get(k) ?? ""));
+  const features = parseAmenities([get("has") ?? "", ...flags].join(","));
+  if (features.length) q.features = features;
+  const sort = get("sort") as ApartmentSearchSort | null;
+  if (sort && SORTS.includes(sort)) q.sort = sort;
+
+  for (const k of Object.keys(q) as (keyof BrowseQuery)[]) if (q[k] === undefined) delete q[k];
+  const page = Math.min(500, Math.max(1, Math.floor(Number(p.get("page")) || 1)));
+  return { query: q, page };
+}
+
+/** The public link for a set of filters. Always the same parameter order, so one search has one URL. */
+export function browseLink(q: Partial<BrowseQuery>, areas: AreaRef[], page = 1): string {
+  const p: [string, string][] = [];
+  const area = q.areaId && q.areaId !== "all" ? areas.find((a) => a.id === q.areaId) : undefined;
+  if (area) p.push(["area", areaPath(area).replace("/areas/", "")]);
+  if (q.unitType && UNIT_TO_BEDROOMS[q.unitType]) p.push(["bedrooms", UNIT_TO_BEDROOMS[q.unitType]]);
+  if (q.propertyType && q.propertyType !== "all") p.push(["type", q.propertyType]);
+  if (q.minPrice != null) p.push(["min_price", String(q.minPrice)]);
+  if (q.maxPrice != null) p.push(["max_price", String(q.maxPrice)]);
+  if (q.furnishedOnly) p.push(["furnished", "1"]);
+  if (q.features?.length) p.push(["has", parseAmenities(q.features.join(",")).join(",")]);
+  if (q.maxLeaseMonths != null) p.push(["max_lease_months", String(q.maxLeaseMonths)]);
+  if (q.maxDepositMonths != null) p.push(["max_deposit_months", String(q.maxDepositMonths)]);
+  if (q.utilities && q.utilities !== "all") p.push(["utilities", q.utilities]);
+  if (q.sort && q.sort !== "recommended") p.push(["sort", q.sort]);
+  if (page > 1) p.push(["page", String(page)]);
+  return `/apartments${p.length ? `?${p.map(([k, v]) => `${k}=${v}`).join("&")}` : ""}`;
+}
+
+/** One-filter searches people make often. Each is its own page for search engines and is in the sitemap. */
+export const LANDING_QUERIES: Partial<BrowseQuery>[] = [
+  { unitType: "studio" },
+  { unitType: "1br" },
+  { unitType: "2br" },
+  { unitType: "3br" },
+  { propertyType: "house" },
+  { propertyType: "villa" },
+  { maxPrice: 300 },
+  { maxPrice: 400 },
+  { maxPrice: 500 },
+  { features: ["pets"] },
+  { features: ["pool"] },
+  { features: ["beach"] },
+];
+
+/** Two- and three-filter examples, linked for visitors. */
+export const EXAMPLE_QUERIES: Partial<BrowseQuery>[] = [
+  { areaId: "DN-A", unitType: "1br", maxPrice: 400 },
+  { areaId: "DN-B", unitType: "1br", maxPrice: 400 },
+  { areaId: "DN-C", unitType: "2br" },
+  { areaId: "DN-B", features: ["beach"] },
+  { areaId: "HA-A", propertyType: "house" },
+];
+
+/** URL search engines should index for this search: its own for common searches, otherwise the closest main page. */
+export function browseCanonical(q: BrowseQuery, page: number, areas: AreaRef[]): string {
+  const url = browseLink(q, areas);
+  if (url === "/apartments" || LANDING_QUERIES.some((l) => browseLink(l, areas) === url)) return browseLink(q, areas, page);
+  const area = areas.find((a) => a.id === q.areaId);
+  return area && browseLink({ areaId: area.id }, areas) === url ? areaPath(area) : "/apartments";
+}
+
+/* ---------- Words for a search: "1-bedroom apartments for rent in Son Tra, Da Nang under $400 a month" ---------- */
+
+const PLACES: Record<string, { en: string; vi: string }> = {
+  "DN-A": { en: "An Thuong & My An, Da Nang", vi: "An Thượng & Mỹ An, Đà Nẵng" },
+  "DN-B": { en: "Son Tra, Da Nang", vi: "Sơn Trà, Đà Nẵng" },
+  "DN-C": { en: "Hai Chau, Da Nang", vi: "Hải Châu, Đà Nẵng" },
+  "DN-D": { en: "Thanh Khe, Da Nang", vi: "Thanh Khê, Đà Nẵng" },
+  "DN-E": { en: "Hoa Hai & FPT City, Da Nang", vi: "Hòa Hải & FPT City, Đà Nẵng" },
+  "DN-F": { en: "Lien Chieu, Da Nang", vi: "Liên Chiểu, Đà Nẵng" },
+  "DN-G": { en: "Cam Le & Hoa Xuan, Da Nang", vi: "Cẩm Lệ & Hòa Xuân, Đà Nẵng" },
+  "DN-H": { en: "Hoa Vang, Da Nang", vi: "Hòa Vang, Đà Nẵng" },
+  "HA-A": { en: "Hoi An", vi: "Hội An" },
+  "HA-B": { en: "Hoi An (An Bang & Cam An)", vi: "Hội An (An Bàng & Cẩm An)" },
+};
+const DA_NANG = { en: "Da Nang", vi: "Đà Nẵng" };
+
+/** Area name the way people search for it, with the city. */
+export function searchPlace(areaId: string | undefined | null): { en: string; vi: string } {
+  return (areaId && PLACES[areaId]) || DA_NANG;
+}
+
+const NOUN: Record<string, { en: string; vi: string }> = {
+  all: { en: "apartments", vi: "căn hộ" },
+  apartment: { en: "apartments", vi: "căn hộ" },
+  house: { en: "houses", vi: "nhà nguyên căn" },
+  villa: { en: "villas", vi: "biệt thự" },
+  serviced: { en: "serviced apartments", vi: "căn hộ dịch vụ" },
+};
+
+const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+
+/** `short` leaves out "for rent in Da Nang", for link labels. */
+export function describeBrowse(q: Partial<BrowseQuery>, opts?: { short?: boolean }): { en: string; vi: string } {
+  const has = new Set(q.features ?? []);
+  const noun = NOUN[q.propertyType ?? "all"] ?? NOUN.all;
+  const place = searchPlace(q.areaId);
+  const inPlace = !opts?.short || place !== DA_NANG;
+  const money = (n: number) => `$${n.toLocaleString("en-US")}`;
+  const beds = q.unitType && UNIT_TO_BEDROOMS[q.unitType];
+
+  const withEn = [has.has("pool") && "a pool", has.has("gym") && "a gym", has.has("sea_view") && "a sea view"].filter(Boolean);
+  const en = [
+    has.has("pets") && "pet-friendly",
+    q.furnishedOnly && "furnished",
+    beds && (beds === "studio" ? "studio" : beds === "3" ? "3+ bedroom" : `${beds}-bedroom`),
+    noun.en,
+    withEn.length && `with ${withEn.join(" and ")}`,
+    has.has("beach") && "near the beach",
+    !opts?.short && "for rent",
+    inPlace && `in ${place.en}`,
+    q.minPrice != null && q.maxPrice != null
+      ? `from ${money(q.minPrice)} to ${money(q.maxPrice)} a month`
+      : q.maxPrice != null
+        ? `under ${money(q.maxPrice)} a month`
+        : q.minPrice != null && `from ${money(q.minPrice)} a month`,
+  ];
+  const withVi = [has.has("pool") && "hồ bơi", has.has("gym") && "phòng gym", has.has("sea_view") && "view biển"].filter(Boolean);
+  const vi = [
+    beds === "studio" ? "căn hộ studio" : noun.vi,
+    beds && beds !== "studio" && (beds === "3" ? "từ 3 phòng ngủ" : `${beds} phòng ngủ`),
+    q.furnishedOnly && "có nội thất",
+    withVi.length && `có ${withVi.join(" và ")}`,
+    has.has("beach") && "gần biển",
+    has.has("pets") && "cho nuôi thú cưng",
+    !opts?.short && "cho thuê",
+    inPlace && `tại ${place.vi}`,
+    q.minPrice != null && q.maxPrice != null
+      ? `từ ${money(q.minPrice)} đến ${money(q.maxPrice)}/tháng`
+      : q.maxPrice != null
+        ? `dưới ${money(q.maxPrice)}/tháng`
+        : q.minPrice != null && `từ ${money(q.minPrice)}/tháng`,
+  ];
+  return { en: cap(en.filter(Boolean).join(" ")), vi: cap(vi.filter(Boolean).join(" ")) };
+}
+
+/** Search-result title for one listing: "2BR house for rent in Hoi An – $450/month". */
+export function listingSeoTitle(a: {
+  area_id: string;
+  bedrooms: number;
+  property_type?: string | null;
+  price_usd?: number | null;
+}): string {
+  const type = a.property_type === "house" || a.property_type === "villa" ? a.property_type : "apartment";
+  const home = a.bedrooms > 0 ? `${a.bedrooms}BR ${type}` : type === "apartment" ? "Studio apartment" : cap(type);
+  const price = a.price_usd ? ` – $${Math.round(a.price_usd).toLocaleString("en-US")}/month` : "";
+  return `${home} for rent in ${searchPlace(a.area_id).en}${price}`;
 }

@@ -109,15 +109,24 @@ export async function listPartnersForAdmin(): Promise<ListPartnersResult> {
   const allCompanyIds = [...new Set([...(companies ?? []).map((c) => c.id as string)])];
 
   const listingCountByCompany = new Map<string, number>();
-  if (allCompanyIds.length) {
-    const { data: apts } = await supabase
+  // One request returns at most 1,000 rows, so read every page before counting.
+  const pageRows = 1000;
+  for (let from = 0; ; from += pageRows) {
+    const { data: apts, error: aptsError } = await supabase
       .from("apartments")
       .select("estate_company_id")
-      .in("estate_company_id", allCompanyIds);
+      .not("estate_company_id", "is", null)
+      .order("id")
+      .range(from, from + pageRows - 1);
+    if (aptsError) {
+      console.error("listPartnersForAdmin: listing count failed", aptsError.message);
+      break;
+    }
     for (const a of apts ?? []) {
       const cid = a.estate_company_id as string;
       listingCountByCompany.set(cid, (listingCountByCompany.get(cid) ?? 0) + 1);
     }
+    if ((apts?.length ?? 0) < pageRows) break;
   }
 
   const pendingInviteByCompany = new Map<string, string>();

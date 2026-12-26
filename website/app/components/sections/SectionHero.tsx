@@ -17,6 +17,8 @@ type SectionHeroProps = {
   primaryCta?: { href: string; label: ReactNode };
   secondaryCta?: { href: string; label: ReactNode; external?: boolean };
   image?: { src: string; alt: string };
+  /** Shown under the subtitle on the home page. */
+  search?: ReactNode;
 };
 
 export function SectionHero({
@@ -26,6 +28,7 @@ export function SectionHero({
   brand = "Da Nang Expat Rentals",
   primaryCta,
   secondaryCta,
+  search,
 }: SectionHeroProps) {
   if (variant === "page") {
     return (
@@ -69,7 +72,7 @@ export function SectionHero({
       </div>
 
       <div className={`${SECTION_CLASS} relative z-10 w-full pb-14 pt-28 sm:pb-20 sm:pt-36`}>
-        <div className="max-w-2xl">
+        <div className="max-w-3xl">
           <p className="animate-fade-up font-display text-sm font-medium hero-copy sm:text-base">
             {brand}
           </p>
@@ -79,7 +82,8 @@ export function SectionHero({
           <p className="animate-fade-up-delay-2 mt-5 max-w-xl text-lg leading-relaxed hero-copy-muted sm:text-xl">
             {subtitle}
           </p>
-          <div className="animate-fade-up-delay-2 mt-9 flex flex-wrap gap-3">
+          {search ? <div className="animate-fade-up-delay-2 mt-8">{search}</div> : null}
+          <div className={`animate-fade-up-delay-2 flex flex-wrap gap-3 ${search ? "mt-5" : "mt-9"}`}>
             {primaryCta && (
               <CtaButton href={primaryCta.href} variant="onDark">
                 {primaryCta.label}

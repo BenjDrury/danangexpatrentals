@@ -26,6 +26,7 @@ export function GET() {
             { name: "area", in: "query", schema: { type: "string" }, description: "Area slug or short name: an-thuong, son-tra, hai-chau, hoa-xuan, hoa-hai, thanh-khe, lien-chieu, hoi-an" },
             { name: "bedrooms", in: "query", schema: { type: "integer", minimum: 0 }, description: "Exact number; 0 for a studio" },
             { name: "type", in: "query", schema: { type: "string", enum: ["apartment", "house", "villa", "serviced"] } },
+            { name: "q", in: "query", schema: { type: "string" }, description: "Plain words, such as \"2 bedrooms with a pool under $600\", or a street or building name. Named filters win over it." },
             { name: "has", in: "query", schema: { type: "string" }, description: `Comma-separated, all must match: ${AMENITIES.map((a) => a.key).join(", ")}` },
             { name: "furnished", in: "query", schema: { type: "string", enum: ["1"] } },
             { name: "max_lease_months", in: "query", schema: { type: "number" }, description: "Homes whose minimum lease is at most this" },

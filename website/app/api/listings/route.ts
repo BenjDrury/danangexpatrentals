@@ -25,6 +25,10 @@ function areaList(areas: Area[]) {
   return areas.map((a) => ({ id: a.id, slug: areaSlug(a), name: areaDisplayName(a) }));
 }
 
+/** Bedrooms read from free text (`q`): "3 bedrooms" means three or more, as on the site. */
+const matchesUnit = (unit: string | undefined, bedrooms: number) =>
+  !unit || unit === "all" || (unit === "studio" ? !bedrooms : unit === "3br" ? bedrooms >= 3 : bedrooms === parseInt(unit, 10));
+
 export async function GET(request: Request) {
   if (isBulkCrawler(request.headers.get("user-agent"))) {
     return json(
@@ -55,18 +59,20 @@ export async function GET(request: Request) {
     );
   }
   const labels = AMENITIES.filter((a) => q.features?.includes(a.key)).map((a) => a.label.toLowerCase());
+  const words = (q.q ?? "").toLowerCase().split(" ").filter(Boolean);
   const rows = apartments.filter((a) => {
     const features = a.features.map((f) => f.toLowerCase());
     return (
       (!q.areaId || a.area_id === q.areaId) &&
-      (bedrooms == null || a.bedrooms === bedrooms) &&
+      (bedrooms == null ? matchesUnit(q.unitType, a.bedrooms) : a.bedrooms === bedrooms) &&
       (!q.propertyType || a.property_type === q.propertyType) &&
       (q.minPrice == null || (a.price_usd != null && a.price_usd >= q.minPrice)) &&
       (q.maxPrice == null || (a.price_usd != null && a.price_usd <= q.maxPrice)) &&
       (q.maxLeaseMonths == null || (a.min_lease_months != null && a.min_lease_months <= q.maxLeaseMonths)) &&
       (q.maxDepositMonths == null || (a.deposit_months != null && a.deposit_months <= q.maxDepositMonths)) &&
       (!q.furnishedOnly || features.some((f) => f.includes("furnished"))) &&
-      labels.every((l) => features.includes(l))
+      labels.every((l) => features.includes(l)) &&
+      words.every((w) => `${a.title} ${a.description ?? ""}`.toLowerCase().includes(w))
     );
   });
   if (q.sort === "price_asc") rows.sort((a, b) => a.price - b.price);

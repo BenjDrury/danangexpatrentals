@@ -1,3 +1,4 @@
+import { cleanKeyword } from "./search-text";
 import { AMENITIES, type AmenityKey } from "@/lib/apartment-search-params";
 import { cache } from "react";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
@@ -300,14 +301,22 @@ export type ApartmentSearchFilters = {
   maxLeaseMonths?: number | null;
   maxDepositMonths?: number | null;
   utilities?: string;
+  /** Words the title or description must contain, such as a street or building name. */
+  q?: string;
   /** "Must have" keys from AMENITIES, e.g. ["pets", "pool"]. */
   features?: AmenityKey[];
 };
 
 /** The search function matches features by the label listings store. */
-function toSearchFilters({ features, ...rest }: ApartmentSearchFilters) {
+function toSearchFilters({ features, q: _q, ...rest }: ApartmentSearchFilters) {
   if (!features?.length) return rest;
   return { ...rest, features: AMENITIES.filter((a) => features.includes(a.key)).map((a) => a.label) };
+}
+
+/** One condition per typed word: the public title or description must contain it. */
+function keywordConditions(q: string | undefined): string[] {
+  const words = cleanKeyword(q).split(" ").map((w) => w.replace(/[^\p{L}\p{N}-]/gu, "")).filter(Boolean).slice(0, 6);
+  return words.map((w) => `title.ilike."%${w}%",description.ilike."%${w}%"`);
 }
 
 export type ApartmentSearchSort = "recommended" | "price_asc" | "price_desc" | "newest";
@@ -321,11 +330,12 @@ export async function searchPublicApartments(
 ): Promise<{ apartments: Apartment[]; total: number }> {
   const supabase = getAnonClient();
   if (!supabase) return { apartments: [], total: 0 };
+  let homes = supabase
+    .rpc("search_public_listings", { cutoff: validityPublicCutoffIso(), f: toSearchFilters(filters), sort }, { count: "exact" })
+    .select(APARTMENT_LIST_SELECT);
+  for (const condition of keywordConditions(filters.q)) homes = homes.or(condition);
   const [{ data, error, count }, verified, photos] = await Promise.all([
-    supabase
-      .rpc("search_public_listings", { cutoff: validityPublicCutoffIso(), f: toSearchFilters(filters), sort }, { count: "exact" })
-      .select(APARTMENT_LIST_SELECT)
-      .range(offset, offset + limit - 1),
+    homes.range(offset, offset + limit - 1),
     getVerifiedCompanyIds(),
     getPartnerPhotos(),
   ]);
@@ -341,12 +351,13 @@ const APARTMENT_PIN_SELECT =
 export async function searchPublicApartmentPins(filters: ApartmentSearchFilters): Promise<Apartment[]> {
   const supabase = getAnonClient();
   if (!supabase) return [];
-  const query = supabase
+  let query = supabase
     .rpc("search_public_listings", { cutoff: validityPublicCutoffIso(), f: toSearchFilters(filters), sort: "recommended" })
     .select(APARTMENT_PIN_SELECT)
     .not("lat", "is", null)
     .not("lng", "is", null)
     .not("location_precision", "is", null);
+  for (const condition of keywordConditions(filters.q)) query = query.or(condition);
   const rows = await fetchAllPages(query);
   return (rows ?? []).map(mapApartmentRow);
 }

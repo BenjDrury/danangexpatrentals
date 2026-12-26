@@ -4,6 +4,7 @@ import { WHATSAPP_URL } from "./lib/contact-links";
 import { getAreas, searchPublicApartments } from "@/lib/data";
 import { apartmentPath, areaDisplayName, areaPath } from "@/lib/area-utils";
 import { languageUrls } from "@/lib/seo";
+import { SearchBox } from "./components/SearchBox";
 import { PopularSearches } from "./components/PopularSearches";
 import {
   Section,
@@ -125,7 +126,7 @@ export default async function Home() {
             vi={`Khỏi phải lướt từng nhóm Facebook. ${total.toLocaleString("vi-VN")} căn nhà từ môi giới và chủ nhà địa phương ở cùng một nơi, có giá thuê, ảnh và bộ lọc theo khu vực, mức giá.`}
           />
         }
-        primaryCta={{ href: "/apartments", label: <T en="Explore apartments" vi="Xem căn hộ" /> }}
+        search={<SearchBox areas={areas.map(({ id, name, canonical_area_name }) => ({ id, name, canonical_area_name }))} />}
         secondaryCta={{ href: "/areas", label: <T en="See neighbourhoods" vi="Xem khu vực" /> }}
       />
 

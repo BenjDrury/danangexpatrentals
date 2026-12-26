@@ -7,18 +7,18 @@ import type { Apartment } from "types";
 import { TrackedLink } from "@/app/components/TrackedLink";
 import { ApartmentCard } from "@/app/components/area/ApartmentCard";
 import {
-  FilterSidebar,
-  SortSelect,
   createDefaultAreaListFilters,
   type AreaListFilters,
 } from "@/app/components/area/FilterBar";
+import { FilterPills } from "./FilterPills";
 import { BROWSE_PER_PAGE as PER_PAGE, browseLink, browseQueryToParams, linkToBrowseQuery, type BrowseQuery } from "@/lib/apartment-search-params";
 import { apartmentPath, areaDisplayName } from "@/lib/area-utils";
 import { AreaMapClient } from "@/app/components/area/AreaMapClient";
 import type { Area } from "types";
 import { capture } from "@/lib/analytics";
+import { areaVi } from "@/lib/area-vi";
 import { T } from "@/components/T";
-import { useLocalPath } from "@/components/useLang";
+import { useLocalPath, usePick } from "@/components/useLang";
 
 const DEFAULT_FILTERS: AreaListFilters = createDefaultAreaListFilters("recommended");
 
@@ -60,7 +60,7 @@ export function ApartmentsBrowse({ initial, query, offset, counts, areas }: Prop
     }
   );
   const localPath = useLocalPath();
-  const [filtersOpen, setFiltersOpen] = useState(false);
+  const t = usePick();
   const [view, setView] = useState<"list" | "map">("list");
   const queryString = toQueryString(filters);
   const [loaded, setLoaded] = useState<Loaded>({ key: initialKey, offset, items: initial.apartments, total: initial.total });
@@ -123,14 +123,10 @@ export function ApartmentsBrowse({ initial, query, offset, counts, areas }: Prop
     [areas]
   );
 
-  const areaOptions = useMemo(
-    () =>
-      areas
-        .filter((a) => (counts[a.id] ?? 0) > 0)
-        .map((a) => ({ id: a.id, name: areaDisplayName(a), count: counts[a.id] ?? 0 }))
-        .sort((x, y) => y.count - x.count),
-    [counts, areas],
-  );
+  const areaOptions = areas
+    .filter((a) => (counts[a.id] ?? 0) > 0)
+    .map((a) => ({ id: a.id, name: t(areaDisplayName(a), areaVi(a).name ?? areaDisplayName(a)), count: counts[a.id] ?? 0 }))
+    .sort((x, y) => y.count - x.count);
 
   const outlines = useMemo(() => {
     const sorted = [...areas].sort((a, b) => a.id.localeCompare(b.id));
@@ -182,17 +178,6 @@ export function ApartmentsBrowse({ initial, query, offset, counts, areas }: Prop
     capture("apartment_filters_reset", { source: "apartments_empty_state" });
   }
 
-  const sidebar =
-    allTotal > 0 ? (
-      <FilterSidebar
-        filters={filters}
-        onChange={onFiltersChange}
-        defaults={DEFAULT_FILTERS}
-        currencyLabel="USD"
-        areaOptions={areaOptions}
-      />
-    ) : null;
-
   const mapButton = (
     <button
       type="button"
@@ -211,25 +196,12 @@ export function ApartmentsBrowse({ initial, query, offset, counts, areas }: Prop
   );
 
   return (
-    <div className="lg:grid lg:grid-cols-[17rem_minmax(0,1fr)] lg:items-start lg:gap-8">
-      {sidebar ? (
-        <aside className="lg:sticky lg:top-24 lg:max-h-[calc(100dvh-7rem)] lg:overflow-y-auto">
-          <button
-            type="button"
-            onClick={() => setFiltersOpen((o) => !o)}
-            aria-expanded={filtersOpen}
-            className="mb-4 flex w-full items-center justify-between rounded-xl border border-line bg-white px-4 py-3 text-sm font-semibold text-charcoal lg:hidden"
-          >
-            <T en="Filters" vi="Bộ lọc" />
-            <span className="text-ocean">
-              {filtersOpen ? <T en="Hide" vi="Ẩn" /> : <T en="Show" vi="Hiện" />}
-            </span>
-          </button>
-          <div className={`${filtersOpen ? "block" : "hidden"} mb-6 lg:mb-0 lg:block`}>{sidebar}</div>
-        </aside>
+    <div>
+      {allTotal > 0 ? (
+        <FilterPills filters={filters} onChange={onFiltersChange} defaults={DEFAULT_FILTERS} areas={areas} areaOptions={areaOptions} />
       ) : null}
 
-      <div className="min-w-0">
+      <div className="mt-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <p className="text-sm text-muted">
             {allTotal === 0 ? (
@@ -261,9 +233,6 @@ export function ApartmentsBrowse({ initial, query, offset, counts, areas }: Prop
               ) : (
                 mapButton
               )}
-              {view === "list" ? (
-                <SortSelect value={filters.sort} onChange={(sort) => onFiltersChange({ ...filters, sort })} />
-              ) : null}
             </div>
           ) : null}
         </div>
@@ -283,8 +252,8 @@ export function ApartmentsBrowse({ initial, query, offset, counts, areas }: Prop
             </div>
             <p className="mt-3 text-xs text-muted">
               <T
-                en={`${pins.length} of ${total ?? pins.length} listing${(total ?? pins.length) === 1 ? "" : "s"} shown on the map. Dashed circles are approximate locations (right street or area, not the exact address). Filters on the left apply here too.`}
-                vi={`Hiển thị ${pins.length}/${total ?? pins.length} căn trên bản đồ. Vòng tròn nét đứt là vị trí gần đúng (đúng tuyến đường hoặc khu vực, không phải địa chỉ chính xác). Bộ lọc bên trái cũng áp dụng ở đây.`}
+                en={`${pins.length} of ${total ?? pins.length} listing${(total ?? pins.length) === 1 ? "" : "s"} shown on the map. Dashed circles are approximate locations (right street or area, not the exact address). The filters apply here too.`}
+                vi={`Hiển thị ${pins.length}/${total ?? pins.length} căn trên bản đồ. Vòng tròn nét đứt là vị trí gần đúng (đúng tuyến đường hoặc khu vực, không phải địa chỉ chính xác). Bộ lọc cũng áp dụng ở đây.`}
               />
             </p>
           </div>
@@ -353,6 +322,15 @@ export function ApartmentsBrowse({ initial, query, offset, counts, areas }: Prop
             />
           </p>
           <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+            {filters.q ? (
+              <button
+                type="button"
+                onClick={() => onFiltersChange({ ...filters, q: undefined })}
+                className="inline-flex rounded-quieter border border-line bg-white px-6 py-3.5 text-base font-semibold text-charcoal transition hover:bg-sand"
+              >
+                <T en={`Search without “${filters.q}”`} vi={`Tìm không có “${filters.q}”`} />
+              </button>
+            ) : null}
             <button
               type="button"
               onClick={resetFilters}

@@ -67,7 +67,8 @@ export default function ForAiPage() {
         <li><code>bedrooms</code>: studio, 1, 2, 3 (on the page, 3 means three or more)</li>
         <li><code>type</code>: apartment, house, villa, serviced</li>
         <li><code>min_price</code>, <code>max_price</code>: monthly rent in USD</li>
-        <li><code>has</code>: pets, pool, beach, gym, sea_view (comma-separated)</li>
+        <li><code>has</code>: pets, pool, beach, gym, sea_view, balcony, washer, desk (comma-separated)</li>
+        <li><code>q</code>: plain words, such as <code>2 bedrooms with a pool under $600</code>, or a street or building name</li>
         <li><code>furnished=1</code>, <code>max_lease_months</code>, <code>max_deposit_months</code>, <code>sort</code></li>
       </ul>
 

@@ -1,4 +1,5 @@
 import type { Area } from "types";
+import { cleanKeyword, parseSearchText } from "./search-text";
 import { areaPath, areaSlugAliases } from "./area-utils";
 import type { ApartmentSearchFilters, ApartmentSearchSort } from "./data";
 
@@ -9,6 +10,15 @@ type AreaRef = Pick<Area, "id" | "name" | "canonical_area_name">;
 
 /** Homes per page on /apartments. */
 export const BROWSE_PER_PAGE = 24;
+
+/** Steps offered in the budget and stay menus. A link can hold any number. */
+export const BUDGETS = [300, 400, 500, 600, 800, 1000, 1500];
+export const STAYS = [
+  { months: 1, en: "1 month", vi: "1 tháng" },
+  { months: 3, en: "3 months", vi: "3 tháng" },
+  { months: 6, en: "6 months", vi: "6 tháng" },
+  { months: 12, en: "1 year", vi: "1 năm" },
+];
 
 const SORTS: ApartmentSearchSort[] = ["recommended", "price_asc", "price_desc", "newest"];
 const TEXT_KEYS = ["areaId", "unitType", "propertyType", "utilities"] as const;
@@ -21,6 +31,9 @@ export const AMENITIES = [
   { key: "beach", label: "Near beach", en: "Near the beach", vi: "Gần biển" },
   { key: "gym", label: "Gym", en: "Gym", vi: "Phòng gym" },
   { key: "sea_view", label: "Sea view", en: "Sea view", vi: "View biển" },
+  { key: "balcony", label: "Balcony", en: "Balcony", vi: "Ban công" },
+  { key: "washer", label: "Washing machine", en: "Washing machine", vi: "Máy giặt" },
+  { key: "desk", label: "Workspace/desk", en: "Desk", vi: "Bàn làm việc" },
 ] as const;
 export type AmenityKey = (typeof AMENITIES)[number]["key"];
 
@@ -34,6 +47,7 @@ export function browseQueryToParams(q: BrowseQuery): URLSearchParams {
   const p = new URLSearchParams();
   for (const k of TEXT_KEYS) if (q[k] && q[k] !== "all") p.set(k, String(q[k]));
   for (const k of NUM_KEYS) if (q[k] != null) p.set(k, String(q[k]));
+  if (q.q) p.set("q", q.q);
   if (q.furnishedOnly) p.set("furnishedOnly", "1");
   if (q.features?.length) p.set("has", q.features.join(","));
   if (q.sort !== "recommended") p.set("sort", q.sort);
@@ -53,6 +67,8 @@ export function paramsToBrowseQuery(p: URLSearchParams): BrowseQuery {
     const n = Number(v);
     if (Number.isFinite(n)) q[k] = n;
   }
+  const words = cleanKeyword(p.get("q"));
+  if (words) q.q = words;
   if (p.get("furnishedOnly") === "1") q.furnishedOnly = true;
   const features = parseAmenities(p.get("has"));
   if (features.length) q.features = features;
@@ -92,23 +108,24 @@ export function linkToBrowseQuery(p: URLSearchParams, areas: AreaRef[]): { query
     const n = Number((get(...names) ?? "").replace(/[$,]/g, "") || NaN);
     return Number.isFinite(n) && n > 0 && n < 1e6 ? n : undefined;
   };
-  const q: BrowseQuery = { sort: "recommended" };
+  // Free text first ("2 bedrooms with a pool under $600"); a filter given by name wins over it.
+  const q: BrowseQuery = { ...parseSearchText(get("q") ?? "", areas), sort: "recommended" };
 
   const area = get("area", "areaId");
-  if (area) q.areaId = findArea(area, areas)?.id;
+  if (area && area !== "all") q.areaId = findArea(area, areas)?.id;
   const bedrooms = get("bedrooms", "unitType");
-  if (bedrooms) q.unitType = parseBedrooms(bedrooms);
+  if (bedrooms) q.unitType = parseBedrooms(bedrooms) ?? q.unitType;
   const type = get("type", "property_type", "propertyType")?.toLowerCase().replace(/s$/, "");
   if (type && TYPES.includes(type)) q.propertyType = type;
   const utilities = get("utilities");
   if (utilities && UTILITIES.includes(utilities)) q.utilities = utilities;
-  q.minPrice = num("min_price", "min_price_usd", "minPrice");
-  q.maxPrice = num("max_price", "max_price_usd", "maxPrice");
-  q.maxLeaseMonths = num("max_lease_months", "maxLeaseMonths");
+  q.minPrice = num("min_price", "min_price_usd", "minPrice") ?? q.minPrice;
+  q.maxPrice = num("max_price", "max_price_usd", "maxPrice") ?? q.maxPrice;
+  q.maxLeaseMonths = num("max_lease_months", "maxLeaseMonths") ?? q.maxLeaseMonths;
   q.maxDepositMonths = num("max_deposit_months", "maxDepositMonths");
   if (get("furnished", "furnishedOnly") === "1") q.furnishedOnly = true;
   const flags = AMENITIES.map((a) => a.key).filter((k) => ["1", "true"].includes(p.get(k) ?? ""));
-  const features = parseAmenities([get("has") ?? "", ...flags].join(","));
+  const features = parseAmenities([get("has") ?? "", ...flags, ...(q.features ?? [])].join(","));
   if (features.length) q.features = features;
   const sort = get("sort") as ApartmentSearchSort | null;
   if (sort && SORTS.includes(sort)) q.sort = sort;
@@ -125,6 +142,7 @@ export function browseLink(q: Partial<BrowseQuery>, areas: AreaRef[], page = 1):
   if (area) p.push(["area", areaPath(area).replace("/areas/", "")]);
   if (q.unitType && UNIT_TO_BEDROOMS[q.unitType]) p.push(["bedrooms", UNIT_TO_BEDROOMS[q.unitType]]);
   if (q.propertyType && q.propertyType !== "all") p.push(["type", q.propertyType]);
+  if (q.q) p.push(["q", encodeURIComponent(q.q)]);
   if (q.minPrice != null) p.push(["min_price", String(q.minPrice)]);
   if (q.maxPrice != null) p.push(["max_price", String(q.maxPrice)]);
   if (q.furnishedOnly) p.push(["furnished", "1"]);
@@ -218,13 +236,13 @@ export function describeBrowse(q: Partial<BrowseQuery>, opts?: { short?: boolean
   const money = (n: number) => `$${n.toLocaleString("en-US")}`;
   const beds = q.unitType && UNIT_TO_BEDROOMS[q.unitType];
 
-  const withEn = [has.has("pool") && "a pool", has.has("gym") && "a gym", has.has("sea_view") && "a sea view"].filter(Boolean);
+  const withEn = [has.has("pool") && "a pool", has.has("gym") && "a gym", has.has("sea_view") && "a sea view", has.has("balcony") && "a balcony", has.has("washer") && "a washing machine", has.has("desk") && "a desk"].filter(Boolean);
   const en = [
     has.has("pets") && "pet-friendly",
     q.furnishedOnly && "furnished",
     beds && (beds === "studio" ? "studio" : beds === "3" ? "3+ bedroom" : `${beds}-bedroom`),
     noun.en,
-    withEn.length && `with ${withEn.join(" and ")}`,
+    withEn.length && `with ${withEn.join(", ")}`,
     has.has("beach") && "near the beach",
     !opts?.short && "for rent",
     inPlace && `in ${place.en}`,
@@ -233,13 +251,14 @@ export function describeBrowse(q: Partial<BrowseQuery>, opts?: { short?: boolean
       : q.maxPrice != null
         ? `under ${money(q.maxPrice)} a month`
         : q.minPrice != null && `from ${money(q.minPrice)} a month`,
+    q.q && `matching “${q.q}”`,
   ];
-  const withVi = [has.has("pool") && "hồ bơi", has.has("gym") && "phòng gym", has.has("sea_view") && "view biển"].filter(Boolean);
+  const withVi = [has.has("pool") && "hồ bơi", has.has("gym") && "phòng gym", has.has("sea_view") && "view biển", has.has("balcony") && "ban công", has.has("washer") && "máy giặt", has.has("desk") && "bàn làm việc"].filter(Boolean);
   const vi = [
     beds === "studio" ? "căn hộ studio" : noun.vi,
     beds && beds !== "studio" && (beds === "3" ? "từ 3 phòng ngủ" : `${beds} phòng ngủ`),
     q.furnishedOnly && "có nội thất",
-    withVi.length && `có ${withVi.join(" và ")}`,
+    withVi.length && `có ${withVi.join(", ")}`,
     has.has("beach") && "gần biển",
     has.has("pets") && "cho nuôi thú cưng",
     !opts?.short && "cho thuê",
@@ -249,6 +268,7 @@ export function describeBrowse(q: Partial<BrowseQuery>, opts?: { short?: boolean
       : q.maxPrice != null
         ? `dưới ${money(q.maxPrice)}/tháng`
         : q.minPrice != null && `từ ${money(q.minPrice)}/tháng`,
+    q.q && `khớp với “${q.q}”`,
   ];
   return { en: cap(en.filter(Boolean).join(" ")), vi: cap(vi.filter(Boolean).join(" ")) };
 }

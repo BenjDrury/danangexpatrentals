@@ -84,7 +84,7 @@ export async function browseMetadata(searchParams: BrowseSearchParams, lang: Lan
     return buildPageMetadata({
       lang,
       title: page > 1 ? `${title} (${page})` : title,
-      description: `${title}. ${initial.total ? `${tr(`${n} homes`)}. ` : ""}${tr("Photos, asking rent, deposit and minimum lease from local agents and owners, in one list with filters.")}`,
+      description: `${title}. ${initial.total ? `${tr(`${n} homes`)}. ` : ""}${tr("Photos and asking rents from local agents and owners, in one list with filters.")}`,
       path: browseCanonical(query, page, areas, initial.total),
       noIndexFollow: initial.apartments.length === 0,
     });
@@ -93,8 +93,8 @@ export async function browseMetadata(searchParams: BrowseSearchParams, lang: Lan
     lang,
     title: page > 1 ? `${title}, ${vi ? "trang" : "page"} ${page}` : title,
     description: vi
-      ? `${title}. ${count}Ảnh, giá chào thuê, tiền cọc và thời gian thuê tối thiểu từ môi giới và chủ nhà, trong một danh sách có bộ lọc.`
-      : `${title}. ${count}Photos, asking rent, deposit and minimum lease from local agents and owners, in one list with filters.`,
+      ? `${title}. ${count}Ảnh và giá chào thuê từ môi giới và chủ nhà, trong một danh sách có bộ lọc.`
+      : `${title}. ${count}Photos and asking rents from local agents and owners, in one list with filters.`,
     path: browseCanonical(query, page, areas, initial.total),
     markdownPath: browseLink(query, areas, page).replace("/apartments", "/apartments.md"),
     noIndexFollow: initial.apartments.length === 0,

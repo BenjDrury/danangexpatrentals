@@ -5,6 +5,7 @@ import { captureForUser } from "@/lib/analytics-server";
 import { getServiceRoleClient } from "@/lib/supabase/server";
 
 const MAX_AGE_DAYS = 14;
+const INSTANT_MAX_AGE_HOURS = 24;
 
 const esc = (v: string) => v.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
@@ -107,11 +108,29 @@ export async function runLeadAlerts(opts: { kinds: ("own" | "similar")[]; leadId
   if (!service) return { sent: 0, failed: 0, skipped: 0, error: "Missing service role" };
   const appUrl = (process.env.NEXT_PUBLIC_PARTNER_URL || "https://partner.danangexpatrentals.com").replace(/\/$/, "");
 
-  const { data: profiles } = await service
+  let companyId: string | null = null;
+  if (opts.leadId) {
+    // One new request: only the realtor of the listing it is about.
+    const { data: lead } = await service
+      .from("leads")
+      .select("apartment_id")
+      .eq("id", opts.leadId)
+      .gte("created_at", new Date(Date.now() - INSTANT_MAX_AGE_HOURS * 3600 * 1000).toISOString())
+      .maybeSingle();
+    if (lead?.apartment_id) {
+      const { data: home } = await service.from("apartments").select("estate_company_id").eq("id", lead.apartment_id).maybeSingle();
+      companyId = (home?.estate_company_id as string | null) ?? null;
+    }
+    if (!companyId) return { sent: 0, failed: 0, skipped: 0 };
+  }
+
+  let profileQuery = service
     .from("profiles")
     .select("id, estate_company_id, contact_email")
     .eq("role", "partner")
     .not("estate_company_id", "is", null);
+  if (companyId) profileQuery = profileQuery.eq("estate_company_id", companyId);
+  const { data: profiles } = await profileQuery;
   const people = (profiles ?? []) as { id: string; estate_company_id: string; contact_email: string | null }[];
   if (!people.length) return { sent: 0, failed: 0, skipped: 0 };
 

@@ -142,14 +142,18 @@ export async function createLead(input: LeadInput): Promise<LeadResult> {
     area_id: areaId,
   });
 
-  // Tell the realtor who owns the listing, right away. Best effort: the daily job in the partner app
-  // sends it anyway if this is not configured (PARTNER_ALERT_URL + CRON_SECRET) or fails.
-  if (apartmentId && process.env.PARTNER_ALERT_URL && process.env.CRON_SECRET) {
+  // Tell the realtor who owns the listing, right away. If this fails, the daily job in the partner app sends it.
+  const partnerUrl = process.env.NEXT_PUBLIC_PARTNER_URL?.replace(/\/$/, "");
+  if (apartmentId && partnerUrl) {
     try {
-      await fetch(
-        `${process.env.PARTNER_ALERT_URL.replace(/\/$/, "")}/api/cron/lead-alerts?lead=${encodeURIComponent(leadId)}`,
-        { headers: { authorization: `Bearer ${process.env.CRON_SECRET}` }, signal: AbortSignal.timeout(5000) },
-      );
+      const res = await fetch(`${partnerUrl}/api/lead-alert`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ lead: leadId }),
+        redirect: "manual",
+        signal: AbortSignal.timeout(5000),
+      });
+      if (!res.ok) console.error("Partner lead alert failed:", res.status);
     } catch (e) {
       console.error("Partner lead alert failed:", e);
     }

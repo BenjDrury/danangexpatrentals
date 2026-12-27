@@ -52,6 +52,7 @@ Flooding: only repeat what a dated report says. The five we read don't name An T
 - Cost of living and "where to live" searches show us around position 45 to 55; Hoa Xuan and FPT City around 5 to 11.
 - Pages: about 1,340 indexed, 546 not. Of those, 344 are found but not yet visited and 191 are visited but not indexed.
 - The sitemap was submitted on 27 December. Compare in mid-January 2027. Keep the Google record in the DNS: removing it ends the access.
+- Bing Webmaster Tools: connected 27 December through Search Console, sitemap submitted. Searches show from about 29 December. It also has an "AI Performance" report (beta).
 
 ## Rules for new content
 Any copy that describes us (service, listings, fees, trust) follows `docs/WRITING-STYLE.md`.
@@ -117,7 +118,6 @@ Any copy that describes us (service, listings, fees, trust) follows `docs/WRITIN
 - Off-site mentions: see `docs/outreach-drafts.md`. This is the biggest lever for non-branded visibility.
 - "Verified" wording: imported listings come from public posts. Either write down what we really check, or soften the wording.
 - Property management: AI answers ask about it; we don't offer it, but have an owner guide on it. Decide whether to offer it.
-- Bing Webmaster Tools: Benji signs in and imports the site from Google Search Console.
 - Google Business Profile: only if we meet customers in person; Google excludes lead-generation businesses.
 
 ## Claims about listings

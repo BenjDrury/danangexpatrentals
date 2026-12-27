@@ -32,7 +32,7 @@ export function AreaRentFacts({ area, facts }: { area: Area; facts: HomeFacts })
             <table className="mt-6 w-full border-t border-line text-left text-sm sm:text-base">
               <thead>
                 <tr className="border-b border-line text-sm text-muted">
-                  <th scope="col" className="py-3 pr-3 font-medium"><T en="Size" vi="Loại nhà" /></th>
+                  <th scope="col" className="py-3 pr-3 font-medium"><T en="Bedrooms" vi="Loại nhà" /></th>
                   <th scope="col" className="py-3 pr-3 font-medium"><T en="Typical rent" vi="Giá phổ biến" /></th>
                   <th scope="col" className="py-3 pr-3 font-medium"><T en="Half ask between" vi="Một nửa số căn" /></th>
                   <th scope="col" className="py-3 text-right font-medium"><T en="Homes" vi="Số căn" /></th>

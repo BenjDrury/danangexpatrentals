@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { renterClient, type CookieToSet } from "@/lib/renter/client";
 import { RENTER_COOKIE_MAX_AGE, RENTER_HINT_COOKIE, hasRenterCookie } from "@/lib/renter/constants";
-import { LANG_COOKIE, isViPath } from "@/lib/i18n";
+import { LANG_COOKIE, pathLang } from "@/lib/i18n";
 import { syncSharedAuth } from "@/lib/supabase/auth-proxy";
 
 
@@ -13,7 +13,7 @@ function resolveLangToSet(request: NextRequest): "vi" | "en" | null {
   const q = request.nextUrl.searchParams.get("lang");
   if (q === "vi" || q === "en") return q;
   if (request.cookies.get(LANG_COOKIE)) return null;
-  if (isViPath(request.nextUrl.pathname)) return "vi";
+  if (pathLang(request.nextUrl.pathname) === "vi") return "vi";
   if (/^vi\b/i.test(request.headers.get("accept-language") ?? "")) return "vi";
   return null;
 }

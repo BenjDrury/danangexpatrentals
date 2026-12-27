@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { isLocalized, toViPath } from "@/lib/i18n";
+import { LANGS, langInfo, pageLangs, toLangPath, type Lang } from "@/lib/i18n";
 import { WHATSAPP_DIGITS, WHATSAPP_URL } from "@/app/lib/contact-links";
 
 export const SITE_NAME = "Da Nang Expat Rentals";
@@ -48,7 +48,7 @@ function shareTitle(title: string): string {
   return title.includes(SITE_NAME) ? title : `${title} | ${SITE_NAME}`;
 }
 
-type BuildPageMetadataOptions = {
+export type BuildPageMetadataOptions = {
   title: string;
   description: string;
   /** Canonical path, e.g. `/apartments/abc`. */
@@ -62,8 +62,8 @@ type BuildPageMetadataOptions = {
   markdownPath?: string;
   /** When true, allow following links but do not index (e.g. paginated lists). */
   noIndexFollow?: boolean;
-  /** `path` is always the English one; "vi" gives the /vi address. */
-  lang?: "en" | "vi";
+  /** `path` is always the English one; "ko" gives the /ko address. */
+  lang?: Lang;
 };
 
 /**
@@ -72,8 +72,9 @@ type BuildPageMetadataOptions = {
  */
 /** The addresses of one page in each language, for hreflang. Undefined when the page has only one. */
 export function languageUrls(path: string): Record<string, string> | undefined {
-  if (!isLocalized(path)) return undefined;
-  return { en: absoluteUrl(path), vi: absoluteUrl(toViPath(path)), "x-default": absoluteUrl(path) };
+  const langs = pageLangs(path);
+  if (langs.length < 2) return undefined;
+  return { ...Object.fromEntries(langs.map((l) => [langInfo(l).code, absoluteUrl(toLangPath(path, l))])), "x-default": absoluteUrl(path) };
 }
 
 export function buildPageMetadata({
@@ -92,7 +93,7 @@ export function buildPageMetadata({
   const imageUrl = absoluteUrl(
     image && image.trim() ? image.trim() : DEFAULT_OG_IMAGE_PATH
   );
-  const canonical = path ? absoluteUrl(lang === "vi" ? toViPath(path) : path) : undefined;
+  const canonical = path ? absoluteUrl(pageLangs(path).includes(lang) ? toLangPath(path, lang) : path) : undefined;
   // Tells search engines the two addresses are one page in two languages.
   const languages = path ? languageUrls(path) : undefined;
   const socialTitle = shareTitle(title);
@@ -118,7 +119,7 @@ export function buildPageMetadata({
       description: desc,
       url: canonical,
       siteName: SITE_NAME,
-      locale: lang === "vi" ? "vi_VN" : "en_US",
+      locale: langInfo(lang).og,
       type,
       images: [
         {
@@ -251,7 +252,7 @@ export function webSiteJsonLd() {
     name: SITE_NAME,
     alternateName: "DN Expat Rentals",
     url: getSiteUrl(),
-    inLanguage: ["en", "vi"],
+    inLanguage: LANGS.map((l) => l.code),
     publisher: { "@id": `${getSiteUrl()}/#organization` },
   };
 }

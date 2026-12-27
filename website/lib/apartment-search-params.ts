@@ -276,6 +276,31 @@ export function describeBrowse(q: Partial<BrowseQuery>, opts?: { short?: boolean
   return { en: cap(en.filter(Boolean).join(" ")), vi: cap(vi.filter(Boolean).join(" ")) };
 }
 
+/**
+ * The same heading for languages without their own sentence above: "Apartments for rent in Da Nang: 2 bedrooms, pool".
+ * A plain list of filters reads right in every language. `tr` translates each piece.
+ */
+export function browseTitle(q: Partial<BrowseQuery>, tr: (en: string) => string, opts?: { short?: boolean }): string {
+  const money = (n: number) => `$${n.toLocaleString("en-US")}`;
+  const noun = NOUN[q.propertyType ?? "all"] ?? NOUN.all;
+  const place = searchPlace(q.areaId);
+  const beds = q.unitType && UNIT_TO_BEDROOMS[q.unitType];
+  const details = [
+    opts?.short && q.propertyType && q.propertyType !== "all" && cap(noun.en),
+    beds && (beds === "studio" ? "Studio" : beds === "3" ? "3+ bedrooms" : beds === "1" ? "1 bedroom" : `${beds} bedrooms`),
+    q.furnishedOnly && "Furnished",
+    ...AMENITIES.filter((a) => q.features?.includes(a.key)).map((a) => a.en),
+    q.minPrice != null && `From ${money(q.minPrice)}`,
+    q.maxPrice != null && `Up to ${money(q.maxPrice)}`,
+  ]
+    .filter((d): d is string => Boolean(d))
+    .map(tr);
+  if (q.q) details.push(`“${q.q}”`);
+  if (opts?.short && details.length) return place === DA_NANG ? details.join(", ") : `${tr(place.en)}: ${details.join(", ")}`;
+  const head = tr(`${cap(noun.en)} for rent in ${place.en}`);
+  return details.length ? `${head}: ${details.join(", ")}` : head;
+}
+
 /** Search-result title for one listing: "2BR house for rent in Hoi An – $450/month". */
 export function listingSeoTitle(a: {
   area_id: string;

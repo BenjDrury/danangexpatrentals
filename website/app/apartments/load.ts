@@ -3,6 +3,7 @@ import { unstable_cache } from "next/cache";
 import {
   BROWSE_PER_PAGE,
   browseCanonical,
+  browseTitle,
   browseQueryToParams,
   type BrowseQuery,
   describeBrowse,
@@ -11,6 +12,8 @@ import {
 } from "@/lib/apartment-search-params";
 import { MIN_HOMES, factsSentence, homeFacts } from "@/lib/home-facts";
 import { getApartmentTypes, getApartments, getAreas, getPublicApartmentCounts, searchPublicApartments } from "@/lib/data";
+import type { Lang } from "@/lib/i18n";
+import { serverTr } from "@/lib/lang";
 import { buildPageMetadata } from "@/lib/seo";
 
 export type BrowseSearchParams = Promise<Record<string, string | string[] | undefined>>;
@@ -58,12 +61,23 @@ export async function loadBrowse(searchParams: BrowseSearchParams) {
   return { areas, counts, apartmentTypes, query, page, offset, initial };
 }
 
-export async function browseMetadata(searchParams: BrowseSearchParams, lang: "en" | "vi" = "en"): Promise<Metadata> {
+export async function browseMetadata(searchParams: BrowseSearchParams, lang: Lang = "en"): Promise<Metadata> {
   const { query, page, areas, initial } = await loadBrowse(searchParams);
   const vi = lang === "vi";
-  const title = describeBrowse(query)[lang];
+  const more = lang !== "en" && lang !== "vi";
+  const tr = serverTr(lang);
+  const title = lang === "en" || lang === "vi" ? describeBrowse(query)[lang] : browseTitle(query, tr);
   const n = initial.total.toLocaleString(vi ? "vi-VN" : "en-US");
   const count = !initial.total ? "" : vi ? `${n} căn. ` : `${n} ${initial.total === 1 ? "home" : "homes"}. `;
+  if (more) {
+    return buildPageMetadata({
+      lang,
+      title: page > 1 ? `${title} (${page})` : title,
+      description: `${title}. ${initial.total ? `${tr(`${n} homes`)}. ` : ""}${tr("Photos, asking rent, deposit and minimum lease from local agents and owners, in one list with filters.")}`,
+      path: browseCanonical(query, page, areas, initial.total),
+      noIndexFollow: initial.apartments.length === 0,
+    });
+  }
   return buildPageMetadata({
     lang,
     title: page > 1 ? `${title}, ${vi ? "trang" : "page"} ${page}` : title,

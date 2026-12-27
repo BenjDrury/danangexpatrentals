@@ -2,6 +2,7 @@ import type { Apartment, Area } from "types";
 import { T } from "@/components/T";
 import { Section } from "@/app/components/sections";
 import { CtaButton } from "@/app/components/CtaButton";
+import { BrowseTitle } from "../BrowseTitle";
 import { TrackedLink } from "@/app/components/TrackedLink";
 import { browseLink, describeBrowse, searchPlace, type BrowseQuery } from "@/lib/apartment-search-params";
 import { areaDisplayName } from "@/lib/area-utils";
@@ -59,7 +60,7 @@ export function AreaApartmentsSection({ area, apartments, facts }: Props) {
                   eventProps={{ label: label.en, source: "area_section", area_id: area.id }}
                   className="inline-block rounded-full border border-line bg-white px-4 py-2 text-sm font-medium text-charcoal transition hover:border-ocean/50 hover:text-ocean"
                 >
-                  <T en={label.en} vi={label.vi} />
+                  <BrowseTitle query={{ areaId: area.id, ...q }} short />
                 </TrackedLink>
               </li>
             );

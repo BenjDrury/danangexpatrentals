@@ -16,6 +16,7 @@ import {
   organizationJsonLd,
   webSiteJsonLd,
 } from "@/lib/seo";
+import { LangProvider } from "@/components/LangProvider";
 import { LangSync } from "@/components/LangSync";
 import { NavProgress } from "@/components/NavProgress";
 import "./globals.css";
@@ -92,11 +93,11 @@ export default function RootLayout({
   return (
     <html lang="en" className={`${outfit.variable} ${manrope.variable}`} suppressHydrationWarning>
       <head>
-        {/* Set the UI language before first paint (a /vi address, or the cookie set by the language toggle or by middleware for Vietnamese browsers). */}
+        {/* Set the UI language before first paint (a /vi or /ko address, or the cookie set by the language toggle or by middleware for Vietnamese browsers). */}
         <script
           dangerouslySetInnerHTML={{
             __html:
-              "try{var m=document.cookie.match(/(?:^|; )ui_lang=(vi|en)/);if((m&&m[1]==='vi')||/^\\/vi(\\/|$)/.test(location.pathname))document.documentElement.lang='vi'}catch(e){}",
+              "try{var p=location.pathname.match(/^\\/(vi|ko|ru|zh|fr|de|es)(\\/|$)/),l=p?p[1]:/(?:^|; )ui_lang=vi/.test(document.cookie)?'vi':'';if(l)document.documentElement.lang=l==='zh'?'zh-Hans':l}catch(e){}",
           }}
         />
       </head>
@@ -108,9 +109,11 @@ export default function RootLayout({
         <LangSync />
         <NavProgress />
         <AuthAnalytics />
-        <Nav />
-        <main className="flex-1">{children}</main>
-        <Footer whatsappUrl={WHATSAPP_URL} />
+        <LangProvider>
+          <Nav />
+          <main className="flex-1">{children}</main>
+          <Footer whatsappUrl={WHATSAPP_URL} />
+        </LangProvider>
       </body>
     </html>
   );

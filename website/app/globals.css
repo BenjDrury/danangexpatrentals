@@ -193,11 +193,3 @@ select:focus-visible {
 /* Hide not-yet-swapped English for Vietnamese visitors; reveal after 3s if JS never runs. */
 html[lang="vi"] [data-t] { animation: t-reveal 0s linear 3s both; }
 @keyframes t-reveal { from { visibility: hidden; } to { visibility: visible; } }
-
-.lang-btn { color: #6b6a66; background: transparent; }
-.lang-btn:hover { color: #2a2a28; }
-html:not([lang="vi"]) .lang-btn[data-lang="en"],
-html[lang="vi"] .lang-btn[data-lang="vi"] {
-  background: #2f6f7e;
-  color: #ffffff;
-}

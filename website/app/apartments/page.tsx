@@ -12,6 +12,20 @@ import { ApartmentsBrowse } from "./ApartmentsBrowse";
 
 type Props = { searchParams: BrowseSearchParams };
 
+/** The cards under "What we help you find" are stored in English in the database. */
+const TYPE_CARDS_VI: Record<string, string> = {
+  "Studios under $350": "Studio dưới $350",
+  "Compact, often in An Thuong or near the beach. Good for solo remote workers.": "Nhỏ gọn, thường ở An Thượng hoặc gần biển. Hợp với người làm việc từ xa ở một mình.",
+  "1BR near beach": "1 phòng ngủ gần biển",
+  "My Khe and nearby. Walking distance to sand and cafes. Typically $400–600/month.": "Mỹ Khê và khu lân cận. Đi bộ được ra biển và quán cà phê. Thường từ $400–600/tháng.",
+  "Serviced apartments": "Căn hộ dịch vụ",
+  "Cleaning included, flexible terms. Ideal for short stays or less hassle.": "Có dọn phòng, thời hạn linh hoạt. Hợp để ở ngắn ngày hoặc muốn đỡ việc nhà.",
+  "Long-term rentals": "Thuê dài hạn",
+  "6–12 month leases. Better rates and more choice when you commit longer.": "Hợp đồng 6–12 tháng. Thuê lâu hơn thì giá tốt hơn và nhiều lựa chọn hơn.",
+  "Short-term options": "Thuê ngắn hạn",
+  "1–3 months. We can find monthly rentals and serviced options.": "1–3 tháng. Chúng tôi tìm được nhà thuê theo tháng và căn hộ dịch vụ.",
+};
+
 export function generateMetadata({ searchParams }: Props): Promise<Metadata> {
   return browseMetadata(searchParams);
 }
@@ -80,8 +94,8 @@ export default async function ApartmentsPage({ searchParams }: Props) {
           <div className="mt-12 grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
             {apartmentTypes.map((card) => (
               <div key={card.id} className="border-t border-line pt-6">
-                <h3 className="font-display text-xl font-semibold text-charcoal">{card.title}</h3>
-                <p className="mt-3 text-muted leading-relaxed">{card.desc}</p>
+                <h3 className="font-display text-xl font-semibold text-charcoal"><T en={card.title} vi={TYPE_CARDS_VI[card.title] ?? card.title} /></h3>
+                <p className="mt-3 text-muted leading-relaxed"><T en={card.desc} vi={TYPE_CARDS_VI[card.desc] ?? card.desc} /></p>
               </div>
             ))}
           </div>

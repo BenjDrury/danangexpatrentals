@@ -39,7 +39,7 @@ Any copy that describes us (service, listings, fees, trust) follows `docs/WRITIN
 2. Prefer numbers only we have: live asking rents (`website/lib/area-rents.ts`), with sample size and date.
 3. Deepen an existing page instead of adding a near-duplicate. Peec proposes many briefs on the same topic.
 4. Never claim checks, reviews or services we don't have.
-5. One language per HTML response. Main pages have two addresses: `/areas` (English) and `/vi/areas` (Vietnamese), linked with hreflang. `<T>` picks the language from the address, on the server too. See "Languages" below.
+5. One language per HTML response. Main pages have an address per language: `/areas` (English), `/vi/areas` (Vietnamese), `/ko/areas` and so on, linked with hreflang. `<T>` picks the language from the address, on the server too. See "Languages" below.
 6. Guides' Vietnamese text is matched by block position (`app/lib/guide-vi/`): add to both when inserting blocks.
 7. Dates: each guide has `published` (from git, never change it) and `updated` (bump only when the text really changes). They feed `<time>`, `article:published_time` / `article:modified_time` and the Article JSON-LD.
 8. Year in titles: time-sensitive guides use `{year}` in the title (EN and VI); it is filled from `updated`. **Each January, review those guides** (cost of living, best areas, visas, daily life, renting as a foreigner, where to find rentals, first-month budget, utility bills, studio apartments, one to three-month rentals) and bump `updated` so the title moves to the new year. Don't hard-code a year.
@@ -52,11 +52,16 @@ Any copy that describes us (service, listings, fees, trust) follows `docs/WRITIN
 - Not doing: a Universal Commerce Protocol profile (we have no checkout), `sameAs` links (no official social profiles yet; fill `SOCIAL_PROFILES` in `website/lib/seo.ts` when we do), a reviews page (no real reviews yet).
 
 ## Languages
-- `website/lib/i18n.ts` lists the pages with a `/vi` address. `app/vi/**` re-exports the English page and only sets the Vietnamese title and description, so there is one page to maintain.
-- To add a page: add its path to `LOCALIZED`, add `app/vi/<path>/page.tsx`. Sitemap, hreflang, links (`@/components/Link`) and the language switch follow.
-- Listing pages have no `/vi` address on purpose: their titles and descriptions exist in English only, so a second address would be a near-copy. Landlord pages have their own Vietnamese addresses under `/chu-nha`.
+- Eight languages: English, Vietnamese, Korean, Russian, Chinese, French, German, Spanish. `website/lib/i18n.ts` lists which pages have which address.
+- Vietnamese sits next to the English in the code (`<T en vi>`). `app/vi/**` re-exports the English page and only sets the Vietnamese title and description.
+- The other six are dictionaries, `website/lib/lang/<lang>.ts`, looked up by the English text; `{0}` stands for a part that changes. `app/[lang]/**` re-exports the English pages. **Changing an English text means changing its key in all six files**, or those pages show English for it.
+- To list what is missing: build and start with `LOG_MISSING_TEXT=1`, open the pages and look for `MISSING` in the output. Then bump `MORE_LANGS_UPDATED` in `website/lib/sitemaps.ts`.
+- To add a page: add its path in `i18n.ts`, then `app/vi/<path>/page.tsx` and `app/[lang]/<path>/page.tsx`. Sitemap, hreflang, links (`@/components/Link`) and the language menu follow.
+- Guides are in English and Vietnamese only. Listing pages open in the six languages, but the English address is the canonical one, because titles and descriptions are the agent's English text.
+- The search box reads English and Vietnamese. In the other languages the filters do the same work.
+- Landlord pages have their own Vietnamese addresses under `/chu-nha`.
 - The default language follows the browser and the visitor's own choice, not the country: in 30 days, 97 of 120 visitors in Vietnam had a non-Vietnamese browser and 22 of those switched to English.
-- Russian and Korean: the text is in `en`/`vi` pairs, so a third language needs a translation file per page, a prefix in `i18n.ts` and a native check. Start with the home page, apartments, areas and three guides.
+- The six translations of 27 December 2026 were written by AI and still need a check by a native speaker.
 - Area texts in the database are English; Vietnamese is in `website/lib/area-vi.ts`.
 
 ## Search links (26 Dec 2026)

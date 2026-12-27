@@ -2,9 +2,10 @@
 
 import { usePathname } from "next/navigation";
 import { useCallback, useSyncExternalStore } from "react";
-import { isViPath, toViPath } from "@/lib/i18n";
+import { useTr } from "@/components/LangProvider";
+import { pathLang, toLangPath, type Lang } from "@/lib/i18n";
 
-export type Lang = "en" | "vi";
+export type { Lang };
 
 // One shared observer: a guide page renders hundreds of <T> strings.
 const listeners = new Set<() => void>();
@@ -23,24 +24,25 @@ function subscribe(onChange: () => void) {
 
 /** Current UI language. Use for attributes (placeholder, aria-label, <option>) where <T> can't be used. */
 export function useLang(): Lang {
-  const viPage = isViPath(usePathname());
+  const fromPath = pathLang(usePathname());
   const preferred = useSyncExternalStore<Lang>(
     subscribe,
     () => (document.documentElement.lang === "vi" ? "vi" : "en"),
     () => "en",
   );
-  // A /vi address is Vietnamese for everyone, in the server HTML too, so search engines can read it.
-  return viPage ? "vi" : preferred;
+  // A /vi or /ko address has that language for everyone, in the server HTML too, so search engines can read it.
+  return fromPath === "en" ? preferred : fromPath;
 }
 
 /** Pick a string by language: `const t = usePick(); t("Search", "Tìm kiếm")`. */
 export function usePick() {
   const lang = useLang();
-  return (en: string, vi: string) => (lang === "vi" ? vi : en);
+  const tr = useTr();
+  return (en: string, vi: string) => (lang === "vi" ? vi : lang === "en" ? en : tr(en));
 }
 
 /** Turns an English path into the address in the page's language. */
 export function useLocalPath() {
-  const vi = isViPath(usePathname());
-  return useCallback((path: string) => (vi ? toViPath(path) : path), [vi]);
+  const lang = pathLang(usePathname());
+  return useCallback((path: string) => toLangPath(path, lang), [lang]);
 }

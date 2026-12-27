@@ -97,7 +97,7 @@ function partnerStudioUrl() {
 
 export function PartnersPageContent() {
   // Follows the header language toggle (cookie + html[lang]).
-  const locale: Locale = useLang();
+  const locale: Locale = useLang() === "vi" ? "vi" : "en";
 
   const t = copy[locale];
 

@@ -1,16 +1,21 @@
-import { getAllGuideSlugs } from "@/app/lib/living-guide";
+import { GUIDE_ARTICLES, getAllGuideSlugs } from "@/app/lib/living-guide";
 import { getApartments, getAreas } from "@/lib/data";
 import { apartmentPath, areaPath } from "@/lib/area-utils";
 import { homeFacts } from "@/lib/home-facts";
 import { LANDING_QUERIES, browseLink } from "@/lib/apartment-search-params";
-import { isLocalized, toViPath } from "@/lib/i18n";
+import { isMoreLang, pageLangs, toLangPath, type Lang } from "@/lib/i18n";
 import { getSiteUrl } from "@/lib/seo";
 import { GUIDES, PATHS, BASE, guidePath } from "@/lib/landlord/content";
 import { areaBedroomStats, toComps } from "@/lib/landlord/rent-estimate";
 import { areaSlug } from "@/lib/area-utils";
 
-/** Bump when static page copy meaningfully changes (used as their lastmod). */
+/**
+ * When the text of a page last changed, as YYYY-MM-DD. Bump a page's own `lastmod` below when its text changes: Google
+ * only uses these dates while they are right, and scripts/run/indexnow.mjs spots changed pages by them.
+ */
 const STATIC_CONTENT_UPDATED = "2026-12-06";
+/** Korean, Russian, Chinese, French, German and Spanish: when lib/lang last changed. */
+const MORE_LANGS_UPDATED = "2026-12-27";
 const LEGAL_CONTENT_UPDATED = "2026-12-24";
 
 type Entry = {
@@ -24,11 +29,11 @@ const CORE_PAGES: Entry[] = [
   { path: "/", changefreq: "daily", priority: 1 },
   { path: "/apartments", changefreq: "daily", priority: 0.9 },
   { path: "/areas", changefreq: "weekly", priority: 0.9 },
-  { path: "/how-it-works", changefreq: "monthly", priority: 0.7 },
-  { path: "/why-us", changefreq: "monthly", priority: 0.7 },
-  { path: "/avoid-scams", changefreq: "monthly", priority: 0.75 },
-  { path: "/faq", changefreq: "monthly", priority: 0.7 },
-  { path: "/contact", changefreq: "monthly", priority: 0.6 },
+  { path: "/how-it-works", lastmod: "2026-12-20", changefreq: "monthly", priority: 0.7 },
+  { path: "/why-us", lastmod: "2026-12-20", changefreq: "monthly", priority: 0.7 },
+  { path: "/avoid-scams", lastmod: "2026-12-20", changefreq: "monthly", priority: 0.75 },
+  { path: "/faq", lastmod: "2026-12-26", changefreq: "monthly", priority: 0.7 },
+  { path: "/contact", lastmod: "2026-12-12", changefreq: "monthly", priority: 0.6 },
   { path: "/partners", changefreq: "monthly", priority: 0.7 },
   { path: "/partners/apply", changefreq: "monthly", priority: 0.7 },
   { path: "/privacy", lastmod: LEGAL_CONTENT_UPDATED, changefreq: "yearly", priority: 0.2 },
@@ -54,10 +59,16 @@ export function latestListingDate(list: { last_validity_check?: string | null; u
   return best;
 }
 
+/** A translated page is as new as its English text or its translation, whichever changed last. */
+function langDate(lastmod: string | undefined, lang: Lang): string | undefined {
+  if (!isMoreLang(lang)) return lastmod;
+  return lastmod && lastmod > MORE_LANGS_UPDATED ? lastmod : MORE_LANGS_UPDATED;
+}
+
 function urlset(entries: Entry[]): string {
   const base = getSiteUrl();
   const body = entries
-    .flatMap((e) => (isLocalized(e.path) ? [e, { ...e, path: toViPath(e.path), priority: Math.max(0.1, e.priority - 0.2) }] : [e]))
+    .flatMap((e) => pageLangs(e.path).map((l) => (l === "en" ? e : { ...e, path: toLangPath(e.path, l), lastmod: langDate(e.lastmod, l), priority: Math.max(0.1, e.priority - 0.2) })))
     .map(
       (e) =>
         `<url><loc>${esc(`${base}${e.path === "/" ? "" : e.path}`)}</loc>` +
@@ -123,17 +134,21 @@ export async function buildSitemap(file: string): Promise<string | null> {
         })
       );
     }
-    case "moving-guide.xml":
+    case "moving-guide.xml": {
+      const updated = new Map(GUIDE_ARTICLES.map((a) => [a.slug, a.updated]));
+      const newest = [...updated.values()].filter((d) => d !== undefined).sort().pop();
       return urlset([
-        { path: "/moving-guide", changefreq: "weekly", priority: 0.8 },
-        { path: "/moving-guide/coworking", changefreq: "weekly", priority: 0.7 },
-        { path: "/moving-guide/activities", changefreq: "weekly", priority: 0.7 },
+        { path: "/moving-guide", lastmod: newest, changefreq: "weekly", priority: 0.8 },
+        { path: "/moving-guide/coworking", lastmod: "2026-12-12", changefreq: "weekly", priority: 0.7 },
+        { path: "/moving-guide/activities", lastmod: "2026-12-12", changefreq: "weekly", priority: 0.7 },
         ...getAllGuideSlugs().map((slug) => ({
           path: `/moving-guide/${slug}`,
+          lastmod: updated.get(slug),
           changefreq: "monthly" as const,
           priority: 0.75,
         })),
       ]);
+    }
     case "landlords.xml": {
       const [areas, listings] = await Promise.all([getAreas(), getApartments()]);
       const comps = toComps(listings);
@@ -161,10 +176,8 @@ export async function buildSitemap(file: string): Promise<string | null> {
 
 export function buildSitemapIndex(): string {
   const base = getSiteUrl();
-  const now = new Date().toISOString();
-  const body = SITEMAP_FILES.map(
-    (f) => `<sitemap><loc>${base}/sitemaps/${f}</loc><lastmod>${now}</lastmod></sitemap>`
-  ).join("");
+  // No lastmod: the files hold the real dates, and a wrong one here makes search engines ignore all of them.
+  const body = SITEMAP_FILES.map((f) => `<sitemap><loc>${base}/sitemaps/${f}</loc></sitemap>`).join("");
   return `<?xml version="1.0" encoding="UTF-8"?><sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${body}</sitemapindex>`;
 }
 

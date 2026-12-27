@@ -83,7 +83,8 @@ export function AreaLocation({ area, apartments = [], allAreas = [] }: AreaLocat
           <T en="Dashed circles are approximate locations: right street or area, not the exact address." vi="Vòng tròn nét đứt là vị trí ước chừng: đúng tuyến đường hoặc khu vực, không phải địa chỉ chính xác." />
         </p>
       )}
-      {area.centroid_note && (
+      {/* Notes such as "estimate; proxy=…" are for us; the line above already says positions are approximate. */}
+      {area.centroid_note && !area.centroid_note.includes("proxy=") && (
         <p className="mt-3 text-xs text-muted">{area.centroid_note}</p>
       )}
     </Section>

@@ -1,6 +1,6 @@
 import type { Area } from "types";
-import { T } from "@/components/T";
 import { EXAMPLE_QUERIES, LANDING_QUERIES, browseLink, describeBrowse } from "@/lib/apartment-search-params";
+import { BrowseTitle } from "./BrowseTitle";
 import { TrackedLink } from "./TrackedLink";
 
 /** Links to filtered lists. Plain links, so visitors, search engines and AI assistants can all open them. */
@@ -18,7 +18,7 @@ export function PopularSearches({ areas, source }: { areas: Area[]; source: stri
               eventProps={{ label: label.en, source }}
               className="inline-block rounded-full border border-line bg-white px-4 py-2 text-sm font-medium text-charcoal transition hover:border-ocean/50 hover:text-ocean"
             >
-              <T en={label.en} vi={label.vi} />
+              <BrowseTitle query={q} short />
             </TrackedLink>
           </li>
         );

@@ -48,11 +48,10 @@ export default async function ApartmentsPage({ searchParams }: Props) {
               </h1>
               <p className="mt-1 max-w-2xl text-sm text-muted sm:text-base">
                 <T
-                  en="Skip the Facebook group scroll. Homes from local agents and owners are in one list, with photos, rent and filters, and each comes off 30 days after it was last posted or confirmed."
-                  vi="Khỏi phải lướt từng nhóm Facebook. Nhà từ môi giới và chủ nhà địa phương nằm trong một danh sách, có ảnh, giá thuê và bộ lọc; mỗi căn được gỡ sau 30 ngày kể từ lần đăng hoặc xác nhận gần nhất."
+                  en="Homes from local agents and owners, with photos, rent and lease terms."
+                  vi="Nhà từ môi giới và chủ nhà địa phương, có ảnh, giá thuê và điều kiện thuê."
                 />
               </p>
-              {facts && <BrowseFacts facts={facts} areaId={query.areaId} unitType={query.unitType} areas={areas.map(({ id, name, canonical_area_name }) => ({ id, name, canonical_area_name }))} />}
               <ListingsUpdated date={updated} className="mt-2" />
             </div>
             <TrackedLink
@@ -78,6 +77,8 @@ export default async function ApartmentsPage({ searchParams }: Props) {
             counts={counts}
             areas={areas}
           />
+          {/* Below the homes: visitors come for the list, search engines and AI answers quote the figures. */}
+          {facts && <BrowseFacts facts={facts} areaId={query.areaId} unitType={query.unitType} areas={areas.map(({ id, name, canonical_area_name }) => ({ id, name, canonical_area_name }))} />}
         </div>
       </section>
 

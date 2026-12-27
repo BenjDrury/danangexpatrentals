@@ -46,6 +46,13 @@ What we did: `/moving-guide/neighbourhoods` opens with live rents and the share 
 
 Flooding: only repeat what a dated report says. The five we read don't name An Thuong or My An; never turn that into "doesn't flood".
 
+## Google Search Console (connected, first read 27 Dec 2026)
+- 26 September to 25 December: 32 clicks, 2,080 impressions, average position 6.9. Impressions rose sharply from about 5 December.
+- Google names only 58 searches, with few impressions each. They are mostly area names (Hoa Xuan, FPT City, Hai Chau) and cost of living, not "apartments for rent".
+- Cost of living and "where to live" searches show us around position 45 to 55; Hoa Xuan and FPT City around 5 to 11.
+- Pages: about 1,340 indexed, 546 not. Of those, 344 are found but not yet visited and 191 are visited but not indexed.
+- The sitemap was submitted on 27 December. Compare in mid-January 2027. Keep the Google record in the DNS: removing it ends the access.
+
 ## Rules for new content
 Any copy that describes us (service, listings, fees, trust) follows `docs/WRITING-STYLE.md`.
 
@@ -110,7 +117,7 @@ Any copy that describes us (service, listings, fees, trust) follows `docs/WRITIN
 - Off-site mentions: see `docs/outreach-drafts.md`. This is the biggest lever for non-branded visibility.
 - "Verified" wording: imported listings come from public posts. Either write down what we really check, or soften the wording.
 - Property management: AI answers ask about it; we don't offer it, but have an owner guide on it. Decide whether to offer it.
-- Google Search Console: the domain already has a Google verification record (found 26 Dec 2026), so someone started this. Benji opens it, submits `https://danangexpatrentals.com/sitemap.xml`, then imports the site into Bing Webmaster Tools. Keep the DNS record: removing it ends the access.
+- Bing Webmaster Tools: Benji signs in and imports the site from Google Search Console.
 - Google Business Profile: only if we meet customers in person; Google excludes lead-generation businesses.
 
 ## Claims about listings

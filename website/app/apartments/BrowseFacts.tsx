@@ -19,12 +19,21 @@ export function BrowseFacts({ facts, areaId, unitType, areas }: Props) {
   const { query } = linkToBrowseQuery(new URLSearchParams(useSearchParams()), areas);
   if (browseLink({ ...query, sort: undefined }, areas) !== browseLink({ areaId, unitType }, areas)) return null;
   return (
-    <p className="mt-3 max-w-2xl text-sm text-charcoal sm:text-base">
-      {facts.map((s) => (
-        <Fragment key={s.en}>
-          <T en={s.en} vi={s.vi} />{" "}
-        </Fragment>
-      ))}
-    </p>
+    <div className="mt-12 max-w-2xl border-t border-line pt-6">
+      <h2 className="font-display text-xl font-semibold text-charcoal">
+        <T en="Typical rents" vi="Giá thuê phổ biến" />
+      </h2>
+      <p className="mt-2 text-sm leading-relaxed text-muted sm:text-base">
+        {facts.map((s) => (
+          <Fragment key={s.en}>
+            <T en={s.en} vi={s.vi} />{" "}
+          </Fragment>
+        ))}
+        <T
+          en="Each home comes off the site 30 days after it was last posted or confirmed."
+          vi="Mỗi căn được gỡ khỏi trang sau 30 ngày kể từ lần đăng hoặc xác nhận gần nhất."
+        />
+      </p>
+    </div>
   );
 }

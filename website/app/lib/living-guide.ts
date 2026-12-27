@@ -727,7 +727,7 @@ const RAW_GUIDE_ARTICLES: GuideArticle[] = [
     description:
       "Step-by-step guide to renting an apartment in Da Nang as a foreigner: budget, visa basics, finding a place, viewing, lease, deposit, and temporary residence registration.",
     published: "2026-12-06",
-    updated: "2026-12-12",
+    updated: "2026-12-26",
     blocks: [
       {
         type: "intro",
@@ -830,7 +830,7 @@ const RAW_GUIDE_ARTICLES: GuideArticle[] = [
           {
             question: "Is there a minimum lease length?",
             answer:
-              "Many owners prefer six months or more, while some accept shorter stays at a higher monthly price. Our listings show the minimum when the post states it.",
+              "Many owners prefer six months or more, while some accept shorter stays at a higher monthly price. Our listings show the minimum lease when the post states one; if it’s missing, ask the agent.",
           },
           {
             question: "Who pays the agent’s fee?",
@@ -1604,7 +1604,7 @@ const RAW_GUIDE_ARTICLES: GuideArticle[] = [
         type: "list",
         title: "What to expect",
         items: [
-          "Some listings state a minimum lease of six months or less. If a listing doesn’t say, ask the agent.",
+          "Some listings state a minimum lease of six months or less; where a post doesn’t say, ask the agent.",
           "A shorter lease can mean a higher monthly rent than a one-year lease.",
           "Owners may ask for a larger deposit or several months’ rent upfront.",
           "Furnished places are easier to rent for six months than unfurnished ones.",
@@ -1638,7 +1638,7 @@ const RAW_GUIDE_ARTICLES: GuideArticle[] = [
           {
             question: "Will an owner rent for just six months?",
             answer:
-              "Many will, especially for furnished apartments in expat areas. If a listing doesn’t state a minimum, ask the agent.",
+              "Many will, especially for furnished apartments in expat areas. You can filter our listings by minimum lease. Many posts don’t state one, so ask about those too.",
           },
           {
             question: "Is a six-month lease more expensive per month?",

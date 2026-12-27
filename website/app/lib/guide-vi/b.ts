@@ -91,7 +91,7 @@ export const GUIDE_VI_B: GuideVi = {
           {
             question: "Có thời hạn thuê tối thiểu không?",
             answer:
-              "Nhiều chủ nhà thích sáu tháng trở lên, trong khi một số chấp nhận ở ngắn hơn với giá hằng tháng cao hơn. Tin đăng của chúng tôi hiển thị thời hạn tối thiểu khi bài đăng có ghi.",
+              "Nhiều chủ nhà thích sáu tháng trở lên, trong khi một số chấp nhận ở ngắn hơn với giá hằng tháng cao hơn. Tin đăng của chúng tôi ghi thời hạn thuê tối thiểu nếu bài đăng có nêu; nếu không thấy, hãy hỏi môi giới.",
           },
           {
             question: "Ai trả phí môi giới?",

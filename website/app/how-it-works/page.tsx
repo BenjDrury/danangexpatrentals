@@ -2,6 +2,7 @@ import { EnglishOnly } from "@/components/EnglishOnly";
 import type { Metadata } from "next";
 import { Section, SectionHero } from "../components/sections";
 import { CtaButton } from "../components/CtaButton";
+import { WhoDoesWhat } from "../components/WhoDoesWhat";
 import { SITE_FAQS, SITE_FAQS_VI } from "../lib/faqs";
 import { T } from "@/components/T";
 import { STEPS } from "../lib/how-it-works-content";
@@ -10,7 +11,7 @@ import { buildPageMetadata, faqPageJsonLd } from "@/lib/seo";
 export const metadata: Metadata = buildPageMetadata({
   title: "How It Works",
   description:
-    "Find out how we match you with apartments in Da Nang. Tell us your budget and timing — we check real availability and send options within 24 hours.",
+    "Ask about a home, or tell us your budget and dates. We ask the agent if it is still free and put you in touch. You view it and sign with the owner. Free for renters.",
   path: "/how-it-works",
   markdownPath: "/md/page/how-it-works",
 });
@@ -31,7 +32,7 @@ export default function HowItWorksPage() {
       <SectionHero
         variant="page"
         title={<T en="How finding your apartment with us works" vi="Tìm căn hộ cùng chúng tôi diễn ra thế nào" />}
-        subtitle={<T en="Whether you’re already here or still planning — we check real availability and send options that fit how long you want to stay." vi="Dù bạn đã ở Đà Nẵng hay mới đang lên kế hoạch, chúng tôi kiểm tra nhà còn trống thật và gửi những lựa chọn hợp với thời gian bạn muốn ở." />}
+        subtitle={<T en="Ask about a home you like, or tell us what you need. It is free, and you can stop at any time." vi="Hỏi về căn bạn thích, hoặc cho chúng tôi biết bạn cần gì. Miễn phí, và bạn có thể dừng bất cứ lúc nào." />}
       />
 
       <Section bg="bg-foam">
@@ -52,25 +53,7 @@ export default function HowItWorksPage() {
       </Section>
 
       <Section bg="bg-white">
-        <h2 className="text-2xl font-semibold text-charcoal sm:text-3xl"><T en="What happens after you submit" vi="Sau khi bạn gửi yêu cầu" /></h2>
-        <ul className="mt-8 space-y-4 text-charcoal/80">
-          <li className="flex gap-3">
-            <span className="text-ocean">✓</span>
-            <T en="You’ll get an email (or WhatsApp, if you left a number) to confirm we received your request." vi="Bạn sẽ nhận email (hoặc WhatsApp nếu để lại số) xác nhận chúng tôi đã nhận được yêu cầu." />
-          </li>
-          <li className="flex gap-3">
-            <span className="text-ocean">✓</span>
-            <T en="We confirm your budget, timing, and any area preferences." vi="Chúng tôi xác nhận lại ngân sách, thời gian và khu vực bạn thích." />
-          </li>
-          <li className="flex gap-3">
-            <span className="text-ocean">✓</span>
-            <T en="We send you options — usually within 24 hours." vi="Chúng tôi gửi gợi ý cho bạn — thường trong vòng 24 giờ." />
-          </li>
-          <li className="flex gap-3">
-            <span className="text-ocean">✓</span>
-            <T en="No obligation. If nothing fits, you’re not locked in." vi="Không ràng buộc. Nếu chưa có căn nào hợp, bạn không bị giữ chân." />
-          </li>
-        </ul>
+        <WhoDoesWhat />
       </Section>
 
       <Section bg="bg-foam">

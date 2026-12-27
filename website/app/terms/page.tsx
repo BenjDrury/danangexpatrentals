@@ -63,7 +63,7 @@ export default function TermsPage() {
         <p>
           Listings, guides, and recommendations are provided for information and
           matching purposes. Availability, pricing, photos, and amenities can
-          change quickly. We verify where we reasonably can, but we do not
+          change quickly. We ask the agent about availability when you enquire, but we do not
           guarantee that any option will remain available, that a viewing will
           happen on a given date, or that you will secure a lease.
         </p>

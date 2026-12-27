@@ -107,7 +107,7 @@ export const GUIDE_VI_F: GuideVi = {
       },
       {
         title: "Bước tiếp theo",
-        text: "Cho chúng tôi biết ngân sách, ngày dọn vào và khu vực, chúng tôi gửi danh sách phù hợp trong 24 giờ, miễn phí cho người thuê. Chúng tôi hỏi lại môi giới xem từng căn còn trống không trước khi bạn hẹn xem. Bạn ký với chủ nhà hoặc môi giới của họ, và phần việc của chúng tôi kết thúc khi bạn ký.",
+        text: "Cho chúng tôi biết ngân sách, ngày dọn vào và khu vực, chúng tôi gửi email vài căn để bạn xem trước, miễn phí cho người thuê. Chúng tôi hỏi môi giới xem những căn bạn thích còn trống không. Bạn ký với chủ nhà hoặc môi giới của họ, và phần việc của chúng tôi kết thúc khi bạn ký.",
         linkLabel: "Cho chúng tôi biết nhu cầu của bạn",
       },
     ],
@@ -227,7 +227,7 @@ export const GUIDE_VI_F: GuideVi = {
       },
       {
         title: "Bước tiếp theo",
-        text: "Gửi cho chúng tôi ngày ở, ngân sách và khu vực. Chúng tôi hỏi môi giới xem căn nào còn trống và nhận thời hạn của bạn, rồi gửi danh sách trong 24 giờ, miễn phí cho người thuê. Bạn ký với chủ nhà hoặc môi giới của họ, và phần việc của chúng tôi kết thúc khi bạn ký.",
+        text: "Gửi cho chúng tôi ngày ở, ngân sách và khu vực. Chúng tôi hỏi môi giới xem căn nào còn trống và nhận thời hạn của bạn, rồi báo lại cho bạn, miễn phí cho người thuê. Bạn ký với chủ nhà hoặc môi giới của họ, và phần việc của chúng tôi kết thúc khi bạn ký.",
         linkLabel: "Cho chúng tôi biết ngày ở",
       },
     ],
@@ -337,7 +337,7 @@ export const GUIDE_VI_F: GuideVi = {
       },
       {
         title: "Bước tiếp theo",
-        text: "Ít tin trên trang của chúng tôi dùng từ “căn hộ dịch vụ”, nên hãy cho biết dịch vụ nào quan trọng với bạn: dọn phòng, Wi-Fi, thang máy hay bàn làm việc. Chúng tôi hỏi môi giới và gửi danh sách trong 24 giờ, miễn phí cho người thuê. Bạn ký với chủ nhà hoặc môi giới của họ, và phần việc của chúng tôi kết thúc khi bạn ký.",
+        text: "Ít tin trên trang của chúng tôi dùng từ “căn hộ dịch vụ”, nên hãy cho biết dịch vụ nào quan trọng với bạn: dọn phòng, Wi-Fi, thang máy hay bàn làm việc. Chúng tôi hỏi môi giới và báo lại cho bạn, miễn phí cho người thuê. Bạn ký với chủ nhà hoặc môi giới của họ, và phần việc của chúng tôi kết thúc khi bạn ký.",
         linkLabel: "Cho chúng tôi biết nhu cầu của bạn",
       },
     ],

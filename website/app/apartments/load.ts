@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import { unstable_cache } from "next/cache";
+import type { Area } from "types";
 import {
   BROWSE_PER_PAGE,
   browseCanonical,
   browseTitle,
+  browseLink,
   browseQueryToParams,
   type BrowseQuery,
   describeBrowse,
@@ -11,7 +13,7 @@ import {
   paramsToBrowseQuery,
 } from "@/lib/apartment-search-params";
 import { MIN_HOMES, factsSentence, homeFacts } from "@/lib/home-facts";
-import { getApartmentTypes, getApartments, getAreas, getPublicApartmentCounts, searchPublicApartments } from "@/lib/data";
+import { getApartmentTypes, getApartments, getAreas, getLastListingUpdate, getPublicApartmentCounts, searchPublicApartments } from "@/lib/data";
 import type { Lang } from "@/lib/i18n";
 import { serverTr } from "@/lib/lang";
 import { buildPageMetadata } from "@/lib/seo";
@@ -20,8 +22,17 @@ export type BrowseSearchParams = Promise<Record<string, string | string[] | unde
 
 // The page reads its filters from the address, so it renders per request; the data behind it is cached for a minute.
 const getBrowseData = unstable_cache(
-  () => Promise.all([getAreas(), getPublicApartmentCounts(), getApartmentTypes()]),
-  ["browse-data"],
+  async () => {
+    const [areas, counts, types, updated] = await Promise.all([
+      getAreas(),
+      getPublicApartmentCounts(),
+      getApartmentTypes(),
+      getLastListingUpdate(),
+    ]);
+    // The list goes to the browser. The map downloads the borders itself when it opens.
+    return [areas.map(({ boundary_geojson: _borders, ...area }): Area => area), counts, types, updated] as const;
+  },
+  ["browse-data-2"],
   { revalidate: 60 },
 );
 const getHomes = unstable_cache(
@@ -52,13 +63,13 @@ export async function loadBrowseFacts(query: BrowseQuery) {
 }
 
 export async function loadBrowse(searchParams: BrowseSearchParams) {
-  const [raw, [areas, counts, apartmentTypes]] = await Promise.all([searchParams, getBrowseData()]);
+  const [raw, [areas, counts, apartmentTypes, updated]] = await Promise.all([searchParams, getBrowseData()]);
   const params = new URLSearchParams();
   for (const [k, v] of Object.entries(raw)) if (v != null) params.set(k, String(Array.isArray(v) ? v[0] : v));
   const { query, page } = linkToBrowseQuery(params, areas);
   const offset = (page - 1) * BROWSE_PER_PAGE;
   const initial = await getHomes(browseQueryToParams(query).toString(), offset);
-  return { areas, counts, apartmentTypes, query, page, offset, initial };
+  return { areas, counts, apartmentTypes, updated, query, page, offset, initial };
 }
 
 export async function browseMetadata(searchParams: BrowseSearchParams, lang: Lang = "en"): Promise<Metadata> {
@@ -85,6 +96,7 @@ export async function browseMetadata(searchParams: BrowseSearchParams, lang: Lan
       ? `${title}. ${count}Ảnh, giá chào thuê, tiền cọc và thời gian thuê tối thiểu từ môi giới và chủ nhà, trong một danh sách có bộ lọc.`
       : `${title}. ${count}Photos, asking rent, deposit and minimum lease from local agents and owners, in one list with filters.`,
     path: browseCanonical(query, page, areas, initial.total),
+    markdownPath: browseLink(query, areas, page).replace("/apartments", "/apartments.md"),
     noIndexFollow: initial.apartments.length === 0,
   });
 }

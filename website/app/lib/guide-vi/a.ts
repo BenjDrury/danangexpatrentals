@@ -108,102 +108,177 @@ export const GUIDE_VI_A: GuideVi = {
   },
 
   neighbourhoods: {
-    title: "Nên ở khu nào tại Đà Nẵng năm {year}",
+    title: "Nên ở khu nào tại Đà Nẵng năm {year}: so sánh giá thuê, biển và tiếng ồn",
     hubLabel: "Khu vực nên ở",
     summary:
-      "Dải biển, khu nhiều quán cà phê, trung tâm thành phố hay vùng nội địa yên tĩnh hơn — cảm nhận thực tế của từng khu vực chính.",
+      "So sánh An Thượng, Sơn Trà, Hải Châu và khu phía nam yên tĩnh: giá thuê hôm nay, quãng đi bộ ra biển, tiếng ồn, ngập nước và khu nào hợp với ai.",
     description:
-      "Cẩm nang các khu vực ở Đà Nẵng cho người nước ngoài: Mỹ An, An Thượng, Sơn Trà, Hải Châu, FPT / Hòa Hải và khu nào hợp với ai.",
+      "Nên thuê nhà ở khu nào tại Đà Nẵng: An Thượng hay Sơn Trà, Hải Châu, Hòa Hải và FPT City, so sánh theo giá thuê hôm nay, đường ra biển, tiếng ồn, ngập nước và tên phường mới.",
     heroAlt: "Toàn cảnh biển Mỹ Khê và đường bờ biển Đà Nẵng nhìn từ trên cao",
     blocks: [
       {
-        text: "Đà Nẵng không chỉ có một “vibe”. Chỉ cách vài cây số, mức độ ồn ào, số lượng quán cà phê, khoảng cách ra biển và cảm giác “expat” trong sinh hoạt hằng ngày đã khác hẳn. Hãy xem đây là phần định hướng ngắn — sau đó đọc cẩm nang từng khu để biết khoảng giá thuê và chi tiết.",
+        text: "Sông Hàn chia Đà Nẵng thành hai bên. Bờ đông là phía biển: Sơn Trà ở phía bắc, tiếp đến là Mỹ An và An Thượng, rồi Hòa Hải và FPT City ở phía nam. Bờ tây là phía thành phố: Hải Châu ở trung tâm, xa hơn là Thanh Khê và Liên Chiểu. Hãy chọn bên sông trước, rồi đến khu, sau đó mới đến con đường.",
       },
       {
-        title: "Chọn theo hoàn cảnh của bạn",
-        text: "Đi cùng con nhỏ, đang cân nhắc Hội An, hay bối rối vì tên phường mới? Những bài này đi sâu hơn.",
-        linkLabel: "So sánh Đà Nẵng và Hội An",
-      },
-      {
-        title: "Mỹ An & An Thượng",
-        text: "Điểm dừng chân đầu tiên kinh điển của người làm việc từ xa: quán cà phê đi bộ tới được, đồ ăn kiểu Tây, coworking gần đó, và nhịp sống dễ chịu giữa ngày làm việc với laptop và buổi tối ở biển. Đông và quốc tế hơn — rất hợp nếu bạn muốn nhanh chóng có cộng đồng; kém lý tưởng nếu bạn muốn cuộc sống yên tĩnh kiểu khu dân cư Việt Nam.",
-        linkLabel: "Xem cẩm nang khu Bãi biển phía nam / An Thượng",
-      },
-      {
-        title: "Sơn Trà / bãi biển phía bắc",
-        text: "Cuộc sống hướng ra biển nhiều hơn, bãi cát dài hơn, nhịp sống ven biển chậm hơn một chút so với những dãy quán cà phê đông đúc nhất. Hợp với người muốn buổi sáng gần mặt nước và không cần mọi tiện ích ngay trước cửa.",
-        linkLabel: "Xem cẩm nang khu Bãi biển phía bắc / Sơn Trà",
-      },
-      {
-        title: "Hải Châu / trung tâm thành phố",
-        text: "Gần sông Hàn, chợ và nhịp sống đô thị Việt Nam thường nhật. Ít “nghỉ dưỡng biển” hơn mà đô thị hơn. Hợp với người thích đi dạo phố, ăn món địa phương và ở gần dịch vụ — đổi lại là ít cảm giác sống kiểu biển ngay trước nhà hơn.",
-        linkLabel: "Xem cẩm nang khu Hải Châu",
-      },
-      {
-        title: "FPT / Hòa Hải & khu phía nam yên tĩnh hơn",
-        text: "Rộng rãi hơn, nhiều khu mới, nhịp sống chậm hơn. Được ưa chuộng cho người ở dài hạn và gia đình muốn giá tốt, đường phố yên tĩnh. Bạn sẽ phụ thuộc nhiều hơn vào xe máy hoặc Grab để đi cà phê hay ra biển.",
-        linkLabel: "Xem cẩm nang khu FPT / Hòa Hải",
-      },
-      {
-        title: "Cách chọn nhanh",
-        items: [
-          "Muốn nhiều quán cà phê + dễ giao lưu? Bắt đầu từ Mỹ An / An Thượng.",
-          "Muốn buổi sáng ra biển là chính? Hãy xem Sơn Trà / các tuyến ven biển.",
-          "Muốn sống kiểu thành phố địa phương? Cân nhắc Hải Châu.",
-          "Muốn không gian rộng / thuê dài hạn / yên tĩnh hơn? Hãy xem khu phía nam hoặc các vùng nội địa.",
-          "Chưa chắc? Hãy cho chúng tôi biết ngân sách và nhu cầu làm việc tại nhà — chúng tôi sẽ lọc danh sách cho bạn.",
+        title: "So sánh các khu ở Đà Nẵng",
+        columns: ["Hợp với", "Đi lại", "Điểm cần cân nhắc"],
+        rows: [
+          {
+            label: "An Thượng & Mỹ An",
+            cells: ["Người mới đến, làm việc từ xa, muốn làm quen bạn mới", "Đi bộ được gần như mọi nơi", "Quán bar, công trình và khách du lịch; các đường dân cư ở Mỹ An yên hơn"],
+          },
+          {
+            label: "Sơn Trà (Phước Mỹ)",
+            cells: ["Ở lâu gần biển, gia đình", "Xe máy hoặc Grab khi đi cà phê, mua sắm", "Ít quán cà phê gần nhà; đường lớn ven biển đông xe"],
+          },
+          {
+            label: "Hải Châu",
+            cells: ["Thích phố xá, đi làm văn phòng, món ăn địa phương", "Cửa hàng và dịch vụ ở gần; ra biển mất 10–15 phút đi xe", "Ồn tiếng xe, một số đường trung tâm bị ngập"],
+          },
+          {
+            label: "Hòa Hải & FPT City",
+            cells: ["Gia đình, cần rộng rãi, buổi tối yên tĩnh", "Hầu như đi đâu cũng cần xe máy hoặc ô tô", "Xa trung tâm, buổi tối ít hàng quán"],
+          },
+          {
+            label: "Hòa Xuân & Cẩm Lệ",
+            cells: ["Gia đình muốn nhà mới gần sông", "Xe máy hoặc ô tô", "Không đi bộ ra biển được; một số đường thấp bị ngập"],
+          },
+          {
+            label: "Thanh Khê",
+            cells: ["Ngân sách thấp, làm việc trong thành phố", "Xe máy", "Đông đúc, gần sân bay"],
+          },
         ],
       },
       {
         title: "An Thượng hay Sơn Trà?",
-        text: "Cả hai đều ở phía biển của sông Hàn và cách nhau vài phút, nên khác biệt nằm ở nhịp sống hằng ngày. An Thượng là khu phố nhỏ dày đặc quán cà phê, nhà hàng kiểu Tây, phòng gym và quán bar: bạn có thể sống không cần xe máy, dễ làm quen, nhưng buổi tối ồn hơn và đông khách du lịch hơn. Sơn Trà (Phước Mỹ và các con đường phía bắc về hướng bán đảo) mang tính khu dân cư và gần biển hơn, nhiều hàng xóm người Việt, nhiều đoạn yên tĩnh hơn và ít tiện ích ngay trước cửa hơn. Tháng đầu tiên, nhiều người thấy An Thượng dễ hơn; nếu thuê dài hạn ở con phố yên hơn, Sơn Trà rất đáng đi xem. Bảng giá thuê trên trang này cho thấy giá chào thuê hiện tại của từng khu.",
-        linkLabel: "Xem cẩm nang khu Sơn Trà",
+        columns: ["An Thượng & Mỹ An", "Sơn Trà (Phước Mỹ)"],
+        rows: [
+          { label: "Không khí", cells: ["Khu phố nhỏ dày quán cà phê, nhà hàng, phòng gym và quán bar", "Khu dân cư gần biển, nhiều hàng xóm người Việt"] },
+          { label: "Không có xe máy", cells: ["Vẫn tiện", "Được nếu ở sát biển; đa số đi xe máy hoặc Grab"] },
+          { label: "Buổi tối", cells: ["Nhộn nhịp, ồn ở các đường có quán bar", "Đường nhánh yên hơn, đường ven biển đông xe"] },
+          { label: "Làm việc tại nhà", cells: ["Đi bộ được tới coworking và quán cà phê; nhớ kiểm tra tiếng ồn và công trình", "Yên hơn khi gọi video; tới coworking phải đi xe"] },
+          { label: "Làm quen bạn mới", cells: ["Dễ, có nhiều người mới đến", "Chậm hơn, gần với đời sống địa phương"] },
+          { label: "Thường hợp hơn khi", cells: ["Ở một, hai tháng đầu, hoặc muốn đi bộ là chính", "Ở từ sáu tháng trên con đường yên hơn"] },
+        ],
+      },
+      {
+        title: "Nên chọn khu nào trong hai khu này?",
+        text: "Giá thuê và quãng đường ra biển có thể không phải yếu tố quyết định: khi chúng tôi so các tin đăng ngày 26/12/2026, hai khu khá sát nhau ở cả hai điểm, và bảng ở trên là số liệu hôm nay. Khác biệt nằm ở buổi tối và cách đi lại. Chọn An Thượng nếu bạn đến một mình, không đi xe máy hoặc muốn làm quen bạn mới trong những tuần đầu. Chọn Sơn Trà nếu bạn khó ngủ khi ồn, hay gọi điện ở nhà hoặc định ở lâu. Nếu còn phân vân, hãy xem các đường dân cư ở Mỹ An: bạn vẫn đi bộ được tới An Thượng mà ngủ xa các quán bar.",
+        linkLabel: "Đọc cẩm nang khu Sơn Trà",
+      },
+      {
+        title: "Mỹ An và An Thượng",
+        text: "Mỹ An là tên phường cũ mà mọi người vẫn dùng; An Thượng là khu phố có các đường đánh số nằm trong đó, gần biển Mỹ Khê. Quán cà phê, đồ ăn kiểu Âu, phòng gym và coworking đều đi bộ được, nên đây là nơi dễ bắt đầu nhất. Mức độ ồn thay đổi theo từng con đường. Hãy hỏi trong vòng 100 mét có quán bar nào không, và ghé lại sau 9 giờ tối trước khi ký hợp đồng.",
+        linkLabel: "Đọc cẩm nang khu An Thượng và Mỹ An",
+      },
+      {
+        title: "Sơn Trà và Phước Mỹ",
+        text: "Trong tin đăng, “Sơn Trà” thường chỉ các đường ở phía bắc An Thượng, từ Phước Mỹ lên phía bán đảo. Khu này nhiều nhà dân hơn, tiện ra biển buổi sáng và ít nơi dành riêng cho người nước ngoài. Nhà lùi vào một, hai con đường thì yên hơn nhà ngay trên đường lớn ven biển. Trên giấy tờ, Phước Mỹ nay thuộc phường An Hải, không phải phường Sơn Trà, nên hãy kiểm tra địa chỉ ghi trong hợp đồng.",
+        linkLabel: "Xem nhà ở Sơn Trà",
+      },
+      {
+        title: "Hải Châu, trung tâm thành phố",
+        text: "Hải Châu là khu làm việc của thành phố ở bờ tây: chợ, ngân hàng, bệnh viện, cơ quan nhà nước và quán ăn địa phương đều gần, bờ sông hợp để đi dạo buổi tối. Khu này hợp với bạn nếu bạn làm việc trong thành phố hoặc muốn sống giữa hàng xóm người Việt. Tòa nhà cao tầng ven sông và căn hộ nhỏ phía trong cùng mang một tên khu, nên giá thuê chênh nhau nhiều. Hãy so từng tòa nhà, đừng chỉ nhìn giá chung của khu.",
+        linkLabel: "Đọc cẩm nang khu Hải Châu",
+      },
+      {
+        title: "Hòa Hải và FPT City, khu phía nam yên tĩnh",
+        text: "Từ Mỹ An đi về phía nam, đường rộng hơn và nhà mới hơn. Gia đình và người thuê dài hạn chọn khu này vì rộng rãi và yên tĩnh. Bạn nên có xe máy hoặc ô tô, vì quán cà phê, trung tâm và phần lớn chỗ chơi buổi tối đều phải đi xe. Nếu bạn thích phía nam vì gần Hội An, hãy cân nhắc cả việc ở ngay Hội An.",
+        linkLabel: "Đọc cẩm nang khu Hòa Hải và FPT City",
       },
       {
         title: "Bên sông hay bên biển?",
-        text: "Hải Châu, bờ tây sông Hàn, là thành phố của công việc thường ngày: chợ, ngân hàng, bệnh viện, cơ quan nhà nước và quán ăn địa phương đều gần, bờ sông hợp để đi dạo buổi tối, và ra biển mất 10–15 phút. Phía biển (Sơn Trà, Mỹ An, Ngũ Hành Sơn) đổi một phần tiện lợi đô thị lấy không khí biển và buổi sáng bên bờ nước. Hơi muối làm đồ điện tử, xe máy và đồ kim loại nhanh hỏng hơn, và các tòa nhà sát biển hứng nhiều gió hơn mùa bão, nên khi xem nhà hãy để ý gỉ sét và ẩm mốc.",
+        text: "Ở Hải Châu, bạn gần sông, dịch vụ và món ăn địa phương, còn ra biển mất 10–15 phút đi xe. Phía biển (Sơn Trà, Mỹ An, Hòa Hải) cho bạn buổi sáng bên bờ nước và không khí biển. Đổi lại, hơi muối làm đồ điện tử, xe máy và đồ kim loại nhanh hỏng, và các tòa nhà sát biển hứng nhiều gió hơn vào mùa bão. Khi xem nhà, hãy để ý gỉ sét và ẩm mốc.",
       },
       {
-        title: "Kiểm tra con phố, không chỉ khu vực",
+        title: "Khu nào hay ngập vào mùa mưa?",
+        text: "Ngập hay không tùy con đường nhiều hơn tùy khu, và mưa lớn nhất thường rơi vào tháng 10 đến tháng 12. Chúng tôi đã đọc năm bài báo về các đợt ngập tháng 10/2022, tháng 10/2023, tháng 11/2024 và tháng 11/2025. Các đường trung tâm được nhắc nhiều nhất: Nguyễn Văn Linh (khoảng 0,5 m vào tháng 11/2025), các hẻm đường Trưng Nữ Vương ở Hải Châu (có nơi hơn 1 m vào tháng 11/2024) và Khe Cạn ở Thanh Khê (40–50 cm vào tháng 10/2022). Báo cũng nhắc một phần Hòa Xuân và đường ven biển ở Sơn Trà năm 2022. Không bài nào nhắc An Thượng hay Mỹ An, nhưng điều đó không có nghĩa là các đường ở đây không ngập. Hãy hỏi hàng xóm năm ngoái nước lên tới đâu, tìm vệt nước trên tường tầng trệt, và thuê từ tầng hai trở lên nếu bạn ở đây vào mùa mưa.",
+      },
+      {
+        title: "Phường ghi trong hợp đồng có thể mang tên khác",
+        text: "Từ ngày 1/7/2025, Đà Nẵng không còn cấp quận và các phường rộng hơn trước. Mỹ An, An Thượng, Khuê Mỹ và Hòa Hải đều thuộc phường Ngũ Hành Sơn. Phước Mỹ và phần phía nam của quận Sơn Trà cũ thuộc phường An Hải. Phía bắc, quanh Thọ Quang và Mân Thái, là phường Sơn Trà. Trung tâm Hải Châu chia thành phường Hải Châu và phường Hòa Cường. Người dân, bản đồ và tin đăng vẫn dùng tên cũ, nên bạn cần biết cả hai.",
+        linkLabel: "Xem danh sách phường cũ và mới",
+      },
+      {
+        title: "Chọn theo cách bạn sống",
         items: [
-          "Đến hai lần: một lần buổi tối và một lần sáng ngày thường. Karaoke, quán bar, công trường hay ngã tư đông xe có thể làm một khu yên tĩnh khác hẳn chỉ qua một con phố.",
+          "Mới đến và làm việc từ xa: An Thượng hoặc Mỹ An.",
+          "Đường yên mà vẫn gần biển: các đường nhánh ở Sơn Trà (Phước Mỹ), hoặc khu dân cư Mỹ An.",
+          "Không đi xe máy: An Thượng hoặc Mỹ An. Ở Hải Châu bạn đi bộ được tới cửa hàng, nhưng không đi bộ ra biển được.",
+          "Thích phố xá và món ăn địa phương: Hải Châu.",
+          "Có con nhỏ, cần nhà nguyên căn hoặc sân vườn: Hòa Hải, FPT City, Hòa Xuân hoặc Sơn Trà. Hãy chọn trường trước, rồi mới chọn khu.",
+          "Giá thuê thấp nhất: so sánh FPT City, Hòa Xuân và Thanh Khê trong bảng ở trên, và cộng thêm chi phí xe máy.",
+        ],
+      },
+      {
+        title: "Kiểm tra con đường, không chỉ khu vực",
+        items: [
+          "Đến hai lần: một lần buổi tối và một lần sáng ngày thường. Karaoke, quán bar, công trường hay ngã tư đông xe có thể làm một khu yên tĩnh khác hẳn chỉ sau một con đường.",
           "Làm việc tại nhà? Hãy hỏi tòa nhà dùng nhà mạng nào (cáp quang VNPT, Viettel hoặc FPT là phổ biến), và đo tốc độ, gọi thử video ngay khi xem nhà.",
           "Đi bộ đến quán cà phê, siêu thị, nhà thuốc và coworking gần nhất mà bạn sẽ thực sự dùng, và tính thời gian.",
-          "Hỏi chủ nhà hoặc hàng xóm con phố có ngập vào mùa mưa không (khoảng tháng 10 đến tháng 12).",
           "Có con nhỏ: kiểm tra quãng đường đến trường, có vỉa hè không và giao thông giờ đưa đón đông đến đâu.",
-          "Nhìn ra cửa sổ và căn bên cạnh: một bãi đất trống hôm nay có thể thành công trường năm sau.",
+          "Nhìn ra cửa sổ và lô đất bên cạnh: đất trống hôm nay có thể thành công trường năm sau.",
+        ],
+      },
+      {
+        title: "Nhà cho thuê theo khu vực",
+        items: [
+          { label: "Căn hộ 1 phòng ngủ ở An Thượng và Mỹ An" },
+          { label: "Căn hộ 1 phòng ngủ ở Sơn Trà" },
+          { label: "Căn hộ 2 phòng ngủ ở Hải Châu" },
+          { label: "Nhà ở Hòa Hải và FPT City" },
+          { label: "Nhà gần biển ở tất cả các khu" },
+        ],
+      },
+      {
+        title: "Nguồn",
+        items: [
+          { label: "Nghị quyết 1659/NQ-UBTVQH15 về các phường của Đà Nẵng (Xây dựng chính sách, Chính phủ)", note: "Phường mới gồm những phường cũ nào, áp dụng từ ngày 1/7/2025" },
+          { label: "Đợt ngập ngày 3/11/2025 (Sài Gòn Giải Phóng)", note: "Nguyễn Văn Linh, Hòa Khánh, Hòa Xuân" },
+          { label: "Đợt ngập ngày 5/11/2024 (Sài Gòn Giải Phóng)", note: "Trưng Nữ Vương và các đường trung tâm khác" },
+          { label: "Đợt ngập ngày 13/10/2023 (Pháp Luật TP.HCM)", note: "Hải Châu, Thanh Khê và Liên Chiểu" },
+          { label: "Đợt ngập ngày 14/10/2022 (Nhân Dân)", note: "Độ sâu theo từng đường ở Thanh Khê và Hải Châu" },
+          { label: "Đợt ngập ngày 15/10/2022 (Nhân Dân)", note: "Đường ven biển Sơn Trà, Hải Châu và Thanh Khê" },
         ],
       },
       {
         title: "Câu hỏi thường gặp",
         items: [
           {
-            question: "Khu nào ở Đà Nẵng an toàn nhất cho người nước ngoài?",
+            question: "Người nước ngoài mới đến nên ở khu nào tại Đà Nẵng?",
             answer:
-              "Không có một khu an toàn nhất. Đà Nẵng thường được xem là thành phố yên bình, và vấn đề người mới đến hay nhắc nhất là giao thông và trộm vặt như giật điện thoại, không phải tội phạm bạo lực. Mức an toàn và thoải mái thay đổi theo từng con phố, vì vậy hãy đánh giá chính con phố đó: ánh sáng, giao thông, an ninh tòa nhà và cảm giác vào buổi tối.",
-          },
-          {
-            question: "Người làm việc từ xa nên ở đâu tại Đà Nẵng để yên tĩnh và có internet tốt?",
-            answer:
-              "Mỹ An và An Thượng có quán cà phê và coworking trong tầm đi bộ; các con phố dân cư ở Sơn Trà và khu phía nam yên tĩnh hơn. Ở khu nào thì internet cũng tùy tòa nhà, vì vậy hãy thử kết nối khi xem nhà thay vì dựa vào tiếng tăm của khu.",
+              "An Thượng và Mỹ An là nơi dễ bắt đầu nhất: quán cà phê, coworking, nhà hàng và biển Mỹ Khê đều đi bộ được, nên những tuần đầu bạn chưa cần xe máy. Nếu được, hãy thuê ngắn hạn trước, rồi xem Sơn Trà hoặc Hải Châu khi đã quen thành phố.",
           },
           {
             question: "Thuê dài hạn thì An Thượng hay Sơn Trà tốt hơn?",
             answer:
-              "An Thượng hợp với người muốn mọi thứ trong tầm đi bộ và có không khí giao lưu. Sơn Trà hợp với người muốn con phố yên hơn, gần biển và không ngại chạy xe đi cà phê. Hãy xem cả hai vào đúng khung giờ bạn thường ở nhà.",
+              "Sơn Trà hợp với đa số người ở từ sáu tháng, muốn con đường dân cư yên hơn gần biển và không ngại đi xe tới quán cà phê. An Thượng hợp với người muốn đi bộ tới mọi nơi và dễ giao lưu. Hãy so giá rao hôm nay của hai khu, rồi ghé từng khu vào buổi tối và quyết định theo tiếng ồn.",
+          },
+          {
+            question: "Khu nào ở Đà Nẵng yên tĩnh mà vẫn gần biển?",
+            answer:
+              "Hãy xem các đường nhánh ở Sơn Trà (Phước Mỹ) và các đường dân cư ở Mỹ An, cách đường ven biển và các quán bar ở An Thượng một, hai con đường. Hòa Hải còn yên hơn, nhưng bạn sẽ phải đi xe tới hầu hết mọi nơi.",
+          },
+          {
+            question: "Khu nào ở Đà Nẵng an toàn nhất cho người nước ngoài?",
+            answer:
+              "Không có một khu an toàn nhất. Đà Nẵng thường được xem là thành phố yên bình, và vấn đề người mới đến hay nhắc nhất là giao thông và trộm vặt như giật điện thoại, không phải tội phạm bạo lực. Mức an toàn và thoải mái thay đổi theo từng con đường, vì vậy hãy đánh giá chính con đường đó: ánh sáng, giao thông, an ninh tòa nhà và cảm giác vào buổi tối.",
+          },
+          {
+            question: "Người làm việc từ xa nên ở đâu tại Đà Nẵng để yên tĩnh và có internet tốt?",
+            answer:
+              "Mỹ An và An Thượng có quán cà phê và coworking trong tầm đi bộ; các đường dân cư ở Sơn Trà và khu phía nam yên tĩnh hơn. Ở khu nào thì internet cũng tùy tòa nhà, vì vậy hãy thử kết nối khi xem nhà thay vì dựa vào tiếng tăm của khu.",
           },
           {
             question: "Các gia đình thường sống ở đâu tại Đà Nẵng?",
             answer:
-              "Các gia đình thường chọn khu phía nam yên tĩnh (FPT City, Hòa Hải) và khu dân cư Sơn Trà vì rộng rãi, đường phố yên hơn, hoặc Hải Châu để gần dịch vụ. Khoảng cách đến trường thường là yếu tố quyết định.",
+              "Các gia đình thường xem Hòa Hải, FPT City và Hòa Xuân vì có nhà nguyên căn và rộng rãi, khu dân cư Sơn Trà vì gần biển, hoặc Hải Châu để gần dịch vụ. Khoảng cách đến trường thường là yếu tố quyết định.",
           },
-        ],
-      },
-      {
-        title: "Bước tiếp theo",
-        items: [
-          "Mở cẩm nang từng khu để xem giá thuê tham khảo, bản đồ và tiện ích xung quanh.",
-          "Hãy đến vào đúng khung giờ bạn sẽ thực sự sống ở đó — buổi tối trên phố cà phê khác hẳn một sáng thứ Ba yên ắng.",
+          {
+            question: "An Thượng thuộc Sơn Trà hay Ngũ Hành Sơn?",
+            answer:
+              "An Thượng thuộc Ngũ Hành Sơn. Trước đây khu này nằm trong phường Mỹ An, quận Ngũ Hành Sơn; từ ngày 1/7/2025 là phường Ngũ Hành Sơn. Sơn Trà nằm ở phía bắc An Thượng.",
+          },
         ],
       },
     ],

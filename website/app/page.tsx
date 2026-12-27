@@ -1,9 +1,11 @@
 import { listingPriceLabel } from "types";
 import { T } from "@/components/T";
 import { WHATSAPP_URL } from "./lib/contact-links";
-import { getAreas, searchPublicApartments } from "@/lib/data";
+import { getAreas, getLastListingUpdate, searchPublicApartments } from "@/lib/data";
 import { apartmentPath, areaDisplayName, areaPath } from "@/lib/area-utils";
-import { languageUrls } from "@/lib/seo";
+import { absoluteUrl, getSiteUrl, languageUrls } from "@/lib/seo";
+import { EnglishOnly } from "@/components/EnglishOnly";
+import { ListingsUpdated } from "./components/ListingsUpdated";
 import { SearchBox } from "./components/SearchBox";
 import { PopularSearches } from "./components/PopularSearches";
 import {
@@ -86,7 +88,18 @@ function bedroomLabel(bedrooms: number) {
 
 export default async function Home() {
   // The first homes of the apartments page, in its order (partners first with others mixed in, then best value).
-  const [{ apartments, total }, areas] = await Promise.all([searchPublicApartments({}, "recommended", 0, 9), getAreas()]);
+  const [{ apartments, total }, areas, updated] = await Promise.all([
+    searchPublicApartments({}, "recommended", 0, 9),
+    getAreas(),
+    getLastListingUpdate(),
+  ]);
+  const webPage = {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    url: absoluteUrl("/"),
+    isPartOf: { "@id": `${getSiteUrl()}/#website` },
+    ...(updated ? { dateModified: updated } : {}),
+  };
   const areaById = new Map(areas.map((a) => [a.id, a]));
 
   const cards = apartments
@@ -117,13 +130,16 @@ export default async function Home() {
 
   return (
     <div className="bg-foam">
+      <EnglishOnly>
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(webPage) }} />
+      </EnglishOnly>
       <SectionHero
         variant="home"
-        title={<T en="Find your home in Da Nang" vi="Tìm nhà của bạn tại Đà Nẵng" />}
+        title={<T en="Rent a home in Da Nang as a foreigner" vi="Nhà cho thuê ở Đà Nẵng cho người nước ngoài" />}
         subtitle={
           <T
-            en={`Skip the Facebook group scroll. ${total.toLocaleString("en-US")} homes from local agents and owners in one place, with rent, photos and filters for area and price.`}
-            vi={`Khỏi phải lướt từng nhóm Facebook. ${total.toLocaleString("vi-VN")} căn nhà từ môi giới và chủ nhà địa phương ở cùng một nơi, có giá thuê, ảnh và bộ lọc theo khu vực, mức giá.`}
+            en={`${total.toLocaleString("en-US")} homes for rent in Da Nang and Hoi An, from local agents and owners. Ask about any of them for free. We check with the agent and put you in touch.`}
+            vi={`${total.toLocaleString("vi-VN")} căn nhà cho thuê ở Đà Nẵng và Hội An, từ môi giới và chủ nhà địa phương. Bạn hỏi về căn nào cũng miễn phí. Chúng tôi hỏi lại môi giới và kết nối hai bên.`}
           />
         }
         search={<SearchBox areas={areas.map(({ id, name, canonical_area_name }) => ({ id, name, canonical_area_name }))} />}
@@ -148,8 +164,8 @@ export default async function Home() {
           heading={<T en="Apartments worth a look" vi="Những căn hộ đáng xem" />}
           description={
             <T
-              en="New homes are added regularly. Tell us your budget and timing — we’ll shortlist options within 24 hours."
-              vi="Căn hộ mới được thêm vào một cách cẩn thận. Cho chúng tôi biết ngân sách và thời gian — chúng tôi sẽ chọn lọc phương án trong vòng 24 giờ."
+              en="New homes are added regularly. Tell us your budget and dates, and we ask the agents for you."
+              vi="Căn hộ mới được thêm thường xuyên. Cho chúng tôi biết ngân sách và thời gian, chúng tôi hỏi môi giới giúp bạn."
             />
           }
           cards={[]}
@@ -165,6 +181,7 @@ export default async function Home() {
         <div className="mt-8">
           <PopularSearches areas={areas} source="home" />
         </div>
+        <ListingsUpdated date={updated} className="mt-6" />
       </Section>
 
       <SectionNeighbourhoodGuides
@@ -182,8 +199,8 @@ export default async function Home() {
         heading={<T en="What you can expect from us" vi="Bạn có thể trông đợi gì ở chúng tôi" />}
         description={
           <T
-            en="We shortlist real apartments and help you understand the area — so choosing a place feels clearer."
-            vi="Chúng tôi chọn lọc những căn hộ thật và giúp bạn hiểu rõ khu vực — để việc chọn nơi ở rõ ràng hơn."
+            en="We find out if a home is still free and connect you with the agent. You decide after you have seen it."
+            vi="Chúng tôi hỏi xem nhà còn trống không và kết nối bạn với môi giới. Bạn quyết định sau khi đã xem nhà."
           />
         }
         linkLabel={<T en="How we work" vi="Cách chúng tôi làm việc" />}
@@ -196,8 +213,8 @@ export default async function Home() {
         title={<T en="Tell us what you’re looking for" vi="Cho chúng tôi biết bạn cần gì" />}
         subtitle={
           <T
-            en="Share your budget and timing — we’ll send a few solid options within 24 hours."
-            vi="Chia sẻ ngân sách và thời gian của bạn — chúng tôi sẽ gửi vài lựa chọn phù hợp trong vòng 24 giờ."
+            en="Tell us your budget, area and dates. We email you homes to start with, then ask the agents about the ones you like."
+            vi="Cho chúng tôi biết ngân sách, khu vực và thời gian. Chúng tôi gửi email vài căn để bạn xem trước, rồi hỏi môi giới về những căn bạn thích."
           />
         }
         primaryCta={{ href: "/contact", label: <T en="Get matched" vi="Nhận gợi ý căn hộ" /> }}

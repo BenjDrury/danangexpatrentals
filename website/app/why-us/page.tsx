@@ -1,56 +1,74 @@
 import type { Metadata } from "next";
 import { Section, SectionHero } from "../components/sections";
 import { CtaButton } from "../components/CtaButton";
+import { WhoDoesWhat } from "../components/WhoDoesWhat";
 import { T } from "@/components/T";
-import { buildPageMetadata } from "@/lib/seo";
+import { searchPublicApartments } from "@/lib/data";
+import { SERVICE_DESCRIPTION, buildPageMetadata } from "@/lib/seo";
+
+export const revalidate = 3600;
 
 export const metadata: Metadata = buildPageMetadata({
-  title: "Why Use Us to Rent in Da Nang",
+  title: "Who we are and what we do",
   description:
-    "We confirm availability when you ask, work with English-friendly agents, and give honest pricing guidance. See how we help expats find rentals in Da Nang.",
+    "A free website for foreigners renting in Da Nang and Hoi An, run by Benji. We ask the agent if a home is still free and put you in touch.",
   path: "/why-us",
 });
 
 const POINTS = [
   {
-    en: { t: "Availability checks", b: "When you ask about a home, we check with the agent that it is still available before you arrange a viewing. Listings come off the site 30 days after they were last posted or confirmed, so what you browse is recent." },
-    vi: { t: "Kiểm tra còn trống", b: "Khi bạn hỏi về một căn, chúng tôi hỏi lại môi giới xem nhà còn trống trước khi bạn hẹn xem. Tin đăng tự gỡ khỏi trang 30 ngày sau lần đăng hoặc xác nhận gần nhất, nên những gì bạn xem đều còn mới." },
+    en: { t: "We ask before you go", b: "When you ask about a home, we ask the agent if it is still free. If the agent has a partner account, they answer you directly." },
+    vi: { t: "Chúng tôi hỏi trước khi bạn đi xem", b: "Khi bạn hỏi về một căn, chúng tôi hỏi môi giới xem nhà còn trống không. Nếu môi giới có tài khoản đối tác, họ trả lời bạn trực tiếp." },
   },
   {
-    en: { t: "English-friendly agents", b: "We work with agents who can communicate in English. You get clear answers about contracts, deposits, and what's included — without the language stress." },
-    vi: { t: "Môi giới nói được tiếng Anh", b: "Chúng tôi làm việc với những môi giới giao tiếp tiếng Anh tốt. Bạn được giải đáp rõ ràng về hợp đồng, tiền cọc và những gì đã bao gồm, không phải đau đầu vì rào cản ngôn ngữ." },
+    en: { t: "We help with the language", b: "We write to the agent in Vietnamese and to you in English." },
+    vi: { t: "Chúng tôi hỗ trợ về ngôn ngữ", b: "Chúng tôi nhắn cho môi giới bằng tiếng Việt và cho bạn bằng tiếng Anh." },
   },
   {
-    en: { t: "Real pricing guidance", b: "We tell you if something looks overpriced for the area. Our goal is to get you a fair deal, not to push the highest-commission listing." },
-    vi: { t: "Góp ý giá thật lòng", b: "Nếu một căn có vẻ đắt so với khu vực, chúng tôi sẽ nói thẳng. Mục tiêu là bạn có mức giá hợp lý, không phải đẩy căn có hoa hồng cao nhất." },
+    en: { t: "You can compare the price", b: "Our area pages show the typical asking rent by number of bedrooms, from the homes listed today." },
+    vi: { t: "Bạn có thể so sánh giá", b: "Trang khu vực cho biết giá thuê phổ biến theo số phòng ngủ, tính từ các căn đang đăng hôm nay." },
   },
   {
-    en: { t: "Remote help", b: "WhatsApp, availability checks, and coordination with agents — even if you're not in Da Nang yet. We help you secure a place before you land, or find something fast once you're here." },
-    vi: { t: "Hỗ trợ từ xa", b: "Nhắn qua WhatsApp, kiểm tra nhà còn trống, làm việc với môi giới thay bạn — kể cả khi bạn chưa đến Đà Nẵng. Chúng tôi giúp bạn chốt chỗ ở trước khi bay, hoặc tìm nhanh khi vừa đặt chân tới." },
+    en: { t: "Start from abroad", b: "You can ask us before you arrive. We ask the agent for a viewing, in person or by video. View the home before you pay." },
+    vi: { t: "Bắt đầu từ nước ngoài", b: "Bạn có thể hỏi chúng tôi trước khi đến. Chúng tôi đề nghị môi giới cho xem nhà, trực tiếp hoặc qua video. Hãy xem nhà trước khi trả tiền." },
   },
 ];
 
-export default function WhyUsPage() {
+export default async function WhyUsPage() {
+  const { total } = await searchPublicApartments({}, "recommended", 0, 0);
+  const facts = [
+    ...(total ? [<T key="n" en={`${total.toLocaleString("en-US")} homes listed today`} vi={`${total.toLocaleString("vi-VN")} căn đang đăng hôm nay`} />] : []),
+    <T key="free" en="Free for renters" vi="Miễn phí cho người thuê" />,
+    <T key="30" en="Homes come off the site 30 days after they were last posted or confirmed" vi="Tin tự gỡ 30 ngày sau lần đăng hoặc xác nhận gần nhất" />,
+  ];
   return (
     <div className="min-h-screen bg-foam">
       <SectionHero
         variant="page"
-        title={<T en="Why use us to find an apartment in Da Nang" vi="Vì sao nên tìm nhà ở Đà Nẵng qua chúng tôi" />}
-        subtitle={<T en="We built this because we saw how hard it was for expats to rent here. Here's what we do differently." vi="Chúng tôi làm trang này vì thấy việc thuê nhà ở đây khó khăn thế nào với người nước ngoài. Đây là điều chúng tôi làm khác đi." />}
+        title={<T en="Who we are and what we do" vi="Chúng tôi là ai và làm gì" />}
+        subtitle={<T en={SERVICE_DESCRIPTION.en} vi={SERVICE_DESCRIPTION.vi} />}
       />
 
       <Section bg="bg-foam">
-        <h2 className="text-2xl font-semibold text-charcoal sm:text-3xl"><T en="Why we built this" vi="Vì sao chúng tôi làm điều này" /></h2>
+        <h2 className="text-2xl font-semibold text-charcoal sm:text-3xl"><T en="Who runs this" vi="Ai điều hành trang này" /></h2>
         <p className="mt-6 text-charcoal/80">
           <T
-            en="Renting in Da Nang as a foreigner often means: Facebook groups full of outdated listings, agents who don't speak clear English, prices that jump for foreigners, and real scam risk when you try to book before arriving. We got tired of watching people waste time and money — so we built one place to compare homes, and we check availability with the agent when you ask about one."
-            vi="Thuê nhà ở Đà Nẵng khi là người nước ngoài thường nghĩa là: các nhóm Facebook đầy tin đã cũ, môi giới nói tiếng Anh khó hiểu, giá bị đẩy lên khi thấy là người nước ngoài, và nguy cơ lừa đảo thật sự khi đặt nhà trước lúc đến. Chúng tôi chán cảnh nhìn mọi người mất thời gian và tiền bạc, nên chúng tôi gom tin vào một nơi để dễ so sánh, và hỏi môi giới xem nhà còn trống không khi bạn quan tâm."
+            en="Benji runs Da Nang Expat Rentals and writes the guides. The site started in 2026 to put homes for foreigners in one list, instead of many Facebook groups."
+            vi="Benji điều hành Da Nang Expat Rentals và viết các bài hướng dẫn. Trang bắt đầu từ năm 2026, gom nhà cho người nước ngoài thuê vào một danh sách, thay vì nhiều nhóm Facebook."
           />
         </p>
+        <ul className="mt-6 space-y-2 text-charcoal/80">
+          {facts.map((fact) => (
+            <li key={fact.key} className="flex gap-3">
+              <span className="text-ocean" aria-hidden>✓</span>
+              {fact}
+            </li>
+          ))}
+        </ul>
       </Section>
 
       <Section bg="bg-white">
-        <h2 className="text-2xl font-semibold text-charcoal sm:text-3xl"><T en="What makes us different" vi="Chúng tôi khác ở điểm nào" /></h2>
+        <h2 className="text-2xl font-semibold text-charcoal sm:text-3xl"><T en="How we help" vi="Chúng tôi giúp gì" /></h2>
         <div className="mt-10 space-y-8">
           {POINTS.map((pt) => (
             <div key={pt.en.t} className="rounded-soft border border-line bg-foam/50 p-6 sm:p-8">
@@ -61,7 +79,11 @@ export default function WhyUsPage() {
         </div>
       </Section>
 
-      <Section bg="bg-foam" className="text-center">
+      <Section bg="bg-foam">
+        <WhoDoesWhat />
+      </Section>
+
+      <Section bg="bg-white" className="text-center">
         <p className="text-lg text-charcoal/80"><T en="Ready to find your place?" vi="Sẵn sàng tìm nơi ở của bạn?" /></p>
         <div className="mt-6 flex flex-wrap justify-center gap-4">
           <CtaButton href="/contact" variant="primary"><T en="Get apartment matches" vi="Nhận gợi ý căn hộ" /></CtaButton>

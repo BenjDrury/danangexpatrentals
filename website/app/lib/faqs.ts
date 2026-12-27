@@ -3,7 +3,7 @@ export const SITE_FAQS: { question: string; answer: string }[] = [
   {
     question: "Do I pay anything to use Da Nang Expat Rentals?",
     answer:
-      "Our matching service is free for renters. You only pay rent and any fees to the landlord or agent when you sign a lease.",
+      "No. The site and our help are free for renters. You pay rent, the deposit and any agent fee to the owner or agent, never to us.",
   },
   {
     question: "Do you help with short stays and long stays?",
@@ -13,27 +13,37 @@ export const SITE_FAQS: { question: string; answer: string }[] = [
   {
     question: "Can I book an apartment before I arrive?",
     answer:
-      "Yes, you can secure a place remotely. We confirm availability and can arrange viewings by video or in person once you’re in Da Nang.",
+      "You can start before you arrive. We ask the agent if the home is free and for a viewing by video or in person. Book a short stay for the first days if you want to see homes yourself before you sign.",
   },
   {
-    question: "How quickly will I get apartment options?",
+    question: "How quickly will I hear back?",
     answer:
-      "After you tell us your budget, timing, and area preferences, we usually send a shortlist within 24 hours.",
+      "You get an email straight away. Then we ask the agent and write to you when they answer.",
   },
   {
     question: "How current are the listings?",
     answer:
-      "Listings come from public posts by agents and owners, and each one shows the deposit and agency fee, plus the minimum lease when the post states one. A listing comes off the site automatically 30 days after it was last posted or confirmed by the agent. When you ask about a home, we check with the agent that it is still available before you arrange a viewing.",
+      "Homes come from public posts by agents and owners, or from agents with a partner account. A home comes off the site 30 days after it was last posted or confirmed. When you ask about one, we ask the agent if it is still free.",
   },
   {
     question: "Who do I sign the lease with, and who do I pay?",
     answer:
-      "You sign with the owner, or the agent acting for them, and you pay them directly. We introduce you, help with viewings and give pricing guidance; we are not a party to the lease and never hold your money. Pay the deposit only after you have viewed the place and signed, and only to the person named on the lease.",
+      "You sign with the owner, or the agent acting for them, and you pay them directly. We ask if the home is free and put you in touch; we are not a party to the lease and never hold your money. Pay the deposit only after you have viewed the place and signed, and only to the person named on the lease.",
   },
   {
     question: "Do you help after I sign the lease?",
     answer:
       "Our part ends when you sign. From then on, your landlord or their agent is your contact for repairs, bills, renewals and the deposit, so agree those in the lease before you sign. Our guides to reading a lease and getting your deposit back cover what to write down and how to hand the apartment back.",
+  },
+  {
+    question: "Do you check the owner or the home?",
+    answer:
+      "We ask the agent if the home is still free. You check the owner’s ID and ownership certificate at the viewing, before you pay. Our lease guide lists what to ask for.",
+  },
+  {
+    question: "Who runs the site, and are there reviews?",
+    answer:
+      "Benji runs it. The site started in 2026, so there are few reviews. You never pay us, and you see the home before you pay anyone.",
   },
   {
     question: "How do I know the person renting the apartment controls it?",
@@ -43,7 +53,7 @@ export const SITE_FAQS: { question: string; answer: string }[] = [
   {
     question: "Do agents charge a fee?",
     answer:
-      "Some do. If an agent charges a fee, it is shown on the listing before you enquire, and it is paid to the agent, not to us. Our matching service is free for renters.",
+      "Some do. Ask the agent about it before the viewing. If the post names a fee, we show it on the listing. You pay it to the agent, not to us.",
   },
   {
     question: "What does “Partner account” mean on a listing?",
@@ -72,7 +82,7 @@ export const SITE_FAQS_VI: { question: string; answer: string }[] = [
   {
     question: "Mình có phải trả phí khi dùng Da Nang Expat Rentals không?",
     answer:
-      "Dịch vụ gợi ý căn hộ của chúng tôi miễn phí cho người thuê. Bạn chỉ trả tiền thuê và các khoản phí với chủ nhà hoặc môi giới khi ký hợp đồng.",
+      "Không. Trang web và sự hỗ trợ của chúng tôi miễn phí cho người thuê. Tiền thuê, tiền cọc và phí môi giới (nếu có) bạn trả cho chủ nhà hoặc môi giới, không trả cho chúng tôi.",
   },
   {
     question: "Các bạn có hỗ trợ cả thuê ngắn hạn và dài hạn không?",
@@ -82,27 +92,37 @@ export const SITE_FAQS_VI: { question: string; answer: string }[] = [
   {
     question: "Mình có thể đặt nhà trước khi đến không?",
     answer:
-      "Được, bạn có thể chốt chỗ ở từ xa. Chúng tôi kiểm tra nhà còn trống và có thể sắp xếp xem nhà qua video, hoặc trực tiếp khi bạn đã đến Đà Nẵng.",
+      "Bạn có thể bắt đầu trước khi đến. Chúng tôi hỏi môi giới xem nhà còn trống không và đề nghị cho xem nhà qua video hoặc trực tiếp. Nếu muốn tự xem nhà trước khi ký, bạn nên đặt chỗ ở ngắn hạn cho những ngày đầu.",
   },
   {
-    question: "Bao lâu thì mình nhận được gợi ý căn hộ?",
+    question: "Bao lâu thì mình nhận được trả lời?",
     answer:
-      "Sau khi bạn cho biết ngân sách, thời gian và khu vực mong muốn, thường trong vòng 24 giờ chúng tôi gửi danh sách chọn lọc.",
+      "Bạn nhận email ngay. Sau đó chúng tôi hỏi môi giới và báo cho bạn khi họ trả lời.",
   },
   {
     question: "Tin đăng có cập nhật không?",
     answer:
-      "Tin đăng lấy từ bài đăng công khai của môi giới và chủ nhà, mỗi tin ghi rõ tiền cọc và phí môi giới, cùng thời hạn thuê tối thiểu nếu bài đăng có nêu. Tin tự động gỡ khỏi trang 30 ngày sau lần đăng hoặc lần môi giới xác nhận gần nhất. Khi bạn hỏi về một căn, chúng tôi hỏi lại môi giới xem nhà còn trống trước khi hẹn xem.",
+      "Tin đăng lấy từ bài đăng công khai của môi giới và chủ nhà, hoặc từ môi giới có tài khoản đối tác. Tin tự gỡ 30 ngày sau lần đăng hoặc xác nhận gần nhất. Khi bạn hỏi về một căn, chúng tôi hỏi môi giới xem nhà còn trống không.",
   },
   {
     question: "Mình ký hợp đồng với ai và trả tiền cho ai?",
     answer:
-      "Bạn ký với chủ nhà, hoặc môi giới được chủ nhà ủy quyền, và trả tiền trực tiếp cho họ. Chúng tôi giới thiệu, hỗ trợ xem nhà và góp ý về giá; chúng tôi không phải một bên của hợp đồng và không bao giờ giữ tiền của bạn. Chỉ đặt cọc sau khi đã xem nhà và ký hợp đồng, và chỉ trả cho người có tên trong hợp đồng.",
+      "Bạn ký với chủ nhà, hoặc môi giới được chủ nhà ủy quyền, và trả tiền trực tiếp cho họ. Chúng tôi hỏi xem nhà còn trống không và kết nối hai bên; chúng tôi không phải một bên của hợp đồng và không bao giờ giữ tiền của bạn. Chỉ đặt cọc sau khi đã xem nhà và ký hợp đồng, và chỉ trả cho người có tên trong hợp đồng.",
   },
   {
     question: "Sau khi ký hợp đồng, các bạn có hỗ trợ không?",
     answer:
       "Phần việc của chúng tôi kết thúc khi bạn ký hợp đồng. Từ đó, chủ nhà hoặc môi giới của họ là người bạn liên hệ về sửa chữa, hóa đơn, gia hạn và tiền cọc, vì vậy hãy thỏa thuận rõ những điều này trong hợp đồng trước khi ký. Hướng dẫn đọc hợp đồng và lấy lại tiền cọc của chúng tôi chỉ rõ cần ghi gì và cách bàn giao nhà khi trả.",
+  },
+  {
+    question: "Các bạn có kiểm tra chủ nhà hoặc căn nhà không?",
+    answer:
+      "Chúng tôi hỏi môi giới xem nhà còn trống không. Bạn kiểm tra căn cước và sổ hồng của chủ nhà khi xem nhà, trước khi trả tiền. Hướng dẫn hợp đồng của chúng tôi liệt kê những gì cần hỏi.",
+  },
+  {
+    question: "Ai điều hành trang, và có đánh giá không?",
+    answer:
+      "Benji điều hành trang. Trang bắt đầu từ năm 2026 nên chưa có nhiều đánh giá. Bạn không trả tiền cho chúng tôi, và bạn xem nhà trước khi trả tiền cho bất kỳ ai.",
   },
   {
     question: "Làm sao biết người cho thuê có quyền với căn hộ?",
@@ -112,7 +132,7 @@ export const SITE_FAQS_VI: { question: string; answer: string }[] = [
   {
     question: "Môi giới có thu phí không?",
     answer:
-      "Một số có. Nếu môi giới thu phí, khoản phí được ghi trên tin đăng trước khi bạn hỏi, và bạn trả cho môi giới, không phải cho chúng tôi. Dịch vụ gợi ý căn hộ của chúng tôi miễn phí cho người thuê.",
+      "Một số có. Hãy hỏi môi giới trước khi xem nhà. Nếu bài đăng có ghi phí, chúng tôi hiển thị trên tin. Bạn trả cho môi giới, không trả cho chúng tôi.",
   },
   {
     question: "Nhãn “Tài khoản đối tác” trên tin đăng nghĩa là gì?",

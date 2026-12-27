@@ -21,7 +21,7 @@ export function GET() {
         get: {
           operationId: "searchListings",
           summary: "Search current listings",
-          description: "Search live homes for rent in Da Nang and Hoi An. Returns up to 10 homes with rent, deposit, agency fee and, when the post states one, minimum lease, plus `search_page`, a link to every match on the website. Use a listing `id` or `url` to send an apartment-specific request.",
+          description: "Search live homes for rent in Da Nang and Hoi An. Returns up to 10 homes with rent, and the deposit, agency fee and minimum lease where the listing states them (null means not stated), plus `search_page`, a link to every match on the website. Use a listing `id` or `url` to send an apartment-specific request.",
           parameters: [
             { name: "area", in: "query", schema: { type: "string" }, description: "Area slug or short name: an-thuong, son-tra, hai-chau, hoa-xuan, hoa-hai, thanh-khe, lien-chieu, hoi-an" },
             { name: "bedrooms", in: "query", schema: { type: "integer", minimum: 0 }, description: "Exact number; 0 for a studio" },
@@ -30,7 +30,7 @@ export function GET() {
             { name: "has", in: "query", schema: { type: "string" }, description: `Comma-separated, all must match: ${AMENITIES.map((a) => a.key).join(", ")}` },
             { name: "furnished", in: "query", schema: { type: "string", enum: ["1"] } },
             { name: "max_lease_months", in: "query", schema: { type: "number" }, description: "Homes whose minimum lease is at most this" },
-            { name: "max_deposit_months", in: "query", schema: { type: "number" } },
+            { name: "max_deposit_months", in: "query", schema: { type: "number" }, description: "Homes that do not state a deposit are included" },
             { name: "sort", in: "query", schema: { type: "string", enum: ["recommended", "price_asc", "price_desc", "newest"] } },
             { name: "min_price_usd", in: "query", schema: { type: "number" } },
             { name: "max_price_usd", in: "query", schema: { type: "number" }, description: "Monthly rent ceiling in USD" },

@@ -8,8 +8,8 @@ export const GUIDE_ANSWERS: Record<string, { en: string; vi: string }> = {
     vi: "Tiền thuê nhà thường là khoản chi lớn nhất mỗi tháng khi sống ở Đà Nẵng và chênh lệch nhiều theo khu vực. Bảng dưới đây cho biết giá rao trung vị hôm nay của studio, căn 1 và 2 phòng ngủ ở từng khu, lấy từ các tin đang đăng của chúng tôi. Tiếp theo là chi phí ăn uống, đi lại, hoạt động và ngân sách tháng mẫu chưa gồm tiền nhà, để bạn cộng hai phần lại.",
   },
   neighbourhoods: {
-    en: "For a first stay in Da Nang, pick by how you want your days to go. My An and An Thuong suit remote workers who want walkable cafés, coworking and an international crowd. Son Tra (Phuoc My) suits people who want beach mornings at a calmer pace. Hai Chau is the city centre by the Han River, more local and less beach. FPT City and Hoa Hai in the south offer more space and quiet, but you will need a motorbike or Grab. Between An Thuong and Son Tra: An Thuong is busier and more social, Son Tra is more relaxed and beach-first.",
-    vi: "Lần đầu ở Đà Nẵng, hãy chọn theo nếp sống bạn muốn. Mỹ An và An Thượng hợp người làm việc từ xa thích quán cà phê đi bộ tới được, coworking và cộng đồng quốc tế. Sơn Trà (Phước Mỹ) hợp người thích ra biển buổi sáng, nhịp sống êm hơn. Hải Châu là trung tâm bên sông Hàn, đậm chất địa phương và ít không khí biển. FPT City và Hòa Hải phía nam rộng rãi, yên tĩnh hơn nhưng cần xe máy hoặc Grab. So An Thượng với Sơn Trà: An Thượng đông vui hơn, Sơn Trà thư thả và gần biển hơn.",
+    en: "Most foreigners in Da Nang choose between four areas. An Thuong and My An suit a first stay and remote work, because cafés, coworking and the beach are within walking distance. Son Tra (Phuoc My) is the calmer, more residential beach side. Hai Chau is the city centre by the Han River. Hoa Hai and FPT City in the south offer space and quiet, and you’ll need a motorbike. An Thuong vs Son Tra: choose An Thuong for life on foot and company, Son Tra for quieter evenings and longer stays.",
+    vi: "Phần lớn người nước ngoài ở Đà Nẵng chọn một trong bốn khu. An Thượng và Mỹ An hợp với người mới đến và làm việc từ xa, vì quán cà phê, coworking và biển đều đi bộ được. Sơn Trà (Phước Mỹ) cũng gần biển nhưng yên hơn và nhiều nhà dân hơn. Hải Châu là trung tâm thành phố bên sông Hàn. Hòa Hải và FPT City ở phía nam rộng rãi, yên tĩnh, và bạn sẽ cần xe máy. An Thượng hay Sơn Trà: chọn An Thượng nếu muốn đi bộ và dễ làm quen, chọn Sơn Trà nếu muốn buổi tối yên hơn và ở lâu hơn.",
   },
   "rent-apartment-as-foreigner": {
     en: "Foreigners can rent an apartment in Da Nang directly from an owner or through an agent. Decide your budget and length of stay, choose an area, view the place in person or on a live video call, check that the person really controls it, sign a written lease, pay only the party named on it, and make sure your temporary residence is registered when you move in.",
@@ -50,7 +50,7 @@ export const GUIDE_ANSWERS: Record<string, { en: string; vi: string }> = {
 };
 
 /** Guides that also show current asking rents by area. */
-export const GUIDES_WITH_RENTS = ["neighbourhoods", "rent-apartment-as-foreigner", "where-to-find-rentals", "cost-of-living"];
+export const GUIDES_WITH_RENTS = ["rent-apartment-as-foreigner", "where-to-find-rentals", "cost-of-living"];
 
 /** Of those, the ones people open to compare areas or prices: the table comes before the text. */
-export const RENTS_FIRST = ["neighbourhoods", "cost-of-living"];
+export const RENTS_FIRST = ["cost-of-living"];

@@ -281,7 +281,7 @@ export const GUIDE_VI_C: GuideVi = {
         items: [
           "Tiền cọc (thường là một đến hai tháng tiền thuê — hãy kiểm tra từng tin đăng).",
           "Tiền thuê tháng đầu, hoặc quý đầu nếu chủ nhà yêu cầu.",
-          "Phí môi giới hoặc hành chính, nếu có — các tin đăng của chúng tôi hiển thị sẵn khoản này.",
+          "Phí môi giới hoặc hành chính, nếu có. Hãy hỏi môi giới trước khi xem nhà.",
           "Chi phí lắp đặt: lắp internet, chăn ga gối, đồ bếp cơ bản, SIM hoặc gói data.",
           "Đi lại: thuê xe máy hoặc ngân sách Grab cho những tuần đầu.",
           "Sinh hoạt hằng ngày: ăn uống, cà phê và những thứ để ổn định cuộc sống.",
@@ -317,7 +317,7 @@ export const GUIDE_VI_C: GuideVi = {
           {
             question: "Tôi nên dự trù bao nhiêu tiền cọc?",
             answer:
-              "Thường là một đến hai tháng tiền thuê, tuy khác nhau tùy nơi. Mỗi tin đăng của chúng tôi đều hiển thị khoản cọc dự kiến, và khoản này cũng nên được ghi trong hợp đồng của bạn.",
+              "Thường là một đến hai tháng tiền thuê, tuy khác nhau tùy nơi. Tin đăng của chúng tôi hiển thị khoản này khi bài đăng có ghi. Khoản cọc cũng nên được ghi trong hợp đồng của bạn.",
           },
           {
             question: "Tôi có phải trả trước nhiều tháng tiền thuê không?",

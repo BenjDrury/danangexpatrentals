@@ -32,6 +32,27 @@ Still open: "which areas have the best internet and cafés" (0% on six prompts).
 
 About 80% of listings don't state a minimum lease. Never write that every listing shows one.
 
+## Neighbourhood questions (26 Dec 2026)
+Baseline, 13–26 December, topic "Neighbourhood guides", non-branded: ChatGPT opened our site in 2.5% of answers, dananghomii.com in 47%, alice-rentals.com in 35%. Our most-opened page there was `/areas`, not `/moving-guide/neighbourhoods` (since October: 24 openings in all engines, mostly for prompts that name us).
+
+Why, as far as we can tell:
+- Links (measured): the home page and `/areas` did not link to the guide at all. Now they do.
+- Content (likely): rivals compare areas in a table and cover flooding, noise and ward names. We had about 1,700 words of general description.
+- Search engines (partly known): Google has the page, because AI Overviews and Gemini opened it. ChatGPT opened it once. Without Search Console and Bing data we can't see how it ranks.
+
+What we did: `/moving-guide/neighbourhoods` opens with live rents and the share of homes within a ten-minute walk of the beach (`areasCompared` in `website/lib/guide-facts.ts`), then compares areas, An Thuong and Son Tra, flooding and wards. `/areas` shows the same live table. `/moving-guide/new-ward-names` has the full ward table from Resolution 1659/NQ-UBTVQH15.
+
+"An Thuong vs Son Tra" has no page of its own on purpose: it is a section (`#an-thuong-vs-son-tra`). For the two prompts that ask for it, ChatGPT opened general area guides 17–18 times and Alice's dedicated page 13 times. Reconsider if the section is still not opened by the end of January 2027.
+
+Flooding: only repeat what a dated report says. The five we read don't name An Thuong or My An; never turn that into "doesn't flood".
+
+## Google Search Console (connected, first read 27 Dec 2026)
+- 26 September to 25 December: 32 clicks, 2,080 impressions, average position 6.9. Impressions rose sharply from about 5 December.
+- Google names only 58 searches, with few impressions each. They are mostly area names (Hoa Xuan, FPT City, Hai Chau) and cost of living, not "apartments for rent".
+- Cost of living and "where to live" searches show us around position 45 to 55; Hoa Xuan and FPT City around 5 to 11.
+- Pages: about 1,340 indexed, 546 not. Of those, 344 are found but not yet visited and 191 are visited but not indexed.
+- The sitemap was submitted on 27 December. Compare in mid-January 2027. Keep the Google record in the DNS: removing it ends the access.
+
 ## Rules for new content
 Any copy that describes us (service, listings, fees, trust) follows `docs/WRITING-STYLE.md`.
 
@@ -43,10 +64,14 @@ Any copy that describes us (service, listings, fees, trust) follows `docs/WRITIN
 6. Guides' Vietnamese text is matched by block position (`app/lib/guide-vi/`): add to both when inserting blocks.
 7. Dates: each guide has `published` (from git, never change it) and `updated` (bump only when the text really changes). They feed `<time>`, `article:published_time` / `article:modified_time` and the Article JSON-LD.
 8. Year in titles: time-sensitive guides use `{year}` in the title (EN and VI); it is filled from `updated`. **Each January, review those guides** (cost of living, best areas, visas, daily life, renting as a foreigner, where to find rentals, first-month budget, utility bills, studio apartments, one to three-month rentals) and bump `updated` so the title moves to the new year. Don't hard-code a year.
-9. Every content image needs real alt text; purely decorative ones get `alt="" role="presentation"`.
+9. Guides carry the byline "Benji" (`GUIDE_AUTHOR` in `website/lib/seo.ts`), shown on the page and as the Article's `Person` author. Approved 26 Dec 2026 for the guides and `/why-us`: first name only, no surname, photo, contact or biography facts unless Benji supplies them.
+10. Every content image needs real alt text; purely decorative ones get `alt="" role="presentation"`.
 
 ## Technical state
 - Markdown twins: all guides, landlord pages, `/`, `/avoid-scams`, `/how-it-works`, `/faq`.
+- Listings, area pages and `/apartments` searches have Markdown twins too (`.md`, or `Accept: text/markdown`; `website/lib/listing-markdown.ts`). When a listing or area page shows a new fact, add it there.
+- `/apartments` and area pages carry an `ItemList` of the homes shown. "Listings last updated" and `dateModified` use the last day a listing was posted or confirmed, never the build time.
+- Map data and map code load when the map is near the screen; PostHog loads after the page (visitors who leave before that are not counted); login code loads only for signed-in partners and admins.
 - `llms.txt` follows the standard layout; `llms-full.txt` has all guides.
 - IndexNow tells Bing, not Google, about new, changed and removed pages every six hours (`scripts/run/indexnow.mjs`, `.github/workflows/indexnow.yml`). It reads the live sitemap, so only public addresses are sent.
 - Not doing: a Universal Commerce Protocol profile (we have no checkout), `sameAs` links (no official social profiles yet; fill `SOCIAL_PROFILES` in `website/lib/seo.ts` when we do), a reviews page (no real reviews yet).
@@ -97,10 +122,11 @@ Any copy that describes us (service, listings, fees, trust) follows `docs/WRITIN
 - Off-site mentions: see `docs/outreach-drafts.md`. This is the biggest lever for non-branded visibility.
 - "Verified" wording: imported listings come from public posts. Either write down what we really check, or soften the wording.
 - Property management: AI answers ask about it; we don't offer it, but have an owner guide on it. Decide whether to offer it.
-- Google Search Console: the domain already has a Google verification record (found 26 Dec 2026), so someone started this. Benji opens it, submits `https://danangexpatrentals.com/sitemap.xml`, then imports the site into Bing Webmaster Tools. Keep the DNS record: removing it ends the access.
-- A named person on `/why-us` and the guides: needs Benji's approval.
+- Bing Webmaster Tools: Benji signs in and imports the site from Google Search Console.
 - Google Business Profile: only if we meet customers in person; Google excludes lead-generation businesses.
 
 ## Claims about listings
 
-Listings are imported from public posts. Do not call them "verified". Describe them per `WRITING-STYLE.md` (30-day auto take-down, availability re-checked on request). Say what happens: availability is confirmed with the agent when someone asks about a home. The "Partner account" badge (formerly "Verified seller") is only for realtors flagged `verified`, meaning they claimed their account.
+Listings are imported from public posts. Do not call them "verified". Describe them per `WRITING-STYLE.md` (30-day auto take-down, availability re-checked on request). Say what happens: we ask the agent if the home is still free when someone asks about it.
+
+Imports fill in "no agency fee" and "1 month deposit" when a post says nothing. `website/lib/data.ts` treats those two values as not stated unless the home is from a partner account, and the page says "Ask the agent". Never write that every listing shows its fee, deposit or minimum lease (977 of 1,199 had no minimum lease on 26 Dec 2026). The "Partner account" badge (formerly "Verified seller") is only for realtors flagged `verified`, meaning they claimed their account.

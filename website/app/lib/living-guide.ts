@@ -216,76 +216,126 @@ const RAW_GUIDE_ARTICLES: GuideArticle[] = [
   {
     slug: "neighbourhoods",
     heroImage: { src: "/danang-my-khe.jpg", alt: "Aerial view of My Khe beach and the Da Nang coastline", position: "50% 50%" },
-    title: "Best areas to live in Da Nang in {year}",
+    title: "Best areas to live in Da Nang in {year}: rent, beach and noise compared",
     hubLabel: "Best areas",
     summary:
-      "Beach strips, café hubs, city centre, or quieter inland — how the main neighbourhoods feel day to day.",
+      "An Thuong, Son Tra, Hai Chau and the quieter south side by side: today’s rents, the walk to the beach, noise, flooding and who each area suits.",
     description:
-      "Guide to Da Nang neighbourhoods for expats: My An, An Thuong, Son Tra, Hai Chau, FPT / Hoa Hai, and who each area suits.",
+      "Where to live in Da Nang: An Thuong vs Son Tra, Hai Chau, Hoa Hai and FPT City compared by live rents, walk to the beach, noise, flooding and new ward names.",
     published: "2026-07-26",
-    updated: "2026-12-20",
+    updated: "2026-12-26",
     blocks: [
       {
         type: "intro",
-        text: "Da Nang isn’t one vibe. A few kilometres can change noise levels, café density, beach access, and how “expat” daily life feels. Use this as a short orientation — then dig into each neighbourhood guide for rent ranges and details.",
+        text: "The Han River splits Da Nang in two. The beach side, on the east, has Son Tra in the north, then My An and An Thuong, then Hoa Hai and FPT City in the south. The city side, on the west, has Hai Chau in the centre, with Thanh Khe and Lien Chieu beyond it. Choose the side first, then the area, then the street.",
       },
       {
-        type: "paragraph",
-        title: "Choosing for your situation",
-        text: "Staying with kids, thinking about Hội An, or confused by the new ward names? These guides go deeper.",
-        href: "/moving-guide/da-nang-or-hoi-an",
-        linkLabel: "Compare Da Nang and Hội An",
+        type: "compare",
+        title: "Da Nang areas side by side",
+        columns: ["Suits", "Getting around", "The trade-off"],
+        rows: [
+          {
+            label: "An Thuong & My An",
+            cells: ["First stays, remote work, meeting people", "On foot for most things", "Bars, building work and visitors; calmer in the residential streets of My An"],
+          },
+          {
+            label: "Son Tra (Phuoc My)",
+            cells: ["Longer stays near the beach, families", "Motorbike or Grab for cafés and errands", "Fewer cafés close by; heavy traffic on the main beach roads"],
+          },
+          {
+            label: "Hai Chau",
+            cells: ["City life, office work, local food", "Shops and services close; the beach is a 10–15 minute ride", "Traffic noise, and some central streets flood"],
+          },
+          {
+            label: "Hoa Hai & FPT City",
+            cells: ["Families, more space, quiet evenings", "Motorbike or car for almost everything", "Far from the centre, little open at night"],
+          },
+          {
+            label: "Hoa Xuan & Cam Le",
+            cells: ["Families who want a newer house by the river", "Motorbike or car", "No beach on foot; some low streets flood"],
+          },
+          {
+            label: "Thanh Khe",
+            cells: ["Lower budgets, working in the city", "Motorbike", "Dense, busy and near the airport"],
+          },
+        ],
       },
       {
-        type: "paragraph",
-        title: "My An & An Thuong",
-        text: "The classic first base for remote workers: walkable cafés, Western food, coworking nearby, and an easy rhythm between laptop days and beach evenings. Busier and more international — great if you want community quickly; less ideal if you want quiet Vietnamese neighbourhood life.",
-        href: "/areas/DN-A",
-        linkLabel: "Open Beach-south / An Thuong guide",
-      },
-      {
-        type: "paragraph",
-        title: "Son Tra / beach-north",
-        text: "More beach-forward living, longer stretches of sand, and a slightly calmer coastal pace than the densest café strips. Good for people who want mornings near the water and don’t need every amenity on their doorstep.",
-        href: "/areas/DN-B",
-        linkLabel: "Open Beach-north / Son Tra guide",
-      },
-      {
-        type: "paragraph",
-        title: "Hai Chau / city centre",
-        text: "Closer to the Han River, markets, and everyday Vietnamese city energy. Less “beach holiday” and more urban. Suits people who like city walks, local food, and being near services — with a tradeoff of less immediate beach lifestyle.",
-        href: "/areas/DN-C",
-        linkLabel: "Open Hai Chau guide",
-      },
-      {
-        type: "paragraph",
-        title: "FPT / Hoa Hai & quieter south",
-        text: "More space, newer developments, and a slower pace. Popular for longer stays and families who want value and quieter streets. You’ll rely more on a motorbike or Grab for café/beach trips.",
-        href: "/areas/DN-E",
-        linkLabel: "Open FPT / Hoa Hai guide",
-      },
-      {
-        type: "list",
-        title: "How to choose quickly",
-        items: [
-          "Want cafés + easy social life? Start with My An / An Thuong.",
-          "Want beach mornings first? Look Son Tra / beach corridors.",
-          "Want local city life? Consider Hai Chau.",
-          "Want space / longer lease / quieter? Look south or inland pockets.",
-          "Unsure? Tell us your budget and work-from-home needs — we’ll shortlist.",
+        type: "compare",
+        title: "An Thuong vs Son Tra",
+        columns: ["An Thuong & My An", "Son Tra (Phuoc My)"],
+        rows: [
+          { label: "Feels like", cells: ["A compact grid of cafés, restaurants, gyms and bars", "A residential beach district with more Vietnamese neighbours"] },
+          { label: "Without a motorbike", cells: ["Works well", "Possible close to the beach; most people ride or use Grab"] },
+          { label: "Evenings", cells: ["Lively, and loud on the bar streets", "Calmer on side streets, busy on the beach roads"] },
+          { label: "Working from home", cells: ["Coworking and cafés on foot; check for noise and building work", "Quieter for calls; coworking is a ride away"] },
+          { label: "Meeting people", cells: ["Easy, with many newcomers", "Slower, and more local"] },
+          { label: "Usually the better pick for", cells: ["A first month or two, or life on foot", "Six months or more on a calmer street"] },
         ],
       },
       {
         type: "paragraph",
-        title: "An Thuong or Son Tra?",
-        text: "Both are on the beach side of the river and a few minutes apart, so the difference is daily texture. An Thuong is a compact grid of cafés, Western restaurants, gyms and bars: you can live without a motorbike, meet people quickly, and accept more noise and tourist traffic in the evenings. Son Tra (Phuoc My and the streets north towards the peninsula) is more residential and beach-first, with more Vietnamese neighbours, longer quiet stretches and fewer things on your doorstep. For a first month, many people find An Thuong easier; for a longer lease in a calmer street, Son Tra is worth viewing. The rent table on this page shows current asking prices for each.",
-        href: "/areas/DN-B",
-        linkLabel: "Open the Son Tra guide",
+        title: "Which of the two should you choose?",
+        text: "Rent and the walk to the beach may not decide it: when we compared our listings on 26 December 2026, the two areas were close on both, and the table above has today’s figures. What differs is the evening and how you get around. Choose An Thuong if you arrive alone, don’t ride a motorbike or want to meet people in your first weeks. Choose Son Tra if you sleep lightly, take calls at home or plan to stay longer. If you’re torn, look at the residential streets of My An, between the two in feel: you can walk to An Thuong and still sleep away from the bars.",
+        href: "/areas/phuoc-my-son-tra",
+        linkLabel: "Read the Son Tra area guide",
+      },
+      {
+        type: "paragraph",
+        title: "My An and An Thuong",
+        text: "My An is the ward name people still use; An Thuong is the grid of numbered streets inside it, by My Khe Beach. Cafés, Western food, gyms and coworking are within walking distance, so it’s the simplest place to start. The noise changes from one street to the next. Ask which bars are within 100 metres, and visit after 9 pm before you sign.",
+        href: "/areas/an-thuong-my-an",
+        linkLabel: "Read the An Thuong and My An area guide",
+      },
+      {
+        type: "paragraph",
+        title: "Son Tra and Phuoc My",
+        text: "In adverts, “Son Tra” usually means the streets north of An Thuong, from Phuoc My up towards the peninsula. It’s more residential, with easy beach mornings and fewer places aimed at foreigners. Homes one or two streets behind the main beach road are quieter than those on it. On paper, Phuoc My is now in An Hai ward, not Son Tra ward, so check the address on the lease.",
+        href: "/apartments?area=phuoc-my-son-tra",
+        linkLabel: "See homes in Son Tra",
+      },
+      {
+        type: "paragraph",
+        title: "Hai Chau, the city centre",
+        text: "Hai Chau is the working city on the west bank: markets, banks, hospitals, government offices and local food are close, and the riverside is good for evening walks. It suits you if you work in the city or want daily life among Vietnamese neighbours. Riverside towers and small inland apartments share the same area name, so rents vary a lot. Compare buildings, not only the area average.",
+        href: "/areas/hai-chau-core",
+        linkLabel: "Read the Hai Chau area guide",
+      },
+      {
+        type: "paragraph",
+        title: "Hoa Hai and FPT City, the quieter south",
+        text: "South of My An the streets get wider and the houses newer. Families and people on longer leases come here for space and quiet. Plan on a motorbike or car: cafés, the centre and most evening life are a ride away. If you like the south because of Hoi An, compare living in Hoi An itself too.",
+        href: "/areas/fpt-city-hoa-hai",
+        linkLabel: "Read the Hoa Hai and FPT City area guide",
       },
       {
         type: "paragraph",
         title: "River side or beach side?",
-        text: "Hai Chau, on the west bank of the Han River, is the working city: markets, banks, hospitals, government offices and local food are close, the riverside is good for evening walks, and the beach is a 10–15 minute ride. The beach side (Son Tra, My An, Ngu Hanh Son) trades some city convenience for sea air and mornings by the water. Salt air is harder on electronics, motorbikes and anything metal, and seafront towers catch more wind in the storm season, so check for rust and damp when you view.",
+        text: "Hai Chau puts you near the river, services and local food, and the beach is a 10–15 minute ride. The beach side (Son Tra, My An, Hoa Hai) gives you mornings by the water and sea air. That air has a cost: salt is hard on electronics, motorbikes and anything metal, and seafront towers catch more wind in the storm season. Check for rust and damp when you view.",
+      },
+      {
+        type: "paragraph",
+        title: "Which areas flood in the rainy season?",
+        text: "Flooding depends on the street more than the area, and the heaviest rain usually falls from October to December. We read five Vietnamese news reports on floods in October 2022, October 2023, November 2024 and November 2025. They name central streets most often: Nguyen Van Linh (about 0.5 m in November 2025), alleys off Trung Nu Vuong in Hai Chau (over 1 m in places in November 2024) and Khe Can in Thanh Khe (40–50 cm in October 2022). They also name part of Hoa Xuan and, in 2022, the coast road in Son Tra. None names An Thuong or My An, but that doesn’t mean those streets stay dry. Ask the neighbours how high the water came last year, look for a tide line on ground-floor walls, and rent above the ground floor if you’ll be here in autumn.",
+      },
+      {
+        type: "paragraph",
+        title: "The ward on your lease may have another name",
+        text: "Since 1 July 2025 Da Nang has no districts, and its wards are larger. My An, An Thuong, Khue My and Hoa Hai are all in Ngu Hanh Son ward. Phuoc My and the southern part of old Son Tra are in An Hai ward. The north, around Tho Quang and Man Thai, is Son Tra ward. Central Hai Chau is split between Hai Chau ward and Hoa Cuong ward. People, maps and adverts still use the old names, so you’ll need both.",
+        href: "/moving-guide/new-ward-names",
+        linkLabel: "See the full list of old and new wards",
+      },
+      {
+        type: "list",
+        title: "Choose by how you live",
+        items: [
+          "New in town and working remotely: An Thuong or My An.",
+          "Quiet street, still close to the beach: the side streets of Son Tra (Phuoc My), or residential My An.",
+          "No motorbike: An Thuong or My An. In Hai Chau you can walk to shops, but not to the beach.",
+          "City life and local food: Hai Chau.",
+          "Children, a house or a garden: Hoa Hai, FPT City, Hoa Xuan or Son Tra. Choose the school first, then the area.",
+          "Lowest rent: compare FPT City, Hoa Xuan and Thanh Khe in the table above, and add the cost of a motorbike.",
+        ],
       },
       {
         type: "list",
@@ -294,15 +344,82 @@ const RAW_GUIDE_ARTICLES: GuideArticle[] = [
           "Visit twice: once in the evening and once on a weekday morning. Karaoke, bars, a construction site or a busy junction can change a quiet area street by street.",
           "Working from home? Ask which internet provider the building uses (fibre from VNPT, Viettel or FPT is common), and run a speed test and a video call during the viewing.",
           "Walk to the nearest café, supermarket, pharmacy and coworking space you would really use, and time it.",
-          "Ask the owner or neighbours whether the street floods in the rainy season (roughly October to December).",
           "With children: check the walk or ride to school, whether there are pavements, and how heavy the traffic is at school-run times.",
-          "Look at your window view and the unit next door: a vacant plot today can be a building site next year.",
+          "Look at your window view and the plot next door: empty land today can be a building site next year.",
+        ],
+      },
+      {
+        type: "links",
+        title: "Homes for rent by area",
+        items: [
+          { label: "One-bedroom apartments in An Thuong and My An", href: "/apartments?area=an-thuong-my-an&bedrooms=1", external: false },
+          { label: "One-bedroom apartments in Son Tra", href: "/apartments?area=phuoc-my-son-tra&bedrooms=1", external: false },
+          { label: "Two-bedroom apartments in Hai Chau", href: "/apartments?area=hai-chau-core&bedrooms=2", external: false },
+          { label: "Homes in Hoa Hai and FPT City", href: "/areas/fpt-city-hoa-hai", external: false },
+          { label: "Homes near the beach, all areas", href: "/apartments?has=beach", external: false },
+        ],
+      },
+      {
+        type: "links",
+        title: "Sources",
+        items: [
+          {
+            label: "Resolution 1659/NQ-UBTVQH15 on Da Nang’s wards (Government news portal, in Vietnamese)",
+            href: "https://xaydungchinhsach.chinhphu.vn/toan-van-nghi-quyet-so-1659-nq-ubtvqh15-sap-xep-cac-dvhc-cap-xa-cua-thanh-pho-da-nang-nam-2025-119250616202714604.htm",
+            note: "Which old wards are in each new ward, in use since 1 July 2025",
+            external: true,
+          },
+          {
+            label: "Flooding on 3 November 2025 (Sài Gòn Giải Phóng, in Vietnamese)",
+            href: "https://www.sggp.org.vn/da-nang-mua-lon-gay-ngap-nhieu-noi-hang-chuc-ho-dan-duoc-di-doi-khan-cap-post821426.html",
+            note: "Nguyen Van Linh, Hoa Khanh, Hoa Xuan",
+            external: true,
+          },
+          {
+            label: "Flooding on 5 November 2024 (Sài Gòn Giải Phóng, in Vietnamese)",
+            href: "https://www.sggp.org.vn/mua-lon-nhieu-khu-vuc-da-nang-ngap-sau-trong-nuoc-post766849.html",
+            note: "Trung Nu Vuong and other central streets",
+            external: true,
+          },
+          {
+            label: "Flooding on 13 October 2023 (Pháp Luật TP.HCM, in Vietnamese)",
+            href: "https://plo.vn/nhieu-tuyen-duong-o-da-nang-ngap-do-mua-lon-post756325.html",
+            note: "Hai Chau, Thanh Khe and Lien Chieu",
+            external: true,
+          },
+          {
+            label: "Flooding on 14 October 2022 (Nhân Dân, in Vietnamese)",
+            href: "https://nhandan.vn/ocop/da-nang-mua-lon-lien-tuc-nhieu-khu-vuc-ngap-sau-post719995.html",
+            note: "Depths by street in Thanh Khe and Hai Chau",
+            external: true,
+          },
+          {
+            label: "Flooding on 15 October 2022 (Nhân Dân, in Vietnamese)",
+            href: "https://nhandan.vn/ocop/tap-trung-ung-cuu-nguoi-dan-trong-tran-ngap-lut-lich-su-post720035.html",
+            note: "Son Tra coast road, Hai Chau and Thanh Khe",
+            external: true,
+          },
         ],
       },
       {
         type: "faq",
         title: "Common questions",
         items: [
+          {
+            question: "What is the best area in Da Nang for a first-time expat?",
+            answer:
+              "An Thuong and My An are the simplest start: cafés, coworking, restaurants and My Khe Beach are within walking distance, so you don’t need a motorbike in your first weeks. Take a short lease if you can, then look at Son Tra or Hai Chau once you know the city.",
+          },
+          {
+            question: "Is An Thuong or Son Tra better for a long-term rental?",
+            answer:
+              "Son Tra suits most people staying six months or more who want a calmer, residential street by the beach and are happy to ride to cafés. An Thuong suits people who want everything on foot and a social scene. Compare today’s asking rents for both, then visit each in the evening and decide on noise.",
+          },
+          {
+            question: "Which quiet area of Da Nang is still close to the beach?",
+            answer:
+              "Look at the side streets of Son Tra (Phuoc My) and the residential streets of My An, one or two blocks away from the beach road and the An Thuong bars. Hoa Hai is quieter still, but you’ll ride to most things.",
+          },
           {
             question: "Which area of Da Nang is safest for expats?",
             answer:
@@ -314,23 +431,15 @@ const RAW_GUIDE_ARTICLES: GuideArticle[] = [
               "My An and An Thuong put cafés and coworking within walking distance; the residential streets of Son Tra and the quieter south are calmer. In any area, internet depends on the building, so test the connection during the viewing rather than relying on the area’s reputation.",
           },
           {
-            question: "Is An Thuong or Son Tra better for a long-term rental?",
-            answer:
-              "An Thuong suits people who want everything walkable and a social scene. Son Tra suits people who want a calmer, beach-first street and don’t mind riding to cafés. View both at the time of day you would actually be home.",
-          },
-          {
             question: "Where do families usually live in Da Nang?",
             answer:
-              "Families often look at the quieter south (FPT City, Hoa Hai) and residential Son Tra for space and calmer streets, or Hai Chau to be near services. Distance to school usually decides it.",
+              "Families often look at Hoa Hai, FPT City and Hoa Xuan for houses and space, residential Son Tra for the beach, or Hai Chau to be near services. Distance to school usually decides it.",
           },
-        ],
-      },
-      {
-        type: "tips",
-        title: "Next step",
-        items: [
-          "Open each neighbourhood guide for rent snapshots, maps, and what’s nearby.",
-          "Visit at the time of day you’ll actually live there — evenings on a café street feel different from a quiet Tuesday morning.",
+          {
+            question: "Is An Thuong in Son Tra or Ngu Hanh Son?",
+            answer:
+              "An Thuong is in Ngu Hanh Son. It was in My An ward, Ngu Hanh Son district, and since 1 July 2025 it’s in Ngu Hanh Son ward. Son Tra starts to the north of it.",
+          },
         ],
       },
     ],
@@ -773,7 +882,7 @@ const RAW_GUIDE_ARTICLES: GuideArticle[] = [
       {
         type: "paragraph",
         title: "4. Shortlist and ask the same questions",
-        text: "For each place, ask: monthly rent and what currency it’s paid in, deposit amount, minimum lease, whether utilities are billed at cost or a fixed rate, what furniture and appliances are included, and whether the owner can register your temporary residence. Putting answers side by side makes the best option obvious. Our listings show the deposit and agency fee, plus the minimum lease when the post states one. If it’s missing, ask.",
+        text: "For each place, ask: monthly rent and what currency it’s paid in, deposit amount, minimum lease, whether utilities are billed at cost or a fixed rate, what furniture and appliances are included, and whether the owner can register your temporary residence. Putting answers side by side makes the best option obvious. Our listings show these when the post states them.",
         href: "/apartments",
         linkLabel: "Browse apartments",
       },
@@ -825,7 +934,7 @@ const RAW_GUIDE_ARTICLES: GuideArticle[] = [
           {
             question: "How much deposit should I expect to pay?",
             answer:
-              "It varies by owner and apartment. A deposit of roughly one to two months’ rent is common, but it’s negotiable and should be written into the lease along with when and how it’s refunded. Each of our listings shows the deposit expected.",
+              "It varies by owner and apartment. A deposit of roughly one to two months’ rent is common, but it’s negotiable and should be written into the lease along with when and how it’s refunded. Our listings show the deposit when the post states it.",
           },
           {
             question: "Is there a minimum lease length?",
@@ -835,7 +944,7 @@ const RAW_GUIDE_ARTICLES: GuideArticle[] = [
           {
             question: "Who pays the agent’s fee?",
             answer:
-              "It depends on the agent and the arrangement, so ask before you view. On our listings any agency fee is shown clearly, so you know before you commit.",
+              "It depends on the agent and the arrangement, so ask before you view. If the post names a fee, our listing shows it.",
           },
         ],
       },
@@ -910,7 +1019,7 @@ const RAW_GUIDE_ARTICLES: GuideArticle[] = [
       {
         type: "paragraph",
         title: "A matching service or searching yourself?",
-        text: "Searching yourself gives you the most choice and costs nothing but time: you sort duplicates, chase replies, translate, and check every owner on your own. A matching service does the first round for you. Ours is free for renters: you tell us your budget, dates and must-haves, we contact English-friendly agents to confirm what is actually available, send a shortlist within 24 hours, then introduce you to the agent and help with viewings and pricing. Listings on our site come from public posts by agents and owners and come off automatically 30 days after they were last posted or confirmed. Whichever route you take, the last two checks are yours: view the place, and match the owner’s documents to the lease before you pay.",
+        text: "Searching yourself gives you the most choice and costs nothing but time: you sort duplicates, chase replies, translate, and check every owner on your own. A matching service does the first round for you. Ours is free for renters: you tell us your budget, dates and must-haves, we email you homes to start with, ask the agents if the ones you like are still free, and put you in touch. Listings on our site come from public posts by agents and owners and come off automatically 30 days after they were last posted or confirmed. Whichever route you take, the last two checks are yours: view the place, and match the owner’s documents to the lease before you pay.",
         href: "/how-it-works",
         linkLabel: "See how matching works",
       },
@@ -1458,7 +1567,7 @@ const RAW_GUIDE_ARTICLES: GuideArticle[] = [
         items: [
           "Deposit (a common range is one to two months’ rent — check each listing).",
           "First month’s rent, or first quarter if the owner asks for it.",
-          "Agency or admin fee, if one applies — our listings show it up front.",
+          "Agency or admin fee, if one applies. Ask the agent before the viewing.",
           "Setup costs: internet installation, bedding, kitchen basics, a SIM or data plan.",
           "Transport: a scooter rental or Grab budget for the first weeks.",
           "Daily living: food, coffee, and getting settled.",
@@ -1502,7 +1611,7 @@ const RAW_GUIDE_ARTICLES: GuideArticle[] = [
           {
             question: "How much deposit should I budget for?",
             answer:
-              "Commonly one to two months’ rent, though it varies. Each of our listings shows the deposit expected, and it should also be written in your lease.",
+              "Commonly one to two months’ rent, though it varies. Our listings show it when the post states it. It should also be written in your lease.",
           },
           {
             question: "Do I need to pay several months of rent upfront?",
@@ -1917,18 +2026,18 @@ const RAW_GUIDE_ARTICLES: GuideArticle[] = [
   {
     slug: "new-ward-names",
     heroImage: { src: "/guides/new-ward-names.jpg", alt: "Da Nang People's Committee building", position: "50% 50%" },
-    title: "Da Nang’s 2025 reorganisation: why your address and area names may not match",
+    title: "Da Nang’s new ward names since July 2025: which old wards are in which",
     hubLabel: "New ward names",
     summary:
-      "Da Nang’s administrative reorganisation in mid-2025 and what it means for the area names you see on listings.",
+      "The old and new wards side by side, and what the change means for the area names you see on listings.",
     description:
-      "Da Nang’s 2025 administrative reorganisation explained for renters: why addresses and ward names changed, how area names still work in everyday life, and what to check on a lease.",
+      "Da Nang’s old and new ward names since 1 July 2025: An Thuong and My An are in Ngu Hanh Son ward, Phuoc My is in An Hai ward. Full table for renters, and what to check on a lease.",
     published: "2026-12-06",
-    updated: "2026-12-06",
+    updated: "2026-12-26",
     blocks: [
       {
         type: "intro",
-        text: "In mid-2025 Da Nang merged with neighbouring Quảng Nam, and local government moved to a two-tier system of province-level city and communes and wards. District-level units were removed from the official structure, and many ward names and boundaries changed. For renters, the result is that official addresses and the names people use every day can differ. This is a plain-language orientation; check the official Da Nang sources for exact ward names and boundaries.",
+        text: "In mid-2025 Da Nang merged with neighbouring Quảng Nam, and local government moved to a two-tier system of province-level city and communes and wards. District-level units were removed from the official structure, and many ward names and boundaries changed. For renters, the result is that official addresses and the names people use every day can differ. The table below follows the official resolution.",
       },
       {
         type: "paragraph",
@@ -1936,11 +2045,33 @@ const RAW_GUIDE_ARTICLES: GuideArticle[] = [
         text: "The new Da Nang covers a much larger area, with a reorganised set of wards and communes. Addresses on official documents now use the new ward names, while many residents, listings, and maps still use older district and neighbourhood names.",
       },
       {
+        type: "compare",
+        title: "Old and new wards of Da Nang and Hoi An",
+        columns: ["Old wards in it", "What people call it"],
+        rows: [
+          { label: "Ngu Hanh Son", cells: ["My An, Khue My, Hoa Hai, Hoa Quy", "An Thuong, My An, Hoa Hai, FPT City"] },
+          { label: "An Hai", cells: ["Phuoc My, An Hai Bac, An Hai Nam", "Son Tra: the beach side near An Thuong and the bridges"] },
+          { label: "Son Tra", cells: ["Tho Quang, Nai Hien Dong, Man Thai", "Son Tra: the north, up to the peninsula"] },
+          { label: "Hai Chau", cells: ["Thanh Binh, Thuan Phuoc, Thach Thang, Phuoc Ninh, Hai Chau", "City centre"] },
+          { label: "Hoa Cuong", cells: ["Binh Thuan, Hoa Thuan Tay, Hoa Cuong Bac, Hoa Cuong Nam", "South of the centre, still called Hai Chau"] },
+          { label: "Thanh Khe", cells: ["Xuan Ha, Chinh Gian, Thac Gian, Thanh Khe Tay, Thanh Khe Dong", "Thanh Khe"] },
+          { label: "An Khe", cells: ["Hoa An, Hoa Phat, An Khe", "West of the airport"] },
+          { label: "Hoa Xuan", cells: ["Hoa Xuan, and the communes Hoa Chau and Hoa Phuoc", "Hoa Xuan"] },
+          { label: "Cam Le", cells: ["Hoa Tho Tay, Hoa Tho Dong, Khue Trung", "Cam Le"] },
+          { label: "Hoa Khanh", cells: ["Hoa Khanh Nam, Hoa Minh, and the commune Hoa Son", "Lien Chieu"] },
+          { label: "Lien Chieu", cells: ["Hoa Khanh Bac, and part of the commune Hoa Lien", "Lien Chieu"] },
+          { label: "Hai Van", cells: ["Hoa Hiep Bac, Hoa Hiep Nam, the commune Hoa Bac, and part of Hoa Lien", "Lien Chieu, towards the Hai Van Pass"] },
+          { label: "Hoi An", cells: ["Minh An, Cam Pho, Son Phong, Cam Nam, and the commune Cam Kim", "Hoi An Old Town"] },
+          { label: "Hoi An Dong", cells: ["Cam Chau, Cua Dai, and the commune Cam Thanh", "Hoi An, Cua Dai"] },
+          { label: "Hoi An Tay", cells: ["Thanh Ha, Tan An, Cam An, and the commune Cam Ha", "Hoi An, An Bang"] },
+        ],
+      },
+      {
         type: "paragraph",
         title: "How area names still work day to day",
         text: "In conversation people still say An Thượng, Mỹ An, Sơn Trà, Ngũ Hành Sơn, and Hải Châu. These are the names we use to describe how each area feels, regardless of the official ward on paper.",
-        href: "/areas",
-        linkLabel: "Browse Da Nang areas",
+        href: "/moving-guide/neighbourhoods",
+        linkLabel: "Compare the areas of Da Nang",
       },
       {
         type: "list",
@@ -1958,6 +2089,18 @@ const RAW_GUIDE_ARTICLES: GuideArticle[] = [
         text: "An address mismatch can slow paperwork such as registration or a visa extension, so it’s worth checking early.",
         href: "/moving-guide/temporary-residence-registration",
         linkLabel: "Read the registration guide",
+      },
+      {
+        type: "links",
+        title: "Source",
+        items: [
+          {
+            label: "Resolution 1659/NQ-UBTVQH15 of 16 June 2025 (Government news portal, in Vietnamese)",
+            href: "https://xaydungchinhsach.chinhphu.vn/toan-van-nghi-quyet-so-1659-nq-ubtvqh15-sap-xep-cac-dvhc-cap-xa-cua-thanh-pho-da-nang-nam-2025-119250616202714604.htm",
+            note: "All 23 wards, 70 communes and one special zone of the new Da Nang, in use since 1 July 2025",
+            external: true,
+          },
+        ],
       },
       {
         type: "faq",

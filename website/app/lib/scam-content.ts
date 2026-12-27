@@ -12,8 +12,8 @@ export const WATCH_ITEMS = [
   },
   {
     icon: "📈",
-    en: { t: "Agent markups for foreigners", b: "Some agents quote higher prices to foreigners. Get a sense of typical rents for the area (we share this when we send options) and ask what's included. A trusted contact who knows local pricing helps." },
-    vi: { t: "Môi giới báo giá cao hơn cho người nước ngoài", b: "Một số môi giới nói giá cao hơn khi thấy khách là người nước ngoài. Hãy nắm mặt bằng giá của khu vực (chúng tôi chia sẻ khi gửi gợi ý) và hỏi rõ giá đã bao gồm những gì. Có người quen hiểu giá địa phương sẽ rất giúp ích." },
+    en: { t: "Agent markups for foreigners", b: "Some agents quote higher prices to foreigners. Get a sense of typical rents for the area (our area pages show them) and ask what's included. A trusted contact who knows local pricing helps." },
+    vi: { t: "Môi giới báo giá cao hơn cho người nước ngoài", b: "Một số môi giới nói giá cao hơn khi thấy khách là người nước ngoài. Hãy nắm mặt bằng giá của khu vực (xem trên trang khu vực của chúng tôi) và hỏi rõ giá đã bao gồm những gì. Có người quen hiểu giá địa phương sẽ rất giúp ích." },
   },
   {
     icon: "✈️",

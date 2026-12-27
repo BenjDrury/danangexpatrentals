@@ -71,7 +71,7 @@ export async function searchListings(sp: URLSearchParams) {
       (q.minPrice == null || (a.price_usd != null && a.price_usd >= q.minPrice)) &&
       (q.maxPrice == null || (a.price_usd != null && a.price_usd <= q.maxPrice)) &&
       (q.maxLeaseMonths == null || (a.min_lease_months != null && a.min_lease_months <= q.maxLeaseMonths)) &&
-      (q.maxDepositMonths == null || (a.deposit_months != null && a.deposit_months <= q.maxDepositMonths)) &&
+      (q.maxDepositMonths == null || a.deposit_months == null || a.deposit_months <= q.maxDepositMonths) &&
       (!q.furnishedOnly || features.some((f) => f.includes("furnished"))) &&
       labels.every((l) => features.includes(l)) &&
       words.every((w) => `${a.title} ${a.description ?? ""}`.toLowerCase().includes(w))

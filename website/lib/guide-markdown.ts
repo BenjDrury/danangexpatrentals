@@ -1,5 +1,5 @@
 import type { GuideArticle, GuideBlock } from "@/app/lib/living-guide";
-import { absoluteUrl, SITE_NAME } from "@/lib/seo";
+import { absoluteUrl, GUIDE_AUTHOR, SITE_NAME } from "@/lib/seo";
 import { GUIDE_ANSWERS, RENTS_FIRST } from "@/app/lib/guide-answers";
 import { rentDate, type AreaRents } from "@/lib/area-rents";
 import type { GuideFacts } from "@/lib/guide-facts";
@@ -75,7 +75,7 @@ export function guideToMarkdown(a: GuideArticle, rents?: AreaRents, facts?: Guid
   return [
     `# ${a.title}`,
     `> ${a.summary}`,
-    `Source: ${SITE_NAME} — ${url}${a.published ? ` — Published ${a.published}` : ""}${a.updated ? ` — Updated ${a.updated}` : ""}`,
+    `Source: ${SITE_NAME} — ${url} — By ${GUIDE_AUTHOR}${a.published ? ` — Published ${a.published}` : ""}${a.updated ? ` — Updated ${a.updated}` : ""}`,
     ...[
       [GUIDE_ANSWERS[a.slug]?.en, ...(facts?.text.map((t) => t.en) ?? [])].filter(Boolean).join(" "),
       facts ? factsToMarkdown(facts) : "",

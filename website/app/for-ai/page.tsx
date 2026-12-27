@@ -40,7 +40,7 @@ export default function ForAiPage() {
       <h1 className="text-3xl font-semibold tracking-tight">For AI assistants</h1>
       <p className="mt-3 text-neutral-600">
         If a user asks you to find or enquire about a rental in Da Nang, you can send the request to us
-        directly. A real person replies to the renter by email, usually within one business day. Free, no
+        directly. The renter gets an email straight away, and then a person writes to them. Free, no
         API key, no payment.
       </p>
 

@@ -5,8 +5,8 @@ export { default } from "@/app/areas/page";
 export const revalidate = 60;
 
 export const generateMetadata = metadataFor({
-  title: "Da Nang neighbourhood guides",
+  title: "Da Nang neighbourhoods: areas and rents compared",
   description:
-    "Editorial guides to Da Nang neighbourhoods for expats: My An, An Thuong, Son Tra, Hai Chau, and quieter coastal areas.",
+    "Where to live in Da Nang and Hoi An: today’s typical rents by area, the walk to the beach, and a guide to An Thuong, My An, Son Tra, Hai Chau and Hoa Hai.",
   path: "/areas",
 });

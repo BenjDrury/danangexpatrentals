@@ -1,7 +1,8 @@
 import type { Apartment } from "types";
 import { browseLink, searchPlace, type BrowseQuery } from "@/lib/apartment-search-params";
-import { areaDisplayName } from "@/lib/area-utils";
+import { areaDisplayName, areaPath } from "@/lib/area-utils";
 import { areaVi } from "@/lib/area-vi";
+import { beachWalkMinutes } from "@/lib/beach";
 import { getApartments, getAreas } from "@/lib/data";
 import { factsDate, factsSentence, homeFacts, type RentRow, type Text } from "@/lib/home-facts";
 
@@ -151,7 +152,76 @@ function included(homes: Apartment[]): GuideFacts | undefined {
   };
 }
 
+/** Below this, a share of homes near the beach says more about chance than the area. */
+const MIN_PLACED = 20;
+
+/** Homes about ten minutes or less from the beach on foot, among those whose street we know. */
+function beachShare(homes: Apartment[]): { near: number; placed: number } {
+  const placed = homes.filter((h) => h.lat != null && h.lng != null && (h.location_precision === "street" || h.location_precision === "building"));
+  return { near: placed.filter((h) => (beachWalkMinutes(h) ?? Infinity) <= 10).length, placed: placed.length };
+}
+const pct = (b: { near: number; placed: number }) => `${Math.round((b.near / b.placed) * 100)}%`;
+
+function areasCompared(homes: Apartment[], areas: Areas): GuideFacts | undefined {
+  const rows = areas
+    .map((area) => {
+      const own = homes.filter((h) => h.area_id === area.id);
+      const beach = beachShare(own);
+      return { area, homes: own.length, rents: homeFacts(own).rows, beach: beach.placed >= MIN_PLACED ? beach : undefined };
+    })
+    .filter((r) => r.rents.length)
+    .sort((a, b) => b.homes - a.homes);
+  if (!rows.length) return undefined;
+  const date = new Date().toISOString();
+  const text: Text[] = [];
+  const main = ["DN-A", "DN-B", "DN-C"].flatMap((id) => {
+    const row = rows.find((r) => r.area.id === id);
+    const rent = row?.rents.find((r) => r.unitType === "1br");
+    if (!row || !rent) return [];
+    const place = searchPlace(id);
+    return [{ en: place.en.replace(", Da Nang", "").replace(" & ", " and "), vi: place.vi.replace(", Đà Nẵng", "").replace(" & ", " và "), rent, beach: row.beach }];
+  });
+  if (main.length === 3) {
+    const [a, b, c] = main;
+    text.push({
+      en: `On ${factsDate(date, "en")}, the typical asking rent for a one-bedroom was ${usd(a.rent.mid)} a month in ${a.en} (${a.rent.homes} homes), ${usd(b.rent.mid)} in ${b.en} (${b.rent.homes}) and ${usd(c.rent.mid)} in ${c.en} (${c.rent.homes}).`,
+      vi: `Ngày ${factsDate(date, "vi")}, giá rao phổ biến của căn 1 phòng ngủ là ${usd(a.rent.mid)}/tháng ở ${a.vi} (${a.rent.homes} căn), ${usd(b.rent.mid)} ở ${b.vi} (${b.rent.homes} căn) và ${usd(c.rent.mid)} ở ${c.vi} (${c.rent.homes} căn).`,
+    });
+    if (a.beach && b.beach && c.beach) {
+      text.push({
+        en: `About ${pct(a.beach)} of homes in ${a.en}, ${pct(b.beach)} in ${b.en} and ${pct(c.beach)} in ${c.en} are within about a ten-minute walk of the beach.`,
+        vi: `Khoảng ${pct(a.beach)} số căn ở ${a.vi}, ${pct(b.beach)} ở ${b.vi} và ${pct(c.beach)} ở ${c.vi} cách biển khoảng mười phút đi bộ trở lại.`,
+      });
+    }
+  }
+  const rent = (r: (typeof rows)[number], unitType: string): Text => {
+    const row = r.rents.find((x) => x.unitType === unitType);
+    return same(row ? `${usd(row.mid)} (${row.homes})` : "—");
+  };
+  return {
+    text,
+    title: { en: "Rent and beach by area today", vi: "Giá thuê và khoảng cách ra biển theo khu hôm nay" },
+    head: [
+      { en: "Area", vi: "Khu vực" },
+      { en: "Studio", vi: "Studio" },
+      { en: "1 bedroom", vi: "1 phòng ngủ" },
+      { en: "2 bedrooms", vi: "2 phòng ngủ" },
+      { en: "10-minute walk to the beach", vi: "Đi bộ 10 phút ra biển" },
+    ],
+    rows: rows.map((r) => ({
+      label: { en: areaDisplayName(r.area), vi: areaVi(r.area).name ?? areaDisplayName(r.area) },
+      href: areaPath(r.area),
+      cells: [rent(r, "studio"), rent(r, "1br"), rent(r, "2br"), r.beach ? { en: `${pct(r.beach)} of homes`, vi: `${pct(r.beach)} số căn` } : same("—")],
+    })),
+    note: {
+      en: `Median monthly asking rent in US dollars, from homes on Da Nang Expat Rentals on ${factsDate(date, "en")}; the number of homes is in brackets. Advertised prices, not signed rents. The beach column counts homes whose street we know (at least ${MIN_PLACED} per area) and estimates the walk. “—” means too few homes to say. Shoreline: © OpenStreetMap contributors.`,
+      vi: `Giá rao trung vị mỗi tháng (USD), từ các căn đang đăng trên Da Nang Expat Rentals ngày ${factsDate(date, "vi")}; số căn trong ngoặc. Đây là giá rao, không phải giá đã ký. Cột biển tính trên các căn đã biết tên đường (ít nhất ${MIN_PLACED} căn mỗi khu) và ước tính thời gian đi bộ. “—” nghĩa là có quá ít căn để kết luận. Đường bờ biển: © những người đóng góp OpenStreetMap.`,
+    },
+  };
+}
+
 const BUILDERS: Record<string, (homes: Apartment[], areas: Areas) => GuideFacts | undefined> = {
+  neighbourhoods: areasCompared,
   "studio-apartments": studios,
   "one-to-three-month-rentals": shortStays,
   "serviced-apartment-or-standard-rental": included,

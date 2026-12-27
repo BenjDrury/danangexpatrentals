@@ -109,7 +109,7 @@ export function createServer(request: Request): McpServer {
     "search_homes",
     {
       title: "Search homes for rent",
-      description: `Search current homes for rent in Da Nang and Hoi An, Vietnam, by area, bedrooms, rent and features. Returns up to ${MAX_PAGE} homes with rent, deposit, agency fee, minimum lease when stated, and a link to each, plus search_page, a link to every match on the website.`,
+      description: `Search current homes for rent in Da Nang and Hoi An, Vietnam, by area, bedrooms, rent and features. Returns up to ${MAX_PAGE} homes with rent, a link to each, and the deposit, agency fee and minimum lease where the listing states them, plus search_page, a link to every match on the website.`,
       annotations: readOnly,
       inputSchema: z.object({
         area: z.string().max(100).optional().describe(`${AREA_HELP}. Leave out for all areas.`),
@@ -120,7 +120,7 @@ export function createServer(request: Request): McpServer {
         features: z.array(z.enum(AMENITY_KEYS)).optional().describe("The home must have all of these"),
         furnished: z.boolean().optional().describe("true for furnished homes only"),
         max_lease_months: z.number().positive().optional().describe("Homes whose minimum lease is at most this many months"),
-        max_deposit_months: z.number().positive().optional().describe("Homes whose deposit is at most this many months of rent"),
+        max_deposit_months: z.number().positive().optional().describe("Homes whose deposit is at most this many months of rent. Homes that do not state a deposit are included"),
         words: z.string().max(100).optional().describe("A street or building name to look for"),
         sort: z.enum(["recommended", "price_asc", "price_desc", "newest"]).optional(),
         offset: z.number().int().min(0).max(MAX_OFFSET).optional().describe("next_offset from the previous result, for more homes"),
@@ -257,7 +257,7 @@ export function createServer(request: Request): McpServer {
     "send_rental_request",
     {
       title: "Send a rental request",
-      description: `Send a renter's enquiry to ${SITE_NAME}, about one home or as a general request for suggestions. It shares the renter's email and the details given here with us and, for one home, with the agent or owner who lists it. We reply to the renter by email within 24 hours. Free for renters. Requires the renter's own email and their agreement to send it.`,
+      description: `Send a renter's enquiry to ${SITE_NAME}, about one home or as a general request for suggestions. It shares the renter's email and the details given here with us and, for one home, with the agent or owner who lists it. The renter gets an email straight away; then we ask the agent and write back. Free for renters. Requires the renter's own email and their agreement to send it.`,
       annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true },
       inputSchema: z.object({
         email: z.string().max(200).describe("The renter's own email address, given by the renter for this request"),

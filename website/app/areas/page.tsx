@@ -8,18 +8,20 @@ import { getAreas } from "@/lib/data";
 import { areaDisplayName, areaPath, formatAliases } from "@/lib/area-utils";
 import { buildPageMetadata } from "@/lib/seo";
 import { T } from "@/components/T";
+import { getGuideFacts } from "@/lib/guide-facts";
+import { GuideFactsTable } from "@/app/moving-guide/GuideFactsTable";
 
 export const metadata: Metadata = buildPageMetadata({
-  title: "Da Nang neighbourhood guides",
+  title: "Da Nang neighbourhoods: areas and rents compared",
   description:
-    "Editorial guides to Da Nang neighbourhoods for expats: My An, An Thuong, Son Tra, Hai Chau, and quieter coastal areas.",
+    "Where to live in Da Nang and Hoi An: today’s typical rents by area, the walk to the beach, and a guide to An Thuong, My An, Son Tra, Hai Chau and Hoa Hai.",
   path: "/areas",
 });
 
 export const revalidate = 60;
 
 export default async function AreasPage() {
-  const areas = await getAreas();
+  const [areas, facts] = await Promise.all([getAreas(), getGuideFacts("neighbourhoods")]);
 
   return (
     <div className="min-h-screen bg-foam">
@@ -42,6 +44,27 @@ export default async function AreasPage() {
               <T en="cost of living guide" vi="hướng dẫn chi phí sinh hoạt" />
             </TrackedLink>
             .
+          </p>
+        </div>
+        <div className="mx-auto mt-10 max-w-3xl">
+          {facts?.text.length ? (
+            <p className="text-base leading-relaxed text-charcoal/85">
+              {facts.text.map((t, i) => (
+                <span key={t.en}>{i > 0 && " "}<T {...t} /></span>
+              ))}
+            </p>
+          ) : null}
+          {facts && <GuideFactsTable facts={facts} />}
+          <p className="flex flex-wrap gap-x-6 gap-y-3 text-sm font-semibold">
+            <Link href="/moving-guide/neighbourhoods" className="text-ocean transition hover:text-ocean-deep">
+              <T en="Best areas to live in Da Nang, compared →" vi="So sánh các khu nên ở tại Đà Nẵng →" />
+            </Link>
+            <Link href="/moving-guide/neighbourhoods#an-thuong-vs-son-tra" className="text-ocean transition hover:text-ocean-deep">
+              <T en="An Thuong vs Son Tra →" vi="An Thượng hay Sơn Trà? →" />
+            </Link>
+            <Link href="/moving-guide/new-ward-names" className="text-ocean transition hover:text-ocean-deep">
+              <T en="Old and new ward names →" vi="Tên phường cũ và mới →" />
+            </Link>
           </p>
         </div>
       </Section>

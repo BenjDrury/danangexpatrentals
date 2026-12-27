@@ -2,9 +2,11 @@ import { metadataFor } from "@/lib/lang/metadata";
 
 export { default } from "@/app/why-us/page";
 
+export const revalidate = 3600;
+
 export const generateMetadata = metadataFor({
-  title: "Why Use Us to Rent in Da Nang",
+  title: "Who we are and what we do",
   description:
-    "We confirm availability when you ask, work with English-friendly agents, and give honest pricing guidance. See how we help expats find rentals in Da Nang.",
+    "A free website for foreigners renting in Da Nang and Hoi An, run by Benji. We ask the agent if a home is still free and put you in touch.",
   path: "/why-us",
 });

@@ -3,11 +3,17 @@ import { LANGS, langInfo, pageLangs, toLangPath, type Lang } from "@/lib/i18n";
 import { WHATSAPP_DIGITS, WHATSAPP_URL } from "@/app/lib/contact-links";
 
 export const SITE_NAME = "Da Nang Expat Rentals";
-export const SITE_TAGLINE = "Find your home in Da Nang";
+export const SITE_TAGLINE = "homes for rent for foreigners";
 export const PRODUCTION_SITE_URL = "https://danangexpatrentals.com";
 
 export const DEFAULT_DESCRIPTION =
-  "Apartments for rent, honest neighbourhood guides, and friendly help finding a place to stay in Da Nang — short-term or long-term.";
+  "Apartments and houses for rent in Da Nang and Hoi An, for foreigners. Homes from local agents and owners in one list. Free for renters.";
+
+/** What we are, in the same words everywhere: /why-us, llms.txt, the Markdown home page, Organization data. */
+export const SERVICE_DESCRIPTION = {
+  en: "Da Nang Expat Rentals is a free website for foreigners who want to rent a home in Da Nang or Hoi An, Vietnam. It puts homes from local agents and owners in one list. When you ask about a home, we ask the agent if it is still free and put you in touch. You view the home, check the owner’s papers, and sign with the owner or their agent.",
+  vi: "Da Nang Expat Rentals là trang web miễn phí cho người nước ngoài muốn thuê nhà ở Đà Nẵng hoặc Hội An. Trang gom nhà của môi giới và chủ nhà địa phương vào một danh sách. Khi bạn hỏi về một căn, chúng tôi hỏi môi giới xem nhà còn trống không và kết nối hai bên. Bạn đi xem nhà, kiểm tra giấy tờ của chủ nhà và ký hợp đồng với chủ nhà hoặc môi giới của họ.",
+};
 
 /** Default social/SEO preview image (`public/og-default.jpg`, 1200×630). */
 export const DEFAULT_OG_IMAGE_PATH = "/og-default.jpg";
@@ -154,6 +160,9 @@ export function breadcrumbJsonLd(items: BreadcrumbItem[]) {
   };
 }
 
+/** Who writes the guides: the visible byline and the Article author. First name only, as agreed. */
+export const GUIDE_AUTHOR = "Benji";
+
 export function articleJsonLd({
   title,
   description,
@@ -178,9 +187,10 @@ export function articleJsonLd({
     url: absoluteUrl(path),
     image: absoluteUrl(image && image.trim() ? image.trim() : DEFAULT_OG_IMAGE_PATH),
     author: {
-      "@type": "Organization",
-      name: SITE_NAME,
-      url: getSiteUrl(),
+      "@type": "Person",
+      name: GUIDE_AUTHOR,
+      url: absoluteUrl("/why-us"),
+      worksFor: { "@id": `${getSiteUrl()}/#organization` },
     },
     publisher: {
       "@type": "Organization",
@@ -265,7 +275,7 @@ export function organizationJsonLd() {
     "@id": `${getSiteUrl()}/#organization`,
     name: SITE_NAME,
     url: getSiteUrl(),
-    description: DEFAULT_DESCRIPTION,
+    description: SERVICE_DESCRIPTION.en,
     areaServed: {
       "@type": "City",
       name: "Da Nang",

@@ -2,6 +2,7 @@ import { Fragment } from "react";
 import type { Area } from "types";
 import { T } from "@/components/T";
 import { Section } from "@/app/components/sections";
+import { ListingsUpdated } from "@/app/components/ListingsUpdated";
 import { TrackedLink } from "@/app/components/TrackedLink";
 import { browseLink, searchPlace } from "@/lib/apartment-search-params";
 import { factsSentence, type HomeFacts } from "@/lib/home-facts";
@@ -9,7 +10,7 @@ import { factsSentence, type HomeFacts } from "@/lib/home-facts";
 const usd = (n: number) => `$${n.toLocaleString("en-US")}`;
 
 /** Live asking rents, first on the page: the question most visitors and AI assistants arrive with. */
-export function AreaRentFacts({ area, facts }: { area: Area; facts: HomeFacts }) {
+export function AreaRentFacts({ area, facts, updated }: { area: Area; facts: HomeFacts; updated?: string }) {
   if (facts.total === 0) return null;
   const place = searchPlace(area.id);
   const sentences = factsSentence(facts, { areaId: area.id });
@@ -27,6 +28,7 @@ export function AreaRentFacts({ area, facts }: { area: Area; facts: HomeFacts })
             </Fragment>
           ))}
         </p>
+        <ListingsUpdated date={updated} className="mt-3" />
         {facts.rows.length > 0 && (
           <>
             <table className="mt-6 w-full border-t border-line text-left text-sm sm:text-base">

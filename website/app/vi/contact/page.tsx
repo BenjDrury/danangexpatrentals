@@ -6,6 +6,6 @@ export const metadata = buildPageMetadata({
   lang: "vi",
   title: "Nhờ tìm căn hộ ở Đà Nẵng",
   description:
-    "Cho chúng tôi biết ngân sách và thời gian. Chúng tôi gửi các lựa chọn căn hộ ở Đà Nẵng trong vòng 24 giờ, thuê ngắn hoặc dài hạn.",
+    "Cho chúng tôi biết ngân sách, khu vực và thời gian. Chúng tôi gửi email vài căn để xem trước và hỏi môi giới về những căn bạn thích. Miễn phí cho người thuê.",
   path: "/contact",
 });

@@ -6,6 +6,7 @@ import type { Apartment } from "types";
 import { listingPriceLabel } from "types";
 import { apartmentPath } from "@/lib/area-utils";
 import { T } from "@/components/T";
+import { GUIDE_AUTHOR } from "@/lib/seo";
 import { getGuideVi, type GuideArticleVi } from "@/app/lib/living-guide.vi";
 import { CtaButton } from "@/app/components/CtaButton";
 import { Section } from "@/app/components/sections";
@@ -317,7 +318,7 @@ function Block({ block, vb }: { block: GuideBlock; vb?: VB }) {
         <div className="mt-12">
           <SectionTitle title={block.title} vi={vb?.title} />
           <div className="mt-5 overflow-x-auto rounded-2xl border border-line">
-            <table className="w-full text-left text-sm">
+            <table className={`w-full text-left text-sm ${block.columns.length > 2 ? "min-w-[36rem]" : ""}`}>
               <thead className="bg-sand/60 text-muted">
                 <tr>
                   <td className="px-3 py-3 sm:px-5" />
@@ -405,6 +406,8 @@ export function GuideArticleContent({
             <V en={article.summary} vi={vi?.summary} />
           </p>
           <p className="mt-5 text-sm text-white/75">
+            <T en={`By ${GUIDE_AUTHOR}`} vi={`Tác giả: ${GUIDE_AUTHOR}`} />
+            {" · "}
             <T en={`${guideReadingMinutes(article)} min read`} vi={`${guideReadingMinutes(article)} phút đọc`} />
             {article.published && article.published !== article.updated && (
               <>

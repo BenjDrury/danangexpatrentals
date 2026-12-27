@@ -1,4 +1,4 @@
-import { absoluteUrl, SITE_NAME } from "@/lib/seo";
+import { absoluteUrl, GUIDE_AUTHOR, SITE_NAME } from "@/lib/seo";
 import { BASE, GUIDES, GUIDE_DISCLAIMER, OWNER_FAQS, PATHS, STEPS, UI, guidePath, type Guide, type Locale } from "./content";
 
 export function guideToMarkdown(g: Guide, locale: Locale): string {
@@ -16,7 +16,7 @@ export function guideToMarkdown(g: Guide, locale: Locale): string {
     [
       `# ${c.title}`,
       `> ${c.description}`,
-      `Source: ${SITE_NAME} — ${absoluteUrl(guidePath(g, locale))} — Updated ${g.updated} — Language: ${locale === "vi" ? "Vietnamese" : "English"}`,
+      `Source: ${SITE_NAME} — ${absoluteUrl(guidePath(g, locale))} — ${locale === "vi" ? "Tác giả:" : "By"} ${GUIDE_AUTHOR} — Updated ${g.updated} — Language: ${locale === "vi" ? "Vietnamese" : "English"}`,
       `Other language: ${absoluteUrl(guidePath(g, other))}`,
       c.intro,
       ...sections,

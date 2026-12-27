@@ -1,6 +1,6 @@
 "use client";
 
-import posthog from "posthog-js";
+import { withPostHog } from "@/lib/posthog-client";
 import { ANALYTICS_OPT_OUT_COOKIE, COMPANY_GROUP_TYPE } from "@/lib/analytics-constants";
 
 export { COMPANY_GROUP_TYPE };
@@ -25,23 +25,16 @@ function cookieOptedOut(): boolean {
 }
 
 function isCapturingDisabled(): boolean {
-  if (adminOptedOut || cookieOptedOut()) return true;
-  try {
-    return Boolean(posthog.has_opted_out_capturing?.());
-  } catch {
-    return false;
-  }
+  return adminOptedOut || cookieOptedOut();
 }
 
 /** Opt out of all PostHog capture (pageviews, autocapture, custom events). */
 export function disableAnalyticsForAdmin(): void {
   adminOptedOut = true;
-  try {
+  withPostHog((posthog) => {
     posthog.opt_out_capturing();
     posthog.reset(true);
-  } catch {
-    /* PostHog may not be ready yet */
-  }
+  });
 }
 
 /**
@@ -55,46 +48,42 @@ export function identifyUser(person: AnalyticsPerson): void {
   }
 
   adminOptedOut = false;
-  try {
-    posthog.opt_in_capturing();
-  } catch {
-    /* ignore */
-  }
-
   const name = person.name?.trim() || undefined;
-
-  posthog.identify(person.id, {
-    email: person.email ?? undefined,
-    name,
-    role: person.role ?? "partner",
-    estate_company_id: person.companyId ?? undefined,
-    company_name: person.companyName ?? undefined,
-  });
-
-  if (person.companyId && person.companyName) {
-    posthog.group(COMPANY_GROUP_TYPE, person.companyId, {
-      name: person.companyName,
+  withPostHog((posthog) => {
+    posthog.opt_in_capturing();
+    posthog.identify(person.id, {
+      email: person.email ?? undefined,
+      name,
+      role: person.role ?? "partner",
+      estate_company_id: person.companyId ?? undefined,
+      company_name: person.companyName ?? undefined,
     });
-  }
+    if (person.companyId && person.companyName) {
+      posthog.group(COMPANY_GROUP_TYPE, person.companyId, {
+        name: person.companyName,
+      });
+    }
+  });
 }
 
 /** Public-site event capture — no-ops for admins / opted-out sessions. */
 export function capture(event: string, properties?: AnalyticsProperties): void {
   if (isCapturingDisabled()) return;
-  try {
-    posthog.capture(event, properties);
-  } catch {
-    /* never break UX for analytics */
-  }
+  // PostHog may load a moment later: keep the time and address of the event itself.
+  const timestamp = new Date();
+  const $current_url = window.location.href;
+  withPostHog((posthog, waited) => {
+    if (posthog.has_opted_out_capturing()) return;
+    if (waited) posthog.capture(event, { $current_url, ...properties }, { timestamp });
+    else posthog.capture(event, properties);
+  });
 }
 
 /** Clear identity when the shared session ends. */
 export function resetAnalytics(): void {
   adminOptedOut = false;
-  try {
+  withPostHog((posthog) => {
     posthog.opt_in_capturing();
     posthog.reset();
-  } catch {
-    /* ignore */
-  }
+  });
 }

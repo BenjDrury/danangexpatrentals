@@ -74,25 +74,46 @@ export const GUIDE_VI_E: GuideVi = {
   },
 
   "new-ward-names": {
-    title: "Sáp nhập năm 2025 của Đà Nẵng: vì sao địa chỉ và tên khu vực có thể không khớp nhau",
+    title: "Tên phường mới ở Đà Nẵng từ tháng 7/2025: phường cũ nào thuộc phường nào",
     hubLabel: "Tên phường mới",
     summary:
-      "Việc sắp xếp lại đơn vị hành chính của Đà Nẵng giữa năm 2025 và ý nghĩa của nó với tên khu vực bạn thấy trên các tin đăng.",
+      "Đối chiếu phường cũ và phường mới, và ý nghĩa của thay đổi này với tên khu vực bạn thấy trên tin đăng.",
     description:
-      "Giải thích việc sắp xếp đơn vị hành chính năm 2025 của Đà Nẵng cho người thuê nhà: vì sao địa chỉ và tên phường thay đổi, tên khu vực vẫn được dùng thế nào trong đời sống và cần kiểm tra gì trong hợp đồng.",
+      "Tên phường cũ và mới của Đà Nẵng từ ngày 1/7/2025: An Thượng và Mỹ An thuộc phường Ngũ Hành Sơn, Phước Mỹ thuộc phường An Hải. Bảng đầy đủ cho người thuê nhà và những điều cần kiểm tra trong hợp đồng.",
     heroAlt: "Trụ sở Ủy ban nhân dân thành phố Đà Nẵng",
     blocks: [
       {
-        text: "Giữa năm 2025, Đà Nẵng sáp nhập với Quảng Nam lân cận, và chính quyền địa phương chuyển sang mô hình hai cấp gồm thành phố trực thuộc trung ương và các xã, phường. Cấp quận, huyện bị bỏ khỏi cơ cấu chính thức, và nhiều tên phường cùng ranh giới đã thay đổi. Với người thuê nhà, kết quả là địa chỉ chính thức và những cái tên mọi người dùng hằng ngày có thể khác nhau. Đây là phần định hướng bằng ngôn ngữ dễ hiểu; hãy kiểm tra các nguồn chính thức của Đà Nẵng để biết chính xác tên phường và ranh giới.",
+        text: "Giữa năm 2025, Đà Nẵng sáp nhập với Quảng Nam lân cận, và chính quyền địa phương chuyển sang mô hình hai cấp gồm thành phố trực thuộc trung ương và các xã, phường. Cấp quận, huyện bị bỏ khỏi cơ cấu chính thức, và nhiều tên phường cùng ranh giới đã thay đổi. Với người thuê nhà, kết quả là địa chỉ chính thức và những cái tên mọi người dùng hằng ngày có thể khác nhau. Bảng dưới đây theo đúng nghị quyết chính thức.",
       },
       {
         title: "Điều gì đã thay đổi",
         text: "Đà Nẵng mới có diện tích lớn hơn nhiều, với hệ thống phường và xã được sắp xếp lại. Địa chỉ trên giấy tờ chính thức nay dùng tên phường mới, trong khi nhiều người dân, tin đăng và bản đồ vẫn dùng tên quận và khu phố cũ.",
       },
       {
+        title: "Phường cũ và phường mới ở Đà Nẵng và Hội An",
+        columns: ["Gồm các phường cũ", "Tên quen gọi"],
+        rows: [
+          { label: "Ngũ Hành Sơn", cells: ["Mỹ An, Khuê Mỹ, Hòa Hải, Hòa Quý", "An Thượng, Mỹ An, Hòa Hải, FPT City"] },
+          { label: "An Hải", cells: ["Phước Mỹ, An Hải Bắc, An Hải Nam", "Sơn Trà: phía biển gần An Thượng và các cây cầu"] },
+          { label: "Sơn Trà", cells: ["Thọ Quang, Nại Hiên Đông, Mân Thái", "Sơn Trà: phía bắc, lên tới bán đảo"] },
+          { label: "Hải Châu", cells: ["Thanh Bình, Thuận Phước, Thạch Thang, Phước Ninh, Hải Châu", "Trung tâm thành phố"] },
+          { label: "Hòa Cường", cells: ["Bình Thuận, Hòa Thuận Tây, Hòa Cường Bắc, Hòa Cường Nam", "Phía nam trung tâm, vẫn quen gọi là Hải Châu"] },
+          { label: "Thanh Khê", cells: ["Xuân Hà, Chính Gián, Thạc Gián, Thanh Khê Tây, Thanh Khê Đông", "Thanh Khê"] },
+          { label: "An Khê", cells: ["Hòa An, Hòa Phát, An Khê", "Phía tây sân bay"] },
+          { label: "Hòa Xuân", cells: ["Hòa Xuân, xã Hòa Châu và xã Hòa Phước", "Hòa Xuân"] },
+          { label: "Cẩm Lệ", cells: ["Hòa Thọ Tây, Hòa Thọ Đông, Khuê Trung", "Cẩm Lệ"] },
+          { label: "Hòa Khánh", cells: ["Hòa Khánh Nam, Hòa Minh và xã Hòa Sơn", "Liên Chiểu"] },
+          { label: "Liên Chiểu", cells: ["Hòa Khánh Bắc và một phần xã Hòa Liên", "Liên Chiểu"] },
+          { label: "Hải Vân", cells: ["Hòa Hiệp Bắc, Hòa Hiệp Nam, xã Hòa Bắc và một phần xã Hòa Liên", "Liên Chiểu, về phía đèo Hải Vân"] },
+          { label: "Hội An", cells: ["Minh An, Cẩm Phô, Sơn Phong, Cẩm Nam và xã Cẩm Kim", "Phố cổ Hội An"] },
+          { label: "Hội An Đông", cells: ["Cẩm Châu, Cửa Đại và xã Cẩm Thanh", "Hội An, Cửa Đại"] },
+          { label: "Hội An Tây", cells: ["Thanh Hà, Tân An, Cẩm An và xã Cẩm Hà", "Hội An, An Bàng"] },
+        ],
+      },
+      {
         title: "Tên khu vực vẫn được dùng thế nào trong đời sống",
         text: "Trong giao tiếp, mọi người vẫn nói An Thượng, Mỹ An, Sơn Trà, Ngũ Hành Sơn và Hải Châu. Đây là những tên chúng tôi dùng để mô tả cảm nhận của từng khu vực, bất kể phường chính thức trên giấy tờ là gì.",
-        linkLabel: "Xem các khu vực ở Đà Nẵng",
+        linkLabel: "So sánh các khu ở Đà Nẵng",
       },
       {
         title: "Cần kiểm tra gì trong hợp đồng và đăng ký",
@@ -107,6 +128,15 @@ export const GUIDE_VI_E: GuideVi = {
         title: "Vì sao điều này quan trọng",
         text: "Địa chỉ không khớp có thể làm chậm các thủ tục như đăng ký tạm trú hoặc gia hạn visa, nên đáng để kiểm tra sớm.",
         linkLabel: "Đọc hướng dẫn về đăng ký tạm trú",
+      },
+      {
+        title: "Nguồn",
+        items: [
+          {
+            label: "Nghị quyết 1659/NQ-UBTVQH15 ngày 16/6/2025 (Xây dựng chính sách, Chính phủ)",
+            note: "Toàn bộ 23 phường, 70 xã và một đặc khu của Đà Nẵng mới, áp dụng từ ngày 1/7/2025",
+          },
+        ],
       },
       {
         title: "Câu hỏi thường gặp",

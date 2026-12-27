@@ -5,6 +5,6 @@ export { default } from "@/app/how-it-works/page";
 export const generateMetadata = metadataFor({
   title: "How It Works",
   description:
-    "Find out how we match you with apartments in Da Nang. Tell us your budget and timing — we check real availability and send options within 24 hours.",
+    "Ask about a home, or tell us your budget and dates. We ask the agent if it is still free and put you in touch. You view it and sign with the owner. Free for renters.",
   path: "/how-it-works",
 });

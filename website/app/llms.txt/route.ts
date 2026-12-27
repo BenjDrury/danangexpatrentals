@@ -5,7 +5,7 @@ import { AMENITIES, LANDING_QUERIES, browseLink, describeBrowse } from "@/lib/ap
 import { areaDisplayName, areaPath } from "@/lib/area-utils";
 import { GUIDES, PATHS, BASE, guidePath } from "@/lib/landlord/content";
 import { REQUEST_PROCESS, USAGE_POLICY_SHORT } from "@/lib/ai-policy";
-import { DEFAULT_DESCRIPTION, SITE_NAME, getSiteUrl } from "@/lib/seo";
+import { DEFAULT_DESCRIPTION, SERVICE_DESCRIPTION, SITE_NAME, getSiteUrl } from "@/lib/seo";
 
 export const revalidate = 3600;
 
@@ -22,13 +22,13 @@ export async function GET() {
     "",
     `> ${DEFAULT_DESCRIPTION}`,
     "",
-    "Apartment listings and free matching for foreigners renting in Da Nang and Hoi An, Vietnam, with neighbourhood guides and practical moving advice.",
+    SERVICE_DESCRIPTION.en,
     "",
-    "How the service works: renters tell us their budget, dates and area; we check availability with English-friendly local agents and send a shortlist within 24 hours, then introduce the renter to the agent and help with viewings and pricing guidance. Matching is free for renters.",
+    `Homes listed on ${new Date().toISOString().slice(0, 10)}: ${homes.length.toLocaleString("en-US")}. Benji runs the site, which started in 2026.`,
     "",
-    "Listings come from public posts by agents and owners. Each shows the deposit and agency fee, plus the minimum lease when the post states one, and is removed automatically 30 days after it was last posted or confirmed. Availability is re-checked with the agent when a renter asks about a home.",
+    "Homes come from public posts by agents and owners, or from agents with a partner account. A home comes off the site 30 days after it was last posted or confirmed. When a renter asks about one, we ask the agent if it is still free. The deposit, agency fee and minimum lease are shown when the listing states them; otherwise ask the agent.",
     "",
-    "Renters sign the lease with the owner or the owner’s agent and pay them directly; Da Nang Expat Rentals is not a party to the lease, does not hold deposits, and its role ends at signing; after that the landlord or agent handles repairs, bills, renewals and the deposit. Any agency fee is set by the agent and shown on the listing. Before paying, renters check the owner’s ID and ownership certificate (or written authority) at the viewing; the lease guide lists the documents.",
+    "Renters pay Da Nang Expat Rentals nothing. They sign with the owner or the owner’s agent and pay them directly, including any agency fee. Our part ends at signing; after that the landlord or agent handles repairs, bills, renewals and the deposit refund. Renters check the owner’s ID and ownership certificate (or written authority) at the viewing, before paying; the lease guide lists the documents. We do not inspect homes, check ownership or hold deposits.",
     "",
     "**What happens after a request:**",
     ...REQUEST_PROCESS.map((line) => `- ${line}`),
@@ -46,7 +46,7 @@ export async function GET() {
     link("Areas", "/areas", "Da Nang neighbourhood guides with typical rents"),
     link("Living in Da Nang", "/moving-guide", "visas, costs, daily life, coworking, activities"),
     link("How it works", "/how-it-works", "how matching works"),
-    link("Why us", "/why-us"),
+    link("Who we are", "/why-us", "who runs the site, and who does what"),
     link("Avoid scams", "/avoid-scams", "rental scams and how to check a landlord"),
     link("FAQ", "/faq"),
     link("Contact", "/contact"),
@@ -54,6 +54,8 @@ export async function GET() {
     "## Search links",
     "",
     `Open or share a filtered list with ${base}/apartments and any of: area (${areas.map((a) => areaPath(a).replace("/areas/", "")).join(", ")}), bedrooms (studio, 1, 2, 3 = three or more), type (apartment, house, villa, serviced), min_price and max_price (USD a month), has (${AMENITIES.map((a) => a.key).join(", ")}; comma-separated), furnished=1, q (plain words such as "2 bedrooms with a pool under $600", or a street or building name), max_lease_months, max_deposit_months, sort (price_asc, price_desc, newest), page.`,
+    "",
+    `Markdown: add .md to a listing or area address, or use ${base}/apartments.md with the same filters. Sending "Accept: text/markdown" to the normal address works too.`,
     "",
     link("1-bedroom in An Thuong & My An under $400", "/apartments?area=an-thuong-my-an&bedrooms=1&max_price=400"),
     ...LANDING_QUERIES.map((q) => link(describeBrowse(q).en, browseLink(q, areas))),

@@ -1,11 +1,12 @@
 "use client";
 
-import { useActionState, useCallback, useEffect, useId, useState } from "react";
+import { useActionState, useCallback, useEffect, useId, useState, type FormEvent } from "react";
 import { createPortal } from "react-dom";
 import { capture } from "@/lib/analytics";
 import { usePick } from "@/components/useLang";
 import { submitLead, type LeadState } from "@/app/actions/lead";
 import { AccountAfterRequest, CreateAccountBox } from "@/app/components/RenterAccount";
+import { checkRequestContact } from "@/lib/request-contact";
 import { useSavedRequestDetails } from "@/app/hooks/useSavedRequestDetails";
 
 const initialState: LeadState = { ok: false, error: "" };
@@ -141,6 +142,7 @@ function InquiryForm({
 }) {
   const t = usePick();
   const { saved, loaded, save } = useSavedRequestDetails();
+  const [problem, setProblem] = useState<{ en: string; vi: string } | null>(null);
   const [state, formAction, isPending] = useActionState(
     async (_: LeadState, formData: FormData) => {
       const result = await submitLead(formData);
@@ -151,7 +153,7 @@ function InquiryForm({
           length_of_stay: String(formData.get("length_of_stay") || "") || null,
           preferred_area: String(formData.get("preferred_area") || "") || null,
           has_move_date: !!formData.get("move_date"),
-          has_email: true,
+          has_email: !!String(formData.get("email") || "").trim(),
           has_whatsapp: !!String(formData.get("whatsapp") || "").trim(),
           has_apartment_id: true,
           has_area_id: !!formData.get("area_id"),
@@ -169,14 +171,26 @@ function InquiryForm({
     initialState
   );
 
+  /** Checked before sending: React empties the form after every send, also when the server says no. */
+  function checkFirst(e: FormEvent<HTMLFormElement>) {
+    const contact = checkRequestContact(new FormData(e.currentTarget));
+    setProblem(contact.ok ? null : contact.error);
+    if (!contact.ok) {
+      e.preventDefault();
+      capture("lead_submit_failed", { error: contact.error.en, source: "listing_inquiry_overlay" });
+    }
+  }
+
   if (state.ok) {
     return (
       <div className="py-6 text-center">
         <p className="font-display text-xl font-semibold text-charcoal">
-          {t("Thanks. An email is on its way, and then a person writes to you.", "Cảm ơn bạn. Email đang được gửi, sau đó sẽ có người trả lời bạn.")}
+          {state.replyBy === "whatsapp"
+            ? t("Thanks. We have your request, and a person writes to you on WhatsApp.", "Cảm ơn bạn. Chúng tôi đã nhận yêu cầu và sẽ có người nhắn cho bạn qua WhatsApp.")
+            : t("Thanks. An email is on its way, and then a person writes to you.", "Cảm ơn bạn. Email đang được gửi, sau đó sẽ có người trả lời bạn.")}
         </p>
         <p className="mt-2 text-muted">
-          {t("Watch for an email about this apartment.", "Hãy kiểm tra email để biết thông tin về căn hộ này.")}
+          {t("Watch for a message about this apartment.", "Hãy chú ý tin nhắn của chúng tôi về căn hộ này.")}
         </p>
         <AccountAfterRequest account={state.account} />
         <button
@@ -191,16 +205,10 @@ function InquiryForm({
   }
 
   return (
-    <form key={loaded ? "saved" : "initial"} action={formAction} className="flex flex-col gap-4">
+    <form key={loaded ? "saved" : "initial"} action={formAction} onSubmit={checkFirst} className="flex flex-col gap-4">
       <p className="text-sm leading-relaxed text-muted">
-        {t("Leave your email. We ask the agent if the home is still free and for a viewing, in person or by video. Free for renters.", "Để lại email. Chúng tôi hỏi môi giới xem nhà còn trống không và đề nghị cho xem nhà, trực tiếp hoặc qua video. Miễn phí cho người thuê.")}
+        {t("Leave your email or WhatsApp number, one is enough. We ask the agent if the home is still free and for a viewing, in person or by video. Free for renters.", "Để lại email hoặc số WhatsApp, chỉ cần một trong hai. Chúng tôi hỏi môi giới xem nhà còn trống không và đề nghị cho xem nhà, trực tiếp hoặc qua video. Miễn phí cho người thuê.")}
       </p>
-
-      {state.ok === false && state.error ? (
-        <p className="rounded-quieter bg-red-50 px-4 py-3 text-sm font-medium text-red-800">
-          {state.error}
-        </p>
-      ) : null}
 
       <input type="hidden" name="apartment_id" value={apartmentId} />
       {areaId ? <input type="hidden" name="area_id" value={areaId} /> : null}
@@ -216,7 +224,6 @@ function InquiryForm({
           type="email"
           id="inquiry_email"
           name="email"
-          required
           placeholder="you@example.com"
           className={inputClass}
           autoComplete="email"
@@ -227,7 +234,7 @@ function InquiryForm({
 
       <div>
         <label htmlFor="inquiry_whatsapp" className="mb-1.5 block text-sm font-medium text-charcoal">
-          WhatsApp <span className="font-normal text-muted">{t("(optional, faster reply)", "(không bắt buộc, phản hồi nhanh hơn)")}</span>
+          WhatsApp <span className="font-normal text-muted">{t("(with country code)", "(kèm mã quốc gia)")}</span>
         </label>
         <input
           type="tel"
@@ -273,6 +280,12 @@ function InquiryForm({
       </div>
 
       <CreateAccountBox />
+
+      {problem || (!isPending && state.error) ? (
+        <p role="alert" className="rounded-quieter bg-red-50 px-4 py-3 text-sm font-medium text-red-800">
+          {problem ? t(problem.en, problem.vi) : state.error}
+        </p>
+      ) : null}
 
       <button
         type="submit"

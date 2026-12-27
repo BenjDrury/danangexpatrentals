@@ -397,7 +397,7 @@ export default async function ApartmentPage({ params }: Props) {
               className="mt-8 hidden w-full justify-center rounded-quieter bg-ocean px-6 py-4 text-base font-semibold text-white transition hover:bg-ocean-deep lg:inline-flex"
             />
             <p className="mt-3 text-sm text-muted lg:text-center">
-              <T en="Free for renters. You get an email straight away." vi="Miễn phí cho người thuê. Bạn nhận email ngay." />
+              <T en="Free for renters. Leave your email or WhatsApp number." vi="Miễn phí cho người thuê. Chỉ cần để lại email hoặc số WhatsApp." />
             </p>
             <AskingSteps partner={Boolean(realtor?.verified)} />
           </div>

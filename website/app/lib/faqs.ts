@@ -18,7 +18,7 @@ export const SITE_FAQS: { question: string; answer: string }[] = [
   {
     question: "How quickly will I hear back?",
     answer:
-      "You get an email straight away. Then we ask the agent and write to you when they answer.",
+      "If you leave your email, you get one straight away. Then we ask the agent and write to you by email or WhatsApp when they answer.",
   },
   {
     question: "How current are the listings?",
@@ -97,7 +97,7 @@ export const SITE_FAQS_VI: { question: string; answer: string }[] = [
   {
     question: "Bao lâu thì mình nhận được trả lời?",
     answer:
-      "Bạn nhận email ngay. Sau đó chúng tôi hỏi môi giới và báo cho bạn khi họ trả lời.",
+      "Nếu để lại email, bạn nhận email ngay. Sau đó chúng tôi hỏi môi giới và báo cho bạn qua email hoặc WhatsApp khi họ trả lời.",
   },
   {
     question: "Tin đăng có cập nhật không?",

@@ -13,7 +13,7 @@ export const metadata: Metadata = buildPageMetadata({
 
 export default function PrivacyPage() {
   return (
-    <LegalDoc title="Imprint & Privacy" updated="24 December 2026">
+    <LegalDoc title="Imprint & Privacy" updated="27 December 2026">
       <LegalSection title="A. Imprint / provider information">
         <p>
           Information about the service provider of this website and related
@@ -79,7 +79,7 @@ export default function PrivacyPage() {
         <ul className="list-disc space-y-2 pl-5">
           <li>
             <span className="font-medium text-charcoal">Match / concierge form:</span>{" "}
-            Email (required), WhatsApp number (optional), budget range, move date,
+            Email address or WhatsApp number (at least one), Zalo number (optional), budget range, move date,
             length of stay, preferred area, and related notes; plus any apartment
             or area IDs you came from.
           </li>

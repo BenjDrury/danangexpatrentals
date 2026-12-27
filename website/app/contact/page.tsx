@@ -113,13 +113,13 @@ export default async function ContactPage({ searchParams }: Props) {
                 <p className="mt-2 text-muted leading-relaxed">
                   {isListingRequest ? (
                     <T
-                      en="You get an email straight away. After that a person writes to you, and can suggest other homes if this one is taken."
-                      vi="Bạn nhận email ngay. Sau đó sẽ có người trả lời bạn, và có thể gợi ý căn khác nếu căn này đã có người thuê."
+                      en="If you leave your email, you get one straight away. After that a person writes to you, and can suggest other homes if this one is taken."
+                      vi="Nếu để lại email, bạn nhận email ngay. Sau đó sẽ có người trả lời bạn, và có thể gợi ý căn khác nếu căn này đã có người thuê."
                     />
                   ) : (
                     <T
-                      en="You get an email straight away. After that a person writes to you."
-                      vi="Bạn nhận email ngay. Sau đó sẽ có người trả lời bạn."
+                      en="If you leave your email, you get one straight away. After that a person writes to you."
+                      vi="Nếu để lại email, bạn nhận email ngay. Sau đó sẽ có người trả lời bạn."
                     />
                   )}
                 </p>

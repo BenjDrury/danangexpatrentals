@@ -151,7 +151,7 @@ export function TaskCard({ task, compact = false }: { task: TaskView; compact?: 
         <p className="mt-2 text-sm text-muted">
           Renter:{" "}
           <a className="text-ocean hover:underline" href={`/leads/${task.lead.id}`}>
-            {task.lead.email ?? "open"}
+            {task.lead.email ?? task.lead.whatsapp ?? "open"}
           </a>
           {[task.lead.moveDate && `move ${task.lead.moveDate}`, task.lead.budget && `budget ${task.lead.budget}`, task.lead.area]
             .filter(Boolean)
@@ -197,7 +197,7 @@ export function TaskCard({ task, compact = false }: { task: TaskView; compact?: 
             <ChatButton who={{ companyId: r.id }} name={r.name} label={`Messages with realtor (${r.messageCount})`} />
           ) : null}
           {task.lead ? (
-            <ChatButton who={{ leadId: task.lead.id }} name={task.lead.email ?? "Renter"} label="Messages with renter" />
+            <ChatButton who={{ leadId: task.lead.id }} name={task.lead.email ?? task.lead.whatsapp ?? "Renter"} label="Messages with renter" />
           ) : null}
         </div>
       ) : null}

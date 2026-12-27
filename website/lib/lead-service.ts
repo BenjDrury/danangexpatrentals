@@ -17,7 +17,8 @@ export const UUID_RE =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 export type LeadInput = {
-  email: string;
+  /** Email or WhatsApp: at least one is set (checkRequestContact, or the API's own check). */
+  email: string | null;
   whatsapp?: string | null;
   zalo?: string | null;
   preferred_contact?: "email" | "whatsapp" | "zalo" | null;
@@ -55,7 +56,15 @@ export async function createLead(input: LeadInput): Promise<LeadResult> {
   const channel = input.channel ?? "website";
   const apartmentId = input.apartment_id ?? null;
   const areaId = input.area_id ?? null;
-  const { email, whatsapp, zalo, preferred_contact, budget_range, move_date, length_of_stay, preferred_area } = input;
+  const { email, whatsapp, zalo, budget_range, move_date, length_of_stay, preferred_area } = input;
+
+  // The form preselects WhatsApp, so someone who left only an email or only a number gets that instead.
+  const preferred_contact = !email
+    ? "whatsapp"
+    : input.preferred_contact === "whatsapp" && !whatsapp
+      ? "email"
+      : input.preferred_contact;
+  const contact = email ?? `WhatsApp ${whatsapp}`;
 
   // Set here (not by the database) so the auto-reply can log itself against this lead.
   const leadId = crypto.randomUUID();
@@ -104,13 +113,15 @@ export async function createLead(input: LeadInput): Promise<LeadResult> {
         replyTo: RESEND_REPLY_TO_EMAIL,
         to: LEAD_NOTIFY_EMAIL,
         subject: apartmentId
-          ? `${prefix}Listing inquiry: ${email}`
-          : `${prefix}New lead: ${email} – ${budget_range || "no budget"} – ${move_date || "no date"}`,
+          ? `${prefix}Listing inquiry: ${contact}`
+          : `${prefix}New lead: ${contact} – ${budget_range || "no budget"} – ${move_date || "no date"}`,
         text: [
           channel === "ai_agent"
             ? `Submitted by an AI assistant${input.agent_name ? ` (${input.agent_name})` : ""} on behalf of the renter, who confirmed consent.`
             : null,
-          `Email: ${email}`,
+          email
+            ? `Email: ${email}`
+            : `No email, so no automatic reply went out. Write to them on WhatsApp: https://wa.me/${whatsapp?.replace(/\D/g, "")}`,
           whatsapp ? `WhatsApp: ${whatsapp}` : null,
           zalo ? `Zalo: ${zalo}` : null,
           preferred_contact ? `Preferred contact: ${preferred_contact}` : null,
@@ -131,16 +142,18 @@ export async function createLead(input: LeadInput): Promise<LeadResult> {
   }
 
   // Same email the admin lead page suggests, sent to whoever made the request.
-  await sendLeadAutoReply({
-    id: leadId,
-    email,
-    budget_range: budget_range || null,
-    move_date: move_date || null,
-    length_of_stay: length_of_stay || null,
-    preferred_area: preferred_area || null,
-    apartment_id: apartmentId,
-    area_id: areaId,
-  });
+  if (email) {
+    await sendLeadAutoReply({
+      id: leadId,
+      email,
+      budget_range: budget_range || null,
+      move_date: move_date || null,
+      length_of_stay: length_of_stay || null,
+      preferred_area: preferred_area || null,
+      apartment_id: apartmentId,
+      area_id: areaId,
+    });
+  }
 
   // Tell the realtor who owns the listing, right away. If this fails, the daily job in the partner app sends it.
   const partnerUrl = process.env.NEXT_PUBLIC_PARTNER_URL?.replace(/\/$/, "");
@@ -164,7 +177,7 @@ export async function createLead(input: LeadInput): Promise<LeadResult> {
     length_of_stay: length_of_stay || null,
     preferred_area: preferred_area || null,
     has_move_date: !!move_date,
-    has_email: true,
+    has_email: !!email,
     has_whatsapp: !!whatsapp,
     has_zalo: !!zalo,
     preferred_contact: preferred_contact || null,

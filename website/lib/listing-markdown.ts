@@ -83,7 +83,7 @@ export function listingToMarkdown(a: Apartment, area: Area | null, realtor: Publ
     a.description && `## About this home\n\n${a.description}`,
     offers.length > 0 &&
       `## Also listed by other agents\n\n${list(offers.map((o) => `${link(o.agent ?? "Another agent", apartmentPath(o.apartment))}: ${listingPriceLabel(o.apartment)}`))}\n\nMatched by street, bedrooms, rent, and size or description. It is most likely the same home.`,
-    "Free for renters. You get an email straight away when you ask about the home. Photos are on the web page.",
+    "Free for renters. Ask about the home with your email or WhatsApp number. Photos are on the web page.",
     list([
       link(describeBrowse(similar).en, browseLink(similar, area ? [area] : [])),
       area && link(`${areaName}: rents and area guide`, areaPath(area)),

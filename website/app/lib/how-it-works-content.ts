@@ -4,8 +4,8 @@ export const STEPS = [
     vi: { t: "Hỏi về một căn, hoặc cho biết bạn cần gì", b: "Ngân sách, khu vực, ngày dọn vào và thời gian muốn ở." },
   },
   {
-    en: { t: "You get an email straight away", b: "If you told us what you need, it includes homes to start with." },
-    vi: { t: "Bạn nhận email ngay", b: "Nếu bạn cho biết nhu cầu, email có sẵn vài căn để xem trước." },
+    en: { t: "You get an email straight away", b: "If you told us what you need, it includes homes to start with. If you leave only a WhatsApp number, a person writes to you there." },
+    vi: { t: "Bạn nhận email ngay", b: "Nếu bạn cho biết nhu cầu, email có sẵn vài căn để xem trước. Nếu chỉ để lại số WhatsApp, sẽ có người nhắn cho bạn qua đó." },
   },
   {
     en: { t: "We ask the agent", b: "We find out if the home is still free and pass on the answer." },

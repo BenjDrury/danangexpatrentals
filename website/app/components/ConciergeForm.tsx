@@ -1,11 +1,12 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState, type FormEvent } from "react";
 import { capture } from "@/lib/analytics";
 import { T } from "@/components/T";
 import { usePick } from "@/components/useLang";
 import { submitLead, type LeadState } from "@/app/actions/lead";
 import { AccountAfterRequest, CreateAccountBox } from "@/app/components/RenterAccount";
+import { checkRequestContact } from "@/lib/request-contact";
 import { useSavedRequestDetails } from "@/app/hooks/useSavedRequestDetails";
 
 const initialState: LeadState = { ok: false, error: "" };
@@ -30,6 +31,7 @@ export function ConciergeForm({
 }: ConciergeFormProps = {}) {
   const t = usePick();
   const { saved, loaded, save } = useSavedRequestDetails();
+  const [problem, setProblem] = useState<{ en: string; vi: string } | null>(null);
   const [state, formAction, isPending] = useActionState(
     async (_: LeadState, formData: FormData) => {
       const result = await submitLead(formData);
@@ -40,7 +42,7 @@ export function ConciergeForm({
           length_of_stay: String(formData.get("length_of_stay") || "") || null,
           preferred_area: String(formData.get("preferred_area") || "") || null,
           has_move_date: !!formData.get("move_date"),
-          has_email: true,
+          has_email: !!String(formData.get("email") || "").trim(),
           has_whatsapp: !!String(formData.get("whatsapp") || "").trim(),
           has_zalo: !!String(formData.get("zalo") || "").trim(),
           preferred_contact: String(formData.get("preferred_contact") || "") || null,
@@ -60,14 +62,31 @@ export function ConciergeForm({
     initialState
   );
 
+  /** Checked before sending: React empties the form after every send, also when the server says no. */
+  function checkFirst(e: FormEvent<HTMLFormElement>) {
+    const contact = checkRequestContact(new FormData(e.currentTarget));
+    setProblem(contact.ok ? null : contact.error);
+    if (!contact.ok) {
+      e.preventDefault();
+      capture("lead_submit_failed", { error: contact.error.en, source: initialApartmentId ? "concierge_form_listing" : "concierge_form" });
+    }
+  }
+
   if (state.ok) {
     return (
       <div className="rounded-soft bg-palm-soft px-6 py-10 text-center">
         <p className="font-display text-xl font-semibold text-charcoal">
-          <T
-            en="Thanks. An email is on its way, and then a person writes to you."
-            vi="Cảm ơn bạn. Email đang được gửi, sau đó sẽ có người trả lời bạn."
-          />
+          {state.replyBy === "whatsapp" ? (
+            <T
+              en="Thanks. We have your request, and a person writes to you on WhatsApp."
+              vi="Cảm ơn bạn. Chúng tôi đã nhận yêu cầu và sẽ có người nhắn cho bạn qua WhatsApp."
+            />
+          ) : (
+            <T
+              en="Thanks. An email is on its way, and then a person writes to you."
+              vi="Cảm ơn bạn. Email đang được gửi, sau đó sẽ có người trả lời bạn."
+            />
+          )}
         </p>
         <p className="mt-2 text-muted">
           {listingTitle ? (
@@ -85,7 +104,7 @@ export function ConciergeForm({
   }
 
   return (
-    <form key={loaded ? "saved" : "initial"} action={formAction} className="flex flex-col gap-5">
+    <form key={loaded ? "saved" : "initial"} action={formAction} onSubmit={checkFirst} className="flex flex-col gap-5">
       {listingTitle ? (
         <div className="rounded-quieter border border-ocean/20 bg-ocean/5 px-4 py-3">
           <p className="text-xs font-medium uppercase tracking-wide text-ocean">
@@ -100,11 +119,12 @@ export function ConciergeForm({
         </div>
       ) : null}
 
-      {state.ok === false && state.error && (
-        <p className="rounded-quieter bg-red-50 px-4 py-3 text-sm font-medium text-red-800">
-          {state.error}
-        </p>
-      )}
+      <p className="text-sm text-muted">
+        <T
+          en="Leave your email or WhatsApp number. One of the two is enough."
+          vi="Để lại email hoặc số WhatsApp. Chỉ cần một trong hai."
+        />
+      </p>
       <div>
         <label htmlFor="email" className="mb-1.5 block text-sm font-medium text-charcoal">
           <T en="Your email" vi="Email của bạn" />
@@ -113,7 +133,6 @@ export function ConciergeForm({
           type="email"
           id="email"
           name="email"
-          required
           placeholder="you@example.com"
           className={inputClass}
           autoComplete="email"
@@ -124,7 +143,7 @@ export function ConciergeForm({
         <label htmlFor="whatsapp" className="mb-1.5 block text-sm font-medium text-charcoal">
           WhatsApp{" "}
           <span className="font-normal text-muted">
-            <T en="(optional, faster reply)" vi="(không bắt buộc, phản hồi nhanh hơn)" />
+            <T en="(with country code)" vi="(kèm mã quốc gia)" />
           </span>
         </label>
         <input
@@ -239,6 +258,11 @@ export function ConciergeForm({
         <input type="hidden" name="apartment_id" value={initialApartmentId} />
       )}
       <CreateAccountBox />
+      {problem || (!isPending && state.error) ? (
+        <p role="alert" className="rounded-quieter bg-red-50 px-4 py-3 text-sm font-medium text-red-800">
+          {problem ? t(problem.en, problem.vi) : state.error}
+        </p>
+      ) : null}
       <button
         type="submit"
         disabled={isPending}

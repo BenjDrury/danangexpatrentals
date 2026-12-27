@@ -66,7 +66,7 @@ The Vietnamese copy (`vi=` props, `guide-vi/`, `SITE_FAQS_VI`) follows the same 
 |---|---|
 | What we are | `SERVICE_DESCRIPTION` in `website/lib/seo.ts`, word for word. |
 | Listings | Homes come from public posts by agents and owners, or from agents with a partner account. A home comes off the site 30 days after it was last posted or confirmed. |
-| Reply time | You get an email straight away. Then we ask the agent and write to you when they answer. (No hours or days: replies depend on the agent.) |
+| Reply time | If you leave your email, you get one straight away. Then we ask the agent and write to you by email or WhatsApp when they answer. (No hours or days: replies depend on the agent.) |
 | Language | We write to the agent in Vietnamese and to you in English. |
 | Who runs it | Benji runs Da Nang Expat Rentals and writes the guides. |
 | Availability | When you ask about a home, we ask the agent if it is still free. |

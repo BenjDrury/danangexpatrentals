@@ -25,21 +25,21 @@ const TRUST_POINTS = [
     icon: "2",
   },
   {
-    title: <T en="Clear pricing" vi="Giá rõ ràng" />,
+    title: <T en="Free for renters" vi="Miễn phí cho người thuê" />,
     body: (
       <T
-        en="Monthly rent up front, with notes on deposits and utilities when we have them."
-        vi="Giá thuê hàng tháng nêu rõ ngay từ đầu, kèm ghi chú về tiền cọc và chi phí điện nước khi có."
+        en="You pay us nothing. Rent, deposit and any agent fee go straight to the owner or agent."
+        vi="Bạn không trả gì cho chúng tôi. Tiền thuê, tiền cọc và phí môi giới (nếu có) trả thẳng cho chủ nhà hoặc môi giới."
       />
     ),
     icon: "3",
   },
   {
-    title: <T en="Local guidance" vi="Tư vấn từ người địa phương" />,
+    title: <T en="Area guides" vi="Hướng dẫn khu vực" />,
     body: (
       <T
-        en="Neighbourhood advice from someone living in Da Nang and working with local agents."
-        vi="Lời khuyên về khu vực từ người đang sống tại Đà Nẵng và làm việc với các môi giới địa phương."
+        en="Typical rents for each area, taken from the homes on this site today."
+        vi="Giá thuê phổ biến của từng khu, tính từ các căn đang có trên trang hôm nay."
       />
     ),
     icon: "4",
@@ -57,8 +57,8 @@ export function SectionTrustTeaser({
   heading = <T en="What you can expect" vi="Bạn có thể trông đợi gì" />,
   description = (
     <T
-      en="We shortlist real apartments and help you understand the area — so you can decide with less guesswork."
-      vi="Chúng tôi chọn lọc những căn hộ thật và giúp bạn hiểu rõ khu vực — để bạn quyết định bớt phải đoán mò."
+      en="We find out if a home is still free and connect you with the agent. You decide after you have seen it."
+      vi="Chúng tôi hỏi xem nhà còn trống không và kết nối bạn với môi giới. Bạn quyết định sau khi đã xem nhà."
     />
   ),
   linkHref = "/why-us",

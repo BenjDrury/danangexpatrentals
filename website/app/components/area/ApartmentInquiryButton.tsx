@@ -173,7 +173,7 @@ function InquiryForm({
     return (
       <div className="py-6 text-center">
         <p className="font-display text-xl font-semibold text-charcoal">
-          {t("Thanks — we’ll be in touch within 24 hours.", "Cảm ơn bạn — chúng tôi sẽ liên hệ trong vòng 24 giờ.")}
+          {t("Thanks. An email is on its way, and then a person writes to you.", "Cảm ơn bạn. Email đang được gửi, sau đó sẽ có người trả lời bạn.")}
         </p>
         <p className="mt-2 text-muted">
           {t("Watch for an email about this apartment.", "Hãy kiểm tra email để biết thông tin về căn hộ này.")}
@@ -193,7 +193,7 @@ function InquiryForm({
   return (
     <form key={loaded ? "saved" : "initial"} action={formAction} className="flex flex-col gap-4">
       <p className="text-sm leading-relaxed text-muted">
-        {t("Leave your email. We check with the agent and reply within 24 hours, then help you set up a viewing in person or by video. Free for renters.", "Để lại email. Chúng tôi hỏi môi giới và trả lời trong vòng 24 giờ, sau đó giúp bạn hẹn xem nhà trực tiếp hoặc qua video. Miễn phí cho người thuê.")}
+        {t("Leave your email. We ask the agent if the home is still free and for a viewing, in person or by video. Free for renters.", "Để lại email. Chúng tôi hỏi môi giới xem nhà còn trống không và đề nghị cho xem nhà, trực tiếp hoặc qua video. Miễn phí cho người thuê.")}
       </p>
 
       {state.ok === false && state.error ? (

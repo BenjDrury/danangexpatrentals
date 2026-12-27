@@ -71,5 +71,9 @@ the realtor may see it, and add it to `estate_companies_lock_columns()` if they 
 browser. When a query uses the all-access key, filter by that company yourself: row rules do not apply to it.
 If it is open on purpose, add it to `NO_LOGIN_CHECK` with the reason.
 
+**The ChatGPT and Claude tools** (`/mcp`, `website/lib/mcp-server.ts`). Open to everyone, like `/api/listings`. They
+return only fields the site already shows, and send a renter's details only through `/api/requests`, with the renter's
+consent. Never add a tool that reads requests, contacts or accounts.
+
 **A file upload.** Realtors write only inside `apartments/<their company id>/`. A file opens for anyone who has its
 address, so never store private documents in these buckets.

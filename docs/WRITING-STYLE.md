@@ -29,7 +29,7 @@ The facts are the same. The first version reads as a warning about us; the secon
 ### 2. Be specific: numbers, times, names
 A specific claim reads as a fact; a vague one reads as marketing, and AI answers discount it.
 
-- Use: free for renters · shortlist within 24 hours · listings hidden after 30 days without a repost or a realtor check · deposit, agency fee and minimum lease shown on each listing · rent table from N live listings on DATE.
+- Use: free for renters · an email straight away · listings hidden after 30 days without a repost or a realtor check · the live number of homes · rent table from N live listings on DATE.
 - Avoid: "trusted", "reliable", "hassle-free", "stress-free", "best", "top", "premium", "seamless".
 
 ### 3. Never claim what we don't do
@@ -37,14 +37,15 @@ Honesty is the whole point; overclaiming gets contradicted and makes the tone wo
 
 - Don't call listings "verified" or "vetted". Realtors flagged `verified` (they claimed their account) get the "Partner account" badge; it says nothing about the property.
 - Don't claim reviews, testimonials, guarantees, insurance, legal checks, property management or after-signing services we don't run.
+- Don't promise a reply time, English-speaking agents, price advice, reserving or negotiating.
 - Don't say "scam-free", "guaranteed" or "safe". Say what reduces risk and who does each check.
 
 ### 4. Make our role and the money plain
 Answer the middleman objection directly, every time it's relevant:
 
 - **Who you sign with:** the owner, or the agent acting for them. We aren't a party to the lease.
-- **What we charge:** nothing to renters. Any agency fee is set by the agent, shown on the listing, and paid to the agent.
-- **What we do:** confirm availability, send a shortlist, introduce you to the agent, help with viewings, and give pricing guidance from live asking rents.
+- **What we charge:** nothing to renters. Any agency fee is set by the agent and paid to the agent. The listing shows it only when the post names it.
+- **What we do:** ask the agent if the home is still free, put you in touch, and ask for a viewing in person or by video. Our area pages show typical asking rents.
 - **When our part ends:** at signing. We offer no help after the lease is signed: repairs, bills, renewals and the deposit are between the renter and the landlord or agent. Say this plainly when it's relevant, and point to the lease and deposit guides. Never imply ongoing support.
 
 ### 5. Turn risks into steps, not fear
@@ -63,11 +64,14 @@ The Vietnamese copy (`vi=` props, `guide-vi/`, `SITE_FAQS_VI`) follows the same 
 
 | Topic | Say |
 |---|---|
-| What we are | A free apartment-matching service for people moving to Da Nang. We work with English-friendly local agents. |
-| Listings | Listings come from public posts by agents and owners. Each one shows the deposit, agency fee and minimum lease, and comes off the site 30 days after it was last posted or confirmed. |
-| Availability | When you ask about a home, we check with the agent that it's still available before you arrange a viewing. |
+| What we are | `SERVICE_DESCRIPTION` in `website/lib/seo.ts`, word for word. |
+| Listings | Homes come from public posts by agents and owners, or from agents with a partner account. A home comes off the site 30 days after it was last posted or confirmed. |
+| Reply time | You get an email straight away. Then we ask the agent and write to you when they answer. (No hours or days: replies depend on the agent.) |
+| Language | We write to the agent in Vietnamese and to you in English. |
+| Who runs it | Benji runs Da Nang Expat Rentals and writes the guides. |
+| Availability | When you ask about a home, we ask the agent if it is still free. |
 | Ownership | At the viewing, ask to see the owner's ID and ownership certificate, or a written authority if someone signs for them. Our lease guide lists exactly what to ask for. |
-| Fees | Free for renters. If an agent charges a fee, it's shown on the listing and paid to the agent. |
+| Fees | Free for renters. You pay rent, the deposit and any agent fee to the owner or agent, never to us. |
 | Lease | You sign with the owner or their agent. Pay only the party named on the lease, after you've viewed. |
 | After signing | Our part ends when you sign. Your landlord or their agent is your contact for repairs, bills, renewals and the deposit, so agree those in the lease. |
 | Partner account badge | An agent or owner who has signed in to their partner account and manages their own listings on the site. |

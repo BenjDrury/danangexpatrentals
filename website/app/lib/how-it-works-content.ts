@@ -1,6 +1,47 @@
 export const STEPS = [
-  { en: { t: "Tell us your budget & timing", b: "Share how long you want to stay and when you need the place. No commitment." }, vi: { t: "Cho chúng tôi biết ngân sách và thời gian", b: "Bạn định ở bao lâu và cần dọn vào khi nào. Chưa cần cam kết gì cả." } },
-  { en: { t: "We check real availability with agents", b: "We contact English-friendly agents and verify what's actually available." }, vi: { t: "Chúng tôi hỏi môi giới xem nhà nào còn trống thật", b: "Chúng tôi liên hệ các môi giới nói được tiếng Anh và xác nhận căn nào đang thực sự còn." } },
-  { en: { t: "You get options within 24h", b: "We send you a shortlist of apartments that match your criteria." }, vi: { t: "Trong 24 giờ bạn nhận được gợi ý", b: "Chúng tôi gửi danh sách ngắn những căn hộ phù hợp với nhu cầu của bạn." } },
-  { en: { t: "We help you contact / reserve / negotiate", b: "We introduce you to the agent, help with viewings, and can advise on pricing." }, vi: { t: "Chúng tôi giúp bạn liên hệ, giữ chỗ và thương lượng", b: "Chúng tôi giới thiệu bạn với môi giới, hỗ trợ xem nhà và góp ý về giá." } },
+  {
+    en: { t: "Ask about a home, or tell us what you need", b: "Your budget, area, move-in date and how long you want to stay." },
+    vi: { t: "Hỏi về một căn, hoặc cho biết bạn cần gì", b: "Ngân sách, khu vực, ngày dọn vào và thời gian muốn ở." },
+  },
+  {
+    en: { t: "You get an email straight away", b: "If you told us what you need, it includes homes to start with." },
+    vi: { t: "Bạn nhận email ngay", b: "Nếu bạn cho biết nhu cầu, email có sẵn vài căn để xem trước." },
+  },
+  {
+    en: { t: "We ask the agent", b: "We find out if the home is still free and pass on the answer." },
+    vi: { t: "Chúng tôi hỏi môi giới", b: "Chúng tôi hỏi xem nhà còn trống không và báo lại cho bạn." },
+  },
+  {
+    en: { t: "You view and decide", b: "We put you in touch with the agent. You see the home, check the owner’s papers, and sign with the owner or their agent. Our part ends there." },
+    vi: { t: "Bạn xem nhà và quyết định", b: "Chúng tôi kết nối bạn với môi giới. Bạn xem nhà, kiểm tra giấy tờ của chủ nhà và ký với chủ nhà hoặc môi giới của họ. Phần việc của chúng tôi kết thúc ở đó." },
+  },
+];
+
+/** Who does each part, shown on /why-us and /how-it-works and in their Markdown. */
+export const WHO_DOES_WHAT = [
+  {
+    en: { step: "Ask if the home is still free", who: "We do. Agents with a partner account answer you directly." },
+    vi: { step: "Hỏi xem nhà còn trống không", who: "Chúng tôi. Môi giới có tài khoản đối tác trả lời bạn trực tiếp." },
+  },
+  {
+    en: { step: "Put you in touch with the agent", who: "We do." },
+    vi: { step: "Kết nối bạn với môi giới", who: "Chúng tôi." },
+  },
+  {
+    en: { step: "Show you the home", who: "The agent or owner." },
+    vi: { step: "Dẫn bạn xem nhà", who: "Môi giới hoặc chủ nhà." },
+  },
+  {
+    en: { step: "Check the owner’s ID and ownership certificate", who: "You, at the viewing. Our lease guide lists the papers." },
+    vi: { step: "Kiểm tra căn cước và sổ hồng của chủ nhà", who: "Bạn, khi xem nhà. Hướng dẫn hợp đồng của chúng tôi liệt kê giấy tờ cần xem." },
+    href: "/moving-guide/lease-and-deposit",
+  },
+  {
+    en: { step: "Agree the price, sign and pay", who: "You and the owner or their agent." },
+    vi: { step: "Thỏa thuận giá, ký và trả tiền", who: "Bạn và chủ nhà hoặc môi giới của họ." },
+  },
+  {
+    en: { step: "Repairs, bills, renewal, deposit refund", who: "Your landlord or their agent. Our part ends when you sign." },
+    vi: { step: "Sửa chữa, hóa đơn, gia hạn, hoàn cọc", who: "Chủ nhà hoặc môi giới của họ. Phần việc của chúng tôi kết thúc khi bạn ký." },
+  },
 ];

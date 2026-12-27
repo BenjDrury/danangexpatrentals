@@ -49,6 +49,7 @@ Any copy that describes us (service, listings, fees, trust) follows `docs/WRITIN
 ## Technical state
 - Markdown twins: all guides, landlord pages, `/`, `/avoid-scams`, `/how-it-works`, `/faq`.
 - `llms.txt` follows the standard layout; `llms-full.txt` has all guides.
+- IndexNow tells Bing, not Google, about new, changed and removed pages every six hours (`scripts/run/indexnow.mjs`, `.github/workflows/indexnow.yml`). It reads the live sitemap, so only public addresses are sent.
 - Not doing: a Universal Commerce Protocol profile (we have no checkout), `sameAs` links (no official social profiles yet; fill `SOCIAL_PROFILES` in `website/lib/seo.ts` when we do), a reviews page (no real reviews yet).
 
 ## Languages
@@ -62,6 +63,7 @@ Any copy that describes us (service, listings, fees, trust) follows `docs/WRITIN
 ## Search links (26 Dec 2026)
 - `/apartments` reads its filters from the address (`area`, `bedrooms`, `type`, `max_price`, `has=pets,pool`, …; `website/lib/apartment-search-params.ts`). Only common searches (`LANDING_QUERIES`) are indexed on their own; other combinations point to the area page or `/apartments`.
 - `/api/listings`, `/openapi.json`, `/llms.txt` and `/for-ai` use the same filters and explain who contacts the renter after a request.
+- `/mcp` lets people search our homes inside ChatGPT and Claude (`website/lib/mcp-server.ts`). It shares its search with `/api/listings` (`website/lib/listing-search.ts`).
 
 ## What the 26 Dec 2026 check found
 - Google AI Overviews: we fell from 6.3% of answers (6–15 Dec) to 2.2% (16–25 Dec). Likely a Google ranking change (core update from 2 Dec); similar small sites fell too.
@@ -91,9 +93,11 @@ Any copy that describes us (service, listings, fees, trust) follows `docs/WRITIN
 - Off-site mentions: see `docs/outreach-drafts.md`. This is the biggest lever for non-branded visibility.
 - "Verified" wording: imported listings come from public posts. Either write down what we really check, or soften the wording.
 - Property management: AI answers ask about it; we don't offer it, but have an owner guide on it. Decide whether to offer it.
-- Google Search Console is not connected, so we cannot see which searches show us.
+- Google Search Console: the domain already has a Google verification record (found 26 Dec 2026), so someone started this. Benji opens it, submits `https://danangexpatrentals.com/sitemap.xml`, then imports the site into Bing Webmaster Tools. Keep the DNS record: removing it ends the access.
 - Google Business Profile: only if we meet customers in person; Google excludes lead-generation businesses.
 
 ## Claims about listings
 
-Listings are imported from public posts. Do not call them "verified". Describe them per `WRITING-STYLE.md` (30-day auto take-down, availability re-checked on request). Say what happens: availability is confirmed with the agent when someone asks about a home. The "Partner account" badge (formerly "Verified seller") is only for realtors flagged `verified`, meaning they claimed their account.
+Listings are imported from public posts. Do not call them "verified". Describe them per `WRITING-STYLE.md` (30-day auto take-down, availability re-checked on request). Say what happens: we ask the agent if the home is still free when someone asks about it.
+
+Imports fill in "no agency fee" and "1 month deposit" when a post says nothing. `website/lib/data.ts` treats those two values as not stated unless the home is from a partner account, and the page says "Ask the agent". Never write that every listing shows its fee, deposit or minimum lease (977 of 1,199 had no minimum lease on 26 Dec 2026). The "Partner account" badge (formerly "Verified seller") is only for realtors flagged `verified`, meaning they claimed their account.

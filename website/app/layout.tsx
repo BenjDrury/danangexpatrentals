@@ -32,7 +32,7 @@ const manrope = Manrope({
 
 const siteUrl = getSiteUrl();
 const defaultOgImage = absoluteUrl(DEFAULT_OG_IMAGE_PATH);
-const defaultTitle = `${SITE_NAME} — ${SITE_TAGLINE}`;
+const defaultTitle = `${SITE_NAME}: ${SITE_TAGLINE}`;
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),

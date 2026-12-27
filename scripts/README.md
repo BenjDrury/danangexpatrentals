@@ -130,3 +130,18 @@ npm run apify-ingest -- --dry-run --actor=thedoor --group='https://www.facebook.
 ```
 
 Cost safety: a run never starts once this month's logged spend reaches the budget; each run is capped with Apify's `maxTotalChargeUsd`. Posts are deduplicated on `(source, post_id)`, photos are copied into the `apartments` bucket (Facebook image links expire), phones are normalised to E.164, and one `estate_companies` row is created per realtor: a new Facebook profile that posts a phone number already on file joins that company.
+
+---
+
+## indexnow
+
+Tells Bing and the other IndexNow engines which public pages are new, changed or removed. Google does not use IndexNow; it reads the sitemap. `.github/workflows/indexnow.yml` runs it every six hours. It needs no secrets.
+
+```bash
+node scripts/run/indexnow.mjs         # show what would be sent
+node scripts/run/indexnow.mjs --send  # send it
+```
+
+It compares the live sitemap with the last run. For listings it also compares the public text, so a repost without changes is not sent. The first run only remembers what exists. It stops when more than 30% of the pages are gone at once; run the workflow by hand with "accept_drop" if that is right.
+
+The key in `website/public/<key>.txt` is public on purpose: search engines read it to check that we own the site.

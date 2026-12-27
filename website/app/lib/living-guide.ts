@@ -773,7 +773,7 @@ const RAW_GUIDE_ARTICLES: GuideArticle[] = [
       {
         type: "paragraph",
         title: "4. Shortlist and ask the same questions",
-        text: "For each place, ask: monthly rent and what currency it’s paid in, deposit amount, minimum lease, whether utilities are billed at cost or a fixed rate, what furniture and appliances are included, and whether the owner can register your temporary residence. Putting answers side by side makes the best option obvious. Our listings show the deposit, agency fee, and minimum lease up front so you can compare quickly.",
+        text: "For each place, ask: monthly rent and what currency it’s paid in, deposit amount, minimum lease, whether utilities are billed at cost or a fixed rate, what furniture and appliances are included, and whether the owner can register your temporary residence. Putting answers side by side makes the best option obvious. Our listings show these when the post states them.",
         href: "/apartments",
         linkLabel: "Browse apartments",
       },
@@ -825,17 +825,17 @@ const RAW_GUIDE_ARTICLES: GuideArticle[] = [
           {
             question: "How much deposit should I expect to pay?",
             answer:
-              "It varies by owner and apartment. A deposit of roughly one to two months’ rent is common, but it’s negotiable and should be written into the lease along with when and how it’s refunded. Each of our listings shows the deposit expected.",
+              "It varies by owner and apartment. A deposit of roughly one to two months’ rent is common, but it’s negotiable and should be written into the lease along with when and how it’s refunded. Our listings show the deposit when the post states it.",
           },
           {
             question: "Is there a minimum lease length?",
             answer:
-              "Many owners prefer six months or more, while some accept shorter stays at a higher monthly price. Each listing shows its minimum lease.",
+              "Many owners prefer six months or more, while some accept shorter stays at a higher monthly price. Our listings show the minimum when the post states it.",
           },
           {
             question: "Who pays the agent’s fee?",
             answer:
-              "It depends on the agent and the arrangement, so ask before you view. On our listings any agency fee is shown clearly, so you know before you commit.",
+              "It depends on the agent and the arrangement, so ask before you view. If the post names a fee, our listing shows it.",
           },
         ],
       },
@@ -910,7 +910,7 @@ const RAW_GUIDE_ARTICLES: GuideArticle[] = [
       {
         type: "paragraph",
         title: "A matching service or searching yourself?",
-        text: "Searching yourself gives you the most choice and costs nothing but time: you sort duplicates, chase replies, translate, and check every owner on your own. A matching service does the first round for you. Ours is free for renters: you tell us your budget, dates and must-haves, we contact English-friendly agents to confirm what is actually available, send a shortlist within 24 hours, then introduce you to the agent and help with viewings and pricing. Listings on our site come from public posts by agents and owners and come off automatically 30 days after they were last posted or confirmed. Whichever route you take, the last two checks are yours: view the place, and match the owner’s documents to the lease before you pay.",
+        text: "Searching yourself gives you the most choice and costs nothing but time: you sort duplicates, chase replies, translate, and check every owner on your own. A matching service does the first round for you. Ours is free for renters: you tell us your budget, dates and must-haves, we email you homes to start with, ask the agents if the ones you like are still free, and put you in touch. Listings on our site come from public posts by agents and owners and come off automatically 30 days after they were last posted or confirmed. Whichever route you take, the last two checks are yours: view the place, and match the owner’s documents to the lease before you pay.",
         href: "/how-it-works",
         linkLabel: "See how matching works",
       },
@@ -1458,7 +1458,7 @@ const RAW_GUIDE_ARTICLES: GuideArticle[] = [
         items: [
           "Deposit (a common range is one to two months’ rent — check each listing).",
           "First month’s rent, or first quarter if the owner asks for it.",
-          "Agency or admin fee, if one applies — our listings show it up front.",
+          "Agency or admin fee, if one applies. Ask the agent before the viewing.",
           "Setup costs: internet installation, bedding, kitchen basics, a SIM or data plan.",
           "Transport: a scooter rental or Grab budget for the first weeks.",
           "Daily living: food, coffee, and getting settled.",
@@ -1502,7 +1502,7 @@ const RAW_GUIDE_ARTICLES: GuideArticle[] = [
           {
             question: "How much deposit should I budget for?",
             answer:
-              "Commonly one to two months’ rent, though it varies. Each of our listings shows the deposit expected, and it should also be written in your lease.",
+              "Commonly one to two months’ rent, though it varies. Our listings show it when the post states it. It should also be written in your lease.",
           },
           {
             question: "Do I need to pay several months of rent upfront?",
@@ -1604,7 +1604,7 @@ const RAW_GUIDE_ARTICLES: GuideArticle[] = [
         type: "list",
         title: "What to expect",
         items: [
-          "Some listings state a minimum lease of six months or less; our listings show the minimum.",
+          "Some listings state a minimum lease of six months or less. If a listing doesn’t say, ask the agent.",
           "A shorter lease can mean a higher monthly rent than a one-year lease.",
           "Owners may ask for a larger deposit or several months’ rent upfront.",
           "Furnished places are easier to rent for six months than unfurnished ones.",
@@ -1638,7 +1638,7 @@ const RAW_GUIDE_ARTICLES: GuideArticle[] = [
           {
             question: "Will an owner rent for just six months?",
             answer:
-              "Many will, especially for furnished apartments in expat areas. Each of our listings shows its minimum lease so you can filter quickly.",
+              "Many will, especially for furnished apartments in expat areas. If a listing doesn’t state a minimum, ask the agent.",
           },
           {
             question: "Is a six-month lease more expensive per month?",

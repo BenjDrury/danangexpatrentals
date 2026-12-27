@@ -285,10 +285,10 @@ export default async function ApartmentPage({ params }: Props) {
                     "Deposit", "Tiền cọc",
                     apartment.deposit_months != null
                       ? `${formatMonthsOfRent(apartment.deposit_months)} of rent`
-                      : null,
+                      : "Ask the agent",
                     apartment.deposit_months != null
                       ? `${monthsOfRentVi(apartment.deposit_months)} tiền thuê`
-                      : null,
+                      : "Hỏi môi giới",
                   ],
                   [
                     "Agency fee", "Phí môi giới",
@@ -296,12 +296,12 @@ export default async function ApartmentPage({ params }: Props) {
                       ? apartment.agency_fee_months === 0
                         ? agencyFeeLabel(0)
                         : `${agencyFeeLabel(apartment.agency_fee_months)} of rent`
-                      : null,
+                      : "Ask the agent",
                     apartment.agency_fee_months != null
                       ? apartment.agency_fee_months === 0
                         ? agencyFeeLabelVi(0)
                         : `${agencyFeeLabelVi(apartment.agency_fee_months)} tiền thuê`
-                      : null,
+                      : "Hỏi môi giới",
                   ],
                   [
                     "Utilities", "Điện nước, tiện ích",
@@ -396,7 +396,7 @@ export default async function ApartmentPage({ params }: Props) {
               className="mt-8 hidden w-full justify-center rounded-quieter bg-ocean px-6 py-4 text-base font-semibold text-white transition hover:bg-ocean-deep lg:inline-flex"
             />
             <p className="mt-3 text-sm text-muted lg:text-center">
-              <T en="Free for renters. We check with the agent and reply within 24 hours." vi="Miễn phí cho người thuê. Chúng tôi hỏi môi giới và trả lời trong vòng 24 giờ." />
+              <T en="Free for renters. You get an email straight away." vi="Miễn phí cho người thuê. Bạn nhận email ngay." />
             </p>
             <AskingSteps partner={Boolean(realtor?.verified)} />
           </div>

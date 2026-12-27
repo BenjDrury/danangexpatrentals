@@ -131,7 +131,7 @@ export async function POST(request: Request) {
       ok: true,
       type: apartmentId ? "apartment_request" : "general_request",
       message:
-        "Request received. A person from Da Nang Expat Rentals will email the renter, usually within one business day. No payment is needed.",
+        "Request received. The renter gets an email straight away, and then a person from Da Nang Expat Rentals writes to them. No payment is needed.",
     },
     201,
     { "X-Content-Type-Options": "nosniff" },

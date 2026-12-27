@@ -1,9 +1,10 @@
 import { SITE_FAQS } from "@/app/lib/faqs";
-import { STEPS } from "@/app/lib/how-it-works-content";
+import { STEPS, WHO_DOES_WHAT } from "@/app/lib/how-it-works-content";
 import { CHANNELS, CHECK_OWNER, FAQS, IF_PAID, RED_FLAGS, SAFE_STEPS, SUMMARY, WATCH_ITEMS } from "@/app/lib/scam-content";
 import { getAreaRents } from "@/lib/area-rents";
+import { getApartments } from "@/lib/data";
 import { rentsToMarkdown } from "@/lib/guide-markdown";
-import { DEFAULT_DESCRIPTION, SITE_NAME, absoluteUrl } from "@/lib/seo";
+import { DEFAULT_DESCRIPTION, SERVICE_DESCRIPTION, SITE_NAME, absoluteUrl } from "@/lib/seo";
 
 /** Markdown twins of the key pages outside the guides. */
 const list = (items: string[]) => items.map((i) => `- ${i}`).join("\n");
@@ -17,10 +18,10 @@ export const PAGE_MARKDOWN: Record<string, { path: string; body: () => Promise<s
     body: async () => [
       `# ${SITE_NAME}`,
       `> ${DEFAULT_DESCRIPTION}`,
-      "Apartment listings and free matching for foreigners renting in Da Nang and Hoi An, Vietnam. Renters pay nothing for the matching service.",
-      "How the service works: renters tell us their budget, dates and area; we check availability with English-friendly local agents and send a shortlist within 24 hours, then introduce the renter to the agent and help with viewings and pricing guidance. Matching is free for renters.",
-      "Listings come from public posts by agents and owners. Each shows the deposit, agency fee and minimum lease, and is removed automatically 30 days after it was last posted or confirmed. Availability is re-checked with the agent when a renter asks about a home.",
-      "Renters sign the lease with the owner or the owner’s agent and pay them directly; Da Nang Expat Rentals is not a party to the lease, does not hold deposits, and its role ends at signing; after that the landlord or agent handles repairs, bills, renewals and the deposit. Any agency fee is set by the agent and shown on the listing. Before paying, renters check the owner’s ID and ownership certificate (or written authority) at the viewing; the lease guide lists the documents.",
+      SERVICE_DESCRIPTION.en,
+      `Homes listed on ${new Date().toISOString().slice(0, 10)}: ${(await getApartments()).length.toLocaleString("en-US")}. Benji runs the site, which started in 2026.`,
+      "Homes come from public posts by agents and owners, or from agents with a partner account. A home comes off the site 30 days after it was last posted or confirmed. When a renter asks about one, we ask the agent if it is still free. The deposit, agency fee and minimum lease are shown when the listing states them; otherwise ask the agent.",
+      "Renters pay Da Nang Expat Rentals nothing. They sign with the owner or the owner’s agent and pay them directly, including any agency fee. Our part ends at signing; after that the landlord or agent handles repairs, bills, renewals and the deposit refund. Renters check the owner’s ID and ownership certificate (or written authority) at the viewing, before paying; the lease guide lists the documents. We do not inspect homes, check ownership or hold deposits.",
       list([
         `${link("Browse apartments", "/apartments")}: filter by area, bedrooms, price and lease length`,
         `${link("Neighbourhood guides", "/areas")}`,
@@ -59,6 +60,8 @@ export const PAGE_MARKDOWN: Record<string, { path: string; body: () => Promise<s
     body: () => [
       "# How finding your apartment with us works",
       STEPS.map((s, n) => `${n + 1}. **${s.en.t}.** ${s.en.b}`).join("\n"),
+      "## Who does what",
+      `| Step | Who |\n|---|---|\n${WHO_DOES_WHAT.map((r) => `| ${r.en.step} | ${r.en.who} |`).join("\n")}`,
       "## Common questions",
       faqs(SITE_FAQS.slice(0, 4)),
     ],

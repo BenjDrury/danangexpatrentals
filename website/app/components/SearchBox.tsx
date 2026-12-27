@@ -91,7 +91,7 @@ export function SearchBox({ areas }: { areas: Pick<Area, "id" | "name" | "canoni
     <ul className="mt-4 flex flex-wrap gap-x-6 gap-y-1.5 text-sm font-medium hero-copy sm:text-base">
       {[
         t("Free for renters", "Miễn phí cho người thuê"),
-        t("A reply within 24 hours", "Trả lời trong vòng 24 giờ"),
+        t("We ask the agent for you", "Chúng tôi hỏi môi giới giúp bạn"),
         t("Listings come off after 30 days", "Tin đăng tự gỡ sau 30 ngày"),
       ].map((fact) => (
         <li key={fact} className="flex items-center gap-2">

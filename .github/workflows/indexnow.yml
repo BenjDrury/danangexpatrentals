@@ -1,0 +1,39 @@
+# Tells Bing and the other IndexNow engines which public pages are new, changed or removed (scripts/run/indexnow.mjs).
+name: Report pages to IndexNow
+
+on:
+  schedule:
+    - cron: "43 */6 * * *"
+  workflow_dispatch:
+    inputs:
+      accept_drop:
+        description: "Go on although more than 30% of the pages are gone"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: indexnow
+
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      # What we sent before. Anyone can read this cache: it holds only public addresses and hashes of public text.
+      - uses: actions/cache/restore@v4
+        with:
+          path: .indexnow-state.json
+          key: indexnow-${{ github.run_id }}
+          restore-keys: indexnow-
+      - run: node scripts/run/indexnow.mjs --send ${{ inputs.accept_drop && '--accept-drop' || '' }}
+      - uses: actions/cache/save@v4
+        with:
+          path: .indexnow-state.json
+          key: indexnow-${{ github.run_id }}-${{ github.run_attempt }}

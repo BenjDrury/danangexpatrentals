@@ -352,8 +352,8 @@ export function ApartmentsBrowse({ initial, query, offset, counts, areas }: Prop
         <div className="mt-12 rounded-2xl border border-line bg-foam/60 px-6 py-14 text-center">
           <p className="mx-auto max-w-lg text-lg text-muted">
             <T
-              en="No public listings yet. Tell us your budget and dates — we’ll send matching options within 24 hours."
-              vi="Chưa có tin đăng công khai. Hãy cho chúng tôi biết ngân sách và thời gian — chúng tôi sẽ gửi các lựa chọn phù hợp trong 24 giờ."
+              en="No public listings yet. Tell us your budget and dates, and we ask the agents for you."
+              vi="Chưa có tin đăng công khai. Hãy cho chúng tôi biết ngân sách và thời gian, chúng tôi hỏi môi giới giúp bạn."
             />
           </p>
           <TrackedLink

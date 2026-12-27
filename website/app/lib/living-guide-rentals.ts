@@ -137,7 +137,7 @@ export const RENTAL_TYPE_GUIDES: GuideArticle[] = [
       {
         type: "paragraph",
         title: "Next step",
-        text: "Tell us your budget, dates and area, and we send a shortlist within 24 hours, free for renters. We check with the agent that each home is still available before you arrange a viewing. You sign with the owner or their agent, and our part ends when you sign.",
+        text: "Tell us your budget, dates and area, and we email you homes to start with, free for renters. We ask the agent if the ones you like are still free. You sign with the owner or their agent, and our part ends when you sign.",
         href: "/contact",
         linkLabel: "Tell us what you need",
       },
@@ -279,7 +279,7 @@ export const RENTAL_TYPE_GUIDES: GuideArticle[] = [
       {
         type: "paragraph",
         title: "Next step",
-        text: "Send us your dates, budget and area. We ask the agents which homes are free and accept your length of stay, and send a shortlist within 24 hours, free for renters. You sign with the owner or their agent, and our part ends when you sign.",
+        text: "Send us your dates, budget and area. We ask the agents which homes are free and accept your length of stay, and pass on the answers, free for renters. You sign with the owner or their agent, and our part ends when you sign.",
         href: "/contact",
         linkLabel: "Tell us your dates",
       },
@@ -402,7 +402,7 @@ export const RENTAL_TYPE_GUIDES: GuideArticle[] = [
       {
         type: "paragraph",
         title: "Next step",
-        text: "Few adverts on our site use the word “serviced”, so tell us which services matter to you: cleaning, Wi-Fi, a lift or a desk. We ask the agents and send a shortlist within 24 hours, free for renters. You sign with the owner or their agent, and our part ends when you sign.",
+        text: "Few adverts on our site use the word “serviced”, so tell us which services matter to you: cleaning, Wi-Fi, a lift or a desk. We ask the agents and pass on the answers, free for renters. You sign with the owner or their agent, and our part ends when you sign.",
         href: "/contact",
         linkLabel: "Tell us what you need",
       },

@@ -86,8 +86,8 @@ export function AreaApartmentsSection({ area, apartments, facts }: Props) {
         <div className="mt-8 rounded-2xl border border-line bg-foam/60 px-6 py-10 text-center sm:text-left">
           <p className="max-w-md text-base leading-relaxed text-muted">
             <T
-              en={`No listings in ${areaName} right now. Tell us your budget and dates — we’ll find options in 24 hours.`}
-              vi={`Hiện chưa có tin đăng nào ở ${areaName}. Hãy cho chúng tôi biết ngân sách và thời gian — chúng tôi sẽ tìm giúp trong 24 giờ.`}
+              en={`No listings in ${areaName} right now. Tell us your budget and dates, and we ask the agents for you.`}
+              vi={`Hiện chưa có tin đăng nào ở ${areaName}. Hãy cho chúng tôi biết ngân sách và thời gian, chúng tôi hỏi môi giới giúp bạn.`}
             />
           </p>
           <div className="mt-5">

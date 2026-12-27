@@ -44,7 +44,7 @@ export const GUIDE_VI_B: GuideVi = {
       },
       {
         title: "4. Lập danh sách rút gọn và hỏi cùng một bộ câu hỏi",
-        text: "Với mỗi căn, hãy hỏi: tiền thuê hằng tháng và trả bằng loại tiền nào, số tiền cọc, thời hạn thuê tối thiểu, điện nước tính theo giá thực tế hay giá cố định, nội thất và thiết bị nào được bao gồm, và chủ nhà có thể đăng ký tạm trú cho bạn không. Đặt các câu trả lời cạnh nhau sẽ cho thấy lựa chọn tốt nhất. Các tin đăng của chúng tôi hiển thị sẵn tiền cọc, phí môi giới và thời hạn thuê tối thiểu để bạn so sánh nhanh.",
+        text: "Với mỗi căn, hãy hỏi: tiền thuê hằng tháng và trả bằng loại tiền nào, số tiền cọc, thời hạn thuê tối thiểu, điện nước tính theo giá thực tế hay giá cố định, nội thất và thiết bị nào được bao gồm, và chủ nhà có thể đăng ký tạm trú cho bạn không. Đặt các câu trả lời cạnh nhau sẽ cho thấy lựa chọn tốt nhất. Tin đăng của chúng tôi hiển thị những thông tin này khi bài đăng có ghi.",
         linkLabel: "Xem các căn hộ",
       },
       {
@@ -86,17 +86,17 @@ export const GUIDE_VI_B: GuideVi = {
           {
             question: "Tôi nên chuẩn bị tiền cọc khoảng bao nhiêu?",
             answer:
-              "Tùy chủ nhà và căn hộ. Tiền cọc khoảng một đến hai tháng tiền thuê là phổ biến, nhưng có thể thương lượng và cần ghi vào hợp đồng cùng thời điểm, cách thức hoàn trả. Mỗi tin đăng của chúng tôi đều hiển thị khoản cọc dự kiến.",
+              "Tùy chủ nhà và căn hộ. Tiền cọc khoảng một đến hai tháng tiền thuê là phổ biến, nhưng có thể thương lượng và cần ghi vào hợp đồng cùng thời điểm, cách thức hoàn trả. Tin đăng của chúng tôi hiển thị tiền cọc khi bài đăng có ghi.",
           },
           {
             question: "Có thời hạn thuê tối thiểu không?",
             answer:
-              "Nhiều chủ nhà thích sáu tháng trở lên, trong khi một số chấp nhận ở ngắn hơn với giá hằng tháng cao hơn. Mỗi tin đăng đều ghi thời hạn thuê tối thiểu.",
+              "Nhiều chủ nhà thích sáu tháng trở lên, trong khi một số chấp nhận ở ngắn hơn với giá hằng tháng cao hơn. Tin đăng của chúng tôi hiển thị thời hạn tối thiểu khi bài đăng có ghi.",
           },
           {
             question: "Ai trả phí môi giới?",
             answer:
-              "Tùy môi giới và thỏa thuận, vì vậy hãy hỏi trước khi đi xem. Trên các tin đăng của chúng tôi, mọi phí môi giới đều được hiển thị rõ để bạn biết trước khi quyết định.",
+              "Tùy môi giới và thỏa thuận, vì vậy hãy hỏi trước khi đi xem. Nếu bài đăng có ghi phí, tin đăng của chúng tôi hiển thị khoản đó.",
           },
         ],
       },
@@ -157,7 +157,7 @@ export const GUIDE_VI_B: GuideVi = {
       },
       {
         title: "Dùng dịch vụ kết nối hay tự tìm?",
-        text: "Tự tìm cho bạn nhiều lựa chọn nhất và chỉ tốn thời gian: bạn tự lọc tin trùng, chờ phản hồi, dịch và kiểm tra từng chủ nhà. Dịch vụ kết nối làm vòng đầu thay bạn. Dịch vụ của chúng tôi miễn phí cho người thuê: bạn cho biết ngân sách, thời gian và yêu cầu, chúng tôi liên hệ các môi giới nói được tiếng Anh để xác nhận căn nào thực sự còn trống, gửi danh sách rút gọn trong 24 giờ, rồi giới thiệu bạn với môi giới và hỗ trợ xem nhà, góp ý về giá. Tin đăng trên trang của chúng tôi lấy từ bài đăng công khai của môi giới và chủ nhà, và tự gỡ 30 ngày sau lần đăng hoặc xác nhận gần nhất. Dù bạn chọn cách nào, hai bước cuối là của bạn: xem nhà, và đối chiếu giấy tờ của chủ nhà với hợp đồng trước khi trả tiền.",
+        text: "Tự tìm cho bạn nhiều lựa chọn nhất và chỉ tốn thời gian: bạn tự lọc tin trùng, chờ phản hồi, dịch và kiểm tra từng chủ nhà. Dịch vụ kết nối làm vòng đầu thay bạn. Dịch vụ của chúng tôi miễn phí cho người thuê: bạn cho biết ngân sách, thời gian và yêu cầu, chúng tôi gửi email vài căn để bạn xem trước, hỏi môi giới xem những căn bạn thích còn trống không và kết nối hai bên. Tin đăng trên trang của chúng tôi lấy từ bài đăng công khai của môi giới và chủ nhà, và tự gỡ 30 ngày sau lần đăng hoặc xác nhận gần nhất. Dù bạn chọn cách nào, hai bước cuối là của bạn: xem nhà, và đối chiếu giấy tờ của chủ nhà với hợp đồng trước khi trả tiền.",
         linkLabel: "Xem cách kết nối hoạt động",
       },
       {

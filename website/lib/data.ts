@@ -4,7 +4,7 @@ import { AMENITIES, type AmenityKey } from "@/lib/apartment-search-params";
 import { cache } from "react";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import type { Area, Apartment, ApartmentType, CoworkingSpace, Activity } from "types";
-import { sanitizeListingDescription } from "types";
+import { DEFAULT_AGENCY_FEE_MONTHS, DEFAULT_DEPOSIT_MONTHS, sanitizeListingDescription } from "types";
 import {
   apartmentDerivedSlug,
   apartmentIdPrefixFromParam,
@@ -119,11 +119,29 @@ const getPartnerPhotos = cache(async function getPartnerPhotos(): Promise<Map<st
   return new Map((data ?? []).map((r) => [String(r.id), String(r.photo_url)]));
 });
 
+/**
+ * Imports fill in "no agency fee" and "1 month deposit" when a post says nothing. Outside partner
+ * accounts we cannot tell those from real values, so they count as not stated.
+ */
+function withoutGuessedTerms(apartment: Apartment, fromPartner: boolean): Apartment {
+  if (fromPartner) return apartment;
+  return {
+    ...apartment,
+    deposit_months: apartment.deposit_months === DEFAULT_DEPOSIT_MONTHS ? null : apartment.deposit_months,
+    agency_fee_months: apartment.agency_fee_months === DEFAULT_AGENCY_FEE_MONTHS ? null : apartment.agency_fee_months,
+  };
+}
+
+/** One full listing, for its own page and the API. */
+async function mapDetailRow(row: Record<string, unknown>): Promise<Apartment> {
+  return withoutGuessedTerms(mapApartmentRow(row), (await getVerifiedCompanyIds()).has(String(row.estate_company_id)));
+}
+
 /** A listing for a list or card: says whether a partner posted it, without naming the company. */
 function mapListRow(row: Record<string, unknown>, verified: Set<string>, photos: Map<string, string>): Apartment {
   const companyId = String(row.estate_company_id);
   const fromPartner = verified.has(companyId);
-  const mapped = mapApartmentRow(row);
+  const mapped = withoutGuessedTerms(mapApartmentRow(row), fromPartner);
   return {
     ...mapped,
     estate_company_id: null,
@@ -544,13 +562,13 @@ export const getApartmentById = cache(async function getApartmentById(
     if (UUID_RE.test(param)) {
       const byId = await available().eq("id", param).maybeSingle();
       if (byId.data && !byId.error) {
-        return mapApartmentRow(byId.data as Record<string, unknown>);
+        return await mapDetailRow(byId.data as Record<string, unknown>);
       }
     }
 
     const bySlug = await available().eq("public_slug", param).maybeSingle();
     if (bySlug.data && !bySlug.error) {
-      return mapApartmentRow(bySlug.data as Record<string, unknown>);
+      return await mapDetailRow(bySlug.data as Record<string, unknown>);
     }
 
     // Derived SEO slug: {title-slug}-{uuid-prefix}
@@ -568,7 +586,7 @@ export const getApartmentById = cache(async function getApartmentById(
         return derived === param || stored === param;
       });
       if (match) {
-        return mapApartmentRow(match as Record<string, unknown>);
+        return await mapDetailRow(match as Record<string, unknown>);
       }
     }
 

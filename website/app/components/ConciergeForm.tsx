@@ -65,8 +65,8 @@ export function ConciergeForm({
       <div className="rounded-soft bg-palm-soft px-6 py-10 text-center">
         <p className="font-display text-xl font-semibold text-charcoal">
           <T
-            en="Thanks — we’ll be in touch within 24 hours."
-            vi="Cảm ơn bạn — chúng tôi sẽ liên hệ trong vòng 24 giờ."
+            en="Thanks. An email is on its way, and then a person writes to you."
+            vi="Cảm ơn bạn. Email đang được gửi, sau đó sẽ có người trả lời bạn."
           />
         </p>
         <p className="mt-2 text-muted">
@@ -254,8 +254,8 @@ export function ConciergeForm({
       </button>
       <p className="text-center text-sm text-muted">
         <T
-          en="We reply within 24h. No spam. No obligation."
-          vi="Phản hồi trong 24 giờ. Không spam. Không ràng buộc."
+          en="Free for renters. No spam. No obligation."
+          vi="Miễn phí cho người thuê. Không spam. Không ràng buộc."
         />
       </p>
     </form>

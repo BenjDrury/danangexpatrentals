@@ -12,7 +12,7 @@ import { T } from "@/components/T";
 export const metadata: Metadata = buildPageMetadata({
   title: "Get matched",
   description:
-    "Tell us your budget and timing. We’ll send apartment options in Da Nang within 24 hours — short stays or longer.",
+    "Tell us your budget, area and dates. We email you homes in Da Nang to start with and ask the agents about the ones you like. Free for renters.",
   path: "/contact",
 });
 
@@ -44,13 +44,13 @@ export default async function ContactPage({ searchParams }: Props) {
   );
   const heroSubtitle = isListingRequest ? (
     <T
-      en="We’ll check availability and get back within 24 hours — free, calm, and no obligation."
-      vi="Chúng tôi sẽ kiểm tra tình trạng còn trống và phản hồi trong vòng 24 giờ — miễn phí, nhẹ nhàng, không ràng buộc."
+      en="We ask the agent if this home is still free and write back to you. Free for renters."
+      vi="Chúng tôi hỏi môi giới xem căn này còn trống không và trả lời bạn. Miễn phí cho người thuê."
     />
   ) : (
     <T
-      en="Share a few details and we’ll send thoughtful apartment options within 24 hours — free, calm, and no obligation. Short stays and longer leases welcome."
-      vi="Chia sẻ vài thông tin và chúng tôi sẽ gửi các phương án căn hộ phù hợp trong vòng 24 giờ — miễn phí, nhẹ nhàng, không ràng buộc. Thuê ngắn hạn hay dài hạn đều được."
+      en="Tell us your budget, area and dates. We email you homes to start with and ask the agents about the ones you like. Free for renters."
+      vi="Cho chúng tôi biết ngân sách, khu vực và thời gian. Chúng tôi gửi email vài căn để xem trước và hỏi môi giới về những căn bạn thích. Miễn phí cho người thuê."
     />
   );
 
@@ -70,7 +70,7 @@ export default async function ContactPage({ searchParams }: Props) {
                   {isListingRequest ? (
                     <T en="This request" vi="Yêu cầu này" />
                   ) : (
-                    <T en="Concierge form" vi="Biểu mẫu tư vấn" />
+                    <T en="Request form" vi="Biểu mẫu yêu cầu" />
                   )}
                 </h3>
                 <p className="mt-2 text-muted leading-relaxed">
@@ -113,13 +113,13 @@ export default async function ContactPage({ searchParams }: Props) {
                 <p className="mt-2 text-muted leading-relaxed">
                   {isListingRequest ? (
                     <T
-                      en="We reply within 24 hours about this home — and can suggest alternatives if it’s taken."
-                      vi="Chúng tôi phản hồi trong vòng 24 giờ về căn này — và có thể gợi ý phương án khác nếu căn đã có người thuê."
+                      en="You get an email straight away. After that a person writes to you, and can suggest other homes if this one is taken."
+                      vi="Bạn nhận email ngay. Sau đó sẽ có người trả lời bạn, và có thể gợi ý căn khác nếu căn này đã có người thuê."
                     />
                   ) : (
                     <T
-                      en="We reply within 24 hours with a shortlist of matching options — never a flood of random listings."
-                      vi="Chúng tôi phản hồi trong vòng 24 giờ với danh sách chọn lọc các căn phù hợp — không phải hàng loạt tin đăng ngẫu nhiên."
+                      en="You get an email straight away. After that a person writes to you."
+                      vi="Bạn nhận email ngay. Sau đó sẽ có người trả lời bạn."
                     />
                   )}
                 </p>

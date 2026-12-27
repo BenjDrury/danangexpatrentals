@@ -5,7 +5,7 @@ import { AMENITIES, LANDING_QUERIES, browseLink, describeBrowse } from "@/lib/ap
 import { areaDisplayName, areaPath } from "@/lib/area-utils";
 import { GUIDES, PATHS, BASE, guidePath } from "@/lib/landlord/content";
 import { REQUEST_PROCESS, USAGE_POLICY_SHORT } from "@/lib/ai-policy";
-import { DEFAULT_DESCRIPTION, SITE_NAME, getSiteUrl } from "@/lib/seo";
+import { DEFAULT_DESCRIPTION, SERVICE_DESCRIPTION, SITE_NAME, getSiteUrl } from "@/lib/seo";
 
 export const revalidate = 3600;
 
@@ -22,13 +22,13 @@ export async function GET() {
     "",
     `> ${DEFAULT_DESCRIPTION}`,
     "",
-    "Apartment listings and free matching for foreigners renting in Da Nang and Hoi An, Vietnam, with neighbourhood guides and practical moving advice.",
+    SERVICE_DESCRIPTION.en,
     "",
-    "How the service works: renters tell us their budget, dates and area; we check availability with English-friendly local agents and send a shortlist within 24 hours, then introduce the renter to the agent and help with viewings and pricing guidance. Matching is free for renters.",
+    `Homes listed on ${new Date().toISOString().slice(0, 10)}: ${homes.length.toLocaleString("en-US")}. Benji runs the site, which started in 2026.`,
     "",
-    "Listings come from public posts by agents and owners. Each shows the deposit, agency fee and minimum lease, and is removed automatically 30 days after it was last posted or confirmed. Availability is re-checked with the agent when a renter asks about a home.",
+    "Homes come from public posts by agents and owners, or from agents with a partner account. A home comes off the site 30 days after it was last posted or confirmed. When a renter asks about one, we ask the agent if it is still free. The deposit, agency fee and minimum lease are shown when the listing states them; otherwise ask the agent.",
     "",
-    "Renters sign the lease with the owner or the owner’s agent and pay them directly; Da Nang Expat Rentals is not a party to the lease, does not hold deposits, and its role ends at signing; after that the landlord or agent handles repairs, bills, renewals and the deposit. Any agency fee is set by the agent and shown on the listing. Before paying, renters check the owner’s ID and ownership certificate (or written authority) at the viewing; the lease guide lists the documents.",
+    "Renters pay Da Nang Expat Rentals nothing. They sign with the owner or the owner’s agent and pay them directly, including any agency fee. Our part ends at signing; after that the landlord or agent handles repairs, bills, renewals and the deposit refund. Renters check the owner’s ID and ownership certificate (or written authority) at the viewing, before paying; the lease guide lists the documents. We do not inspect homes, check ownership or hold deposits.",
     "",
     "**What happens after a request:**",
     ...REQUEST_PROCESS.map((line) => `- ${line}`),
@@ -46,7 +46,7 @@ export async function GET() {
     link("Areas", "/areas", "Da Nang neighbourhood guides with typical rents"),
     link("Living in Da Nang", "/moving-guide", "visas, costs, daily life, coworking, activities"),
     link("How it works", "/how-it-works", "how matching works"),
-    link("Why us", "/why-us"),
+    link("Who we are", "/why-us", "who runs the site, and who does what"),
     link("Avoid scams", "/avoid-scams", "rental scams and how to check a landlord"),
     link("FAQ", "/faq"),
     link("Contact", "/contact"),
@@ -66,6 +66,8 @@ export async function GET() {
     "",
     "## API and tools",
     link("How to send a request", "/for-ai", "guide with examples"),
+    link("Use it in ChatGPT or Claude", "/for-ai#chatgpt-claude", `add our MCP server ${base}/mcp (Streamable HTTP, no sign-in) to search homes, see typical rents and send a request from the chat`),
+    link("Dùng trong ChatGPT hoặc Claude (vi)", "/for-ai?lang=vi#chatgpt-claude", `thêm địa chỉ ${base}/mcp để tìm nhà, xem giá thuê phổ biến và gửi yêu cầu ngay trong cuộc trò chuyện`),
     link("OpenAPI spec", "/openapi.json"),
     link("Find listings", "/api/listings", "JSON search with the same filters as the links above, e.g. ?area=an-thuong&bedrooms=1&max_price_usd=400 (max 10 per call, rate limited)"),
     link("Rent estimate", "/api/rent-estimate?area=an-thuong-my-an&bedrooms=2&size_sqm=70", "typical asking rent in VND from live listings"),

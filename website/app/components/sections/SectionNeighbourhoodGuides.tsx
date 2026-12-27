@@ -74,12 +74,15 @@ export function SectionNeighbourhoodGuides({
         ))}
       </div>
 
-      <div className="mt-10">
+      <div className="mt-10 flex flex-wrap items-center gap-x-6 gap-y-4">
         <Link
           href="/areas"
           className="inline-flex rounded-xl border border-line bg-white px-5 py-3 text-sm font-semibold text-charcoal transition hover:bg-foam"
         >
           <T en="Browse all neighbourhoods" vi="Xem tất cả khu vực" />
+        </Link>
+        <Link href="/moving-guide/neighbourhoods" className="text-sm font-semibold text-ocean transition hover:text-ocean-deep">
+          <T en="Which area suits you? Rent, beach and noise compared →" vi="Khu nào hợp với bạn? So sánh giá thuê, biển và tiếng ồn →" />
         </Link>
       </div>
     </Section>

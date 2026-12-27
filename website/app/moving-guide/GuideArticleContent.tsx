@@ -318,7 +318,7 @@ function Block({ block, vb }: { block: GuideBlock; vb?: VB }) {
         <div className="mt-12">
           <SectionTitle title={block.title} vi={vb?.title} />
           <div className="mt-5 overflow-x-auto rounded-2xl border border-line">
-            <table className="w-full text-left text-sm">
+            <table className={`w-full text-left text-sm ${block.columns.length > 2 ? "min-w-[36rem]" : ""}`}>
               <thead className="bg-sand/60 text-muted">
                 <tr>
                   <td className="px-3 py-3 sm:px-5" />

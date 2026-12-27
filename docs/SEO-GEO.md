@@ -32,6 +32,20 @@ Still open: "which areas have the best internet and cafés" (0% on six prompts).
 
 About 80% of listings don't state a minimum lease. Never write that every listing shows one.
 
+## Neighbourhood questions (26 Dec 2026)
+Baseline, 13–26 December, topic "Neighbourhood guides", non-branded: ChatGPT opened our site in 2.5% of answers, dananghomii.com in 47%, alice-rentals.com in 35%. Our most-opened page there was `/areas`, not `/moving-guide/neighbourhoods` (since October: 24 openings in all engines, mostly for prompts that name us).
+
+Why, as far as we can tell:
+- Links (measured): the home page and `/areas` did not link to the guide at all. Now they do.
+- Content (likely): rivals compare areas in a table and cover flooding, noise and ward names. We had about 1,700 words of general description.
+- Search engines (partly known): Google has the page, because AI Overviews and Gemini opened it. ChatGPT opened it once. Without Search Console and Bing data we can't see how it ranks.
+
+What we did: `/moving-guide/neighbourhoods` opens with live rents and the share of homes within a ten-minute walk of the beach (`areasCompared` in `website/lib/guide-facts.ts`), then compares areas, An Thuong and Son Tra, flooding and wards. `/areas` shows the same live table. `/moving-guide/new-ward-names` has the full ward table from Resolution 1659/NQ-UBTVQH15.
+
+"An Thuong vs Son Tra" has no page of its own on purpose: it is a section (`#an-thuong-vs-son-tra`). For the two prompts that ask for it, ChatGPT opened general area guides 17–18 times and Alice's dedicated page 13 times. Reconsider if the section is still not opened by the end of January 2027.
+
+Flooding: only repeat what a dated report says. The five we read don't name An Thuong or My An; never turn that into "doesn't flood".
+
 ## Rules for new content
 Any copy that describes us (service, listings, fees, trust) follows `docs/WRITING-STYLE.md`.
 

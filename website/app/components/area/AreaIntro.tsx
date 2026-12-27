@@ -40,8 +40,13 @@ export function AreaIntro({ area }: AreaIntroProps) {
             href="/moving-guide/neighbourhoods"
             className="text-ocean transition hover:text-ocean-deep"
           >
-            <T en="Neighbourhoods guide →" vi="Cẩm nang khu vực →" />
+            <T en="Compare the areas of Da Nang →" vi="So sánh các khu ở Đà Nẵng →" />
           </Link>
+          {(area.id === "DN-A" || area.id === "DN-B") && (
+            <Link href="/moving-guide/neighbourhoods#an-thuong-vs-son-tra" className="text-ocean transition hover:text-ocean-deep">
+              <T en="An Thuong vs Son Tra →" vi="An Thượng hay Sơn Trà? →" />
+            </Link>
+          )}
           <Link
             href="/moving-guide/cost-of-living"
             className="text-ocean transition hover:text-ocean-deep"

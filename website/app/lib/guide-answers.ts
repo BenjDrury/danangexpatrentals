@@ -47,6 +47,14 @@ export const GUIDE_ANSWERS: Record<string, { en: string; vi: string }> = {
     en: "In Da Nang, a serviced apartment usually bundles furniture, Wi-Fi and cleaning and suits a first stay of one to three months. A standard rental is let by an owner, gives you more space and choice, and suits six months or longer. Electricity is often extra in both.",
     vi: "Ở Đà Nẵng, căn hộ dịch vụ thường gồm sẵn nội thất, Wi-Fi và dọn phòng, hợp với lần đầu ở từ một đến ba tháng. Nhà thuê thông thường do chủ nhà cho thuê, rộng rãi và nhiều lựa chọn hơn, hợp khi ở từ sáu tháng. Tiền điện thường tính riêng ở cả hai loại.",
   },
+  "rent-a-house": {
+    en: "To rent a house or villa in Da Nang, choose the area by your daily trips, compare rents by bedrooms, and view by day and in the evening. Most owners prefer a one-year lease. Before you sign, check water, damp, the street after rain and the owner’s papers, and agree repairs and payment dates in writing.",
+    vi: "Để thuê nhà nguyên căn hoặc biệt thự ở Đà Nẵng, hãy chọn khu theo những nơi bạn đi mỗi ngày, so giá theo số phòng ngủ và xem nhà cả ban ngày lẫn buổi tối. Đa số chủ nhà thích hợp đồng một năm. Trước khi ký, hãy kiểm tra nước, ẩm mốc, con đường khi mưa và giấy tờ của chủ nhà, rồi thống nhất việc sửa chữa và ngày thanh toán bằng văn bản.",
+  },
+  "short-term-or-long-term-rental": {
+    en: "In Da Nang, choose a short-term rental of one to three months if you’re new to the city or on a 90-day visa, and a long-term lease of six to twelve months once you know the area. Longer leases give you more homes to choose from and often a lower monthly rent. Agree how you can leave early before you sign.",
+    vi: "Ở Đà Nẵng, hãy thuê ngắn hạn từ một đến ba tháng nếu bạn mới đến hoặc có visa 90 ngày, và ký dài hạn từ sáu đến mười hai tháng khi đã biết khu mình thích. Hợp đồng dài cho bạn nhiều căn để chọn hơn và giá mỗi tháng thường thấp hơn. Hãy thống nhất cách rời đi sớm trước khi ký.",
+  },
 };
 
 /** Guides that also show current asking rents by area. */

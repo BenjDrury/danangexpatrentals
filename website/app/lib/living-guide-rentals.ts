@@ -408,4 +408,306 @@ export const RENTAL_TYPE_GUIDES: GuideArticle[] = [
       },
     ],
   },
+  {
+    slug: "rent-a-house",
+    heroImage: { src: "/guides/rent-apartment-as-foreigner.jpg", alt: "Da Nang apartment towers and city streets from above", position: "50% 50%" },
+    title: "Renting a house or villa in Da Nang ({year}): rents, areas and what to check",
+    hubLabel: "Houses and villas",
+    summary:
+      "What houses and villas cost by number of bedrooms today, where to look, and the checks a whole house needs before you sign.",
+    description:
+      "How to rent a house or villa in Da Nang: live rents by bedrooms, areas for families, long-term and monthly leases, pools, and what to check before you sign.",
+    published: "2026-12-27",
+    updated: "2026-12-27",
+    blocks: [
+      {
+        type: "intro",
+        text: "A house in Da Nang is usually a tall, narrow townhouse with two to four floors on a street or a lane. A villa stands on a wider plot, often with a garden, parking or a pool, and costs more. Both give you space and a front door of your own. They also give you more to look after than an apartment, so check the building as well as the rooms.",
+      },
+      {
+        type: "compare",
+        title: "House, villa or apartment",
+        columns: ["House", "Villa", "Apartment"],
+        rows: [
+          { label: "Suits", cells: ["Families, friends sharing, people with pets", "Families who want a garden or pool", "One or two people, shorter stays"] },
+          { label: "Bedrooms", cells: ["Mostly three or four", "Mostly three to five", "Mostly studios to two"] },
+          { label: "Furniture", cells: ["Often furnished; some come empty", "Often furnished", "Usually furnished"] },
+          { label: "Lease", cells: ["Often a year; ask about six months", "Often a year; ask about shorter", "From three months in some buildings"] },
+          { label: "Who fixes things", cells: ["The owner; agree how fast", "The owner; pool and garden need their own agreement", "The owner or building staff"] },
+          { label: "Security", cells: ["Your own gate and locks", "Your own gate, or a guarded estate", "Reception or a shared door in many buildings"] },
+        ],
+      },
+      {
+        type: "list",
+        title: "Where to look for a house",
+        items: [
+          "Hai Chau: city streets close to markets, hospitals and offices. Expect tall townhouses, lanes and traffic noise.",
+          "An Thuong and My An: the beach and cafés are close. Look at the residential streets, away from the bars.",
+          "Son Tra (Phuoc My): beach mornings and calmer streets, with houses in the grid behind the coast road.",
+          "Hoa Xuan and Cam Le: newer, wider streets south of the centre. Plan on a motorbike or car to reach the beach.",
+          "Hoa Hai and FPT City: newer houses and villas in the south, with a longer ride to the centre.",
+          "Thanh Khe: a local area between the centre and the airport side of the city. Listen for aircraft at the viewing.",
+        ],
+      },
+      {
+        type: "list",
+        title: "Words you’ll see in Vietnamese adverts",
+        items: [
+          "Nhà nguyên căn: a whole house, not a room in one.",
+          "Biệt thự: a villa.",
+          "Mặt tiền: on the street front. Handy for a business, and noisier to live in.",
+          "Kiệt or hẻm: a lane. It’s often quieter; check that a car or taxi can reach the door.",
+          "Nội thất đầy đủ: fully furnished. Nhà trống: empty.",
+          "Cọc: the deposit. Thanh toán: how the rent is paid, for example every three months.",
+        ],
+      },
+      {
+        type: "list",
+        variant: "steps",
+        title: "How to rent a house, step by step",
+        items: [
+          "Decide what the house must have: bedrooms, a ground-floor room, parking, a garden or pool, space for pets.",
+          "Choose the area by your daily trips: school, work and the beach.",
+          "Ask each owner or agent the same things: rent, minimum lease, deposit, how often rent is paid, and what stays in the house.",
+          "View by day, then pass by in the evening to hear the street.",
+          "Go through the checks below and write down what must be fixed before you move in.",
+          "Compare the owner’s ID with the ownership certificate and the name on the lease.",
+          "Agree repairs, pool and garden care, and the notice for leaving early, in writing.",
+          "Pay the person named on the lease, get a receipt, and photograph every room on the day you move in.",
+        ],
+      },
+      {
+        type: "list",
+        title: "What to check in a whole house",
+        items: [
+          "Water: run the taps and shower on the top floor. Ask about the roof tank and the pump.",
+          "Damp: look at ceilings under the roof, around windows, and behind wardrobes.",
+          "Rain: ask the owner and a neighbour how high water came on the street last autumn.",
+          "Air conditioning: count the units and turn each one on. Several running at once decide your electricity bill.",
+          "Stairs: check the rails and steepness if you have small children or older parents.",
+          "Way out: find a second exit besides the front gate, and check that window bars can open.",
+          "Noise: look for karaoke, a school, a workshop or an empty plot where building could start.",
+          "Pets: get permission in the lease, not only in a message.",
+        ],
+      },
+      {
+        type: "list",
+        title: "Extra questions for a villa with a pool",
+        items: [
+          "Who cleans the pool, how often, and who pays?",
+          "Is the pool pump on your electricity meter?",
+          "Who looks after the garden, and when do they come?",
+          "Is there a management fee for the estate, and is it in the rent?",
+          "Can the pool be fenced or covered if you have small children?",
+        ],
+      },
+      {
+        type: "paragraph",
+        title: "Rent, deposit and how often you pay",
+        text: "Some adverts for houses ask for the rent three or six months at a time, plus a deposit. Ask for monthly or quarterly payment before you agree the price, because it’s easier to settle then. Put the amount, the payment dates and the rules for returning the deposit in the lease. The more you pay ahead, the more it matters that the owner’s papers match.",
+        href: "/moving-guide/lease-and-deposit",
+        linkLabel: "Check the lease terms",
+      },
+      ELECTRICITY,
+      {
+        type: "links",
+        title: "House and villa searches",
+        items: [
+          { label: "Houses for rent in Da Nang", href: "/apartments?type=house", external: false },
+          { label: "Villas for rent in Da Nang", href: "/apartments?type=villa", external: false },
+          { label: "Homes with a pool", href: "/apartments?has=pool", external: false },
+          { label: "Homes that allow pets", href: "/apartments?has=pets", external: false },
+          { label: "Moving with children?", href: "/moving-guide/da-nang-with-kids", external: false },
+        ],
+      },
+      { type: "links", title: "Sources", items: ELECTRICITY_SOURCES },
+      {
+        type: "faq",
+        title: "Common questions",
+        items: [
+          {
+            question: "Can a foreigner rent a house in Da Nang?",
+            answer:
+              "Yes. Foreigners rent whole houses and villas in Da Nang the same way as apartments: a written lease with the owner or their agent, your passport, and a temporary residence declaration at the address. The lease doesn’t replace a visa.",
+          },
+          {
+            question: "How much does it cost to rent a house in Da Nang?",
+            answer:
+              "It depends mostly on bedrooms, area and whether it’s a house or a villa. The table at the top of this guide shows today’s typical asking rents from homes on our site. Add electricity, water and internet, which are usually outside the rent.",
+          },
+          {
+            question: "Can I rent a house in Da Nang by the month?",
+            answer:
+              "It’s possible, and harder than with an apartment. Few house adverts state a short minimum lease, so ask the owner directly. For a month or two, a villa on a booking site or a serviced apartment is usually easier to arrange.",
+          },
+          {
+            question: "Where should a family rent a house in Da Nang?",
+            answer:
+              "Start from the school run, then choose the area. Hoa Xuan and Hoa Hai have newer, wider streets, Son Tra and My An are close to the beach, and Hai Chau is close to hospitals and offices. Visit at school time to see the traffic.",
+          },
+          {
+            question: "How do I find a villa with a pool for monthly rent?",
+            answer:
+              "Filter villas by pool, then ask each owner whether they accept your number of months and what the price is for that period. Ask who cleans the pool and whether the pump runs on your electricity meter, because both change the monthly total.",
+          },
+        ],
+      },
+      {
+        type: "paragraph",
+        title: "Next step",
+        text: "Send us the number of bedrooms, your budget, the area and how long you’re staying. We ask the agents which houses are free and pass on the answers, free for renters. You sign with the owner or their agent, and our part ends when you sign.",
+        href: "/contact",
+        linkLabel: "Tell us what you need",
+      },
+    ],
+  },
+  {
+    slug: "short-term-or-long-term-rental",
+    heroImage: { src: "/guides/lease-and-deposit.jpg", alt: "Da Nang city lights at night", position: "50% 50%" },
+    title: "Short-term or long-term rental in Da Nang ({year}): which lease length to choose",
+    hubLabel: "Short or long lease",
+    summary:
+      "One month, three months, six months or a year: how each works in Da Nang, what changes in price and terms, and how to choose.",
+    description:
+      "Short-term and long-term rentals in Da Nang compared: monthly stays, three-month, six-month and one-year leases, price, deposit, visa days and leaving early.",
+    published: "2026-12-27",
+    updated: "2026-12-27",
+    blocks: [
+      {
+        type: "intro",
+        text: "There’s no official line between short-term and long-term in Da Nang. On this site, short-term means a minimum lease of three months or less. Most owners who let an ordinary apartment or house think in six or twelve months. The right length depends on how sure you are about the city, the area and your visa.",
+      },
+      {
+        type: "compare",
+        title: "Lease lengths side by side",
+        columns: ["What you usually get", "Good if", "Watch out for"],
+        rows: [
+          { label: "One month", cells: ["A monthly rate on a booking site, or a serviced apartment", "You’ve just arrived", "Few ordinary owners accept it"] },
+          { label: "Three months", cells: ["A furnished studio or one-bedroom", "You’re here for one e-visa", "Three calendar months can be more than 90 days"] },
+          { label: "Six months", cells: ["Most furnished apartments, some houses", "You know the area and want choice", "The price may be a little above a one-year lease"] },
+          { label: "One year", cells: ["The widest choice, including houses and villas", "You work or have school here", "Leaving early can cost the deposit"] },
+        ],
+      },
+      {
+        type: "list",
+        title: "Choose a short-term rental if",
+        items: [
+          "You haven’t lived in Da Nang before and want to try an area first.",
+          "Your permitted stay is 90 days or less.",
+          "You want furniture, Wi-Fi and cleaning ready on day one.",
+          "You’d rather pay more a month than be tied to a date you may not keep.",
+        ],
+      },
+      {
+        type: "list",
+        title: "Choose a long-term rental if",
+        items: [
+          "You’re staying six months or more, and your visa plan covers it.",
+          "You need a house, several bedrooms or space for pets.",
+          "You want a lower monthly price and are ready to negotiate for it.",
+          "You want your own internet line and to choose your own furniture.",
+        ],
+      },
+      {
+        type: "list",
+        variant: "steps",
+        title: "Start short, then sign long",
+        items: [
+          "Book two to four weeks in the area you think you’ll like.",
+          "Walk it in the morning, at rush hour and late in the evening.",
+          "View homes from the second week, when you know which streets you’d choose.",
+          "Ask for the price for three, six and twelve months together, so you see what the longer lease saves.",
+          "Sign for the length your visa plan supports, with an option to extend at an agreed rent.",
+        ],
+      },
+      {
+        type: "list",
+        title: "What to negotiate for each length",
+        items: [
+          "Short: the total for your exact dates, with electricity, cleaning and Wi-Fi spelled out.",
+          "Short: the deposit back on the day you leave, after a check together.",
+          "Long: a lower rent, or repairs and furniture done before you move in.",
+          "Long: rent paid monthly or every three months, instead of six months ahead.",
+          "Long: the notice you must give, and what happens to the deposit if you leave early.",
+          "Any length: the right to extend, the date to say so, and the rent after that.",
+        ],
+      },
+      {
+        type: "paragraph",
+        title: "Leaving a long lease early",
+        text: "Agree this before you sign. Ask for a clause that lets you leave with a fixed notice, for example 30 or 60 days, and says how much of the deposit you keep. Some owners also agree to a replacement tenant. If your visa could change, write that in as a reason for leaving.",
+        href: "/moving-guide/lease-and-deposit",
+        linkLabel: "Check the lease terms",
+      },
+      {
+        type: "paragraph",
+        title: "Your visa and your lease are separate",
+        text: "Vietnam’s e-visa allows a stay of up to 90 days. A one-year lease doesn’t extend it, and owners may still ask how long you’re allowed to stay. Whatever the length, your temporary residence has to be declared at the address, normally by the landlord.",
+        href: "/moving-guide/visas",
+        linkLabel: "Read the visa guide",
+      },
+      {
+        type: "links",
+        title: "Searches and guides by length",
+        items: [
+          { label: "Homes that accept three months or less", href: "/apartments?max_lease_months=3", external: false },
+          { label: "All apartments and houses for rent in Da Nang", href: "/apartments", external: false },
+          { label: "Renting for one to three months", href: "/moving-guide/one-to-three-month-rentals", external: false },
+          { label: "Is a six-month lease realistic?", href: "/moving-guide/six-month-lease", external: false },
+          { label: "Renting a house or villa", href: "/moving-guide/rent-a-house", external: false },
+        ],
+      },
+      {
+        type: "links",
+        title: "Sources",
+        items: [
+          { label: "Vietnam e-visa portal", href: "https://evisa.gov.vn", note: "The official place to apply", external: true },
+          {
+            label: "Visa requirements (Vietnam’s national tourism site)",
+            href: "https://vietnam.travel/plan-your-trip/visa-requirements",
+            note: "E-visa open to all nationalities, up to 90 days",
+            external: true,
+          },
+        ],
+      },
+      {
+        type: "faq",
+        title: "Common questions",
+        items: [
+          {
+            question: "What counts as a long-term rental in Da Nang?",
+            answer:
+              "Usually six months or more, and many owners mean a full year. There’s no official definition, so ask for the minimum number of months. Three months or less is normally treated as short-term.",
+          },
+          {
+            question: "Is a long-term rental cheaper than a short-term one in Da Nang?",
+            answer:
+              "Often, for the same home, because the owner has fewer empty weeks. How much depends on the owner and the season. Ask for the three, six and twelve-month price of the same apartment, then compare totals with bills included.",
+          },
+          {
+            question: "How do I find a long-term rental in Da Nang?",
+            answer:
+              "Choose the area, shortlist homes, and ask each agent for the twelve-month price and the payment schedule. View in person, check that the owner’s ID matches the ownership certificate, and agree the early-exit terms before you pay a deposit.",
+          },
+          {
+            question: "Can I rent an apartment in Da Nang for just one month?",
+            answer:
+              "Yes, though few ordinary owners advertise it. Serviced apartments and monthly rates on booking sites are the usual routes. The table at the top of this guide shows how many homes on our site accept one month today.",
+          },
+          {
+            question: "Can I sign a one-year lease on a 90-day visa?",
+            answer:
+              "Some owners agree to it, and the lease gives you no right to stay longer. If you do, ask for a clause that lets you leave with notice if you can’t renew your stay.",
+          },
+        ],
+      },
+      {
+        type: "paragraph",
+        title: "Next step",
+        text: "Tell us your dates and whether you could stay longer. We ask the agents which homes are free for that length and what the rent would be, and pass on the answers, free for renters. You sign with the owner or their agent, and our part ends when you sign.",
+        href: "/contact",
+        linkLabel: "Tell us your dates",
+      },
+    ],
+  },
 ];

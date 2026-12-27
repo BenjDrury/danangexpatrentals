@@ -11,6 +11,20 @@ import { SHORT_TERM_MONTHS, browseLink, describeBrowse, linkToBrowseQuery, type 
 
 const LINK = "font-semibold text-ocean transition hover:text-ocean-deep";
 
+const GUIDES = {
+  house: { slug: "rent-a-house", en: "How to rent a house or villa in Da Nang", vi: "Cách thuê nhà nguyên căn hoặc biệt thự ở Đà Nẵng" },
+  short: { slug: "one-to-three-month-rentals", en: "How to rent for one to three months", vi: "Cách thuê nhà từ một đến ba tháng" },
+  length: { slug: "short-term-or-long-term-rental", en: "Short-term or long-term: which lease to choose", vi: "Thuê ngắn hạn hay dài hạn: nên chọn thời hạn nào" },
+  foreigner: { slug: "rent-apartment-as-foreigner", en: "How to rent an apartment as a foreigner", vi: "Cách thuê căn hộ dành cho người nước ngoài" },
+};
+
+/** The guides that answer the questions behind this search. */
+function guidesFor(q: Partial<BrowseQuery>) {
+  if (q.propertyType === "house" || q.propertyType === "villa") return [GUIDES.house, GUIDES.length];
+  if (q.maxLeaseMonths === SHORT_TERM_MONTHS) return [GUIDES.short, GUIDES.length];
+  return [GUIDES.foreigner, GUIDES.length];
+}
+
 type Props = {
   facts: Text[];
   /** The search the figures are for. */
@@ -56,16 +70,20 @@ export function BrowseFacts({ facts, query: factsQuery, areaSearches, areas }: P
           ))}
         </ul>
       )}
-      {query.maxLeaseMonths === SHORT_TERM_MONTHS && (
-        <TrackedLink
-          href="/moving-guide/one-to-three-month-rentals"
-          event="popular_search_clicked"
-          eventProps={{ label: "Short-term guide", source: "apartments_facts" }}
-          className={`mt-6 inline-block text-sm sm:text-base ${LINK}`}
-        >
-          <T en="How to rent for one to three months →" vi="Cách thuê nhà từ một đến ba tháng →" />
-        </TrackedLink>
-      )}
+      <ul className="mt-6 flex flex-col gap-3 text-sm sm:text-base">
+        {guidesFor(query).map((g) => (
+          <li key={g.slug}>
+            <TrackedLink
+              href={`/moving-guide/${g.slug}`}
+              event="popular_search_clicked"
+              eventProps={{ label: g.slug, source: "apartments_facts" }}
+              className={LINK}
+            >
+              <T en={`${g.en} →`} vi={`${g.vi} →`} />
+            </TrackedLink>
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }

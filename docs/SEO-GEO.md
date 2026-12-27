@@ -98,6 +98,13 @@ One page per search, so our own pages don't compete:
 - No page for serviced apartments: only 6 homes.
 Before this, none of these had rent figures except by bedrooms, and short-term had no page. Check in Search Console in mid-January 2027.
 
+## Renting questions: houses, short or long lease (27 Dec 2026)
+Baseline, 13 to 27 December, answers that name us: "house for rent for a family, long term", "villa with a pool, monthly", "house in Hoi An long term", "is a 3 month lease possible", "3 months with $600" and "Airbnb or local rental" 0 of 12 each; "typical lease terms" 0 of 44; "which websites list long-term rentals" 3 of 12. No guide covered houses or compared lease lengths, so we added two:
+- `/moving-guide/rent-a-house`: live rents by bedrooms for houses and villas.
+- `/moving-guide/short-term-or-long-term-rental`: how many homes state each minimum lease. It has no rents by lease length on purpose: the groups differ in size and type, so the numbers would mislead.
+
+`/apartments` pages link to the matching guide (`GUIDES` in `BrowseFacts.tsx`). The six-month and one-to-three-month guides stay the detailed answers for those lengths. Vietnamese text: `guide-vi/g.ts`. Check these prompts in mid-January 2027.
+
 ## Search links (26 Dec 2026)
 - `/apartments` reads its filters from the address (`area`, `bedrooms`, `type`, `max_price`, `has=pets,pool`, …; `website/lib/apartment-search-params.ts`). Only common searches (`LANDING_QUERIES`) are indexed on their own; other combinations point to the area page or `/apartments`.
 - `/api/listings`, `/openapi.json`, `/llms.txt` and `/for-ai` use the same filters and explain who contacts the renter after a request.

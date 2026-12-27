@@ -1,11 +1,11 @@
 import type { GuideVi } from "../living-guide.vi";
 
-const ELECTRICITY = {
+export const ELECTRICITY = {
   title: "Giá điện đúng là bao nhiêu",
   text: "Từ ngày 1/11/2026, giá điện sinh hoạt có năm bậc, từ 1.901 ₫/kWh cho 100 kWh đầu tiên đến 3.844 ₫/kWh khi dùng trên 700 kWh, chưa gồm VAT. Người thuê nhà để ở được áp dụng mức giá này. Nếu chủ nhà không kê khai được số người ở, toàn bộ lượng điện tính theo một giá 2.894 ₫/kWh. Từ ngày 25/5/2026, chủ nhà thu tiền điện của người thuê cao hơn quy định có thể bị phạt 20–30 triệu ₫ và phải hoàn lại phần chênh lệch. Nhiều nơi vẫn rao một giá cố định, vì vậy hãy hỏi giá mỗi kWh và xem hóa đơn gần đây trước khi đồng ý. Với căn hộ dịch vụ, hãy hỏi tòa nhà đang trả tiền điện theo biểu giá nào.",
   linkLabel: "Đọc về hóa đơn điện nước",
 };
-const ELECTRICITY_SOURCES = [
+export const ELECTRICITY_SOURCES = [
   { label: "Giá điện sinh hoạt từ ngày 1/11/2026 (VietNamNet, tiếng Anh)", note: "Năm bậc giá, chưa gồm VAT" },
   {
     label: "Người thuê trọ trả tiền điện thế nào (Báo Văn Hóa)",

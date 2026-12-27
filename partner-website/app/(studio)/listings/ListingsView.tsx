@@ -331,6 +331,7 @@ export function ListingsView({
                       {isAdmin ? (
                         <span className="hidden shrink-0 rounded bg-admin-soft px-1.5 py-0.5 text-xs font-medium text-admin-deep md:block">
                           {t("listings.viewsSummary", {
+                            seen: apt.seen_count ?? 0,
                             views: apt.view_count ?? 0,
                             unique: apt.unique_view_count ?? 0,
                           })}

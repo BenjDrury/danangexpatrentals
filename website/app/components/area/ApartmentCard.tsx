@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useRef } from "react";
 import Link from "@/components/Link";
 import Image from "next/image";
 import type { Apartment } from "types";
@@ -9,15 +10,23 @@ import { T } from "@/components/T";
 import { propertyTypeLabelVi } from "@/lib/listing-labels-vi";
 import { capture } from "@/lib/analytics";
 import { apartmentPath } from "@/lib/area-utils";
+import { trackSeen } from "@/lib/track-seen";
 
 type ApartmentCardProps = {
   apartment: Apartment;
   areaName: string;
   /** Kept for callers; the card itself now links to the detail page. */
   contactHref?: string;
+  /** Search page only: count the listing as seen when the card is on screen. */
+  countSeen?: boolean;
 };
 
-export function ApartmentCard({ apartment, areaName }: ApartmentCardProps) {
+export function ApartmentCard({ apartment, areaName, countSeen }: ApartmentCardProps) {
+  const photo = useRef<HTMLSpanElement>(null);
+  useEffect(() => {
+    if (countSeen && photo.current) return trackSeen(photo.current, apartment.id);
+  }, [countSeen, apartment.id]);
+
   const metaParts = [
     apartment.property_type
       ? { en: propertyTypeLabel(apartment.property_type), vi: propertyTypeLabelVi(apartment.property_type) }
@@ -48,7 +57,7 @@ export function ApartmentCard({ apartment, areaName }: ApartmentCardProps) {
       onClick={() => capture("listing_card_clicked", { ...listingProps, target: "card" })}
       className="group flex flex-col rounded-2xl focus:outline-none focus-visible:ring-2 focus-visible:ring-ocean/40 focus-visible:ring-offset-4"
     >
-      <span className="relative block aspect-[4/3] overflow-hidden rounded-2xl bg-sand">
+      <span ref={photo} className="relative block aspect-[4/3] overflow-hidden rounded-2xl bg-sand">
         <Image
           src={apartment.main_image}
           alt={apartment.title}

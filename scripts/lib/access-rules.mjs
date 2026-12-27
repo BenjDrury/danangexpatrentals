@@ -87,7 +87,7 @@ export const VISITOR_INSERTS = {
 
 export const VISITOR_FUNCTIONS = [
   "apartment_value_score", "log_lead_auto_email", "public_apartment_counts", "public_listing_source",
-  "record_listing_view", "search_public_listings", "verified_company_ids",
+  "record_listing_view", "record_listings_seen", "search_public_listings", "verified_company_ids",
 ];
 
 /** Also open to signed-in users. Each checks who is asking, or runs under that person's own table rules. */

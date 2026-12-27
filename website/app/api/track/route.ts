@@ -15,6 +15,17 @@ export async function POST(request: Request) {
     return new NextResponse(null, { status: 400 });
   }
 
+  // Cards on screen on the search page.
+  if (body && typeof body === "object" && "seen" in body) {
+    const { seen } = body as { seen: unknown };
+    if (!Array.isArray(seen) || seen.length === 0 || seen.length > 50 || !seen.every((id) => typeof id === "string" && UUID_RE.test(id))) {
+      return new NextResponse(null, { status: 400 });
+    }
+    const { error } = await supabase.rpc("record_listings_seen", { p_apartment_ids: seen });
+    if (error) console.error("record_listings_seen error:", error);
+    return new NextResponse(null, { status: error ? 500 : 204 });
+  }
+
   const apartmentId =
     body &&
     typeof body === "object" &&

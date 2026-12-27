@@ -8,6 +8,7 @@ function withoutViews(listing: Apartment): Apartment {
   const out = { ...listing };
   delete out.view_count;
   delete out.unique_view_count;
+  delete out.seen_count;
   return out;
 }
 

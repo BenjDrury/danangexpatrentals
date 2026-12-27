@@ -339,7 +339,11 @@ export function ListingWorkspace({
                   </div>
                 </dl>
                 {isAdmin ? (
-                  <dl className="mt-3 grid grid-cols-2 gap-x-3 rounded-md bg-admin-soft px-3 py-2 text-sm text-admin-deep">
+                  <dl className="mt-3 grid grid-cols-3 gap-x-3 rounded-md bg-admin-soft px-3 py-2 text-sm text-admin-deep">
+                    <div>
+                      <dt className="text-xs">{t("workspace.seen")}</dt>
+                      <dd className="font-semibold">{listing.seen_count ?? 0}</dd>
+                    </div>
                     <div>
                       <dt className="text-xs">{t("workspace.views")}</dt>
                       <dd className="font-semibold">{listing.view_count ?? 0}</dd>

@@ -252,7 +252,7 @@ export function ApartmentsBrowse({ initial, query, offset, counts, areas }: Prop
                 apartmentId: apt.id,
               }).toString()}`;
               return (
-                <ApartmentCard key={apt.id} apartment={apt} areaName={areaName} contactHref={contactHref} />
+                <ApartmentCard key={apt.id} apartment={apt} areaName={areaName} contactHref={contactHref} countSeen />
               );
             })}
           </div>

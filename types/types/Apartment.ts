@@ -97,6 +97,8 @@ export interface Apartment {
   view_count?: number;
   /** All-time unique visitors (cookie-based) on the public listing page. */
   unique_view_count?: number;
+  /** Times its card was on screen on the search page, once per visit. */
+  seen_count?: number;
   created_at?: string;
   updated_at?: string;
 }

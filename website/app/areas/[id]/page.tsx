@@ -16,7 +16,10 @@ import {
   areaPath,
 } from "@/lib/area-utils";
 import { searchPlace } from "@/lib/apartment-search-params";
+import { AREA_HOMES_SHOWN } from "@/app/lib/constants";
 import { homeFacts, factsSummary } from "@/lib/home-facts";
+import { homeListJsonLd, lastListingUpdate } from "@/lib/listing-jsonld";
+import { mixPartners } from "@/lib/listing-score";
 import {
   breadcrumbJsonLd,
   buildPageMetadata,
@@ -43,6 +46,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     path: areaPath(area),
     image,
     imageAlt: `${label}, Da Nang`,
+    markdownPath: `${areaPath(area)}.md`,
   });
 }
 
@@ -57,7 +61,9 @@ export default async function AreaPage({ params }: Props) {
     permanentRedirect(`/areas/${canonicalSlug}`);
   }
 
-  const [apartments, allAreas] = await Promise.all([getApartments({ area_id: area.id }), getAreas()]);
+  const apartments = await getApartments({ area_id: area.id });
+  const shown = mixPartners(apartments, true).slice(0, AREA_HOMES_SHOWN);
+  const updated = lastListingUpdate(apartments);
   const facts = homeFacts(apartments);
   const label = areaDisplayName(area);
   const crumbs = breadcrumbJsonLd([
@@ -65,20 +71,27 @@ export default async function AreaPage({ params }: Props) {
     { name: "Neighbourhoods", path: "/areas" },
     { name: label, path: areaPath(area) },
   ]);
+  const homes = homeListJsonLd({
+    name: `Apartments for rent in ${searchPlace(area.id).en}`,
+    path: areaPath(area),
+    homes: shown,
+    total: apartments.length,
+    dateModified: updated,
+  });
 
   return (
     <div className="min-h-screen bg-foam pb-24">
       <EnglishOnly>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(crumbs) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify([crumbs, homes]) }}
       />
       </EnglishOnly>
       <AreaHero area={area} />
-      <AreaRentFacts area={area} facts={facts} />
+      <AreaRentFacts area={area} facts={facts} updated={updated} />
       <AreaIntro area={area} />
-      <AreaApartmentsSection area={area} apartments={apartments} facts={facts} />
-      <AreaLocation area={area} apartments={apartments} allAreas={allAreas} />
+      <AreaApartmentsSection area={area} apartments={apartments} shown={shown} facts={facts} />
+      <AreaLocation area={area} apartments={apartments} />
       <AreaOverview area={area} />
       <StickyAreaCta areaId={area.id} areaName={label} />
     </div>

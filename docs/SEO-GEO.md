@@ -48,6 +48,9 @@ Any copy that describes us (service, listings, fees, trust) follows `docs/WRITIN
 
 ## Technical state
 - Markdown twins: all guides, landlord pages, `/`, `/avoid-scams`, `/how-it-works`, `/faq`.
+- Listings, area pages and `/apartments` searches have Markdown twins too (`.md`, or `Accept: text/markdown`; `website/lib/listing-markdown.ts`). When a listing or area page shows a new fact, add it there.
+- `/apartments` and area pages carry an `ItemList` of the homes shown. "Listings last updated" and `dateModified` use the last day a listing was posted or confirmed, never the build time.
+- Map data and map code load when the map is near the screen; PostHog loads after the page (visitors who leave before that are not counted); login code loads only for signed-in partners and admins.
 - `llms.txt` follows the standard layout; `llms-full.txt` has all guides.
 - IndexNow tells Bing, not Google, about new, changed and removed pages every six hours (`scripts/run/indexnow.mjs`, `.github/workflows/indexnow.yml`). It reads the live sitemap, so only public addresses are sent.
 - Not doing: a Universal Commerce Protocol profile (we have no checkout), `sameAs` links (no official social profiles yet; fill `SOCIAL_PROFILES` in `website/lib/seo.ts` when we do), a reviews page (no real reviews yet).

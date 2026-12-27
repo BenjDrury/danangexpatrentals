@@ -55,6 +55,8 @@ export async function GET() {
     "",
     `Open or share a filtered list with ${base}/apartments and any of: area (${areas.map((a) => areaPath(a).replace("/areas/", "")).join(", ")}), bedrooms (studio, 1, 2, 3 = three or more), type (apartment, house, villa, serviced), min_price and max_price (USD a month), has (${AMENITIES.map((a) => a.key).join(", ")}; comma-separated), furnished=1, q (plain words such as "2 bedrooms with a pool under $600", or a street or building name), max_lease_months, max_deposit_months, sort (price_asc, price_desc, newest), page.`,
     "",
+    `Markdown: add .md to a listing or area address, or use ${base}/apartments.md with the same filters. Sending "Accept: text/markdown" to the normal address works too.`,
+    "",
     link("1-bedroom in An Thuong & My An under $400", "/apartments?area=an-thuong-my-an&bedrooms=1&max_price=400"),
     ...LANDING_QUERIES.map((q) => link(describeBrowse(q).en, browseLink(q, areas))),
     ...areas.flatMap((a) =>

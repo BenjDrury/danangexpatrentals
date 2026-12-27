@@ -9,3 +9,6 @@ export const CONTENT_CONTAINER = "content-band";
 
 /** Section content + padding in one */
 export const SECTION_CLASS = `${CONTENT_CONTAINER} ${SECTION_PADDING}`;
+
+/** Homes shown on an area page. The rest are on /apartments. */
+export const AREA_HOMES_SHOWN = 24;

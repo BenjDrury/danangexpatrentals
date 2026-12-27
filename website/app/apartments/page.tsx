@@ -3,7 +3,10 @@ import { T } from "@/components/T";
 import { Section } from "../components/sections";
 import { TrackedLink } from "../components/TrackedLink";
 import { CONTENT_CONTAINER, SECTION_PADDING } from "../lib/constants";
-import { browseLink } from "@/lib/apartment-search-params";
+import { EnglishOnly } from "@/components/EnglishOnly";
+import { homeListJsonLd, lastListingUpdate } from "@/lib/listing-jsonld";
+import { ListingsUpdated } from "../components/ListingsUpdated";
+import { browseLink, describeBrowse } from "@/lib/apartment-search-params";
 import { PopularSearches } from "../components/PopularSearches";
 import { browseMetadata, loadBrowse, loadBrowseFacts, type BrowseSearchParams } from "./load";
 import { BrowseHeading } from "./BrowseHeading";
@@ -17,11 +20,25 @@ export function generateMetadata({ searchParams }: Props): Promise<Metadata> {
 }
 
 export default async function ApartmentsPage({ searchParams }: Props) {
-  const { areas, counts, apartmentTypes, query, offset, initial } = await loadBrowse(searchParams);
+  const { areas, counts, apartmentTypes, updated, query, page, offset, initial } = await loadBrowse(searchParams);
   const facts = await loadBrowseFacts(query);
+
+  const path = browseLink(query, areas, page);
+  const homes = homeListJsonLd({
+    name: describeBrowse(query).en,
+    path,
+    homes: initial.apartments,
+    total: initial.total,
+    offset,
+    // The full list changes with any listing; a filtered one only with the homes in it.
+    dateModified: (path === "/apartments" && updated) || lastListingUpdate(initial.apartments),
+  });
 
   return (
     <div className="min-h-screen bg-foam">
+      <EnglishOnly>
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(homes) }} />
+      </EnglishOnly>
       <header className="bg-foam pb-5 pt-24 sm:pt-28">
         <div className={CONTENT_CONTAINER}>
           <div className="flex flex-wrap items-end justify-between gap-3">
@@ -36,6 +53,7 @@ export default async function ApartmentsPage({ searchParams }: Props) {
                 />
               </p>
               {facts && <BrowseFacts facts={facts} areaId={query.areaId} unitType={query.unitType} areas={areas.map(({ id, name, canonical_area_name }) => ({ id, name, canonical_area_name }))} />}
+              <ListingsUpdated date={updated} className="mt-2" />
             </div>
             <TrackedLink
               href="/contact"

@@ -65,6 +65,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     path,
     image,
     imageAlt: `${apartment.title} in ${areaName}`,
+    markdownPath: `${path}.md`,
   });
 }
 

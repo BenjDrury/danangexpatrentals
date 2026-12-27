@@ -12,7 +12,9 @@ import {
 } from "@/app/components/area/FilterBar";
 import { FilterPills } from "./FilterPills";
 import { BROWSE_PER_PAGE as PER_PAGE, browseLink, browseQueryToParams, linkToBrowseQuery, type BrowseQuery } from "@/lib/apartment-search-params";
-import { apartmentPath, areaDisplayName } from "@/lib/area-utils";
+import { areaDisplayName } from "@/lib/area-utils";
+import { fetchAreaOutlines, mapPins } from "@/lib/area-map";
+import type { AreaOutline } from "@/app/components/area/AreaMap";
 import { AreaMapClient } from "@/app/components/area/AreaMapClient";
 import type { Area } from "types";
 import { capture } from "@/lib/analytics";
@@ -22,8 +24,6 @@ import { useLocalPath, usePick } from "@/components/useLang";
 
 const DEFAULT_FILTERS: AreaListFilters = createDefaultAreaListFilters("recommended");
 
-/** One stable colour per area, same palette as the area pages. */
-const AREA_COLORS = ["#2f6f7e", "#c0663f", "#3f6b55", "#7a5c8c", "#c9962f", "#4f6b8c", "#b5566f", "#6b8e3d", "#8c6a4f", "#3d8f8a"];
 const DA_NANG = { lat: 16.0544, lng: 108.2022 };
 
 type Props = {
@@ -66,6 +66,7 @@ export function ApartmentsBrowse({ initial, query, offset, counts, areas }: Prop
   const [loaded, setLoaded] = useState<Loaded>({ key: initialKey, offset, items: initial.apartments, total: initial.total });
   const [loading, setLoading] = useState(false);
   const [pinData, setPinData] = useState<{ key: string; items: Apartment[] } | null>(null);
+  const [outlines, setOutlines] = useState<AreaOutline[] | null>(null);
   const allTotal = useMemo(() => Object.values(counts).reduce((a, b) => a + b, 0), [counts]);
 
   // Listings come from the server one page at a time: refetch when filters change, top up when "show more" grows.
@@ -116,6 +117,11 @@ export function ApartmentsBrowse({ initial, query, offset, counts, areas }: Prop
     };
   }, [view, queryString, pinData?.key]);
 
+  // Area borders: only the map needs them.
+  useEffect(() => {
+    if (view === "map" && !outlines) fetchAreaOutlines().then(setOutlines);
+  }, [view, outlines]);
+
   const isCurrent = loaded.key === queryString;
   const total = isCurrent ? loaded.total : null;
   const areaById = useMemo(
@@ -128,38 +134,7 @@ export function ApartmentsBrowse({ initial, query, offset, counts, areas }: Prop
     .map((a) => ({ id: a.id, name: t(areaDisplayName(a), areaVi(a).name ?? areaDisplayName(a)), count: counts[a.id] ?? 0 }))
     .sort((x, y) => y.count - x.count);
 
-  const outlines = useMemo(() => {
-    const sorted = [...areas].sort((a, b) => a.id.localeCompare(b.id));
-    return sorted
-      .filter((a) => a.boundary_geojson)
-      .map((a) => ({
-        id: a.id,
-        name: a.name,
-        color: AREA_COLORS[sorted.findIndex((x) => x.id === a.id) % AREA_COLORS.length],
-        geometry: a.boundary_geojson,
-      }));
-  }, [areas]);
-
-  const pins = useMemo(
-    () =>
-      (pinData?.key === queryString ? pinData.items : [])
-        .filter((a) => a.lat != null && a.lng != null && a.location_precision)
-        .map((a) => ({
-          id: a.id,
-          title: a.title,
-          lat: a.lat as number,
-          lng: a.lng as number,
-          precision: a.location_precision as "building" | "street" | "area",
-          priceLabel: a.price_display || (a.price_usd ? `~$${a.price_usd}/month` : "Price on request"),
-          priceShort: a.price_usd ? `$${a.price_usd.toLocaleString("en-US")}` : "Ask",
-          bedrooms: a.bedrooms ?? null,
-          sizeSqm: a.size_sqm ?? null,
-          propertyType: a.property_type ?? null,
-          image: a.main_image || null,
-          href: apartmentPath(a),
-        })),
-    [pinData, queryString]
-  );
+  const pins = useMemo(() => mapPins(pinData?.key === queryString ? pinData.items : []), [pinData, queryString]);
 
   const pageItems = isCurrent ? loaded.items.slice(0, visible) : loaded.items;
   const remaining = total == null ? 0 : Math.max(0, total - loaded.offset - pageItems.length);
@@ -240,15 +215,17 @@ export function ApartmentsBrowse({ initial, query, offset, counts, areas }: Prop
         {view === "map" ? (
           <div className="mt-5">
             <div className="relative z-0 isolate h-[70vh] min-h-[420px] w-full overflow-hidden rounded-2xl bg-sand">
-              <AreaMapClient
-                lat={DA_NANG.lat}
-                lng={DA_NANG.lng}
-                title="Da Nang"
-                pins={pins}
-                neighbours={outlines}
-                overview
-                className="h-full w-full"
-              />
+              {outlines ? (
+                <AreaMapClient
+                  lat={DA_NANG.lat}
+                  lng={DA_NANG.lng}
+                  title="Da Nang"
+                  pins={pins}
+                  neighbours={outlines}
+                  overview
+                  className="h-full w-full"
+                />
+              ) : null}
             </div>
             <p className="mt-3 text-xs text-muted">
               <T

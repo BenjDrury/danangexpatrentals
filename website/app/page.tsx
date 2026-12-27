@@ -1,9 +1,11 @@
 import { listingPriceLabel } from "types";
 import { T } from "@/components/T";
 import { WHATSAPP_URL } from "./lib/contact-links";
-import { getAreas, searchPublicApartments } from "@/lib/data";
+import { getAreas, getLastListingUpdate, searchPublicApartments } from "@/lib/data";
 import { apartmentPath, areaDisplayName, areaPath } from "@/lib/area-utils";
-import { languageUrls } from "@/lib/seo";
+import { absoluteUrl, getSiteUrl, languageUrls } from "@/lib/seo";
+import { EnglishOnly } from "@/components/EnglishOnly";
+import { ListingsUpdated } from "./components/ListingsUpdated";
 import { SearchBox } from "./components/SearchBox";
 import { PopularSearches } from "./components/PopularSearches";
 import {
@@ -86,7 +88,18 @@ function bedroomLabel(bedrooms: number) {
 
 export default async function Home() {
   // The first homes of the apartments page, in its order (partners first with others mixed in, then best value).
-  const [{ apartments, total }, areas] = await Promise.all([searchPublicApartments({}, "recommended", 0, 9), getAreas()]);
+  const [{ apartments, total }, areas, updated] = await Promise.all([
+    searchPublicApartments({}, "recommended", 0, 9),
+    getAreas(),
+    getLastListingUpdate(),
+  ]);
+  const webPage = {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    url: absoluteUrl("/"),
+    isPartOf: { "@id": `${getSiteUrl()}/#website` },
+    ...(updated ? { dateModified: updated } : {}),
+  };
   const areaById = new Map(areas.map((a) => [a.id, a]));
 
   const cards = apartments
@@ -117,6 +130,9 @@ export default async function Home() {
 
   return (
     <div className="bg-foam">
+      <EnglishOnly>
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(webPage) }} />
+      </EnglishOnly>
       <SectionHero
         variant="home"
         title={<T en="Rent a home in Da Nang as a foreigner" vi="Nhà cho thuê ở Đà Nẵng cho người nước ngoài" />}
@@ -165,6 +181,7 @@ export default async function Home() {
         <div className="mt-8">
           <PopularSearches areas={areas} source="home" />
         </div>
+        <ListingsUpdated date={updated} className="mt-6" />
       </Section>
 
       <SectionNeighbourhoodGuides

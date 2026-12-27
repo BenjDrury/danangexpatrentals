@@ -6,20 +6,21 @@ import { TrackedLink } from "@/app/components/TrackedLink";
 import { browseLink, describeBrowse, searchPlace, type BrowseQuery } from "@/lib/apartment-search-params";
 import { areaDisplayName } from "@/lib/area-utils";
 import type { HomeFacts } from "@/lib/home-facts";
-import { mixPartners } from "@/lib/listing-score";
 import { ApartmentCard } from "./ApartmentCard";
 
-/** Enough to choose from. The rest are on /apartments, so this page stays light to open. */
-const HOMES_SHOWN = 24;
+type Props = {
+  area: Area;
+  apartments: Apartment[];
+  /** The homes to show here, best first. The rest are on /apartments, so this page stays light to open. */
+  shown: Apartment[];
+  facts: HomeFacts;
+};
 
-type Props = { area: Area; apartments: Apartment[]; facts: HomeFacts };
-
-export function AreaApartmentsSection({ area, apartments, facts }: Props) {
+export function AreaApartmentsSection({ area, apartments, shown, facts }: Props) {
   const areaName = areaDisplayName(area);
   const place = searchPlace(area.id);
   const contactHref = `/contact?${new URLSearchParams({ areaId: area.id, preferred_area: areaName })}`;
   const allHref = browseLink({ areaId: area.id }, [area]);
-  const shown = mixPartners(apartments, true).slice(0, HOMES_SHOWN);
 
   const searches: Partial<BrowseQuery>[] = [
     ...facts.rows.map((r) => ({ unitType: r.unitType })),

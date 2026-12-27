@@ -118,6 +118,15 @@ const nextConfig: NextConfig = {
             { source: `/${base === "chu-nha" ? "chu-nha/huong-dan" : "landlords/guides"}/:slug`, has: accept, destination: `/md/landlord/${loc}/:slug` },
           ];
         }),
+        // Listings, area pages and searches: with .md, or with Accept: text/markdown on the normal URL
+        ...["/apartments", "/apartments/:slug", "/areas/:slug"].flatMap((source) => [
+          { source: `${source}.md`, destination: `/md${source}` },
+          {
+            source,
+            has: [{ type: "header" as const, key: "accept", value: "(.*)text/markdown(.*)" }],
+            destination: `/md${source}`,
+          },
+        ]),
         // Content negotiation: Accept: text/markdown on the normal URL
         ...MARKDOWN_PAGES.map(([source, name]) => ({
           source,

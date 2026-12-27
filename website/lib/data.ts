@@ -436,6 +436,19 @@ export async function searchPublicApartmentPins(filters: ApartmentSearchFilters)
   return (rows ?? []).map(mapApartmentRow);
 }
 
+/** When a public listing was last posted or confirmed: the honest "last updated" of pages that show listings. */
+export const getLastListingUpdate = cache(async function getLastListingUpdate(): Promise<string | null> {
+  const supabase = getAnonClient();
+  if (!supabase) return null;
+  const { data } = await supabase
+    .from("public_listings")
+    .select("last_validity_check")
+    .not("last_validity_check", "is", null)
+    .order("last_validity_check", { ascending: false })
+    .limit(1);
+  return data?.[0]?.last_validity_check ?? null;
+});
+
 /** Counts service: public listings per area id, from one GROUP BY in the database. */
 export const getPublicApartmentCounts = cache(async function getPublicApartmentCounts(): Promise<
   Record<string, number>

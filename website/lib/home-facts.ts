@@ -1,5 +1,5 @@
 import type { Apartment } from "types";
-import { AMENITIES, MIN_LANDING_HOMES, describeBrowse, searchPlace, type BrowseQuery } from "@/lib/apartment-search-params";
+import { AMENITIES, AREA_TYPE_QUERIES, MIN_LANDING_HOMES, SHORT_TERM_MONTHS, describeBrowse, searchPlace, type BrowseQuery } from "@/lib/apartment-search-params";
 import { percentile } from "@/lib/landlord/rent-estimate";
 
 /** Fewer homes than this and a typical rent says more about chance than the market. */
@@ -19,11 +19,33 @@ export type HomeFacts = {
   beach: number;
   pets: number;
   furnished: number;
+  /** Homes whose post accepts one month. */
+  monthly: number;
   /** ISO time the figures were read. */
   date: string;
 };
 
-type Home = Pick<Apartment, "bedrooms" | "price_usd" | "features">;
+type Home = Pick<Apartment, "bedrooms" | "price_usd" | "features" | "min_lease_months">;
+
+/** The searches with figures of their own: area, bedrooms, house or villa, short-term. */
+export type FactsQuery = Pick<Partial<BrowseQuery>, "areaId" | "unitType" | "propertyType" | "maxLeaseMonths">;
+
+/** Same rules as the search in the database. */
+export function homesFor<H extends Pick<Apartment, "area_id" | "bedrooms" | "property_type" | "min_lease_months">>(homes: H[], q: FactsQuery): H[] {
+  const size = SIZES.find((s) => s.unitType === q.unitType);
+  return homes.filter(
+    (h) =>
+      (!q.areaId || h.area_id === q.areaId) &&
+      (!size || size.is(h.bedrooms)) &&
+      (!q.propertyType || h.property_type === q.propertyType) &&
+      (q.maxLeaseMonths == null || (h.min_lease_months != null && h.min_lease_months <= q.maxLeaseMonths))
+  );
+}
+
+/** Houses, villas and short-term homes in one area: only those with enough homes for a page. */
+export function areaTypeSearches(homes: Parameters<typeof homesFor>[0], areaId: string): (FactsQuery & { homes: number })[] {
+  return AREA_TYPE_QUERIES.map((q) => ({ areaId, ...q, homes: homesFor(homes, { areaId, ...q }).length })).filter((q) => q.homes >= MIN_HOMES);
+}
 
 const BEACH = AMENITIES.find((a) => a.key === "beach")!.label.toLowerCase();
 const PETS = AMENITIES.find((a) => a.key === "pets")!.label.toLowerCase();
@@ -40,7 +62,7 @@ export function homeFacts(homes: Home[]): HomeFacts {
     if (prices.length < MIN_HOMES) return [];
     return [{ ...size, homes: prices.length, low: round(percentile(prices, 0.25)), mid: round(percentile(prices, 0.5)), high: round(percentile(prices, 0.75)) }];
   });
-  return { total: homes.length, rows, beach: count(BEACH), pets: count(PETS), furnished: count("furnished"), date: new Date().toISOString() };
+  return { total: homes.length, rows, beach: count(BEACH), pets: count(PETS), furnished: count("furnished"), monthly: homes.filter((h) => h.min_lease_months != null && h.min_lease_months <= 1).length, date: new Date().toISOString() };
 }
 
 const usd = (n: number) => `$${n.toLocaleString("en-US")}`;
@@ -67,20 +89,21 @@ function typicalRents(f: HomeFacts): Text {
 }
 
 /** Short sentences for people and AI assistants to quote: place, number of homes and date, then rent. */
-export function factsSentence(f: HomeFacts, q: Pick<Partial<BrowseQuery>, "areaId" | "unitType">): Text[] {
+export function factsSentence(f: HomeFacts, q: FactsQuery): Text[] {
   const what = describeBrowse(q);
+  const named = Boolean(q.unitType || q.propertyType || q.maxLeaseMonths);
   const place = searchPlace(q.areaId);
   const nEn = f.total.toLocaleString("en-US");
   const nVi = f.total.toLocaleString("vi-VN");
   const are = f.total === 1 ? "There is 1" : `There are ${nEn}`;
   const homes = f.total === 1 ? "home" : "homes";
   const en = [
-    q.unitType
+    named
       ? `There are ${nEn} ${lowerFirst(what.en)} on this site as of ${factsDate(f.date, "en")}.`
       : `${are} ${homes} for rent in ${place.en} on this site as of ${factsDate(f.date, "en")}.`,
   ];
   const vi = [
-    `Tính đến ngày ${factsDate(f.date, "vi")}, trang này có ${nVi} ${q.unitType ? lowerFirst(what.vi) : `căn nhà cho thuê tại ${place.vi}`}.`,
+    `Tính đến ngày ${factsDate(f.date, "vi")}, trang này có ${nVi} ${named ? lowerFirst(what.vi) : `căn nhà cho thuê tại ${place.vi}`}.`,
   ];
   const one = q.unitType ? f.rows.find((r) => r.unitType === q.unitType) : undefined;
   if (one) {
@@ -95,10 +118,20 @@ export function factsSentence(f: HomeFacts, q: Pick<Partial<BrowseQuery>, "areaI
     { n: f.furnished, en: "furnished", vi: "có nội thất" },
     { n: f.beach, en: "near the beach", vi: "gần biển" },
     { n: f.pets, en: "pet-friendly", vi: "cho nuôi thú cưng" },
-  ].filter((x) => x.n > 0);
+  ].filter((x) => x.n > 1);
   if (extras.length && f.total >= MIN_HOMES) {
     en.push(`Of these, ${joinEn(extras.map((x) => `${x.n.toLocaleString("en-US")} are listed as ${x.en}`))}.`);
     vi.push(`Trong đó ${joinVi(extras.map((x) => `${x.n.toLocaleString("vi-VN")} căn ${x.vi}`))}.`);
+  }
+  if (q.maxLeaseMonths === SHORT_TERM_MONTHS) {
+    en.push("Each of these posts states a minimum lease of three months or less.");
+    vi.push("Tin đăng của các căn này đều ghi thời hạn thuê tối thiểu từ ba tháng trở xuống.");
+    if (f.monthly > 1) {
+      en.push(`Monthly rentals are rarer: ${f.monthly} of them accept one month.`);
+      vi.push(`Căn cho thuê theo tháng ít hơn: ${f.monthly} căn nhận thuê một tháng.`);
+    }
+    en.push("Many other posts don’t state a minimum, so ask about those homes too.");
+    vi.push("Nhiều tin khác không ghi thời hạn tối thiểu, nên bạn cũng nên hỏi thêm các căn đó.");
   }
   return en.map((text, i) => ({ en: text, vi: vi[i] }));
 }

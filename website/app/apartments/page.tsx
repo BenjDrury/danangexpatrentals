@@ -8,7 +8,7 @@ import { homeListJsonLd, lastListingUpdate } from "@/lib/listing-jsonld";
 import { ListingsUpdated } from "../components/ListingsUpdated";
 import { browseLink, describeBrowse } from "@/lib/apartment-search-params";
 import { PopularSearches } from "../components/PopularSearches";
-import { browseMetadata, loadBrowse, loadBrowseFacts, type BrowseSearchParams } from "./load";
+import { browseMetadata, loadAreaSearches, loadBrowse, loadBrowseFacts, type BrowseSearchParams } from "./load";
 import { BrowseHeading } from "./BrowseHeading";
 import { BrowseFacts } from "./BrowseFacts";
 import { ApartmentsBrowse } from "./ApartmentsBrowse";
@@ -35,7 +35,7 @@ export function generateMetadata({ searchParams }: Props): Promise<Metadata> {
 
 export default async function ApartmentsPage({ searchParams }: Props) {
   const { areas, counts, apartmentTypes, updated, query, page, offset, initial } = await loadBrowse(searchParams);
-  const facts = await loadBrowseFacts(query);
+  const [facts, areaSearches] = await Promise.all([loadBrowseFacts(query), loadAreaSearches(query)]);
 
   const path = browseLink(query, areas, page);
   const homes = homeListJsonLd({
@@ -92,7 +92,7 @@ export default async function ApartmentsPage({ searchParams }: Props) {
             areas={areas}
           />
           {/* Below the homes: visitors come for the list, search engines and AI answers quote the figures. */}
-          {facts && <BrowseFacts facts={facts} areaId={query.areaId} unitType={query.unitType} areas={areas.map(({ id, name, canonical_area_name }) => ({ id, name, canonical_area_name }))} />}
+          {facts && <BrowseFacts facts={facts} query={query} areaSearches={areaSearches} areas={areas.map(({ id, name, canonical_area_name }) => ({ id, name, canonical_area_name }))} />}
         </div>
       </section>
 

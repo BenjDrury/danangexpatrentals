@@ -161,7 +161,7 @@ export function browseToMarkdown(o: {
       : "No homes match this search. Try fewer filters.",
     list(o.homes.map((h) => homeLine(h, names.get(h.area_id)))),
     o.homes.length > 0 && shown < o.total && link("Next homes", browseLink(o.query, o.areas, Math.floor(shown / o.perPage) + 1)),
-    `Filters go in the address: area (${o.areas.map((a) => areaPath(a).replace("/areas/", "")).join(", ")}), bedrooms (studio, 1, 2, 3 = three or more), type, min_price and max_price (USD a month), has (pets, pool, beach, …), furnished=1, page. Example: ${absoluteUrl("/apartments?area=an-thuong-my-an&bedrooms=1&max_price=400")}`,
+    `Filters go in the address: area (${o.areas.map((a) => areaPath(a).replace("/areas/", "")).join(", ")}), bedrooms (studio, 1, 2, 3 = three or more), type, min_price and max_price (USD a month), has (pets, pool, beach, …), furnished=1, max_lease_months (3 = short-term), page. Example: ${absoluteUrl("/apartments?area=an-thuong-my-an&bedrooms=1&max_price=400")}`,
     footer(browseLink(o.query, o.areas, o.page)),
   ]);
 }

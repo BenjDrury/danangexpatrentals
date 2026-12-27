@@ -3,6 +3,7 @@ import { unstable_cache } from "next/cache";
 import type { Area } from "types";
 import {
   BROWSE_PER_PAGE,
+  SHORT_TERM_MONTHS,
   browseCanonical,
   browseTitle,
   browseLink,
@@ -12,7 +13,7 @@ import {
   linkToBrowseQuery,
   paramsToBrowseQuery,
 } from "@/lib/apartment-search-params";
-import { MIN_HOMES, factsSentence, homeFacts } from "@/lib/home-facts";
+import { MIN_HOMES, areaTypeSearches, factsSentence, homeFacts, homesFor, type FactsQuery } from "@/lib/home-facts";
 import { getApartmentTypes, getApartments, getAreas, getLastListingUpdate, getPublicApartmentCounts, searchPublicApartments } from "@/lib/data";
 import type { Lang } from "@/lib/i18n";
 import { serverTr } from "@/lib/lang";
@@ -45,21 +46,36 @@ const getHomes = unstable_cache(
 );
 
 const getFacts = unstable_cache(
-  async (areaId: string | undefined, unitType: string | undefined) => {
-    const homes = await getApartments(areaId ? { area_id: areaId } : undefined);
-    const bedrooms = unitType === "studio" ? 0 : parseInt(unitType ?? "", 10);
-    return homeFacts(unitType ? homes.filter((h) => (bedrooms === 3 ? h.bedrooms >= 3 : h.bedrooms === bedrooms)) : homes);
-  },
-  ["browse-facts"],
+  async (q: FactsQuery) => homeFacts(homesFor(await getApartments(q.areaId ? { area_id: q.areaId } : undefined), q)),
+  ["browse-facts-2"],
   { revalidate: 600 },
 );
 
-/** Number of homes and typical rent, for searches by area and bedrooms only. */
+const getAreaTypeSearches = unstable_cache(
+  async () => {
+    const homes = await getApartments();
+    return [...new Set(homes.map((h) => h.area_id))].flatMap((id) => areaTypeSearches(homes, id));
+  },
+  ["area-type-searches"],
+  { revalidate: 600 },
+);
+
+/** Number of homes and typical rent, for searches by area, bedrooms, house or villa, and short stays only. */
 export async function loadBrowseFacts(query: BrowseQuery) {
-  const { areaId, unitType } = query;
-  if (Object.keys(query).some((k) => !["sort", "areaId", "unitType"].includes(k))) return null;
-  const facts = await getFacts(areaId, unitType);
-  return facts.total >= MIN_HOMES ? factsSentence(facts, { areaId, unitType }) : null;
+  const { sort: _sort, ...q } = query;
+  if (Object.keys(q).some((k) => !["areaId", "unitType", "propertyType", "maxLeaseMonths"].includes(k))) return null;
+  const facts = await getFacts(q);
+  return facts.total >= MIN_HOMES ? factsSentence(facts, q) : null;
+}
+
+/** "Houses for rent in Hai Chau" and so on, for the page that lists all houses. Most homes first. */
+export async function loadAreaSearches(query: BrowseQuery): Promise<Partial<BrowseQuery>[]> {
+  const same = (q: Partial<BrowseQuery>) => browseLink({ ...q, areaId: undefined }, []) === browseLink(query, []);
+  if (query.areaId) return [];
+  return (await getAreaTypeSearches())
+    .filter(same)
+    .sort((a, b) => b.homes - a.homes)
+    .map(({ homes: _homes, ...q }) => q);
 }
 
 export async function loadBrowse(searchParams: BrowseSearchParams) {
@@ -76,6 +92,7 @@ export async function browseMetadata(searchParams: BrowseSearchParams, lang: Lan
   const { query, page, areas, initial } = await loadBrowse(searchParams);
   const vi = lang === "vi";
   const more = lang !== "en" && lang !== "vi";
+  const short = query.maxLeaseMonths === SHORT_TERM_MONTHS;
   const tr = serverTr(lang);
   const title = lang === "en" || lang === "vi" ? describeBrowse(query)[lang] : browseTitle(query, tr);
   const n = initial.total.toLocaleString(vi ? "vi-VN" : "en-US");
@@ -93,8 +110,8 @@ export async function browseMetadata(searchParams: BrowseSearchParams, lang: Lan
     lang,
     title: page > 1 ? `${title}, ${vi ? "trang" : "page"} ${page}` : title,
     description: vi
-      ? `${title}. ${count}Ảnh và giá chào thuê từ môi giới và chủ nhà, trong một danh sách có bộ lọc.`
-      : `${title}. ${count}Photos and asking rents from local agents and owners, in one list with filters.`,
+      ? `${title}. ${count}${short ? "Thời hạn thuê tối thiểu từ 3 tháng trở xuống. " : ""}Ảnh và giá chào thuê từ môi giới và chủ nhà, trong một danh sách có bộ lọc.`
+      : `${title}. ${count}${short ? "Minimum lease of 3 months or less, including monthly rentals. " : ""}Photos and asking rents from local agents and owners, in one list with filters.`,
     path: browseCanonical(query, page, areas, initial.total),
     markdownPath: browseLink(query, areas, page).replace("/apartments", "/apartments.md"),
     noIndexFollow: initial.apartments.length === 0,

@@ -94,6 +94,7 @@ export function parseSearchText(text: string, areas: { id: string }[]): Partial<
   const stay = take(/(\d{1,2})\s?-?\s?(?:months?|thang)\b/);
   if (stay) q.maxLeaseMonths = Number(stay[1]);
   else if (take(/\b(?:a|1) year\b|\b1 nam\b/)) q.maxLeaseMonths = 12;
+  else if (take(/\bshort( |-)?(term|stays?)\b|\bngan han\b/)) q.maxLeaseMonths = 3;
 
   if (!take(/\bunfurnished\b/) && take(/\b(?:fully )?furnished\b|\b(?:day du |full )?noi that\b/)) q.furnishedOnly = true;
   for (const [re, type] of TYPE_WORDS) if (!q.propertyType && take(re)) q.propertyType = type;

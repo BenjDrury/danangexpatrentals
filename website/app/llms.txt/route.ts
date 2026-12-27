@@ -1,6 +1,6 @@
 import { GUIDE_ARTICLES } from "@/app/lib/living-guide";
 import { getApartments, getAreas } from "@/lib/data";
-import { homeFacts } from "@/lib/home-facts";
+import { areaTypeSearches, homeFacts } from "@/lib/home-facts";
 import { AMENITIES, LANDING_QUERIES, browseLink, describeBrowse } from "@/lib/apartment-search-params";
 import { areaDisplayName, areaPath } from "@/lib/area-utils";
 import { GUIDES, PATHS, BASE, guidePath } from "@/lib/landlord/content";
@@ -65,6 +65,7 @@ export async function GET() {
         return link(describeBrowse(q).en, browseLink(q, areas), `${r.homes} homes, typical asking rent ${usd(r.mid)} a month`);
       })
     ),
+    ...areas.flatMap((a) => areaTypeSearches(homes, a.id).map(({ homes: n, ...q }) => link(describeBrowse(q).en, browseLink(q, areas), `${n} homes`))),
     "",
     "## API and tools",
     link("How to send a request", "/for-ai", "guide with examples"),

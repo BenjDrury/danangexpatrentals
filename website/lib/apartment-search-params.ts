@@ -163,6 +163,7 @@ export const LANDING_QUERIES: Partial<BrowseQuery>[] = [
   { unitType: "3br" },
   { propertyType: "house" },
   { propertyType: "villa" },
+  { maxLeaseMonths: 3 },
   { maxPrice: 300 },
   { maxPrice: 400 },
   { maxPrice: 500 },
@@ -171,7 +172,17 @@ export const LANDING_QUERIES: Partial<BrowseQuery>[] = [
   { features: ["beach"] },
 ];
 
-/** With fewer homes than this, an area + bedrooms search points search engines to the area page instead. */
+/** A minimum lease of this many months or less is what we call short-term. */
+export const SHORT_TERM_MONTHS = 3;
+
+/** "Houses for rent in Hai Chau", "short-term apartments for rent in Son Tra": pages per area, where there are enough homes. */
+export const AREA_TYPE_QUERIES: Pick<BrowseQuery, "propertyType" | "maxLeaseMonths">[] = [
+  { propertyType: "house" },
+  { propertyType: "villa" },
+  { maxLeaseMonths: SHORT_TERM_MONTHS },
+];
+
+/** With fewer homes than this, an area + one filter search points search engines to the area page instead. */
 export const MIN_LANDING_HOMES = 5;
 
 /** Two- and three-filter examples, linked for visitors. */
@@ -190,7 +201,8 @@ export function browseCanonical(q: BrowseQuery, page: number, areas: AreaRef[], 
   const area = areas.find((a) => a.id === q.areaId);
   if (!area) return "/apartments";
   if (browseLink({ areaId: area.id }, areas) === url) return areaPath(area);
-  if (q.unitType && browseLink({ areaId: area.id, unitType: q.unitType }, areas) === url) {
+  const own = [...(q.unitType ? [{ unitType: q.unitType }] : []), ...AREA_TYPE_QUERIES];
+  if (own.some((l) => browseLink({ areaId: area.id, ...l }, areas) === url)) {
     return total >= MIN_LANDING_HOMES ? browseLink(q, areas, page) : areaPath(area);
   }
   return "/apartments";
@@ -225,6 +237,8 @@ const NOUN: Record<string, { en: string; vi: string }> = {
   serviced: { en: "serviced apartments", vi: "căn hộ dịch vụ" },
 };
 
+const isShortTerm = (q: Partial<BrowseQuery>) => q.maxLeaseMonths != null && q.maxLeaseMonths <= SHORT_TERM_MONTHS;
+
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 const listOf = (parts: string[], and: string) =>
@@ -241,6 +255,7 @@ export function describeBrowse(q: Partial<BrowseQuery>, opts?: { short?: boolean
 
   const withEn = [has.has("pool") && "a pool", has.has("gym") && "a gym", has.has("sea_view") && "a sea view", has.has("balcony") && "a balcony", has.has("washer") && "a washing machine", has.has("desk") && "a desk"].filter(Boolean);
   const en = [
+    isShortTerm(q) && "short-term",
     has.has("pets") && "pet-friendly",
     q.furnishedOnly && "furnished",
     beds && (beds === "studio" ? "studio" : beds === "3" ? "3+ bedroom" : `${beds}-bedroom`),
@@ -264,7 +279,8 @@ export function describeBrowse(q: Partial<BrowseQuery>, opts?: { short?: boolean
     withVi.length && `có ${listOf(withVi as string[], "và")}`,
     has.has("beach") && "gần biển",
     has.has("pets") && "cho nuôi thú cưng",
-    !opts?.short && "cho thuê",
+    (!opts?.short || isShortTerm(q)) && "cho thuê",
+    isShortTerm(q) && "ngắn hạn",
     inPlace && `tại ${place.vi}`,
     q.minPrice != null && q.maxPrice != null
       ? `từ ${money(q.minPrice)} đến ${money(q.maxPrice)}/tháng`
@@ -285,7 +301,10 @@ export function browseTitle(q: Partial<BrowseQuery>, tr: (en: string) => string,
   const noun = NOUN[q.propertyType ?? "all"] ?? NOUN.all;
   const place = searchPlace(q.areaId);
   const beds = q.unitType && UNIT_TO_BEDROOMS[q.unitType];
+  // "Short-term apartments for rent in …" is a heading of its own; with a house or villa it is one more detail.
+  const shortHead = isShortTerm(q) && !opts?.short && noun === NOUN.all;
   const details = [
+    isShortTerm(q) && !shortHead && "Short-term",
     opts?.short && q.propertyType && q.propertyType !== "all" && cap(noun.en),
     beds && (beds === "studio" ? "Studio" : beds === "3" ? "3+ bedrooms" : beds === "1" ? "1 bedroom" : `${beds} bedrooms`),
     q.furnishedOnly && "Furnished",
@@ -297,7 +316,7 @@ export function browseTitle(q: Partial<BrowseQuery>, tr: (en: string) => string,
     .map(tr);
   if (q.q) details.push(`“${q.q}”`);
   if (opts?.short && details.length) return place === DA_NANG ? details.join(", ") : `${tr(place.en)}: ${details.join(", ")}`;
-  const head = tr(`${cap(noun.en)} for rent in ${place.en}`);
+  const head = tr(`${shortHead ? `Short-term ${noun.en}` : cap(noun.en)} for rent in ${place.en}`);
   return details.length ? `${head}: ${details.join(", ")}` : head;
 }
 

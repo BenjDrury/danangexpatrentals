@@ -6,7 +6,7 @@ import { BrowseTitle } from "../BrowseTitle";
 import { TrackedLink } from "@/app/components/TrackedLink";
 import { browseLink, describeBrowse, searchPlace, type BrowseQuery } from "@/lib/apartment-search-params";
 import { areaDisplayName } from "@/lib/area-utils";
-import type { HomeFacts } from "@/lib/home-facts";
+import { areaTypeSearches, type HomeFacts } from "@/lib/home-facts";
 import { ApartmentCard } from "./ApartmentCard";
 
 type Props = {
@@ -25,6 +25,7 @@ export function AreaApartmentsSection({ area, apartments, shown, facts }: Props)
 
   const searches: Partial<BrowseQuery>[] = [
     ...facts.rows.map((r) => ({ unitType: r.unitType })),
+    ...areaTypeSearches(apartments, area.id).map(({ homes: _homes, areaId: _areaId, ...q }) => q),
     ...(facts.beach > 0 ? [{ features: ["beach" as const] }] : []),
     ...(facts.pets > 0 ? [{ features: ["pets" as const] }] : []),
     ...(facts.furnished > 0 ? [{ furnishedOnly: true }] : []),

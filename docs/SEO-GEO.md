@@ -90,6 +90,14 @@ Any copy that describes us (service, listings, fees, trust) follows `docs/WRITIN
 - The six translations of 27 December 2026 were written by AI and still need a check by a native speaker.
 - Area texts in the database are English; Vietnamese is in `website/lib/area-vi.ts`.
 
+## Which page answers which rent search (27 Dec 2026)
+One page per search, so our own pages don't compete:
+- "apartments for rent Da Nang" → `/apartments`; an area → its `/areas/...` page; area + bedrooms → `/apartments?area=…&bedrooms=…`.
+- "house / villa for rent" → `/apartments?type=house` and `?type=villa`, plus each area with 5 or more homes (`AREA_TYPE_QUERIES`).
+- "short term rent", "monthly rental" → `/apartments?max_lease_months=3` (homes whose post states a minimum of three months or less: 154 on 27 December, of which 9 accept one month), plus areas with 5 or more. The guide `one-to-three-month-rentals` answers "how", the list page answers "which".
+- No page for serviced apartments: only 6 homes.
+Before this, none of these had rent figures except by bedrooms, and short-term had no page. Check in Search Console in mid-January 2027.
+
 ## Search links (26 Dec 2026)
 - `/apartments` reads its filters from the address (`area`, `bedrooms`, `type`, `max_price`, `has=pets,pool`, …; `website/lib/apartment-search-params.ts`). Only common searches (`LANDING_QUERIES`) are indexed on their own; other combinations point to the area page or `/apartments`.
 - `/api/listings`, `/openapi.json`, `/llms.txt` and `/for-ai` use the same filters and explain who contacts the renter after a request.

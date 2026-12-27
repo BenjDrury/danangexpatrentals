@@ -68,6 +68,26 @@ export function Footer({ whatsappUrl }: { whatsappUrl: string | null }) {
               </li>
               <li>
                 <TrackedLink
+                  href="/apartments?type=house"
+                  event="footer_link_clicked"
+                  eventProps={{ label: "Houses" }}
+                  className={linkClass}
+                >
+                  <T en="Houses" vi="Nhà nguyên căn" />
+                </TrackedLink>
+              </li>
+              <li>
+                <TrackedLink
+                  href="/apartments?max_lease_months=3"
+                  event="footer_link_clicked"
+                  eventProps={{ label: "Short-term rentals" }}
+                  className={linkClass}
+                >
+                  <T en="Short-term rentals" vi="Thuê ngắn hạn" />
+                </TrackedLink>
+              </li>
+              <li>
+                <TrackedLink
                   href="/areas"
                   event="footer_link_clicked"
                   eventProps={{ label: "Neighbourhoods" }}

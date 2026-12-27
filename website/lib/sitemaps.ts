@@ -1,7 +1,7 @@
 import { GUIDE_ARTICLES, getAllGuideSlugs } from "@/app/lib/living-guide";
 import { getApartments, getAreas } from "@/lib/data";
 import { apartmentPath, areaPath } from "@/lib/area-utils";
-import { homeFacts } from "@/lib/home-facts";
+import { areaTypeSearches, homeFacts } from "@/lib/home-facts";
 import { LANDING_QUERIES, browseLink } from "@/lib/apartment-search-params";
 import { isMoreLang, pageLangs, toLangPath, type Lang } from "@/lib/i18n";
 import { getSiteUrl } from "@/lib/seo";
@@ -123,9 +123,12 @@ export async function buildSitemap(file: string): Promise<string | null> {
           const lastmod = latestListingDate(homes) ?? iso(a.created_at);
           return [
             { path: areaPath(a), lastmod, changefreq: "daily" as const, priority: 0.8 },
-            // "Studio apartments for rent in Son Tra": only sizes with enough homes.
-            ...homeFacts(homes).rows.map((r) => ({
-              path: browseLink({ areaId: a.id, unitType: r.unitType }, areas),
+            // "Studio apartments for rent in Son Tra", "Houses for rent in Hai Chau": only searches with enough homes.
+            ...[
+              ...homeFacts(homes).rows.map((r) => ({ areaId: a.id, unitType: r.unitType })),
+              ...areaTypeSearches(homes, a.id).map(({ homes: _homes, ...q }) => q),
+            ].map((q) => ({
+              path: browseLink(q, areas),
               lastmod,
               changefreq: "daily" as const,
               priority: 0.8,

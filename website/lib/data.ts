@@ -592,12 +592,11 @@ export const getApartmentById = cache(async function getApartmentById(
         .gte("id", `${prefix}-0000-0000-0000-000000000000`)
         .lte("id", `${prefix}-ffff-ffff-ffff-ffffffffffff`)
         .limit(10);
-      const match = (byPrefix.data ?? []).find((row) => {
-        const rowId = String(row.id);
-        const derived = apartmentDerivedSlug(rowId, String(row.title ?? ""));
-        const stored = row.public_slug ? String(row.public_slug).trim() : "";
-        return derived === param || stored === param;
-      });
+      const rows = byPrefix.data ?? [];
+      // A link made before the title changed still ends in the same id: the listing page redirects it to the new address.
+      const match =
+        rows.find((row) => apartmentDerivedSlug(String(row.id), String(row.title ?? "")) === param) ??
+        (rows.length === 1 ? rows[0] : undefined);
       if (match) {
         return await mapDetailRow(match as Record<string, unknown>);
       }

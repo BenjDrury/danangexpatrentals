@@ -12,7 +12,7 @@ import { ChatWindow } from "./ChatWindow";
 import { ViewAsBar } from "./ViewAsBar";
 
 /** The renter's chats, and the open one next to them. On a phone one at a time. `viewing`: an admin looks at this renter's pages. */
-export function Messages({ chats: initial, openId, viewing }: { chats: RenterChat[] | null; openId?: string; viewing?: string | null }) {
+export function Messages({ chats: initial, openId, viewing, admin }: { chats: RenterChat[] | null; openId?: string; viewing?: string | null; admin?: boolean }) {
   const t = usePick();
   const [chats, setChats] = useState(initial);
   const open = chats?.find((c) => c.id === openId);
@@ -66,7 +66,7 @@ export function Messages({ chats: initial, openId, viewing }: { chats: RenterCha
           </div>
         )}
       </div>
-      {viewing ? <ViewAsBar email={viewing} /> : null}
+      {viewing || admin ? <ViewAsBar email={viewing ?? null} /> : null}
     </div>
   );
 }

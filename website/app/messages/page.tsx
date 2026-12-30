@@ -17,6 +17,7 @@ export const metadata: Metadata = buildPageMetadata({
 
 export default async function MessagesPage() {
   const viewing = await viewedRenter();
-  if (!viewing && !(await getRenter())) redirect((await requireAdmin()) ? "/messages/view-as" : "/sign-in?next=/messages");
-  return <Messages chats={await getMyChats()} viewing={viewing} />;
+  const admin = !!(await requireAdmin());
+  if (!viewing && !(await getRenter())) redirect(admin ? "/messages/view-as" : "/sign-in?next=/messages");
+  return <Messages chats={await getMyChats()} viewing={viewing} admin={admin} />;
 }

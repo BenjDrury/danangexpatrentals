@@ -109,8 +109,8 @@ the chat can have a message translated, and only one from the other side. OpenAI
 wrote it. The text is untrusted: the model has no tools and no other data, and its answer is refused when it holds a
 link or contact detail that the message does not have. Always show it as plain text.
 
-**Platform performance** (supabase/92-platform-days.sql, 93-platform-ai-topics.sql). Every realtor sees the same daily totals for the whole site: visits,
-homes viewed, the share of partner accounts, and how often ChatGPT cites the site per topic. Never numbers of one other realtor or home.
+**Platform performance** (supabase/92-platform-days.sql, 95-platform-ai-questions.sql). Every realtor sees the same daily totals for the whole site: visits,
+homes viewed, the share of partner accounts, and how often ChatGPT cites the site when asked about finding a home. Never numbers of one other realtor or home.
 
 **Limits** (supabase/91-limits.sql, tested by `scripts/run/test-limits.mjs`). Anything a visitor or realtor can trigger that
 costs money, sends email or fills storage needs a limit in the database, not only in the app. A paid AI call first sets its

@@ -61,7 +61,7 @@ export const TABLES = {
   lead_viewing_replies: "server",
   listing_visitors: "server",
   platform_days: "server",
-  platform_ai_topics: "server",
+  platform_ai_questions: "server",
   partner_lead_alerts: "server",
   partner_lead_notified: "server",
   renter_login_requests: "server",

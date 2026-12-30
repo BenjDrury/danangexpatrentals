@@ -7,6 +7,7 @@ import { useEffect, useRef, useState, useTransition, type FormEvent } from "reac
 import { setRenterPassword, signOutRenter } from "@/app/actions/renter";
 import { authInput } from "@/app/sign-in/AuthCard";
 import { ViewAsBar } from "@/app/messages/ViewAsBar";
+import { AboutBenji } from "./AboutBenji";
 import { RenterTabs } from "./RenterTabs";
 import { RENTER_ERRORS } from "@/app/sign-in/messages";
 import { useLang, usePick } from "@/components/useLang";
@@ -67,6 +68,7 @@ export function MyRequests({ email, requests, unread, viewing }: { email: string
     <div className="min-h-screen bg-foam pb-20 pt-28 sm:pt-36">
       <div className="mx-auto max-w-3xl px-4 sm:px-6">
         <h1 className="sr-only">{t("My requests", "Yêu cầu của tôi")}</h1>
+        <AboutBenji />
         <RenterTabs active="requests" unread={unread} />
         <div className="mt-4 flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
           <div className="min-w-0">

@@ -17,8 +17,13 @@ const LINKS: { href: string; key: MessageKey }[] = [
   { href: "/chats", key: "nav.chats" },
   { href: "/listings", key: "nav.listings" },
   { href: "/contacts", key: "nav.contacts" },
-  { href: "/performance", key: "nav.performance" },
   { href: "/guides", key: "nav.guides" },
+];
+
+/** Below the settings: who is behind the platform, and how it does. */
+const ABOUT_LINKS: { href: string; key: MessageKey }[] = [
+  { href: "/about", key: "nav.about" },
+  { href: "/performance", key: "nav.performance" },
 ];
 
 /** How many chat messages wait for an answer. Checked on every page change and once a minute while the tab is visible. */
@@ -118,18 +123,21 @@ export function StudioNav({ isAdmin, hasCompany }: { isAdmin?: boolean; hasCompa
           </Link>
         );
       })}
-      <Link
-        href="/about"
-        aria-current={pathname === "/about" ? "page" : undefined}
-        className={`relative shrink-0 rounded-t-md px-3 py-2 text-sm font-medium transition lg:rounded-md ${
-          pathname === "/about" ? "text-ocean lg:bg-ocean/10" : "text-muted hover:text-charcoal lg:hover:bg-ocean/5"
-        }`}
-      >
-        {t("nav.about")}
-        {pathname === "/about" && (
-          <span className="absolute inset-x-3 bottom-0 h-0.5 rounded-full bg-ocean lg:hidden" aria-hidden />
-        )}
-      </Link>
+      {ABOUT_LINKS.map((link) => (
+        <Link
+          key={link.href}
+          href={link.href}
+          aria-current={pathname === link.href ? "page" : undefined}
+          className={`relative shrink-0 rounded-t-md px-3 py-2 text-sm font-medium transition lg:rounded-md ${
+            pathname === link.href ? "text-ocean lg:bg-ocean/10" : "text-muted hover:text-charcoal lg:hover:bg-ocean/5"
+          }`}
+        >
+          {t(link.key)}
+          {pathname === link.href && (
+            <span className="absolute inset-x-3 bottom-0 h-0.5 rounded-full bg-ocean lg:hidden" aria-hidden />
+          )}
+        </Link>
+      ))}
       {isAdmin ? (
         <>
           <Link

@@ -278,8 +278,8 @@ export function ConciergeForm({
       </button>
       <p className="text-center text-sm text-muted">
         <T
-          en="Free for renters. No spam. No obligation."
-          vi="Miễn phí cho người thuê. Không spam. Không ràng buộc."
+          en="Free for renters. Realtors with a home that fits can write to you through our chat, without seeing your contact details."
+          vi="Miễn phí cho người thuê. Môi giới có nhà phù hợp có thể nhắn cho bạn qua trang của chúng tôi, nhưng không thấy thông tin liên hệ của bạn."
         />
       </p>
     </form>

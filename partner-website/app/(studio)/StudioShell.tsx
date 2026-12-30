@@ -1,5 +1,6 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import { Suspense } from "react";
 import { CopyDeepLinkButton } from "@/components/CopyDeepLinkButton";
 import { FeedbackButton } from "@/components/FeedbackButton";
@@ -24,6 +25,8 @@ export function StudioShell({
   children: React.ReactNode;
 }) {
   const { t } = useLocale();
+  // On a phone the button would lie on top of the box where a chat message is typed.
+  const inChat = usePathname().startsWith("/chats/");
 
   return (
     <div className="studio-atmosphere relative min-h-screen">
@@ -62,14 +65,16 @@ export function StudioShell({
               <SignOutButton />
             </div>
           <div className="w-full min-w-0">
-            <StudioNav isAdmin={isAdmin} />
+            <StudioNav isAdmin={isAdmin} hasCompany={!!estateCompanyId} />
           </div>
         </div>
       </header>
       <div className="lg:pl-60">
         <main className="relative mx-auto max-w-6xl px-4 pb-24 pt-5 sm:px-6 sm:pt-6">{children}</main>
       </div>
-      <FeedbackButton />
+      <div className={inChat ? "hidden lg:block" : ""}>
+        <FeedbackButton />
+      </div>
       {isAdmin ? <LanguageFeedbackLayer /> : null}
     </div>
   );

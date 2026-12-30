@@ -32,6 +32,9 @@ export const TABLES = {
   profiles: "self",
 
   admin_tasks: "admin",
+  chat_messages: "admin",
+  chat_optouts: "admin",
+  chats: "admin",
   customer_identities: "admin",
   customer_listings: "admin",
   customers: "admin",
@@ -94,7 +97,8 @@ export const VISITOR_FUNCTIONS = [
 export const SIGNED_IN_FUNCTIONS = [
   ...VISITOR_FUNCTIONS,
   "claim_my_company", "expire_stale_customers", "is_admin", "is_staff", "latest_lead_id", "my_company_id",
-  "my_renter_requests", "norm_phone_id", "realtor_status_label", "renter_asked_listings",
+  "my_chat_messages", "my_chats", "my_renter_requests", "norm_phone_id", "realtor_status_label", "renter_asked_listings",
+  "send_my_chat_message", "stop_my_chat",
 ];
 
 /** Server files that use the all-access key or answer requests without a login check, and why that is right. */
@@ -103,14 +107,18 @@ export const NO_LOGIN_CHECK = {
   "admin-website/app/login/actions.ts": "The login form.",
   "admin-website/lib/supabase/server.ts": "Creates the client.",
   "partner-website/app/alerts/unsubscribe/page.tsx": "Needs the secret token from the email.",
+  "partner-website/app/api/chat-alert/route.ts": "Takes only a message's id, emails the other side of that chat at most once per unread batch, and always gives the same answer.",
   "partner-website/app/api/lead-alert/route.ts": "Takes only a request's id, emails that listing's realtor once, and always gives the same answer.",
   "partner-website/app/api/renter-login-link/route.ts": "Same answer for every address; limited in the database.",
   "partner-website/app/auth/callback/route.ts": "Finishes a login.",
+  "partner-website/app/chat/stop/page.tsx": "Needs the secret token from the renter's email.",
   "partner-website/app/invite/[token]/actions.ts": "Needs the invite's token, and refuses accounts already in use.",
   "partner-website/app/login/actions.ts": "The login form.",
   "partner-website/app/q/[token]/actions.ts": "Needs the signed token from the email.",
   "partner-website/app/reminders/unsubscribe/page.tsx": "Needs the secret token from the email.",
   "partner-website/lib/ai/usage.ts": "Only counts usage. Callers check the login.",
+  "partner-website/lib/chat-email.ts": "Runs after a chat message; the database decides if an email is due, and it goes only to the people in that chat.",
+  "partner-website/lib/data/chats.ts": "Callers check the login and pass that person's company.",
   "partner-website/lib/data/company.ts": "Callers check the login and pass that person's company.",
   "partner-website/lib/data/leads.ts": "Callers check the login and pass that person's company.",
   "partner-website/lib/data/quick-listing.ts": "Checks the signed token from the email.",

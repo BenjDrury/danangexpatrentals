@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition, type FormEvent } from "react";
 import { setRenterPassword, signOutRenter } from "@/app/actions/renter";
 import { authInput } from "@/app/sign-in/AuthCard";
+import { RenterTabs } from "./RenterTabs";
 import { RENTER_ERRORS } from "@/app/sign-in/messages";
 import { useLang, usePick } from "@/components/useLang";
 import { capture } from "@/lib/analytics";
@@ -37,7 +38,7 @@ const STATUS: Record<RequestStatus, { label: Text; info: Text; style: string }> 
   },
 };
 
-export function MyRequests({ email, requests }: { email: string; requests: RenterRequest[] | null }) {
+export function MyRequests({ email, requests, unread }: { email: string; requests: RenterRequest[] | null; unread: number }) {
   const t = usePick();
   const router = useRouter();
   const [leaving, startLeaving] = useTransition();
@@ -63,12 +64,11 @@ export function MyRequests({ email, requests }: { email: string; requests: Rente
   return (
     <div className="min-h-screen bg-foam pb-20 pt-28 sm:pt-36">
       <div className="mx-auto max-w-3xl px-4 sm:px-6">
-        <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
+        <h1 className="sr-only">{t("My requests", "Yêu cầu của tôi")}</h1>
+        <RenterTabs active="requests" unread={unread} />
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
           <div className="min-w-0">
-            <h1 className="font-display text-3xl font-semibold tracking-tight text-charcoal sm:text-4xl">
-              {t("My requests", "Yêu cầu của tôi")}
-            </h1>
-            <p className="ph-no-capture mt-2 text-sm [overflow-wrap:anywhere] text-muted">{email}</p>
+            <p className="ph-no-capture text-sm [overflow-wrap:anywhere] text-muted">{email}</p>
           </div>
           <button
             type="button"

@@ -53,6 +53,8 @@ export type PartnerLead = {
   introRequestedAt: string | null;
   /** When the admin approved that introduction ("similar" only). */
   introApprovedAt: string | null;
+  /** They left an email address, so a chat reaches them. The address itself is not passed on. */
+  canChat: boolean;
 };
 
 const OPEN_STATUSES = ["open", "waiting_realtor"];
@@ -138,7 +140,7 @@ async function getIntros(
   return intros;
 }
 
-/** When each person last wrote to us, in a chat we logged or by email. By personId. */
+/** When each person last wrote: to a realtor in the chat, to us in a chat we logged, or by email. By personId. */
 async function getLastWrote(
   service: NonNullable<ReturnType<typeof getServiceRoleClient>>,
   leads: LeadRow[],
@@ -147,7 +149,7 @@ async function getLastWrote(
   if (!leads.length) return last;
   const byLead = new Map(leads.map((l) => [l.id, l.customer_id ?? l.id]));
   const byEmail = new Map(leads.flatMap((l) => (l.email ? [[l.email.trim().toLowerCase(), l.customer_id ?? l.id]] : [])));
-  const [{ data: chats }, { data: emails }] = await Promise.all([
+  const [{ data: chats }, { data: emails }, { data: realtorChats }] = await Promise.all([
     service
       .from("lead_communications")
       .select("lead_id, created_at")
@@ -159,6 +161,7 @@ async function getLastWrote(
       .select("from_email, sent_at")
       .eq("direction", "inbound")
       .in("from_email", [...byEmail.keys()]),
+    service.from("chats").select("renter_email, renter_last_wrote_at").not("renter_last_wrote_at", "is", null).in("renter_email", [...byEmail.keys()]),
   ]);
   const note = (person: string | undefined, at: string | null) => {
     if (!person || !at) return;
@@ -167,6 +170,7 @@ async function getLastWrote(
   };
   for (const c of chats ?? []) note(byLead.get(c.lead_id as string), c.created_at as string);
   for (const m of emails ?? []) note(byEmail.get((m.from_email as string).toLowerCase()), m.sent_at as string);
+  for (const c of realtorChats ?? []) note(byEmail.get(c.renter_email as string), c.renter_last_wrote_at as string);
   return last;
 }
 
@@ -279,6 +283,7 @@ export async function getLeadsForCompany(companyId: string): Promise<PartnerLead
       reply: null,
       introRequestedAt: intro?.requestedAt ?? null,
       introApprovedAt: intro?.approvedAt ?? null,
+      canChat: !!l.email?.includes("@"),
     });
   }
 

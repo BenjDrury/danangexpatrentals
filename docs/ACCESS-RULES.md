@@ -15,8 +15,8 @@ table, column, function, server action or route.
 | Who | Sees |
 |---|---|
 | **Visitor** | Live listings, area guides, and each realtor's name, picture, badge and number of listings. |
-| **Renter with an account** | The same, plus their own requests. |
-| **Realtor** | Their own company, listings, contacts and team. A renter's contact details only when that renter asked about one of their listings, or when the admin approved an introduction to that renter. |
+| **Renter with an account** | The same, plus their own requests and their own chats with realtors. |
+| **Realtor** | Their own company, listings, contacts and team. A renter's contact details only when that renter asked about one of their listings, when the admin approved an introduction to that renter, or when the renter sends them in a chat. Their company's chats, without the renter's email. |
 | **Admin** | Everything. |
 | **Our server** | Everything. It uses the all-access key (`SUPABASE_SERVICE_ROLE_KEY`). |
 
@@ -74,6 +74,12 @@ If it is open on purpose, add it to `NO_LOGIN_CHECK` with the reason.
 **The ChatGPT and Claude tools** (`/mcp`, `website/lib/mcp-server.ts`). Open to everyone, like `/api/listings`. They
 return only fields the site already shows, and send a renter's details only through `/api/requests`, with the renter's
 consent. Never add a tool that reads requests, contacts or accounts.
+
+**The chat** (supabase/83-chat.sql). One chat per renter email and company. A renter is known by the email they confirmed,
+never by a phone number or customer record, because anyone can type someone else's number into a form. Messages are read
+and written only through the chat functions or our server. The live channel (`chat:<topic>`) is open to anyone who knows
+its random name, so it carries no text, only the signal to load again. Realtors cannot send contact details
+(`findContact` in `types/lib/chat.ts`); renters are asked first.
 
 **A file upload.** Realtors write only inside `apartments/<their company id>/`. A file opens for anyone who has its
 address, so never store private documents in these buckets.

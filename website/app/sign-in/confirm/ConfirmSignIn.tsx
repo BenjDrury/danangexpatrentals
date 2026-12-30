@@ -9,11 +9,11 @@ import { capture } from "@/lib/analytics";
 import { AuthCard, authButton } from "../AuthCard";
 import { RENTER_ERRORS } from "../messages";
 
-export function ConfirmSignIn({ token, auto }: { token: string; auto: boolean }) {
+export function ConfirmSignIn({ token, auto, next }: { token: string; auto: boolean; next: string }) {
   const t = usePick();
   const router = useRouter();
   const [error, setError] = useState<keyof typeof RENTER_ERRORS | null>(token ? null : "link");
-  // Stays on until My requests has loaded, so the button never flips back in between.
+  // Stays on until the next page has loaded, so the button never flips back in between.
   const [busy, setBusy] = useState(auto && !!token);
   const started = useRef(false);
 
@@ -29,7 +29,7 @@ export function ConfirmSignIn({ token, auto }: { token: string; auto: boolean })
       return setError(result.error);
     }
     capture("renter_signed_in", { method: "link" });
-    router.replace("/my-requests");
+    router.replace(next);
   }
 
   useEffect(() => {
@@ -44,7 +44,7 @@ export function ConfirmSignIn({ token, auto }: { token: string; auto: boolean })
         <p role="alert" className="mt-4 rounded-quieter bg-red-50 px-4 py-3 text-sm font-medium text-red-800">
           {t(...RENTER_ERRORS[error])}
         </p>
-        <Link href="/sign-in" className={`${authButton} mt-5 block text-center`}>
+        <Link href={next === "/my-requests" ? "/sign-in" : `/sign-in?next=${next}`} className={`${authButton} mt-5 block text-center`}>
           {t("Get a new link", "Nhận liên kết mới")}
         </Link>
       </AuthCard>
@@ -52,7 +52,7 @@ export function ConfirmSignIn({ token, auto }: { token: string; auto: boolean })
   }
 
   return (
-    <AuthCard title={t("Open My requests", "Mở Yêu cầu của tôi")}>
+    <AuthCard title={next === "/my-requests" ? t("Open My requests", "Mở Yêu cầu của tôi") : t("Open your messages", "Mở tin nhắn của bạn")}>
       <p className="mt-3 leading-relaxed text-muted">
         {auto
           ? t("Signing you in.", "Đang đăng nhập cho bạn.")

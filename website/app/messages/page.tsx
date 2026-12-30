@@ -1,0 +1,20 @@
+import type { Metadata } from "next";
+import { redirect } from "next/navigation";
+import { getMyChats } from "@/lib/renter/chats";
+import { getRenter } from "@/lib/renter/session";
+import { buildPageMetadata } from "@/lib/seo";
+import { Messages } from "./Messages";
+
+export const dynamic = "force-dynamic";
+
+export const metadata: Metadata = buildPageMetadata({
+  title: "Messages",
+  description: "Your chats with realtors.",
+  path: "/messages",
+  noIndex: true,
+});
+
+export default async function MessagesPage() {
+  if (!(await getRenter())) redirect("/sign-in?next=/messages");
+  return <Messages chats={await getMyChats()} />;
+}

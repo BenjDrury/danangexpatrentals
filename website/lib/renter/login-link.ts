@@ -4,7 +4,7 @@ import { cookies } from "next/headers";
 import { RENTER_ASKED_COOKIE } from "@/lib/renter/constants";
 
 /** Partner Studio holds the key that can create accounts, so it sends the email (/api/renter-login-link). */
-function partnerAppUrl(): string {
+export function partnerAppUrl(): string {
   const fromEnv = process.env.NEXT_PUBLIC_PARTNER_URL?.replace(/\/$/, "");
   if (fromEnv) return fromEnv;
   return process.env.NODE_ENV === "production" ? "https://partner.danangexpatrentals.com" : "http://localhost:3002";

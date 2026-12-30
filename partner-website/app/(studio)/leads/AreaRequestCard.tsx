@@ -7,11 +7,13 @@ import { capture } from "@/lib/analytics";
 import type { AreaRequest } from "@/lib/area-requests";
 import { useLocale } from "@/lib/i18n/LocaleProvider";
 import { requestIntro } from "./actions";
+import { ChatButton } from "./ChatButton";
 import { ContactButtons } from "./ContactButtons";
 import { LeadDetails } from "./LeadDetails";
 import { LeadFitBadge } from "./LeadFitBadge";
 
-/** A renter looking in the company's areas. Who they are stays with us until we approve the introduction. */
+/** A renter looking in the company's areas. The realtor writes to them in the chat, without
+ * seeing who they are. Renters who left no email address cannot chat: for those we make the introduction. */
 export function AreaRequestCard({
   request,
   senderName,
@@ -69,7 +71,12 @@ export function AreaRequestCard({
       ) : null}
       <div className="mt-3" aria-live="polite">
         {request.approvedAt ? (
-          <Introduced request={request} senderName={senderName} date={day(request.approvedAt)} />
+          <>
+            <Introduced request={request} senderName={senderName} date={day(request.approvedAt)} />
+            {request.canChat ? <div className="mt-3"><ChatButton personId={request.personId} readOnly={readOnly} /></div> : null}
+          </>
+        ) : request.canChat ? (
+          <ChatButton personId={request.personId} readOnly={readOnly} />
         ) : requestedAt ? (
           <div className="rounded-md bg-palm/10 px-3 py-2.5 text-sm">
             <p className="font-semibold text-palm">{t("leads.requestedOn", { date: day(requestedAt) })}</p>

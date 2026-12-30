@@ -16,7 +16,7 @@ const COPY = {
     ownAsk: "Please reply to them soon: tell them if the home is free, and when they could view it in person or by video.",
     similarIntro: (n: number) =>
       n === 1 ? "1 person is looking in an area where you have a listing." : `${n} people are looking in areas where you have listings.`,
-    similarAsk: "If one of your apartments fits, open the request and ask us to introduce you.",
+    similarAsk: "If one of your apartments fits, open the request and write to them in the chat.",
     area: "Area", budget: "Budget", moving: "Moving in", stay: "Stay", wanted: "Looking for",
     open: "Open the request", stop: "Stop these emails",
     subjectOwn: (title: string) => `Someone is interested in "${title}"`,
@@ -28,7 +28,7 @@ const COPY = {
     ownAsk: "Hãy trả lời khách sớm: nhà còn trống không, và khi nào có thể xem trực tiếp hoặc qua video.",
     similarIntro: (n: number) =>
       n === 1 ? "Có 1 khách đang tìm ở khu vực bạn có tin đăng." : `Có ${n} khách đang tìm ở các khu vực bạn có tin đăng.`,
-    similarAsk: "Nếu căn hộ của bạn phù hợp, hãy mở yêu cầu và nhờ chúng tôi giới thiệu.",
+    similarAsk: "Nếu căn hộ của bạn phù hợp, hãy mở yêu cầu và nhắn cho khách trong mục Tin nhắn.",
     area: "Khu vực", budget: "Ngân sách", moving: "Dọn vào", stay: "Thời gian ở", wanted: "Nhu cầu",
     open: "Mở yêu cầu", stop: "Tắt các email này",
     subjectOwn: (title: string) => `Có khách quan tâm đến "${title}"`,

@@ -19,12 +19,12 @@ function resolveLangToSet(request: NextRequest): "vi" | "en" | null {
 }
 
 /**
- * Keeps the renter session fresh on the two pages that read it. Server components cannot store the new
+ * Keeps the renter session fresh on the pages that read it. Server components cannot store the new
  * tokens themselves. Returns the cookies to send back; the request already carries them.
  */
 async function refreshRenterSession(request: NextRequest): Promise<CookieToSet[]> {
   const path = request.nextUrl.pathname;
-  if (path !== "/my-requests" && path !== "/sign-in") return [];
+  if (path !== "/my-requests" && path !== "/sign-in" && !/^\/(messages|api\/chats)(\/|$)/.test(path)) return [];
   const hinted = Boolean(request.cookies.get(RENTER_HINT_COOKIE));
   if (!hasRenterCookie(request.cookies.getAll())) {
     return hinted ? [{ name: RENTER_HINT_COOKIE, value: "", options: { path: "/", maxAge: 0 } }] : [];

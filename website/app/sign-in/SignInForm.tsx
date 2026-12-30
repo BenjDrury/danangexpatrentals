@@ -54,7 +54,7 @@ function SendAgain({ email }: { email: string }) {
   );
 }
 
-export function SignInForm() {
+export function SignInForm({ next }: { next: string }) {
   const t = usePick();
   const router = useRouter();
   const { saved, loaded } = useSavedRequestDetails();
@@ -82,9 +82,9 @@ export function SignInForm() {
       setPending(false);
       return setError(result.error);
     }
-    // The button stays busy until My requests has loaded.
+    // The button stays busy until the next page has loaded.
     capture("renter_signed_in", { method: "password" });
-    router.replace("/my-requests");
+    router.replace(next);
   }
 
   if (sentTo) {
@@ -112,11 +112,11 @@ export function SignInForm() {
   }
 
   return (
-    <AuthCard title={t("Sign in to My requests", "Đăng nhập vào Yêu cầu của tôi")}>
+    <AuthCard title={t("Sign in", "Đăng nhập")}>
       <p className="mt-3 leading-relaxed text-muted">
         {t(
-          "See the homes you asked about and whether they're still listed. Use the email you sent your request with.",
-          "Xem những căn nhà bạn đã hỏi và chúng có còn được đăng hay không. Hãy dùng email bạn đã gửi yêu cầu.",
+          "Chat with realtors and follow your requests. Use the email you sent your request with.",
+          "Nhắn tin với môi giới và theo dõi các yêu cầu của bạn. Hãy dùng email bạn đã gửi yêu cầu.",
         )}
       </p>
       <form key={loaded ? "saved" : "initial"} onSubmit={submit} className="mt-6 flex flex-col gap-4">

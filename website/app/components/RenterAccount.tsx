@@ -25,12 +25,12 @@ export function CreateAccountBox() {
       <input type="checkbox" name="create_account" className="mt-1 size-4 shrink-0 accent-ocean" />
       <span className="text-sm">
         <span className="font-medium text-charcoal">
-          {t("Create an account to follow my requests", "Tạo tài khoản để theo dõi yêu cầu của tôi")}
+          {t("Create an account to chat with realtors directly", "Tạo tài khoản để nhắn tin trực tiếp với môi giới")}
         </span>
         <span className="mt-0.5 block text-muted">
           {t(
-            "Optional. We email you a link to sign in, so you don't need a password.",
-            "Không bắt buộc. Chúng tôi gửi liên kết đăng nhập qua email, bạn không cần mật khẩu.",
+            "Agents with a partner account answer you in a chat on this site, and you see all your requests in one place. Optional: we email you a link to sign in, no password needed.",
+            "Môi giới có tài khoản đối tác trả lời bạn qua tin nhắn ngay trên trang này, và bạn xem được mọi yêu cầu ở một nơi. Không bắt buộc: chúng tôi gửi liên kết đăng nhập qua email, không cần mật khẩu.",
           )}
         </span>
       </span>
@@ -47,8 +47,8 @@ export function AccountAfterRequest({ account }: { account?: "sent" | "failed" }
     return (
       <p className="mt-4 text-sm text-charcoal">
         {t(
-          "We're also sending you a link to sign in to My requests. It works for 1 hour.",
-          "Chúng tôi cũng gửi cho bạn liên kết để đăng nhập vào Yêu cầu của tôi. Liên kết dùng được trong 1 giờ.",
+          "We're also sending you a link to sign in. Your requests and your chats with realtors are there. It works for 1 hour.",
+          "Chúng tôi cũng gửi cho bạn liên kết để đăng nhập. Yêu cầu và tin nhắn với môi giới của bạn ở đó. Liên kết dùng được trong 1 giờ.",
         )}{" "}
         <Link href="/sign-in" className={link}>
           {t("Didn't get it?", "Chưa nhận được?")}

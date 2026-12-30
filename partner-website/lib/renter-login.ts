@@ -49,6 +49,48 @@ function render(c: (typeof LINK_COPY)["en"], url: string) {
   };
 }
 
+type Service = NonNullable<ReturnType<typeof getServiceRoleClient>>;
+
+/** Straight to the main host: www only redirects there. */
+const siteUrl = () => getPublicSiteUrl().replace("://www.", "://");
+
+/** A one-time sign-in link. With a signup key it creates the account first. */
+async function signInUrl(service: Service, email: string, signupKey: string | null, next?: string): Promise<string | null> {
+  if (signupKey) {
+    // No profiles row: that is what keeps renters out of everything staff can see.
+    const created = await service.auth.admin.createUser({
+      email,
+      email_confirm: false,
+      app_metadata: { account_type: "renter" },
+      user_metadata: { renter_signup_key: signupKey },
+    });
+    if (created.error) {
+      console.error("renter account:", created.error.message);
+      return null;
+    }
+  }
+  const link = await service.auth.admin.generateLink({ type: "magiclink", email });
+  const token = link.data?.properties?.hashed_token;
+  if (link.error || !token) {
+    console.error("renter login link:", link.error?.message);
+    return null;
+  }
+  return `${siteUrl()}/sign-in/confirm?token_hash=${encodeURIComponent(token)}${next ? `&next=${encodeURIComponent(next)}` : ""}`;
+}
+
+/**
+ * The address of a page for signed-in renters, to put in an email to that renter. It signs them in when it can;
+ * otherwise it is the plain page, which asks them to sign in. Only ever email it to this address.
+ */
+export async function renterPageUrl(email: string, path: string): Promise<string> {
+  const plain = `${siteUrl()}${path}`;
+  const service = getServiceRoleClient();
+  if (!service) return plain;
+  const { data } = await service.rpc("renter_login_gate", { p_email: email }).single<{ outcome: string; signup_key: string | null }>();
+  if (data?.outcome !== "new" && data?.outcome !== "existing") return plain;
+  return (await signInUrl(service, email, data.signup_key, path)) ?? plain;
+}
+
 /**
  * Creates the renter's account if this is their first time, then emails the sign-in link. Only for addresses
  * that have sent a request. Partner and admin accounts are never touched: they get a pointer to their own
@@ -71,23 +113,8 @@ export async function sendRenterLoginLink(email: string, lang: Lang): Promise<vo
       return;
     }
 
-    if (outcome === "new") {
-      // No profiles row: that is what keeps renters out of everything staff can see.
-      const created = await service.auth.admin.createUser({
-        email,
-        email_confirm: false,
-        app_metadata: { account_type: "renter" },
-        user_metadata: { renter_signup_key: signup_key },
-      });
-      if (created.error) return console.error("renter account:", created.error.message);
-    }
-
-    const link = await service.auth.admin.generateLink({ type: "magiclink", email });
-    const token = link.data?.properties?.hashed_token;
-    if (link.error || !token) return console.error("renter login link:", link.error?.message);
-
-    // Straight to the main host: www only redirects there.
-    const url = `${getPublicSiteUrl().replace("://www.", "://")}/sign-in/confirm?token_hash=${encodeURIComponent(token)}`;
+    const url = await signInUrl(service, email, signup_key);
+    if (!url) return;
     if (process.env.NODE_ENV !== "production") console.info("[dev] renter sign-in link:", url);
     const sent = await sendTransactionalEmail({ to: email, ...render(LINK_COPY[lang], url) });
     if (sent.error) console.error("renter login email:", sent.error);

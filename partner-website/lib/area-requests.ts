@@ -20,6 +20,8 @@ export type AreaRequest = {
   approvedAt: string | null;
   contact: LeadContact | null;
   closed: boolean;
+  /** They left an email address, so the company can write to them in the chat. */
+  canChat: boolean;
 };
 
 /** The latest value the person gave for each way to reach them. Newest request first. */
@@ -62,6 +64,7 @@ export function groupAreaRequests(leads: PartnerLead[]): AreaRequest[] {
       approvedAt: requests.find((r) => r.introApprovedAt)?.introApprovedAt ?? null,
       contact: requests.some((r) => r.contact) ? latestContact(requests) : null,
       closed: requests.every((r) => r.closed),
+      canChat: requests.some((r) => r.canChat),
     };
   });
 }

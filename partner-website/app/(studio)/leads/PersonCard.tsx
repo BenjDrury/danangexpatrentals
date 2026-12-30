@@ -5,6 +5,7 @@ import { capture } from "@/lib/analytics";
 import { latestContact } from "@/lib/area-requests";
 import type { ListingOwner, PartnerLead } from "@/lib/data/leads";
 import { useLocale } from "@/lib/i18n/LocaleProvider";
+import { ChatButton } from "./ChatButton";
 import { ContactButtons } from "./ContactButtons";
 import { LeadDetails } from "./LeadDetails";
 import { LeadFitBadge } from "./LeadFitBadge";
@@ -69,6 +70,8 @@ export function PersonCard({
             <p className="break-words text-sm text-muted">{contact.email}</p>
           ) : null}
         </div>
+        <div className="flex flex-wrap items-center gap-2">
+        {requests.some((r) => r.canChat) ? <ChatButton personId={requests[0].personId} readOnly={readOnly} secondary /> : null}
         {reachable ? (
           <ContactButtons
             person={contact}
@@ -77,6 +80,7 @@ export function PersonCard({
             onUse={(via) => capture("lead_contact_used", { via, lead_id: requests[0].id })}
           />
         ) : null}
+        </div>
       </div>
 
       <ul className="mt-3 divide-y divide-line/70 border-t border-line/70">

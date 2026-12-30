@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
 import { useLocale } from "@/lib/i18n/LocaleProvider";
 import type { MessageKey } from "@/lib/i18n/messages";
 
@@ -14,13 +15,43 @@ const SETTINGS_LINKS: { href: string; key: MessageKey }[] = [
 const LINKS: { href: string; key: MessageKey }[] = [
   { href: "/", key: "nav.home" },
   { href: "/leads", key: "nav.leads" },
+  { href: "/chats", key: "nav.chats" },
   { href: "/listings", key: "nav.listings" },
   { href: "/contacts", key: "nav.contacts" },
   { href: "/guides", key: "nav.guides" },
 ];
 
-export function StudioNav({ isAdmin }: { isAdmin?: boolean }) {
+/** How many chat messages wait for an answer. Checked on every page change and once a minute while the tab is visible. */
+function useUnreadChats(on: boolean, pathname: string): number {
+  const [unread, setUnread] = useState(0);
+  useEffect(() => {
+    if (!on) return;
+    let gone = false;
+    const check = async () => {
+      if (document.visibilityState !== "visible") return;
+      const res = await fetch("/api/chats", { cache: "no-store" }).catch(() => null);
+      const data = res?.ok ? ((await res.json().catch(() => null)) as { chats: { unread: number }[] } | null) : null;
+      if (!gone && data) setUnread(data.chats.reduce((n, c) => n + c.unread, 0));
+    };
+    // A moment later, so an open chat has been marked as read.
+    const first = setTimeout(check, 1500);
+    const timer = setInterval(check, 60_000);
+    // The chat page has fresher numbers whenever a message arrives or is read.
+    const onCount = (e: Event) => setUnread((e as CustomEvent<number>).detail);
+    window.addEventListener("chats-unread", onCount);
+    return () => {
+      gone = true;
+      window.removeEventListener("chats-unread", onCount);
+      clearTimeout(first);
+      clearInterval(timer);
+    };
+  }, [on, pathname]);
+  return unread;
+}
+
+export function StudioNav({ isAdmin, hasCompany }: { isAdmin?: boolean; hasCompany: boolean }) {
   const pathname = usePathname();
+  const unreadChats = useUnreadChats(hasCompany, pathname);
   const { t } = useLocale();
   const inSettings = pathname === "/settings" || pathname.startsWith("/settings/");
 
@@ -42,6 +73,11 @@ export function StudioNav({ isAdmin }: { isAdmin?: boolean }) {
             }`}
           >
             {t(link.key)}
+            {link.href === "/chats" && unreadChats ? (
+              <span className="ml-1.5 rounded-full bg-coral px-1.5 text-xs font-bold leading-5 text-white" aria-label={t("chats.unread", { count: unreadChats })}>
+                {unreadChats}
+              </span>
+            ) : null}
             {active && (
               <span
                 className="absolute inset-x-3 bottom-0 h-0.5 rounded-full bg-ocean lg:hidden"

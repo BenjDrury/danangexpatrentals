@@ -268,5 +268,20 @@
     "event_name": "partner_feedback_sent",
     "event_description": "Partner sends feedback. Properties: page, message_length, has_console_logs. Never the message itself.",
     "file": "app/(studio)/feedback-actions.ts"
+  },
+  {
+    "event_name": "chat_opened",
+    "event_description": "Partner opens the chat with a renter from the inbox. Properties: source (own_request or area_request), lead_id.",
+    "file": "app/(studio)/chats/actions.ts"
+  },
+  {
+    "event_name": "chat_message_sent",
+    "event_description": "Partner sends a chat message. Properties: chat_id, message_length, has_home. Never the message itself.",
+    "file": "app/(studio)/chats/actions.ts"
+  },
+  {
+    "event_name": "chat_message_refused",
+    "event_description": "A partner's chat message was not sent. Properties: chat_id, reason (contact, wait, stopped, busy, empty, long, gone, failed).",
+    "file": "app/(studio)/chats/actions.ts"
   }
 ]

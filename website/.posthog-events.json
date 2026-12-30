@@ -228,5 +228,20 @@
     "event_name": "renter_signed_out",
     "event_description": "Renter signed out of My requests.",
     "file": "app/my-requests/MyRequests.tsx"
+  },
+  {
+    "event_name": "renter_chat_message_sent",
+    "event_description": "Renter sends a chat message. Properties: message_length, shared_contact. Never the message itself.",
+    "file": "app/messages/ChatWindow.tsx"
+  },
+  {
+    "event_name": "renter_chat_contact_warned",
+    "event_description": "We ask the renter before a contact detail goes out in a chat.",
+    "file": "app/messages/ChatWindow.tsx"
+  },
+  {
+    "event_name": "renter_chat_stopped",
+    "event_description": "Renter stops or allows messages from one realtor. Properties: stopped.",
+    "file": "app/messages/ChatWindow.tsx"
   }
 ]

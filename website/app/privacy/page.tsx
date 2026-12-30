@@ -13,7 +13,7 @@ export const metadata: Metadata = buildPageMetadata({
 
 export default function PrivacyPage() {
   return (
-    <LegalDoc title="Imprint & Privacy" updated="27 December 2026">
+    <LegalDoc title="Imprint & Privacy" updated="30 December 2026">
       <LegalSection title="A. Imprint / provider information">
         <p>
           Information about the service provider of this website and related
@@ -88,11 +88,13 @@ export default function PrivacyPage() {
             If you create an account to follow your requests, we keep your email
             address, when you signed in and, if you set one, your password in
             encrypted form. Your account shows the requests sent with that email
-            address.
+            address and your chats with realtors.
           </li>
           <li>
             <span className="font-medium text-charcoal">Messages:</span> Content you
-            send via WhatsApp, email, or other channels you choose.
+            send via WhatsApp, email, or other channels you choose, and what you
+            and realtors write in the chat on this site. We can read chats to give
+            support and prevent abuse.
           </li>
           <li>
             <span className="font-medium text-charcoal">Technical data:</span>{" "}
@@ -135,6 +137,14 @@ export default function PrivacyPage() {
             availability or arrange introductions. If you ask about a listed
             home, the partner who lists it can see your contact details so they
             can reply to you.
+          </li>
+          <li>
+            Realtors with a partner account who list homes in the area you are
+            looking in. They see your search (area, budget, dates) and can write to
+            you through our chat. They see your contact details only if you send
+            them, if you ask about one of their homes, or if we introduce you to
+            each other. We email you when someone writes, and every such email has a
+            link to stop these messages.
           </li>
           <li>
             Service providers who help us run the Service (e.g. hosting, database,

@@ -48,3 +48,5 @@ export {
 export type { ResolvedListingTerms } from "../lib/listing-terms";
 export { sanitizeListingDescription } from "../lib/sanitize-listing-description";
 
+export type { ChatHome, ChatMessage } from "../lib/chat";
+export { CHAT_MAX, chatParts, findContact, listingRef } from "../lib/chat";

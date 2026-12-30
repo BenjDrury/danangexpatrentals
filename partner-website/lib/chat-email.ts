@@ -1,0 +1,111 @@
+import { getCompanyEmail, pickAlertEmail } from "@/lib/data/leads";
+import { sendTransactionalEmail } from "@/lib/email/resend";
+import { renterPageUrl } from "@/lib/renter-login";
+import { getServiceRoleClient } from "@/lib/supabase/server";
+
+/** Someone with the chat open has read the message by then, and gets no email. */
+const WAIT_MS = 20_000;
+
+const esc = (v: string) => v.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+
+type Email = { subject: string; intro: string; quote: string; button: string; url: string; note: string; stop?: { label: string; url: string } };
+
+function render(e: Email) {
+  return {
+    subject: e.subject,
+    text: [e.intro, "", e.quote, "", `${e.button}: ${e.url}`, "", e.note, "", "Benji", ...(e.stop ? ["", `${e.stop.label}: ${e.stop.url}`] : [])].join("\n"),
+    html: `<div style="font-family:Arial,sans-serif;color:#2b2b2b;max-width:520px">
+<p style="margin:0 0 16px;font-size:16px">${esc(e.intro)}</p>
+<p style="margin:0 0 16px;padding:12px 14px;background:#f1ebe2;border-radius:8px;white-space:pre-wrap">${esc(e.quote)}</p>
+<p style="margin:20px 0"><a href="${esc(e.url)}" style="display:inline-block;background:#2f6f7e;color:#fff;padding:10px 18px;border-radius:8px;text-decoration:none">${esc(e.button)}</a></p>
+<p style="color:#666;font-size:13px">${esc(e.note)}</p>
+<p>Benji</p>
+${e.stop ? `<p style="font-size:12px;color:#777"><a href="${esc(e.stop.url)}" style="color:#777">${esc(e.stop.label)}</a></p>` : ""}
+</div>`,
+  };
+}
+
+/**
+ * Emails the other side of a chat when a message stays unread. The database decides (chat_claim_email): one email
+ * per unread batch, at most one a day while nobody reads it. Never throws.
+ */
+export async function emailAboutMessage(messageId: string): Promise<void> {
+  try {
+    const service = getServiceRoleClient();
+    if (!service) return;
+    await new Promise((done) => setTimeout(done, WAIT_MS));
+    const { data: claim, error } = await service
+      .rpc("chat_claim_email", { p_message: messageId })
+      .maybeSingle<{ chat_id: string; recipient: "renter" | "realtor" }>();
+    if (error) return console.error("chat email claim:", error.message);
+    if (!claim) return;
+
+    const [{ data: chat }, { data: message }] = await Promise.all([
+      service.from("chats").select("renter_email, estate_company_id, stop_token, renter_last_wrote_at, estate_companies ( name )").eq("id", claim.chat_id).single(),
+      service.from("chat_messages").select("body, apartments ( title )").eq("id", messageId).single(),
+    ]);
+    if (!chat || !message) return;
+    const company = ([chat.estate_companies].flat()[0] as { name: string } | undefined)?.name ?? "A realtor";
+    const home = ([message.apartments].flat()[0] as { title: string } | undefined)?.title ?? "";
+    const body = (message.body as string) || home;
+    const quote = body.length > 500 ? `${body.slice(0, 499)}…` : body;
+    const studio = (process.env.NEXT_PUBLIC_PARTNER_URL || "https://partner.danangexpatrentals.com").replace(/\/$/, "");
+
+    if (claim.recipient === "renter") {
+      const email = chat.renter_email as string;
+      const first = !chat.renter_last_wrote_at;
+      const sent = await sendTransactionalEmail({
+        to: email,
+        ...render({
+          subject: `${company} wrote to you about a home in Da Nang`,
+          intro: first
+            ? `${company}, a realtor on Da Nang Expat Rentals, saw what you're looking for and wrote to you. They see your search, not your contact details.`
+            : `${company} wrote to you on Da Nang Expat Rentals.`,
+          quote,
+          button: "Read and reply",
+          url: await renterPageUrl(email, `/messages/${claim.chat_id}`),
+          note: "Please reply in the chat: the realtor does not get replies to this email. The button signs you in for 1 hour after we sent this; after that we email you a new link.",
+          stop: { label: "Stop messages from realtors", url: `${studio}/chat/stop?token=${chat.stop_token}` },
+        }),
+      });
+      if (sent.error) console.error("chat email to renter:", sent.error);
+      return;
+    }
+
+    const companyId = chat.estate_company_id as string;
+    const { data: people } = await service.from("profiles").select("id, contact_email").eq("role", "partner").eq("estate_company_id", companyId);
+    const ids = (people ?? []).map((p) => p.id as string);
+    if (!ids.length) return;
+    const [{ data: prefs }, { data: reminders }] = await Promise.all([
+      service.from("partner_lead_alerts").select("user_id, email, locale, notify_own").in("user_id", ids),
+      service.from("task_reminders").select("user_id, email").in("user_id", ids),
+    ]);
+    const done = new Set<string>();
+    for (const person of people ?? []) {
+      const pref = prefs?.find((p) => p.user_id === person.id);
+      if (pref?.notify_own === false) continue;
+      const { data: login } = await service.auth.admin.getUserById(person.id as string);
+      const to = pickAlertEmail({
+        chosen: (pref?.email as string | null) || (reminders?.find((r) => r.user_id === person.id)?.email as string | undefined) || null,
+        contactEmail: person.contact_email as string | null,
+        loginEmail: login?.user?.email,
+        companyEmail: login?.user?.last_sign_in_at ? await getCompanyEmail(companyId) : null,
+      });
+      if (!to || done.has(to)) continue;
+      done.add(to);
+      const url = `${studio}/chats/${claim.chat_id}`;
+      const vi = pref?.locale === "vi";
+      const sent = await sendTransactionalEmail({
+        to,
+        ...render(
+          vi
+            ? { subject: "Khách thuê vừa nhắn cho bạn", intro: "Bạn có tin nhắn mới từ một khách thuê trong Partner Studio.", quote, button: "Đọc và trả lời", url, note: "Hãy trả lời trong Partner Studio: khách không nhận được thư trả lời email này. Bạn có thể tắt email về khách trong phần Hộp thư." }
+            : { subject: "A renter wrote to you", intro: "You have a new message from a renter in Partner Studio.", quote, button: "Read and reply", url, note: "Please reply in Partner Studio: the renter does not get replies to this email. You can turn off emails about renters in your Inbox." },
+        ),
+      });
+      if (sent.error) console.error("chat email to realtor:", sent.error);
+    }
+  } catch (e) {
+    console.error("chat email failed:", e);
+  }
+}

@@ -81,6 +81,11 @@ function PrivacyEn() {
             links to groups you add, and which groups you mark a listing as posted in.
           </li>
           <li>
+            <span className="font-medium text-charcoal">Messages:</span>{" "}
+            what you and renters write in the chat. We can read chats to give
+            support and prevent abuse.
+          </li>
+          <li>
             <span className="font-medium text-charcoal">Feedback:</span>{" "}
             your message, the page you sent it from, your browser and screen size,
             and that page&apos;s recent technical log.

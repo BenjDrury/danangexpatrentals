@@ -61,6 +61,7 @@ export const TABLES = {
   lead_viewing_replies: "server",
   listing_visitors: "server",
   platform_days: "server",
+  platform_ai_topics: "server",
   partner_lead_alerts: "server",
   partner_lead_notified: "server",
   renter_login_requests: "server",
@@ -102,7 +103,7 @@ export const SIGNED_IN_FUNCTIONS = [
   ...VISITOR_FUNCTIONS,
   "claim_my_company", "expire_stale_customers", "is_admin", "is_staff", "latest_lead_id", "my_company_has_room", "my_company_id",
   "answer_my_viewing", "my_chat_messages", "my_chats", "my_renter_requests", "my_viewing", "norm_phone_id", "realtor_status_label", "renter_asked_listings",
-  "send_my_chat_message", "stop_my_chat",
+  "send_my_chat_message", "stop_my_chat", "admin_renters", "admin_view_renter",
 ];
 
 /** Server files that use the all-access key or answer requests without a login check, and why that is right. */

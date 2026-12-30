@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { savePlatformAiTopics } from "@/lib/platform-ai-topics";
 import { savePlatformDays } from "@/lib/platform-days";
 import { getServiceRoleClient } from "@/lib/supabase/server";
 
@@ -13,10 +14,12 @@ export async function GET(request: NextRequest) {
   }
   const service = getServiceRoleClient();
   if (!service) return NextResponse.json({ error: "Missing service role" }, { status: 500 });
-  try {
-    return NextResponse.json({ days: await savePlatformDays(service) });
-  } catch (e) {
-    console.error("Platform days failed:", e);
-    return NextResponse.json({ error: "Could not save the totals." }, { status: 500 });
-  }
+  // One source being down must not stop the other.
+  const [days, aiTopics] = await Promise.allSettled([savePlatformDays(service), savePlatformAiTopics(service)]);
+  for (const r of [days, aiTopics]) if (r.status === "rejected") console.error("Platform performance failed:", r.reason);
+  const failed = days.status === "rejected" || aiTopics.status === "rejected";
+  return NextResponse.json(
+    { days: days.status === "fulfilled" ? days.value : "failed", aiTopics: aiTopics.status === "fulfilled" ? aiTopics.value : "failed" },
+    { status: failed ? 500 : 200 },
+  );
 }

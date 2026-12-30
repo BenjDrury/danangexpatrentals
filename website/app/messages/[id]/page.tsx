@@ -3,6 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import { UUID_RE } from "@/lib/lead-service";
 import { getMyChats } from "@/lib/renter/chats";
 import { getRenter } from "@/lib/renter/session";
+import { viewedRenter } from "@/lib/renter/view-as";
 import { buildPageMetadata } from "@/lib/seo";
 import { Messages } from "../Messages";
 
@@ -18,8 +19,9 @@ export const metadata: Metadata = buildPageMetadata({
 export default async function ChatPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   if (!UUID_RE.test(id)) notFound();
-  if (!(await getRenter())) redirect(`/sign-in?next=/messages/${id}`);
+  const viewing = await viewedRenter();
+  if (!viewing && !(await getRenter())) redirect(`/sign-in?next=/messages/${id}`);
   const chats = await getMyChats();
   if (chats && !chats.some((c) => c.id === id)) redirect("/messages");
-  return <Messages chats={chats} openId={id} />;
+  return <Messages chats={chats} openId={id} viewing={viewing} />;
 }

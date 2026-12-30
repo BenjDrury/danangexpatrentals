@@ -2,7 +2,7 @@ import "server-only";
 import { listingPriceLabel } from "types";
 import { apartmentPath, humanizeAreaLabel } from "@/lib/area-utils";
 import { validityPublicCutoffIso } from "@/lib/listing-validity";
-import { createRenterClient } from "@/lib/renter/session";
+import { renterData } from "@/lib/renter/view-as";
 
 /**
  * received  saved, nothing logged yet
@@ -48,8 +48,7 @@ type Row = {
 
 /** The signed-in renter's requests, newest first. The database picks them by their confirmed email. */
 export async function getMyRequests(): Promise<RenterRequest[] | null> {
-  const supabase = await createRenterClient();
-  const { data, error } = await supabase.rpc("my_renter_requests", { p_cutoff: validityPublicCutoffIso() });
+  const { data, error } = await renterData("requests", { p_cutoff: validityPublicCutoffIso() });
   if (error) {
     console.error("my_renter_requests:", error.message);
     return null;

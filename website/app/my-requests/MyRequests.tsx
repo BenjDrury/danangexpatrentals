@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition, type FormEvent } from "react";
 import { setRenterPassword, signOutRenter } from "@/app/actions/renter";
 import { authInput } from "@/app/sign-in/AuthCard";
+import { ViewAsBar } from "@/app/messages/ViewAsBar";
 import { RenterTabs } from "./RenterTabs";
 import { RENTER_ERRORS } from "@/app/sign-in/messages";
 import { useLang, usePick } from "@/components/useLang";
@@ -38,7 +39,8 @@ const STATUS: Record<RequestStatus, { label: Text; info: Text; style: string }> 
   },
 };
 
-export function MyRequests({ email, requests, unread }: { email: string; requests: RenterRequest[] | null; unread: number }) {
+/** `viewing`: an admin looks at it as this renter, and can sign nobody out. */
+export function MyRequests({ email, requests, unread, viewing }: { email: string; requests: RenterRequest[] | null; unread: number; viewing: boolean }) {
   const t = usePick();
   const router = useRouter();
   const [leaving, startLeaving] = useTransition();
@@ -73,7 +75,7 @@ export function MyRequests({ email, requests, unread }: { email: string; request
           <button
             type="button"
             onClick={signOut}
-            disabled={leaving}
+            disabled={leaving || viewing}
             className="rounded-quieter border border-line bg-white px-4 py-2 text-sm font-semibold text-charcoal transition hover:bg-sand disabled:opacity-60"
           >
             {leaving ? t("Signing out…", "Đang đăng xuất…") : t("Sign out", "Đăng xuất")}
@@ -105,8 +107,11 @@ export function MyRequests({ email, requests, unread }: { email: string; request
           </Link>
         </div>
 
-        <PasswordForm email={email} />
+        <fieldset disabled={viewing} className="contents">
+          <PasswordForm email={email} />
+        </fieldset>
       </div>
+      {viewing ? <ViewAsBar email={email} /> : null}
     </div>
   );
 }

@@ -4,6 +4,7 @@ import { apartmentPath } from "@/lib/area-utils";
 import { getSiteUrl } from "@/lib/seo";
 import { validityPublicCutoffIso } from "@/lib/listing-validity";
 import { createRenterClient } from "@/lib/renter/session";
+import { renterData } from "@/lib/renter/view-as";
 
 /** The signed-in renter's chats with realtors. The database picks them by their confirmed email (supabase/83-chat.sql). */
 
@@ -32,8 +33,7 @@ const clean = (title: string) => title.replace(/\*+/g, "").replace(/\s+/g, " ").
 
 /** Newest first; null when they could not be loaded. */
 export async function getMyChats(): Promise<RenterChat[] | null> {
-  const supabase = await createRenterClient();
-  const { data, error } = await supabase.rpc("my_chats");
+  const { data, error } = await renterData("chats");
   if (error) {
     console.error("my_chats:", error.message);
     return null;
@@ -63,8 +63,7 @@ type MessageRow = {
 
 /** One chat, oldest message first. Marks it as read, so call it only when the renter looks at it. */
 export async function getMyChatMessages(chatId: string, lang?: ChatLang): Promise<ChatMessage[] | null> {
-  const supabase = await createRenterClient();
-  const { data, error } = await supabase.rpc("my_chat_messages", { p_chat: chatId, p_cutoff: validityPublicCutoffIso(), p_lang: lang ?? null });
+  const { data, error } = await renterData("messages", { p_chat: chatId, p_cutoff: validityPublicCutoffIso(), p_lang: lang ?? null });
   if (error) {
     console.error("my_chat_messages:", error.message);
     return null;

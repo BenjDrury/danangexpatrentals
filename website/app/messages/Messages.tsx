@@ -9,9 +9,10 @@ import { RenterTabs } from "@/app/my-requests/RenterTabs";
 import { useLang, usePick } from "@/components/useLang";
 import type { RenterChat } from "@/lib/renter/chats";
 import { ChatWindow } from "./ChatWindow";
+import { ViewAsBar } from "./ViewAsBar";
 
-/** The renter's chats, and the open one next to them. On a phone one at a time. */
-export function Messages({ chats: initial, openId }: { chats: RenterChat[] | null; openId?: string }) {
+/** The renter's chats, and the open one next to them. On a phone one at a time. `viewing`: an admin looks at this renter's pages. */
+export function Messages({ chats: initial, openId, viewing }: { chats: RenterChat[] | null; openId?: string; viewing?: string | null }) {
   const t = usePick();
   const [chats, setChats] = useState(initial);
   const open = chats?.find((c) => c.id === openId);
@@ -56,7 +57,7 @@ export function Messages({ chats: initial, openId }: { chats: RenterChat[] | nul
               ))}
             </ul>
             {open ? (
-              <ChatWindow key={open.id} chat={open} onChange={refresh} />
+              <ChatWindow key={open.id} chat={open} onChange={refresh} viewOnly={!!viewing} />
             ) : (
               <p className="hidden rounded-soft border border-dashed border-line p-10 text-center text-muted lg:block">
                 {t("Pick a chat to read it.", "Chọn một cuộc trò chuyện để đọc.")}
@@ -65,6 +66,7 @@ export function Messages({ chats: initial, openId }: { chats: RenterChat[] | nul
           </div>
         )}
       </div>
+      {viewing ? <ViewAsBar email={viewing} /> : null}
     </div>
   );
 }

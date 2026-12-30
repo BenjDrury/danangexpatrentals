@@ -63,7 +63,8 @@ function useChatLang(): [ChatLang, (lang: ChatLang) => void] {
   ];
 }
 
-export function ChatWindow({ chat, onChange }: { chat: RenterChat; onChange: () => void }) {
+/** `viewOnly`: an admin looks at it as this renter. Everything shows, and nothing that writes can be pressed. */
+export function ChatWindow({ chat, onChange, viewOnly = false }: { chat: RenterChat; onChange: () => void; viewOnly?: boolean }) {
   const t = usePick();
   const vi = useLang() === "vi";
   const [messages, setMessages] = useState<ChatMessage[] | null>(null);
@@ -172,7 +173,9 @@ export function ChatWindow({ chat, onChange }: { chat: RenterChat; onChange: () 
             ))}
           </select>
         </label>
-        <Menu label={t("More", "Thêm")} item={chat.stopped ? t("Allow messages", "Cho phép nhắn tin") : t("Stop messages from this realtor", "Dừng nhận tin từ môi giới này")} onPick={toggleStop} />
+        <fieldset disabled={viewOnly} className="contents">
+          <Menu label={t("More", "Thêm")} item={chat.stopped ? t("Allow messages", "Cho phép nhắn tin") : t("Stop messages from this realtor", "Dừng nhận tin từ môi giới này")} onPick={toggleStop} />
+        </fieldset>
       </header>
 
       <ViewingBar messages={messages ?? []} />
@@ -191,13 +194,15 @@ export function ChatWindow({ chat, onChange }: { chat: RenterChat; onChange: () 
               chatLayout(messages).map(({ message, newDay, first, last }) => (
                 <div key={`${message.id}-${lang}`}>
                   {newDay ? <p className="py-3 text-center text-xs font-medium text-muted">{chatDay(message.createdAt, vi)}</p> : null}
-                  <Message
-                    message={message}
-                    lang={lang}
-                    first={first}
-                    last={last}
-                    viewing={message.viewing ? <ViewingCard message={{ ...message, viewing: message.viewing }} onDone={refresh} onDecline={() => box.current?.focus()} /> : null}
-                  />
+                  <fieldset disabled={viewOnly} className="contents">
+                    <Message
+                      message={message}
+                      lang={lang}
+                      first={first}
+                      last={last}
+                      viewing={message.viewing ? <ViewingCard message={{ ...message, viewing: message.viewing }} onDone={refresh} onDecline={() => box.current?.focus()} /> : null}
+                    />
+                  </fieldset>
                 </div>
               ))
             ) : (
@@ -275,7 +280,7 @@ export function ChatWindow({ chat, onChange }: { chat: RenterChat; onChange: () 
             </div>
           </div>
         ) : null}
-        <div className="flex items-end gap-2">
+        <fieldset disabled={viewOnly} className="flex min-w-0 items-end gap-2">
           <textarea
             ref={box}
             value={text}
@@ -301,7 +306,7 @@ export function ChatWindow({ chat, onChange }: { chat: RenterChat; onChange: () 
           >
             <Icon d="M12 19V5M5.5 11.5L12 5l6.5 6.5" />
           </button>
-        </div>
+        </fieldset>
       </form>
     </section>
   );

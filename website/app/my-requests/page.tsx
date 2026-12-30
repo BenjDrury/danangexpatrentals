@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { getMyChats } from "@/lib/renter/chats";
 import { getMyRequests } from "@/lib/renter/requests";
 import { getRenter } from "@/lib/renter/session";
+import { viewedRenter } from "@/lib/renter/view-as";
 import { buildPageMetadata } from "@/lib/seo";
 import { MyRequests } from "./MyRequests";
 
@@ -16,8 +17,9 @@ export const metadata: Metadata = buildPageMetadata({
 });
 
 export default async function MyRequestsPage() {
-  const renter = await getRenter();
-  if (!renter) redirect("/sign-in");
+  const viewing = await viewedRenter();
+  const email = viewing ?? (await getRenter())?.email;
+  if (!email) redirect("/sign-in");
   const [requests, chats] = await Promise.all([getMyRequests(), getMyChats()]);
-  return <MyRequests email={renter.email} requests={requests} unread={(chats ?? []).reduce((n, c) => n + c.unread, 0)} />;
+  return <MyRequests email={email} viewing={!!viewing} requests={requests} unread={(chats ?? []).reduce((n, c) => n + c.unread, 0)} />;
 }

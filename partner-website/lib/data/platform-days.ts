@@ -26,3 +26,18 @@ export async function getPlatformDays(): Promise<PlatformDay[] | null> {
   }
   return out;
 }
+
+/** How often ChatGPT cites the public website on a topic. See supabase/93-platform-ai-topics.sql. */
+export type AiTopic = { topic: string; answers: number; cited: number };
+export type AiTopics = { from: string; to: string; topics: AiTopic[] };
+
+/** Most cited first. Null: nothing saved yet, or could not load. */
+export async function getAiTopics(): Promise<AiTopics | null> {
+  const service = getServiceRoleClient();
+  if (!service) return null;
+  const { data, error } = await service.from("platform_ai_topics").select("topic, answers, cited, first_day, last_day").limit(50);
+  if (error || !data?.length) return null;
+  const topics = data.map((d) => ({ topic: d.topic as string, answers: d.answers as number, cited: d.cited as number }));
+  topics.sort((a, b) => b.cited / b.answers - a.cited / a.answers);
+  return { from: data[0].first_day as string, to: data[0].last_day as string, topics };
+}

@@ -8,6 +8,8 @@ export const RENTER_SESSION_COOKIE = "dner-renter";
 export const RENTER_HINT_COOKIE = "dner_renter_in";
 /** Set for an hour in the browser that asked for a sign-in link, so the link can sign it in without a click. */
 export const RENTER_ASKED_COOKIE = "dner_renter_asked";
+/** The renter an admin is looking at. Does nothing without an admin login. */
+export const VIEW_AS_COOKIE = "dner_view_as";
 export const RENTER_COOKIE_MAX_AGE = 60 * 60 * 24 * 90;
 
 export const MIN_PASSWORD = 8;

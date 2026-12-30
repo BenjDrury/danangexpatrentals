@@ -87,6 +87,10 @@ the message. The database refuses a second one until the renter answers. Realtor
 homes a renter asked about, never which homes. Only renters who asked about the realtor's own home can be
 written to freely; those we introduced get the same first message.
 
+**Admins on the renter pages** (`/messages/view-as`, supabase/94-admin-view-renter.sql). An admin picks a renter and sees
+their messages and requests as they do. View-only: nothing is marked as read, and the functions that write know only the
+renter's own login. The cookie with the chosen email does nothing without an admin login.
+
 **Viewings in the chat** (supabase/88-chat-viewings.sql). A realtor suggests times for a home of their own company; only the
 renter of that chat confirms or declines; both can cancel. The meeting place follows the rule for realtors' messages: no
 contact details. The calendar file (`/api/viewings/[id]` in both apps) needs the login of someone in that chat.
@@ -105,8 +109,8 @@ the chat can have a message translated, and only one from the other side. OpenAI
 wrote it. The text is untrusted: the model has no tools and no other data, and its answer is refused when it holds a
 link or contact detail that the message does not have. Always show it as plain text.
 
-**Platform performance** (supabase/92-platform-days.sql). Every realtor sees the same daily totals for the whole site: visits,
-homes viewed, and the share of partner accounts. Never numbers of one other realtor or home.
+**Platform performance** (supabase/92-platform-days.sql, 93-platform-ai-topics.sql). Every realtor sees the same daily totals for the whole site: visits,
+homes viewed, the share of partner accounts, and how often ChatGPT cites the site per topic. Never numbers of one other realtor or home.
 
 **Limits** (supabase/91-limits.sql, tested by `scripts/run/test-limits.mjs`). Anything a visitor or realtor can trigger that
 costs money, sends email or fills storage needs a limit in the database, not only in the app. A paid AI call first sets its

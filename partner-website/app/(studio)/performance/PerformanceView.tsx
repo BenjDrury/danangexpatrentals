@@ -2,13 +2,14 @@
 
 import { useState } from "react";
 import { PageHeader, Section } from "@/components/ui";
-import type { PlatformDay } from "@/lib/data/platform-days";
+import type { AiTopics, PlatformDay } from "@/lib/data/platform-days";
 import { useLocale } from "@/lib/i18n/LocaleProvider";
+import type { MessageKey } from "@/lib/i18n/messages";
 
 const share = (d: { views: number; partnerViews: number }) => (d.views ? Math.round((d.partnerViews / d.views) * 100) : null);
 
 /** How many people the public website reaches, day by day. */
-export function PerformanceView({ days }: { days: PlatformDay[] | null }) {
+export function PerformanceView({ days, ai }: { days: PlatformDay[] | null; ai: AiTopics | null }) {
   const { t, locale } = useLocale();
   if (!days) {
     return (
@@ -53,7 +54,46 @@ export function PerformanceView({ days }: { days: PlatformDay[] | null }) {
           max={100}
         />
       </Section>
+      {ai ? (
+        <Section title={t("performance.ai")} description={t("performance.aiHint", { from: day(ai.from), to: day(ai.to) })}>
+          <TopicBars
+            rows={ai.topics.map((x) => ({
+              label: TOPICS[x.topic] ? t(TOPICS[x.topic]) : x.topic,
+              value: x.cited / x.answers,
+              text: t("performance.aiOf", { share: String(Math.round((x.cited / x.answers) * 100)), cited: number(x.cited), answers: number(x.answers) }),
+            }))}
+          />
+        </Section>
+      ) : null}
     </div>
+  );
+}
+
+/** Peec's topic names in the reader's words. A new topic shows under Peec's name. */
+const TOPICS: Record<string, MessageKey> = {
+  "Rental scam prevention": "performance.topic.scams",
+  "Apartment rental service": "performance.topic.services",
+  "Rental property listings": "performance.topic.homes",
+  "Neighbourhood guides": "performance.topic.areas",
+  "Property management": "performance.topic.owners",
+};
+
+/** One bar per topic, full width is 100%. The numbers stand next to each. */
+function TopicBars({ rows }: { rows: { label: string; value: number; text: string }[] }) {
+  return (
+    <ul className="space-y-4">
+      {rows.map((r) => (
+        <li key={r.label}>
+          <div className="flex flex-wrap items-baseline justify-between gap-x-4 text-sm">
+            <span className="font-semibold text-charcoal">{r.label}</span>
+            <span className="tabular-nums text-muted">{r.text}</span>
+          </div>
+          <span aria-hidden className="mt-1.5 block h-3 overflow-hidden rounded-r bg-ocean/10">
+            <span className="block h-full rounded-r bg-ocean" style={{ width: r.value ? `max(2px, ${r.value * 100}%)` : 0 }} />
+          </span>
+        </li>
+      ))}
+    </ul>
   );
 }
 

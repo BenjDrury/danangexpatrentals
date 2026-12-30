@@ -26,6 +26,29 @@ ${e.stop ? `<p style="font-size:12px;color:#777"><a href="${esc(e.stop.url)}" st
 }
 
 /**
+ * The email to a renter. `home` is the one they asked about when this message answers their request, `first` is true
+ * when they have never written to this realtor. It says nothing about what the realtor can see, as that differs.
+ */
+export function renterChatEmail(m: { company: string; quote: string; url: string; stopUrl: string; first: boolean; request: { home: string | null } | null }) {
+  const home = m.request?.home ?? "";
+  const about = home ? ` about "${home}"` : "";
+  const name = home.length > 60 ? ` about "${home.slice(0, 59).trimEnd()}…"` : about;
+  return render({
+    subject: m.request ? `${m.company} answered your request${name}` : `${m.company} wrote to you about a home in Da Nang`,
+    intro: m.request
+      ? `You sent a request${about} on Da Nang Expat Rentals. ${m.company} answered:`
+      : m.first
+        ? `${m.company}, a realtor on Da Nang Expat Rentals, saw what you're looking for and wrote to you. They see your search, not your contact details.`
+        : `${m.company} wrote to you on Da Nang Expat Rentals:`,
+    quote: m.quote,
+    button: `Reply to ${m.company}`,
+    url: m.url,
+    note: "The button opens your chat with the realtor. You need no password, and you can reply without sharing your email or phone number. Please reply there: the realtor does not get replies to this email. The button signs you in for 1 hour after we sent this; after that we email you a new link.",
+    stop: { label: "Stop messages from realtors", url: m.stopUrl },
+  });
+}
+
+/**
  * Emails the other side of a chat when a message stays unread. The database decides (chat_claim_email): one email
  * per unread batch, at most one a day while nobody reads it. Never throws.
  */
@@ -42,7 +65,7 @@ export async function emailAboutMessage(messageId: string): Promise<void> {
 
     const [{ data: chat }, { data: message }] = await Promise.all([
       service.from("chats").select("renter_email, estate_company_id, stop_token, renter_last_wrote_at, estate_companies ( name )").eq("id", claim.chat_id).single(),
-      service.from("chat_messages").select("body, apartments ( title )").eq("id", messageId).single(),
+      service.from("chat_messages").select("body, created_at, apartments ( title )").eq("id", messageId).single(),
     ]);
     if (!chat || !message) return;
     const company = ([chat.estate_companies].flat()[0] as { name: string } | undefined)?.name ?? "A realtor";
@@ -53,19 +76,26 @@ export async function emailAboutMessage(messageId: string): Promise<void> {
 
     if (claim.recipient === "renter") {
       const email = chat.renter_email as string;
-      const first = !chat.renter_last_wrote_at;
+      // What the renter sent last before this: a request from the form (it has a lead), or a message in the chat.
+      const { data: before } = await service
+        .from("chat_messages")
+        .select("lead_id, apartments ( title )")
+        .eq("chat_id", claim.chat_id)
+        .eq("sender", "renter")
+        .lte("created_at", message.created_at as string)
+        .order("created_at", { ascending: false })
+        .limit(1)
+        .maybeSingle();
+      const asked = ([before?.apartments].flat()[0] as { title: string } | undefined)?.title?.trim() || null;
       const sent = await sendTransactionalEmail({
         to: email,
-        ...render({
-          subject: `${company} wrote to you about a home in Da Nang`,
-          intro: first
-            ? `${company}, a realtor on Da Nang Expat Rentals, saw what you're looking for and wrote to you. They see your search, not your contact details.`
-            : `${company} wrote to you on Da Nang Expat Rentals.`,
+        ...renterChatEmail({
+          company,
           quote,
-          button: "Read and reply",
           url: await renterPageUrl(email, `/messages/${claim.chat_id}`),
-          note: "Please reply in the chat: the realtor does not get replies to this email. The button signs you in for 1 hour after we sent this; after that we email you a new link.",
-          stop: { label: "Stop messages from realtors", url: `${studio}/chat/stop?token=${chat.stop_token}` },
+          stopUrl: `${studio}/chat/stop?token=${chat.stop_token}`,
+          first: !chat.renter_last_wrote_at,
+          request: before?.lead_id ? { home: asked } : null,
         }),
       });
       if (sent.error) console.error("chat email to renter:", sent.error);

@@ -529,7 +529,7 @@ const zh: Record<string, string> = {
   "Sending…": "发送中…",
   "Send request": "发送请求",
   "Close": "关闭",
-  "We or the agent for this home reply to you about it. Realtors with a similar home can write to you through our chat, without seeing your contact details.": "我们或该房源的中介会回复你。有类似房源的中介可以通过本站聊天联系你，但看不到你的联系方式。",
+  "We or the agent for this home reply to you about it. If you leave your email, realtors with a partner account write to you through our chat, without seeing your contact details.": "我们或该房源的中介会回复你。如果你留下邮箱，有合作账户的中介会通过本站聊天联系你，但看不到你的联系方式。",
   "Photo viewer": "照片查看器",
   "Close photo viewer": "关闭照片",
   "Previous photo": "上一张照片",

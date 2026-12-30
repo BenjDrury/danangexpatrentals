@@ -41,7 +41,7 @@ export function OwnerLine({ owners, listingId, example }: { owners: ListingOwner
   );
 }
 
-/** One person, how to reach them, and every request they made about this company's listings. */
+/** One person, how to reach them (the chat, or their contact details if they left no email), and every request they made about this company's listings. */
 export function PersonCard({
   requests,
   senderName,
@@ -55,6 +55,7 @@ export function PersonCard({
   const contact = latestContact(requests);
   const title = requests[0].apartment?.title ?? "";
   const reachable = contact.whatsapp || contact.zalo || contact.email;
+  const canChat = requests.some((r) => r.canChat);
 
   const day = (iso: string) =>
     new Date(iso).toLocaleDateString(locale === "vi" ? "vi-VN" : "en-GB", { day: "numeric", month: "short" });
@@ -64,14 +65,15 @@ export function PersonCard({
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <h3 className="break-words font-display text-base font-semibold text-charcoal">
-            {contact.whatsapp ?? contact.zalo ?? contact.email ?? t("leads.noContact")}
+            {contact.whatsapp ?? contact.zalo ?? contact.email ?? t(canChat ? "chats.renter" : "leads.noContact")}
           </h3>
           {contact.email && (contact.whatsapp || contact.zalo) ? (
             <p className="break-words text-sm text-muted">{contact.email}</p>
           ) : null}
+          {canChat && !reachable ? <p className="text-sm text-muted">{t("leads.chatFirst")}</p> : null}
         </div>
         <div className="flex flex-wrap items-center gap-2">
-        {requests.some((r) => r.canChat) ? <ChatButton personId={requests[0].personId} readOnly={readOnly} secondary /> : null}
+        {canChat ? <ChatButton personId={requests[0].personId} readOnly={readOnly} size="md" secondary={!!reachable} /> : null}
         {reachable ? (
           <ContactButtons
             person={contact}

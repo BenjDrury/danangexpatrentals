@@ -98,7 +98,7 @@ try {
   const mine = await must(a.rpc("my_chats"));
   const chat = mine[0]?.id;
   check("a request about a partner's home opens a chat", mine.length === 1 && mine[0].company_name === NAME && mine[0].last_is_request);
-  check("the renter is told that this realtor has their contact details", mine[0]?.knows_contact === true);
+  check("the renter is told that this realtor has no contact details from the request", mine[0]?.knows_contact === false);
   check("another renter with the same phone number does not see it", (await must(b.rpc("my_chats"))).length === 0);
   const cut = { p_cutoff: new Date().toISOString() };
   check("nor read it", (await must(b.rpc("my_chat_messages", { p_chat: chat, ...cut }))).length === 0);
@@ -145,6 +145,9 @@ try {
   check("the renter can stop the realtor", (await must(a.rpc("stop_my_chat", { p_chat: chat, p_stop: true }))) === true && (await add(chat, "hey")).outcome === "stopped");
   await must(a.rpc("stop_my_chat", { p_chat: chat, p_stop: false }));
   check("and allow them again", (await add(chat, "Hello again")).outcome === "sent");
+
+  await must(svc.from("leads").insert({ email: aEmail, apartment_id: home.id, created_at: "2026-12-01T00:00:00Z" }));
+  check("a request from before the change showed them", (await must(a.rpc("my_chats")))[0].knows_contact === true);
 
   // A realtor writes first.
   const cold = await must(svc.rpc("chat_open", { p_email: bEmail, p_company: company.id, p_looking_for: "Chat test" }));

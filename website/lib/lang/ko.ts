@@ -529,7 +529,7 @@ const ko: Record<string, string> = {
   "Sending…": "보내는 중…",
   "Send request": "요청 보내기",
   "Close": "닫기",
-  "We or the agent for this home reply to you about it. Realtors with a similar home can write to you through our chat, without seeing your contact details.": "저희나 이 집의 중개인이 답변드립니다. 비슷한 집이 있는 중개인이 저희 채팅으로 연락할 수 있으며, 연락처는 볼 수 없습니다.",
+  "We or the agent for this home reply to you about it. If you leave your email, realtors with a partner account write to you through our chat, without seeing your contact details.": "저희나 이 집의 중개인이 답변드립니다. 이메일을 남기시면 파트너 계정이 있는 중개인이 저희 채팅으로 연락하며, 연락처는 볼 수 없습니다.",
   "Photo viewer": "사진 보기",
   "Close photo viewer": "사진 닫기",
   "Previous photo": "이전 사진",

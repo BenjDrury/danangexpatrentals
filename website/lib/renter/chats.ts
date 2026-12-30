@@ -18,7 +18,7 @@ export type RenterChat = {
   lastIsRequest: boolean;
   unread: number;
   stopped: boolean;
-  /** The realtor can already see this renter's contact details: from a request, or because we introduced them. */
+  /** The realtor can already see this renter's contact details: from a request sent before 84-chat-first.sql, or because we introduced them. */
   knowsContact: boolean;
 };
 

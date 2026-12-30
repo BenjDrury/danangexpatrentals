@@ -12,7 +12,7 @@ const esc = (v: string) => v.replace(/&/g, "&amp;").replace(/</g, "&lt;").replac
 const COPY = {
   en: {
     ownIntro: (title: string) =>
-      `Someone is interested in your listing "${title}". You can see how to reach them in your inbox.`,
+      `Someone is interested in your listing "${title}". You can reply to them from your inbox.`,
     ownAsk: "Please reply to them soon: tell them if the home is free, and when they could view it in person or by video.",
     similarIntro: (n: number) =>
       n === 1 ? "1 person is looking in an area where you have a listing." : `${n} people are looking in areas where you have listings.`,
@@ -24,7 +24,7 @@ const COPY = {
   },
   vi: {
     ownIntro: (title: string) =>
-      `Có khách quan tâm đến tin "${title}" của bạn. Thông tin liên hệ của khách có trong hộp thư của bạn.`,
+      `Có khách quan tâm đến tin "${title}" của bạn. Bạn có thể trả lời khách từ hộp thư của mình.`,
     ownAsk: "Hãy trả lời khách sớm: nhà còn trống không, và khi nào có thể xem trực tiếp hoặc qua video.",
     similarIntro: (n: number) =>
       n === 1 ? "Có 1 khách đang tìm ở khu vực bạn có tin đăng." : `Có ${n} khách đang tìm ở các khu vực bạn có tin đăng.`,

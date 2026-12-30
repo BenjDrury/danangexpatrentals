@@ -7,7 +7,17 @@ import { Button } from "@/components/ui";
 import { useLocale } from "@/lib/i18n/LocaleProvider";
 
 /** Opens the chat with this renter. No approval needed; their contact details stay hidden. */
-export function ChatButton({ personId, readOnly, secondary }: { personId: string; readOnly: boolean; secondary?: boolean }) {
+export function ChatButton({
+  personId,
+  readOnly,
+  size = "sm",
+  secondary,
+}: {
+  personId: string;
+  readOnly: boolean;
+  size?: "sm" | "md";
+  secondary?: boolean;
+}) {
   const { t } = useLocale();
   const router = useRouter();
   const [failed, setFailed] = useState(false);
@@ -16,7 +26,7 @@ export function ChatButton({ personId, readOnly, secondary }: { personId: string
     <>
       <Button
         type="button"
-        size={secondary ? "md" : "sm"}
+        size={size}
         variant={secondary ? "secondary" : "primary"}
         disabled={readOnly}
         loading={pending}

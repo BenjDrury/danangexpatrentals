@@ -135,15 +135,18 @@ export default function PrivacyPage() {
           <li>
             Property partners (agents, owners, managers) when needed to check
             availability or arrange introductions. If you ask about a listed
-            home, the partner who lists it can see your contact details so they
-            can reply to you.
+            home and leave your email, a realtor with a partner account replies
+            to you in our chat and does not see your contact details. If they
+            cannot reach you in the chat, for example because you left only a
+            WhatsApp number or they have no partner account, we may share your
+            contact details with them so they can reply to you.
           </li>
           <li>
             Realtors with a partner account who list homes in the area you are
             looking in. They see your search (area, budget, dates) and can write to
             you through our chat. They see your contact details only if you send
-            them, if you ask about one of their homes, or if we introduce you to
-            each other. We email you when someone writes, and every such email has a
+            them, if we introduce you to each other, or if you ask about one of
+            their homes without leaving an email address. We email you when someone writes, and every such email has a
             link to stop these messages.
           </li>
           <li>

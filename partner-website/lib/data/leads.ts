@@ -18,15 +18,15 @@ export type ListingOwner = {
 };
 
 /**
- * What a realtor may know about a lead. Whoever asked about one of their own listings expects an
- * answer about that home, so the realtor gets the contact details. Everyone else ("similar") never
- * contacted this realtor: area, budget and dates only, until the admin approves an introduction.
+ * What a realtor may know about a lead: the home, area, budget and dates. They answer in the chat. Contact details
+ * only when the admin approved an introduction, or when someone asked about one of their own listings and cannot be
+ * reached in the chat, because they left no email address.
  */
 export type PartnerLead = {
   id: string;
   /** Same value for every request from one person. */
   personId: string;
-  /** Only ever set when kind is "own", or when the admin approved introducing this company to this person. */
+  /** Null when the company can only write to them in the chat. See above. */
   contact: LeadContact | null;
   /** Owners the company linked to the listing asked about. */
   owners: ListingOwner[];
@@ -53,7 +53,7 @@ export type PartnerLead = {
   introRequestedAt: string | null;
   /** When the admin approved that introduction ("similar" only). */
   introApprovedAt: string | null;
-  /** They left an email address, so a chat reaches them. The address itself is not passed on. */
+  /** They left an email address and the company uses Partner Studio, so a chat reaches them. The address is not passed on. */
   canChat: boolean;
 };
 
@@ -179,13 +179,14 @@ export async function getLeadsForCompany(companyId: string): Promise<PartnerLead
   const service = getServiceRoleClient();
   if (!service) return [];
 
-  const [{ data: mine }, { data: areaRows }, usdVndRate] = await Promise.all([
+  const [{ data: mine }, { data: areaRows }, usdVndRate, { data: company }] = await Promise.all([
     service
       .from("apartments")
       .select("id, title, area_id, status, price, price_usd, min_lease_months, available_from")
       .eq("estate_company_id", companyId),
     service.from("areas").select("id, name"),
     getUsdVndRate(),
+    service.from("estate_companies").select("claimed_at").eq("id", companyId).maybeSingle(),
   ]);
   const listings = (mine ?? []) as CompanyListing[];
   if (!listings.length) return [];
@@ -240,6 +241,14 @@ export async function getLeadsForCompany(companyId: string): Promise<PartnerLead
     requests.set(person, [...(requests.get(person) ?? []), { createdAt: l.created_at, moveDate: l.move_date }]);
   }
 
+  // The same conditions as chat_open in the database.
+  const chatReaches = (l: LeadRow) =>
+    !!company?.claimed_at && /^[^@]+@[^@]+$/.test(l.email?.trim() ?? "") && !isWhatsAppLoginEmail(l.email!);
+  // Whoever left an email with one request about this company's homes is reached in the chat for all of them.
+  const inChat = new Set(
+    leads.filter((l) => !!l.apartment_id && ownIds.has(l.apartment_id) && chatReaches(l)).map((l) => l.customer_id ?? l.id),
+  );
+
   const out: PartnerLead[] = [];
   for (const l of leads) {
     const st = l.customer_id ? status.get(l.customer_id) : "open";
@@ -248,6 +257,7 @@ export async function getLeadsForCompany(companyId: string): Promise<PartnerLead
     const personId = l.customer_id ?? l.id;
     const intro = own ? undefined : intros.get(personId);
     const approved = !!intro?.approvedAt;
+    const showContact = own ? !inChat.has(personId) || !!intros.get(personId)?.approvedAt : approved;
     if (closed && !own && !approved) continue;
     if (!own && !approved && !isStillLooking(requests.get(personId) ?? [], lastWrote.get(personId) ?? null)) continue;
     const area =
@@ -265,7 +275,7 @@ export async function getLeadsForCompany(companyId: string): Promise<PartnerLead
     out.push({
       id: l.id,
       personId,
-      contact: own || approved ? { email: l.email, whatsapp: l.whatsapp, zalo: l.zalo } : null,
+      contact: showContact ? { email: l.email, whatsapp: l.whatsapp, zalo: l.zalo } : null,
       owners: [],
       closed,
       createdAt: l.created_at,
@@ -283,7 +293,7 @@ export async function getLeadsForCompany(companyId: string): Promise<PartnerLead
       reply: null,
       introRequestedAt: intro?.requestedAt ?? null,
       introApprovedAt: intro?.approvedAt ?? null,
-      canChat: !!l.email?.includes("@"),
+      canChat: chatReaches(l),
     });
   }
 
@@ -315,7 +325,7 @@ export async function getLeadsForCompany(companyId: string): Promise<PartnerLead
     }
   }
 
-  // Someone who asked about one of their homes is already listed there, with contact details.
+  // Someone who asked about one of their homes is already listed there.
   const known = new Set(out.filter((l) => l.kind === "own").map((l) => l.personId));
   const shown = out.filter((l) => l.kind === "own" || !known.has(l.personId));
 

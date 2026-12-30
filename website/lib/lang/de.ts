@@ -529,7 +529,7 @@ const de: Record<string, string> = {
   "Sending…": "Wird gesendet …",
   "Send request": "Anfrage senden",
   "Close": "Schließen",
-  "We or the agent for this home reply to you about it. Realtors with a similar home can write to you through our chat, without seeing your contact details.": "Wir oder der Makler dieser Unterkunft antworten dir. Makler mit einer ähnlichen Unterkunft können dir über unseren Chat schreiben, ohne deine Kontaktdaten zu sehen.",
+  "We or the agent for this home reply to you about it. If you leave your email, realtors with a partner account write to you through our chat, without seeing your contact details.": "Wir oder der Makler dieser Unterkunft antworten dir. Wenn du deine E-Mail angibst, schreiben dir Makler mit Partnerkonto über unseren Chat, ohne deine Kontaktdaten zu sehen.",
   "Photo viewer": "Fotoansicht",
   "Close photo viewer": "Fotoansicht schließen",
   "Previous photo": "Vorheriges Foto",

@@ -30,7 +30,7 @@ export type ChatSummary = {
 
 export type ChatErrorCode = "contact" | "empty" | "long" | "busy" | "gone" | "stopped" | "wait" | "failed" | "times" | "many" | "done";
 
-const CHAT_COLUMNS = "id, topic, looking_for, last_message_at, realtor_read_at, renter_stopped_at, partner_contacts ( id, name, lead_status )";
+const CHAT_COLUMNS = "id, topic, looking_for, last_message_at, realtor_read_at, renter_stopped_at, renter_last_wrote_at, partner_contacts ( id, name, lead_status )";
 type ChatRow = {
   id: string;
   topic: string;
@@ -38,6 +38,7 @@ type ChatRow = {
   last_message_at: string | null;
   realtor_read_at: string | null;
   renter_stopped_at: string | null;
+  renter_last_wrote_at: string | null;
   partner_contacts: LeadRow | LeadRow[] | null;
 };
 type LastRow = { chat_id: string; created_at: string; sender: "renter" | "realtor"; body: string; lead_id: string | null; apartments: { title: string } | { title: string }[] | null };
@@ -113,6 +114,8 @@ export type OpenChat = {
   lead: ChatLead | null;
   lookingFor: string | null;
   stopped: boolean;
+  /** The company wrote first and the renter has not answered yet, so it cannot write again. */
+  waiting: boolean;
   messages: ChatMessage[];
 };
 
@@ -150,6 +153,7 @@ export async function getChat(companyId: string, chatId: string, markRead: boole
     lead: toLead(chat.partner_contacts),
     lookingFor: chat.looking_for,
     stopped: !!chat.renter_stopped_at,
+    waiting: !chat.renter_last_wrote_at && rows.length > 0,
     messages: rows.map((m) => {
       const a = m.apartments;
       const live = a?.status === "available" && Date.parse(a.last_validity_check ?? "") >= cutoff;

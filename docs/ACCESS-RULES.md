@@ -14,7 +14,7 @@ table, column, function, server action or route.
 
 | Who | Sees |
 |---|---|
-| **Visitor** | Live listings, area guides, and each realtor's name, picture, badge and number of listings. |
+| **Visitor** | Live listings, area guides, open renter requests as rough facts (see below), and each realtor's name, picture, badge and number of listings. |
 | **Renter with an account** | The same, plus their own requests and their own chats with realtors. |
 | **Realtor** | Their own company, listings, contacts and team. A renter's contact details only when the renter sends them in a chat, when the admin approved an introduction, or when the renter asked about one of their listings and left no email, so no chat reaches them. Their company's chats, without the renter's email. |
 | **Admin** | Everything. |
@@ -23,7 +23,7 @@ table, column, function, server action or route.
 ## Never public
 
 - Phone numbers, WhatsApp, Zalo and email of renters, realtors and owners.
-- Messages, requests, tasks and our notes about people or companies.
+- Messages, requests as renters wrote them, tasks and our notes about people or companies.
 - Private notes on a listing, why it was turned down, when its lease ends, and how often it was viewed.
 - Drafts and listings waiting for approval.
 - Links that sign someone in. They go only to that person's own mailbox, never back to whoever asked for one.
@@ -81,9 +81,20 @@ and written only through the chat functions or our server. The live channel (`ch
 its random name, so it carries no text, only the signal to load again. Realtors cannot send contact details
 (`findContact` in `types/lib/chat.ts`); renters are asked first.
 
+**Writing to a renter first** (`partner-website/lib/request-match.ts`, supabase/90-one-first-message.sql). A realtor picks
+1 to 5 of their live homes that are close to the request in area, price and bedrooms. The server checks them again and writes
+the message. The database refuses a second one until the renter answers. Realtors see the rough price and bedrooms of the
+homes a renter asked about, never which homes. Renters who asked about the realtor's own home, and those we introduced, can be
+written to directly.
+
 **Viewings in the chat** (supabase/88-chat-viewings.sql). A realtor suggests times for a home of their own company; only the
 renter of that chat confirms or declines; both can cancel. The meeting place follows the rule for realtors' messages: no
 contact details. The calendar file (`/api/viewings/[id]` in both apps) needs the login of someone in that chat.
+
+**The public list of open requests** (`/landlords/renter-requests`, `/chu-nha/khach-tim-nha`). It shows only facts we work
+out ourselves: area, move-in month, a range for the stay, a price range and bedrooms (`partner-website/lib/open-request.ts`).
+Never the renter's words, an id, an exact date or a contact detail: people type names and family details into every field.
+Renters who stopped messages from realtors are left out.
 
 **Leads in the contacts** (supabase/89-leads-in-contacts.sql). Every chat has one contact at that company, with a status.
 It is called after the home asked about, or what the renter looks for, and never gets their name, email or number from us.

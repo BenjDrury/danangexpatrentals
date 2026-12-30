@@ -183,6 +183,9 @@ export function ChatWindow({ chat, onChange }: { chat: RenterChat; onChange: () 
               {chat.knowsContact
                 ? t("This realtor got your contact details with your request.", "Môi giới này đã nhận thông tin liên hệ của bạn cùng với yêu cầu.")
                 : t("The realtor sees your messages here, and your number or email only if you send them.", "Môi giới xem được tin nhắn của bạn tại đây, và chỉ có số điện thoại hoặc email nếu bạn gửi.")}
+              {messages?.length && messages.every((m) => m.sender === "realtor")
+                ? ` ${t("They can write again only if you answer.", "Họ chỉ có thể nhắn tiếp nếu bạn trả lời.")}`
+                : null}
             </p>
             {messages ? (
               chatLayout(messages).map(({ message, newDay, first, last }) => (

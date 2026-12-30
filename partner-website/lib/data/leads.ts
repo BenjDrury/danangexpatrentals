@@ -3,10 +3,18 @@ import { isWhatsAppLoginEmail } from "@/lib/whatsapp-account";
 import { getUsdVndRate } from "@/lib/fx";
 import { scrubContact } from "@/lib/scrub-contact";
 import { assessLeadFit, bestFittingListing, type LeadFit } from "@/lib/lead-fit";
+import { type MatchingHome } from "@/lib/first-message";
+import { validityPublicCutoffIso } from "@/lib/listing-validity";
+import { homeRange, readBudget } from "@/lib/open-request";
+import { isCloseToRequest, priceDistance, type HomeFacts, type Wish } from "@/lib/request-match";
+import type { OpenRequest } from "types";
 import { isStillLooking } from "@/lib/lead-freshness";
 
 /** How to reach a person. */
 export type LeadContact = { email: string | null; whatsapp: string | null; zalo: string | null };
+
+/** A home the company may write about first, and whether stay and dates fit too. */
+export type CloseHome = MatchingHome & { fit: LeadFit };
 
 /** The contact a company saved as the owner of a listing. */
 export type ListingOwner = {
@@ -57,9 +65,13 @@ export type PartnerLead = {
   canChat: boolean;
   /** The company already has a chat with them that holds messages. */
   inChat: boolean;
+  /** "similar" only: the other homes they asked about, rounded like on the public page. Never which homes. */
+  asked: OpenRequest["homes"];
+  /** "similar" only: the company's live homes close to all this person asked for. It can only write first about these. */
+  closeHomes: CloseHome[];
 };
 
-const OPEN_STATUSES = ["open", "waiting_realtor"];
+export const OPEN_STATUSES = ["open", "waiting_realtor"];
 
 /** Kept here too for existing imports. */
 export { scrubContact };
@@ -95,9 +107,19 @@ type CompanyListing = {
   price_usd: number | null;
   min_lease_months: number | null;
   available_from: string | null;
+  bedrooms: number | null;
+  public_slug: string | null;
+  last_validity_check: string | null;
 };
 
-type LeadRow = {
+const homeFacts = (h: { area_id: string | null; price_usd: number | null; price: number | null; bedrooms: number | null }): HomeFacts => ({
+  areaId: h.area_id,
+  // Unknown prices are stored as 0.
+  priceUsd: Number(h.price_usd ?? h.price) || null,
+  bedrooms: h.bedrooms ?? null,
+});
+
+export type LeadRow = {
   id: string;
   created_at: string;
   area_id: string | null;
@@ -112,7 +134,7 @@ type LeadRow = {
   zalo: string | null;
 };
 
-const LEAD_COLUMNS =
+export const LEAD_COLUMNS =
   "id, created_at, area_id, preferred_area, budget_range, move_date, length_of_stay, apartment_id, customer_id, email, whatsapp, zalo";
 
 type Intro = { leadId: string; customerId: string | null; requestedAt: string; approvedAt: string | null };
@@ -143,7 +165,7 @@ async function getIntros(
 }
 
 /** When each person last wrote: to a realtor in the chat, to us in a chat we logged, or by email. By personId. */
-async function getLastWrote(
+export async function getLastWrote(
   service: NonNullable<ReturnType<typeof getServiceRoleClient>>,
   leads: LeadRow[],
 ): Promise<Map<string, string>> {
@@ -184,7 +206,7 @@ export async function getLeadsForCompany(companyId: string): Promise<PartnerLead
   const [{ data: mine }, { data: areaRows }, usdVndRate, { data: company }] = await Promise.all([
     service
       .from("apartments")
-      .select("id, title, area_id, status, price, price_usd, min_lease_months, available_from")
+      .select("id, title, area_id, status, price, price_usd, min_lease_months, available_from, bedrooms, public_slug, last_validity_check")
       .eq("estate_company_id", companyId),
     service.from("areas").select("id, name"),
     getUsdVndRate(),
@@ -222,10 +244,10 @@ export async function getLeadsForCompany(companyId: string): Promise<PartnerLead
 
   // A lead about someone else's listing counts for the area that listing is in.
   const otherIds = [...new Set(leads.map((l) => l.apartment_id).filter((id): id is string => !!id && !ownIds.has(id)))];
-  const otherArea = new Map<string, string | null>();
+  const otherHomes = new Map<string, HomeFacts>();
   if (otherIds.length) {
-    const { data } = await service.from("apartments").select("id, area_id").in("id", otherIds);
-    for (const a of data ?? []) otherArea.set(a.id as string, (a.area_id as string | null) ?? null);
+    const { data } = await service.from("apartments").select("id, area_id, price, price_usd, bedrooms").in("id", otherIds);
+    for (const a of data ?? []) otherHomes.set(a.id as string, homeFacts(a as Parameters<typeof homeFacts>[0]));
   }
 
   const customerIds = [...new Set(leads.map((l) => l.customer_id).filter((id): id is string => !!id))];
@@ -253,6 +275,43 @@ export async function getLeadsForCompany(companyId: string): Promise<PartnerLead
     leads.filter((l) => !!l.apartment_id && ownIds.has(l.apartment_id) && chatReaches(l)).map((l) => l.customer_id ?? l.id),
   );
 
+  const areaOf = (l: LeadRow) => l.area_id ?? (l.apartment_id ? otherHomes.get(l.apartment_id)?.areaId ?? null : null) ?? areaFromText(l.preferred_area);
+  const cutoff = Date.parse(validityPublicCutoffIso());
+  const live = listings.filter((l) => l.status === "available" && Date.parse(l.last_validity_check ?? "") >= cutoff);
+  // Everything a person asked for counts together, so their requests share one answer.
+  const wishes = new Map<string, Pick<PartnerLead, "asked" | "closeHomes">>();
+  const wishOf = (personId: string): Pick<PartnerLead, "asked" | "closeHomes"> => {
+    const known = wishes.get(personId);
+    if (known) return known;
+    const theirs = leads.filter((l) => (l.customer_id ?? l.id) === personId && !(l.apartment_id && ownIds.has(l.apartment_id)));
+    const homes = theirs.flatMap((l) => (l.apartment_id ? otherHomes.get(l.apartment_id) ?? [] : []));
+    const budgets = theirs.map((l) => readBudget(l.budget_range, usdVndRate));
+    const wish: Wish = {
+      areaIds: [...new Set(theirs.flatMap((l) => areaOf(l) ?? []))],
+      budgetMaxUsd: budgets.find((b) => b.max != null)?.max ?? null,
+      homes,
+    };
+    const newest = theirs[0];
+    const answer = {
+      asked: homeRange(homes),
+      closeHomes: live
+        .filter((h) => isCloseToRequest(homeFacts(h), wish))
+        .sort((a, b) => priceDistance(homeFacts(a), wish) - priceDistance(homeFacts(b), wish))
+        .slice(0, 30)
+        .map((h) => ({
+          id: h.id,
+          title: h.title,
+          slug: h.public_slug,
+          priceUsd: homeFacts(h).priceUsd,
+          bedrooms: h.bedrooms ?? null,
+          // Price is settled above. This is about the shortest stay and the day it is free.
+          fit: assessLeadFit({ budget: null, stay: newest?.length_of_stay ?? null, moveDate: newest?.move_date ?? null }, h, { usdVndRate }),
+        })),
+    };
+    wishes.set(personId, answer);
+    return answer;
+  };
+
   const out: PartnerLead[] = [];
   for (const l of leads) {
     const st = l.customer_id ? status.get(l.customer_id) : "open";
@@ -264,8 +323,7 @@ export async function getLeadsForCompany(companyId: string): Promise<PartnerLead
     const showContact = own ? !inChat.has(personId) || !!intros.get(personId)?.approvedAt : approved;
     if (closed && !own && !approved) continue;
     if (!own && !approved && !isStillLooking(requests.get(personId) ?? [], lastWrote.get(personId) ?? null)) continue;
-    const area =
-      l.area_id ?? (l.apartment_id ? otherArea.get(l.apartment_id) ?? null : null) ?? areaFromText(l.preferred_area);
+    const area = areaOf(l);
     const ownListing = own ? listings.find((x) => x.id === l.apartment_id)! : null;
     const effectiveArea = area ?? ownListing?.area_id ?? null;
     if (!own && !approved && !(effectiveArea && liveAreas.has(effectiveArea))) continue;
@@ -299,6 +357,7 @@ export async function getLeadsForCompany(companyId: string): Promise<PartnerLead
       introApprovedAt: intro?.approvedAt ?? null,
       canChat: chatReaches(l),
       inChat: chatEmails.has(l.email?.trim().toLowerCase() ?? ""),
+      ...(own ? { asked: null, closeHomes: [] } : wishOf(personId)),
     });
   }
 

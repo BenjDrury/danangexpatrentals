@@ -232,9 +232,9 @@ try {
   check("an opened chat stays hidden until something is sent", (await must(b.rpc("my_chats"))).length === 0);
   const tries = [];
   for (let i = 1; i <= 4; i++) tries.push((await add(cold, `First contact ${i}`)).outcome);
-  check("3 first messages, then the realtor waits for an answer", tries.join() === "sent,sent,sent,wait", tries.join());
+  check("1 first message, then the realtor waits for an answer", tries.join() === "sent,wait,wait,wait", tries.join());
   const [bChat] = await must(b.rpc("my_chats"));
-  check("the renter is told that this realtor has no contact details", bChat?.unread === 3 && bChat.knows_contact === false);
+  check("the renter is told that this realtor has no contact details", bChat?.unread === 1 && bChat.knows_contact === false);
   await must(svc.from("chat_optouts").insert({ email: bEmail }));
   check("a renter who wants no first messages gets none", (await add(cold, "x")).outcome === "stopped");
   await must(svc.from("chat_optouts").delete().eq("email", bEmail));

@@ -166,8 +166,8 @@ export function ChatWindow({
         ) : null}
       </div>
 
-      {readOnly || chat.stopped ? (
-        <p className="border-t border-line/70 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 text-sm text-muted">{t(readOnly ? "chats.readOnly" : "chats.error.stopped")}</p>
+      {readOnly || chat.stopped || chat.waiting ? (
+        <p className="border-t border-line/70 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 text-sm text-muted">{t(readOnly ? "chats.readOnly" : chat.stopped ? "chats.error.stopped" : "chats.error.wait")}</p>
       ) : planning ? (
         <ViewingForm
           chatId={chat.id}

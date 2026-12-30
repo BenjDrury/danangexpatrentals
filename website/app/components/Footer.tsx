@@ -212,6 +212,9 @@ export function Footer({ whatsappUrl }: { whatsappUrl: string | null }) {
                 <OwnerLink label="Rent out your place" enHref="/landlords" viHref="/chu-nha" en="Rent out your place" vi="Cho thuê nhà của bạn" />
               </li>
               <li>
+                <OwnerLink label="Renters looking now" enHref="/landlords/renter-requests" viHref="/chu-nha/khach-tim-nha" en="Renters looking now" vi="Khách đang tìm nhà" />
+              </li>
+              <li>
                 <OwnerLink label="Rent price calculator" enHref="/landlords/rent-price-calculator" viHref="/chu-nha/dinh-gia-cho-thue" en="Rent price calculator" vi="Định giá cho thuê" />
               </li>
               <li>

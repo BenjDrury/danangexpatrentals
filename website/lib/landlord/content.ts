@@ -19,8 +19,8 @@ export type Guide = { id: string; updated: string; vi: GuideCopy; en: GuideCopy 
 /** Routes per locale. Vietnamese is the default, English is the twin. */
 export const BASE = { vi: "/chu-nha", en: "/landlords" } as const;
 export const PATHS = {
-  vi: { guides: "/chu-nha/huong-dan", calc: "/chu-nha/dinh-gia-cho-thue", prices: "/chu-nha/gia-thue" },
-  en: { guides: "/landlords/guides", calc: "/landlords/rent-price-calculator", prices: "/landlords/rent-prices" },
+  vi: { guides: "/chu-nha/huong-dan", calc: "/chu-nha/dinh-gia-cho-thue", prices: "/chu-nha/gia-thue", requests: "/chu-nha/khach-tim-nha" },
+  en: { guides: "/landlords/guides", calc: "/landlords/rent-price-calculator", prices: "/landlords/rent-prices", requests: "/landlords/renter-requests" },
 } as const;
 
 export const applyHref = (l: Locale) => (l === "vi" ? "/chu-nha/dang-ky" : "/partners/apply");
@@ -1206,6 +1206,7 @@ export function twinPath(pathname: string): { to: Locale; href: string } | null 
   if (clean === "/chu-nha/dang-ky") return { to, href: "/partners/apply" };
   if (clean === PATHS[from].calc) return { to, href: PATHS[to].calc };
   if (clean === PATHS[from].guides) return { to, href: PATHS[to].guides };
+  if (clean === PATHS[from].requests) return { to, href: PATHS[to].requests };
   if (clean === PATHS[from].prices) return { to, href: PATHS[to].prices };
   if (clean.startsWith(`${PATHS[from].prices}/`)) return { to, href: `${PATHS[to].prices}/${clean.split("/").pop()}` };
   if (clean.startsWith(`${PATHS[from].guides}/`)) {

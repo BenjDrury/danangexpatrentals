@@ -44,6 +44,7 @@ const copy = {
     pricesCard: "Rent prices by area",
     resTitle: "Free tools & guides for owners",
     res: [
+      { href: "/landlords/renter-requests", title: "Renters looking now", body: "Open requests: area, move-in month, length of stay and price range." },
       { href: "/landlords/rent-price-calculator", title: "Rent price calculator", body: "What your place should rent for, compared with live listings." },
       { href: "/landlords/rent-prices", title: "Rent prices by area", body: "Current rent levels across Da Nang and Hoi An." },
       { href: "/landlords/guides", title: "Landlord guides", body: "Pricing, preparing your place, leases, tenant registration and tax." },
@@ -83,6 +84,7 @@ const copy = {
     pricesCard: "Giá thuê từng khu vực",
     resTitle: "Công cụ & cẩm nang miễn phí cho chủ nhà",
     res: [
+      { href: "/chu-nha/khach-tim-nha", title: "Khách đang tìm nhà", body: "Yêu cầu đang mở: khu vực, tháng dọn vào, thời gian ở và mức giá." },
       { href: "/chu-nha/dinh-gia-cho-thue", title: "Nhà tôi nên cho thuê bao nhiêu?", body: "Xem giá thuê hợp lý, so với các căn đang đăng thật." },
       { href: "/chu-nha/gia-thue", title: "Giá thuê từng khu vực", body: "Mặt bằng giá thuê ở Đà Nẵng và Hội An hiện nay." },
       { href: "/chu-nha/huong-dan", title: "Cẩm nang cho chủ nhà", body: "Định giá, chuẩn bị nhà, hợp đồng, khai báo tạm trú và thuế." },

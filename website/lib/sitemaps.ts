@@ -163,6 +163,7 @@ export async function buildSitemap(file: string): Promise<string | null> {
         entries.push(
           { path: BASE[l], changefreq: "monthly", priority: hub },
           ...(l === "vi" ? [{ path: "/chu-nha/dang-ky", changefreq: "monthly" as const, priority: 0.75 }] : []),
+          { path: PATHS[l].requests, changefreq: "daily", priority: hub - 0.1 },
           { path: PATHS[l].calc, changefreq: "weekly", priority: hub },
           { path: PATHS[l].guides, changefreq: "monthly", priority: hub - 0.1 },
           { path: PATHS[l].prices, lastmod: latest, changefreq: "weekly", priority: hub - 0.1 },

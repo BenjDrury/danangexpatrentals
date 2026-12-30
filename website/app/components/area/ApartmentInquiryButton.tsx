@@ -296,7 +296,7 @@ function InquiryForm({
       >
         {isPending ? t("Sending…", "Đang gửi…") : t("Send request", "Gửi yêu cầu")}
       </button>
-      <p className="text-center text-xs text-muted">{t("We or the agent for this home reply to you about it. If you leave your email, realtors with a partner account write to you through our chat, without seeing your contact details.", "Chúng tôi hoặc môi giới phụ trách sẽ trả lời bạn về căn nhà này. Nếu bạn để lại email, môi giới có tài khoản đối tác sẽ nhắn cho bạn qua trang của chúng tôi và không thấy thông tin liên hệ của bạn.")}</p>
+      <p className="text-center text-xs text-muted">{t("We or the agent for this home reply to you about it. If you leave your email, realtors with a partner account write to you through our chat, without seeing your contact details. Our public list of requests shows only area, move-in month, length of stay and price range.", "Chúng tôi hoặc môi giới phụ trách sẽ trả lời bạn về căn nhà này. Nếu bạn để lại email, môi giới có tài khoản đối tác sẽ nhắn cho bạn qua trang của chúng tôi và không thấy thông tin liên hệ của bạn. Danh sách yêu cầu công khai chỉ hiển thị khu vực, tháng dọn vào, thời gian ở và mức giá.")}</p>
     </form>
   );
 }

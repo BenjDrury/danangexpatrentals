@@ -145,11 +145,20 @@ export default function PrivacyPage() {
           </li>
           <li>
             Realtors with a partner account who list homes in the area you are
-            looking in. They see your search (area, budget, dates) and can write to
-            you through our chat. They see your contact details only if you send
+            looking in. They see your search (area, budget, dates, and the rough price and
+            size of homes you asked about). If they have a home close to it, they
+            can send you one message through our chat, and more only if you
+            answer. They see your contact details only if you send
             them, if we introduce you to each other, or if you ask about one of
             their homes without leaving an email address. We email you when someone writes, and every such email has a
             link to stop these messages.
+          </li>
+          <li>
+            Everyone, without anything that points to you: our public list of
+            open requests shows the area, the month you want to move in, the
+            length of stay and a price range. It never shows your name, contact
+            details, the exact date or what you wrote. You leave the list when
+            your request closes, and you can ask us to take you off it.
           </li>
           <li>
             Service providers who help us run the Service (e.g. hosting, database,

@@ -55,3 +55,5 @@ export type { CalendarEntry, ChatViewing, ViewingEvent } from "../lib/viewing";
 export {
   CALENDAR_HEADERS, calendarFile, googleCalendarUrl, nextViewing, VIEWING_MAX_TIMES, viewingPassed, viewingTime, viewingWhen,
 } from "../lib/viewing";
+
+export type { OpenRequest } from "../lib/open-request";

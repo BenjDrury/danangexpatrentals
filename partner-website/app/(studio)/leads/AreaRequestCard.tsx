@@ -9,11 +9,12 @@ import { useLocale } from "@/lib/i18n/LocaleProvider";
 import { requestIntro } from "./actions";
 import { ChatButton } from "./ChatButton";
 import { ContactButtons } from "./ContactButtons";
+import { HomePicker } from "./HomePicker";
 import { LeadDetails } from "./LeadDetails";
 import { LeadFitBadge } from "./LeadFitBadge";
 
-/** A renter looking in the company's areas. The realtor writes to them in the chat, without
- * seeing who they are. Renters who left no email address cannot chat: for those we make the introduction. */
+/** A renter looking in the company's areas. The realtor picks homes close to the request and the chat opens with those,
+ * without seeing who the renter is. Renters who left no email address cannot chat: for those we make the introduction. */
 export function AreaRequestCard({
   request,
   senderName,
@@ -52,7 +53,7 @@ export function AreaRequestCard({
         <p className="mt-0.5 text-sm text-muted">{t("leads.askedHomes", { count: String(request.leadIds.length) })}</p>
       ) : null}
       <LeadDetails lead={{ ...request, kind: "similar", areaName: null }} />
-      {request.listings.length ? (
+      {request.listings.length && !(request.canChat && !request.inChat && !request.approvedAt) ? (
         <div className="mt-3 rounded-md bg-sand/50 px-3 py-2.5 text-sm">
           <p className="text-xs font-semibold text-muted">{t("leads.yourListing")}</p>
           <ul className="mt-1 space-y-1">
@@ -73,10 +74,12 @@ export function AreaRequestCard({
         {request.approvedAt ? (
           <>
             <Introduced request={request} senderName={senderName} date={day(request.approvedAt)} />
-            {request.canChat ? <div className="mt-3"><ChatButton personId={request.personId} readOnly={readOnly} /></div> : null}
+            {request.canChat ? <div className="mt-3"><ChatButton personId={request.personId} readOnly={readOnly} open={request.inChat} /></div> : null}
           </>
+        ) : request.inChat ? (
+          <ChatButton personId={request.personId} readOnly={readOnly} secondary open />
         ) : request.canChat ? (
-          <ChatButton personId={request.personId} readOnly={readOnly} />
+          <HomePicker personId={request.personId} homes={request.closeHomes} readOnly={readOnly} />
         ) : requestedAt ? (
           <div className="rounded-md bg-palm/10 px-3 py-2.5 text-sm">
             <p className="font-semibold text-palm">{t("leads.requestedOn", { date: day(requestedAt) })}</p>

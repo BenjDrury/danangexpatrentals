@@ -7,22 +7,57 @@ import { captureServer } from "@/lib/analytics-server";
 import { groupAreaRequests } from "@/lib/area-requests";
 import { emailAboutMessage } from "@/lib/chat-email";
 import { translateMessage } from "@/lib/chat-translate";
+import { firstMessage } from "@/lib/first-message";
+import { MAX_FIRST_HOMES } from "@/lib/request-match";
 import { cancelCompanyViewing, offerViewing, openChat, sendRealtorMessage, type ChatErrorCode } from "@/lib/data/chats";
-import { getLeadsForCompany } from "@/lib/data/leads";
+import { getLeadsForCompany, type PartnerLead } from "@/lib/data/leads";
 
-/** Opens the chat with a renter from the inbox. Only people this company sees there can be written to. */
+function openChatWith(companyId: string, leads: PartnerLead[]): Promise<string | null> {
+  const own = leads.filter((l) => l.kind === "own");
+  const area = own.length ? null : groupAreaRequests(leads)[0];
+  const lookingFor = area ? [area.areas.join(", "), area.wanted, area.budget, area.moveDate, area.stay].filter(Boolean).join(" · ") || null : null;
+  const requests = [...(own.length ? own : leads)].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  return openChat(companyId, requests.map((l) => l.id), lookingFor);
+}
+
+/**
+ * Opens the chat with a renter who asked about one of the company's homes, was introduced by us, or is in a chat with it
+ * already. Anyone else needs a home that is close to their request: see writeAboutHomes.
+ */
 export async function startChat(personId: string): Promise<{ chatId?: string; error?: true }> {
   const session = await requirePartner();
   if (!session || session.isAdmin) return { error: true };
   const leads = (await getLeadsForCompany(session.estateCompanyId)).filter((l) => l.personId === personId);
   if (!leads.length) return { error: true };
-  const own = leads.filter((l) => l.kind === "own");
-  const area = own.length ? null : groupAreaRequests(leads)[0];
-  const lookingFor = area ? [area.areas.join(", "), area.wanted, area.budget, area.moveDate, area.stay].filter(Boolean).join(" · ") || null : null;
-  const requests = [...(own.length ? own : leads)].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
-  const chatId = await openChat(session.estateCompanyId, requests.map((l) => l.id), lookingFor);
+  if (!leads.some((l) => l.kind === "own" || l.introApprovedAt || l.inChat)) return { error: true };
+  const chatId = await openChatWith(session.estateCompanyId, leads);
   if (!chatId) return { error: true };
-  await captureServer("chat_opened", { source: own.length ? "own_request" : "area_request", lead_id: requests[0].id }, session);
+  await captureServer("chat_opened", { source: leads.some((l) => l.kind === "own") ? "own_request" : "area_request", lead_id: leads[0].id }, session);
+  return { chatId };
+}
+
+/**
+ * Writes to a renter first, about homes close to what they asked for. We check the homes again here and write the message,
+ * so nothing else can be the first thing a renter gets. The database keeps the realtor from writing again until they answer.
+ */
+export async function writeAboutHomes(personId: string, homeIds: string[]): Promise<{ chatId?: string; error?: ChatErrorCode | "match" }> {
+  const session = await requirePartner();
+  if (!session || session.isAdmin) return { error: "failed" };
+  if (typeof personId !== "string" || !Array.isArray(homeIds)) return { error: "failed" };
+  const ids = [...new Set(homeIds)];
+  const leads = (await getLeadsForCompany(session.estateCompanyId)).filter((l) => l.personId === personId);
+  const close = leads.find((l) => l.kind === "similar")?.closeHomes ?? [];
+  const homes = ids.flatMap((id) => close.find((h) => h.id === id) ?? []);
+  if (!homes.length || homes.length !== ids.length || homes.length > MAX_FIRST_HOMES) return { error: "match" };
+  const chatId = await openChatWith(session.estateCompanyId, leads);
+  if (!chatId) return { error: "failed" };
+  const sent = await sendRealtorMessage({
+    companyId: session.estateCompanyId, userId: session.user.id, chatId, body: firstMessage(homes), homeId: homes[0].id,
+  });
+  await captureServer("chat_first_message", { chat_id: chatId, homes: homes.length, outcome: sent.error ?? "sent" }, session);
+  if (!sent.messageId) return { error: sent.error ?? "failed" };
+  const id = sent.messageId;
+  after(() => emailAboutMessage(id));
   return { chatId };
 }
 

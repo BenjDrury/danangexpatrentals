@@ -22,6 +22,10 @@ export type AreaRequest = {
   closed: boolean;
   /** They left an email address, so the company can write to them in the chat. */
   canChat: boolean;
+  /** They already have a chat with messages. */
+  inChat: boolean;
+  asked: PartnerLead["asked"];
+  closeHomes: PartnerLead["closeHomes"];
 };
 
 /** The latest value the person gave for each way to reach them. Newest request first. */
@@ -65,6 +69,9 @@ export function groupAreaRequests(leads: PartnerLead[]): AreaRequest[] {
       contact: requests.some((r) => r.contact) ? latestContact(requests) : null,
       closed: requests.every((r) => r.closed),
       canChat: requests.some((r) => r.canChat),
+      inChat: requests.some((r) => r.inChat),
+      asked: requests[0].asked,
+      closeHomes: requests[0].closeHomes,
     };
   });
 }

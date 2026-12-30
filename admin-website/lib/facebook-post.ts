@@ -1,4 +1,5 @@
 import { apartmentSlugUrl } from "@/lib/apartment-slug";
+import { getPublicSiteUrl } from "@/lib/contact-links";
 
 /** Groups we post in. The tag goes in every link and is saved as the source of a request (website/lib/came-from.ts). */
 export const FACEBOOK_GROUPS = [
@@ -100,6 +101,7 @@ export function postText(homes: PostHome[], group: FacebookGroup, rate: number, 
   const [low, high] = [Math.min(...prices), Math.max(...prices)];
   const price = (h: PostHome) => `${million(h.price_vnd)} million (about ${dollars(h.price_vnd, rate)})`;
   const link = (h: PostHome) => `${apartmentSlugUrl(h)}?utm_source=${group.tag}`;
+  const more = `${getPublicSiteUrl()}/apartments?utm_source=${group.tag}`;
 
   if (group.style === "numbered") {
     const range = low === high ? `around ${million(low)} million VND a month` : `from ${million(low)} to ${million(high)} million VND a month`;
@@ -107,7 +109,7 @@ export function postText(homes: PostHome[], group: FacebookGroup, rate: number, 
       `Hey everyone, Benji here. If you're looking for a place in Da Nang right now, here are ${homes.length} that came up recently, ${range}:`,
       ...homes.map((h, i) => [`${i + 1}. ${capital(homeType(h))} in ${areaName(h.area_id)}, ${price(h)}`, details(h, now), link(h)].filter(Boolean).join("\n")),
       "Photos are in the links. They're on my site, Da Nang Expat Rentals, and it's free to use. If you like one, ask me there or here, and I'll check with the agent if it's still free. Ask about the electricity price too, it can add up.",
-      "None of these fit? Tell me your budget, the area and when you arrive, and I'll have a look for you.",
+      `You can check out more listings here:\n${more}`,
     ].join("\n\n");
   }
 
@@ -124,6 +126,6 @@ export function postText(homes: PostHome[], group: FacebookGroup, rate: number, 
       ].join("\n"),
     ),
     "I run the site these are on, so if you have a question about one, just ask me here. I'll check with the agent if it's still free. It costs you nothing.",
-    "And if you're after something different, tell me what you need and I'll keep an eye out.\nBenji",
+    `More listings here if none of these fit:\n${more}\n\nBenji`,
   ].join("\n\n");
 }

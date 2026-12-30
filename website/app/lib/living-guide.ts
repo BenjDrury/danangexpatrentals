@@ -969,11 +969,11 @@ const RAW_GUIDE_ARTICLES: GuideArticle[] = [
     description:
       "Where to find a long-term rental in Da Nang: Facebook groups, Vietnamese portals, English-language listing sites, agents, and walking neighbourhoods — pros, cons, and rules for each.",
     published: "2026-12-06",
-    updated: "2026-12-26",
+    updated: "2026-12-30",
     blocks: [
       {
         type: "intro",
-        text: "There isn’t one place that lists every apartment in Da Nang. Each channel trades choice against convenience and safety, and most people end up combining two or three. Here’s what each is good for and what to watch out for.",
+        text: "There isn’t one place that lists every apartment in Da Nang. Each channel trades choice against convenience and safety, so it helps to combine two or three. Here’s what each is good for and what to watch out for.",
       },
       {
         type: "list",
@@ -1025,6 +1025,30 @@ const RAW_GUIDE_ARTICLES: GuideArticle[] = [
       },
       {
         type: "list",
+        title: "Questions to ask an agent or matching service",
+        items: [
+          "Where do your listings come from, and when was this one last confirmed as free?",
+          "Do you act for the owner, and can I see the owner’s written authority?",
+          "What do you charge me, when do I pay it, and is it on top of the rent?",
+          "Can you arrange a viewing, or a live video call if I’m still abroad?",
+          "Is the home furnished, and can you send the list of what stays?",
+          "Who will be named on the lease, and whose bank account do I pay?",
+          "Who is my contact after I move in?",
+        ],
+      },
+      {
+        type: "links",
+        title: "Furnished homes by budget and stay",
+        items: [
+          { label: "Furnished studios", href: "/apartments?bedrooms=studio&furnished=1", external: false },
+          { label: "Furnished one-bedrooms", href: "/apartments?bedrooms=1&furnished=1", external: false },
+          { label: "Furnished homes under $600 a month", href: "/apartments?furnished=1&max_price=600", external: false },
+          { label: "Furnished homes that accept three months or less", href: "/apartments?furnished=1&max_lease_months=3", external: false },
+          { label: "Serviced apartment or standard rental?", href: "/moving-guide/serviced-apartment-or-standard-rental", external: false },
+        ],
+      },
+      {
+        type: "list",
         title: "Before you pay, however you searched",
         items: [
           "See the apartment in person or on a live video call before you pay anything.",
@@ -1066,6 +1090,11 @@ const RAW_GUIDE_ARTICLES: GuideArticle[] = [
               "No, but an agent can help with language, viewings, and paperwork. Ask who pays the fee and how it’s calculated before you start.",
           },
           {
+            question: "Who can arrange apartment viewings for me in Da Nang?",
+            answer:
+              "The agent or owner shows you the home. If you find it on Da Nang Expat Rentals, we ask the agent for a viewing, in person or by live video, and it’s free for renters. At the viewing, check the owner’s papers yourself before you pay anything.",
+          },
+          {
             question: "Can I find a rental without speaking Vietnamese?",
             answer:
               "Yes. English-language listings and agents are widely available, and translation tools help with portals and owners. Keep messages short and confirm key details in writing.",
@@ -1093,7 +1122,7 @@ const RAW_GUIDE_ARTICLES: GuideArticle[] = [
     description:
       "What to check in a Da Nang apartment lease before you sign: owner and parties, rent and currency, deposit and refund, utilities, repairs, early termination, and handover.",
     published: "2026-12-06",
-    updated: "2026-12-20",
+    updated: "2026-12-30",
     blocks: [
       {
         type: "intro",
@@ -1126,6 +1155,35 @@ const RAW_GUIDE_ARTICLES: GuideArticle[] = [
         text: "As a general rule under Vietnamese law, a landlord must hand over the home in the condition agreed, carry out major repairs that aren’t caused by the tenant, and let you use it undisturbed for the lease term (Civil Code 2015, rules on leasing property). A housing lease should be in writing; it doesn’t have to be notarised unless the parties choose to (Housing Law No. 27/2023/QH15). The accommodation provider — normally the landlord — must declare a foreign guest’s temporary residence with the local police, within 12 hours of arrival (24 hours in remote areas) under the law on foreigners’ entry, exit and residence (No. 47/2014/QH13, as amended). Landlords also declare and pay tax on rental income themselves. Rules change and details depend on the property, so treat this as a starting point and check the current text or ask a local lawyer for anything that matters.",
         href: "/moving-guide/temporary-residence-registration",
         linkLabel: "Read the residence registration guide",
+      },
+      {
+        type: "list",
+        title: "What a written lease must contain",
+        items: [
+          "The names and addresses of both sides.",
+          "A description of the home.",
+          "The rent, when it’s due and how it’s paid.",
+          "The handover date and the length of the lease.",
+          "What each side must do and may do, and anything else you’ve agreed, such as the deposit.",
+          "The date the lease takes effect, the date it’s signed, and both signatures with full names.",
+          "This is our summary of Article 163 of the Housing Law (No. 27/2023/QH15). Compare your lease with it line by line, and ask for anything missing to be added before you sign.",
+        ],
+      },
+      {
+        type: "compare",
+        title: "When the law lets either side end a lease early",
+        columns: ["The landlord may end it if", "You may end it if"],
+        rows: [
+          { label: "Money", cells: ["You haven’t paid the agreed rent in full for three months or more, without a reason the lease allows", "The rent goes up unreasonably, or without the notice the lease promises"] },
+          { label: "The home", cells: ["You alter it or knock parts down without permission, or use it for something not agreed", "The landlord doesn’t repair serious damage"] },
+          { label: "Other people", cells: ["You sublet or lend it without consent, or keep disturbing the neighbours after three written records", "Someone else’s rights limit your use of the home"] },
+          { label: "Notice", cells: ["At least 30 days, unless the lease says otherwise", "At least 30 days, unless the lease says otherwise"] },
+        ],
+      },
+      {
+        type: "paragraph",
+        title: "Leaving for your own reasons needs its own clause",
+        text: "The table sums up Article 172 of the Housing Law. A new job, a visa that ends or a change of mind isn’t on the list, so the law alone doesn’t give you a way out. Ask for a clause that lets you leave with a fixed notice and says what happens to the deposit. The same article says that during the agreed term a landlord can’t simply take the home back outside the listed cases. For a dispute or a large sum, ask a local lawyer how this applies to your lease.",
       },
       {
         type: "list",
@@ -1191,9 +1249,37 @@ const RAW_GUIDE_ARTICLES: GuideArticle[] = [
         ],
       },
       {
+        type: "links",
+        title: "Sources",
+        items: [
+          {
+            label: "Housing Law 27/2023/QH15, Article 163 (in Vietnamese)",
+            href: "https://hethongphapluat.com/luat-nha-o-2023/dieu-163",
+            note: "What a housing contract must contain; read 30 December 2026",
+            external: true,
+          },
+          {
+            label: "Housing Law 27/2023/QH15, Article 172 (in Vietnamese)",
+            href: "https://hethongphapluat.com/luat-nha-o-2023/dieu-172",
+            note: "Ending a lease early; read 30 December 2026",
+            external: true,
+          },
+        ],
+      },
+      {
         type: "faq",
         title: "Common questions",
         items: [
+          {
+            question: "How do I make sure a rental contract in Vietnam protects me as a foreign renter?",
+            answer:
+              "Get it in writing, signed by the owner or someone with the owner’s written authority, with the details Article 163 of the Housing Law asks for: both names and addresses, the home, the rent and payment dates, the term, each side’s duties, and the signatures. Add the deposit refund date and an early-exit clause. Have the Vietnamese text translated before you sign, and ask a local lawyer if the sum is large.",
+          },
+          {
+            question: "What are the typical lease terms for an apartment in Da Nang?",
+            answer:
+              "Many owners prefer six or twelve months, and some accept three. A deposit of one to two months’ rent is common. Rent is paid monthly or every few months, and electricity is usually on top. None of this is fixed, so ask each owner and write the answers into the lease.",
+          },
           {
             question: "How much deposit is normal in Da Nang?",
             answer:

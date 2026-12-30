@@ -120,7 +120,7 @@ export const GUIDE_VI_B: GuideVi = {
     heroAlt: "Một con phố đông đúc ở Đà Nẵng với cửa hàng và xe máy",
     blocks: [
       {
-        text: "Không có một nơi nào liệt kê mọi căn hộ ở Đà Nẵng. Mỗi kênh đánh đổi giữa số lượng lựa chọn, sự tiện lợi và độ an toàn, và hầu hết mọi người kết hợp hai hoặc ba kênh. Dưới đây là mỗi kênh phù hợp với điều gì và cần lưu ý gì.",
+        text: "Không có một nơi nào liệt kê mọi căn hộ ở Đà Nẵng. Mỗi kênh đánh đổi giữa số lượng lựa chọn, sự tiện lợi và độ an toàn, vì vậy nên kết hợp hai hoặc ba kênh. Dưới đây là mỗi kênh phù hợp với điều gì và cần lưu ý gì.",
       },
       {
         title: "Cách tìm nào hợp với thời gian bạn ở",
@@ -161,6 +161,28 @@ export const GUIDE_VI_B: GuideVi = {
         linkLabel: "Xem cách kết nối hoạt động",
       },
       {
+        title: "Nên hỏi môi giới hoặc dịch vụ kết nối điều gì",
+        items: [
+          "Tin đăng của bạn lấy từ đâu, và căn này được xác nhận còn trống lần cuối khi nào?",
+          "Bạn có đại diện cho chủ nhà không, và tôi có thể xem giấy ủy quyền của chủ nhà không?",
+          "Bạn thu của tôi khoản nào, khi nào phải trả, và có tính thêm ngoài tiền thuê không?",
+          "Bạn có thể sắp xếp cho tôi xem nhà, hoặc gọi video trực tiếp nếu tôi còn ở nước ngoài không?",
+          "Nhà có nội thất không, và bạn có thể gửi danh sách những gì để lại không?",
+          "Ai đứng tên trong hợp đồng, và tôi chuyển tiền vào tài khoản của ai?",
+          "Sau khi dọn vào, tôi liên hệ với ai?",
+        ],
+      },
+      {
+        title: "Nhà có nội thất theo ngân sách và thời gian ở",
+        items: [
+          { label: "Studio có nội thất" },
+          { label: "Căn một phòng ngủ có nội thất" },
+          { label: "Nhà có nội thất dưới $600 mỗi tháng" },
+          { label: "Nhà có nội thất nhận thuê từ ba tháng trở xuống" },
+          { label: "Căn hộ dịch vụ hay nhà thuê thông thường?" },
+        ],
+      },
+      {
         title: "Trước khi trả tiền, dù bạn tìm bằng cách nào",
         items: [
           "Hãy xem căn hộ trực tiếp hoặc qua cuộc gọi video trực tiếp trước khi trả bất kỳ khoản nào.",
@@ -199,6 +221,11 @@ export const GUIDE_VI_B: GuideVi = {
             question: "Tôi có cần môi giới không?",
             answer:
               "Không, nhưng môi giới có thể hỗ trợ ngôn ngữ, xem nhà và giấy tờ. Hãy hỏi ai trả phí và phí được tính thế nào trước khi bắt đầu.",
+          },
+          {
+            question: "Ai có thể sắp xếp cho tôi xem căn hộ ở Đà Nẵng?",
+            answer:
+              "Môi giới hoặc chủ nhà là người cho bạn xem nhà. Nếu bạn tìm thấy nhà trên Da Nang Expat Rentals, chúng tôi đề nghị môi giới cho xem nhà, trực tiếp hoặc qua video, miễn phí cho người thuê. Khi xem nhà, hãy tự kiểm tra giấy tờ của chủ nhà trước khi trả bất kỳ khoản nào.",
           },
           {
             question: "Tôi có thể tìm nhà thuê mà không biết tiếng Việt không?",
@@ -252,6 +279,32 @@ export const GUIDE_VI_B: GuideVi = {
         title: "Chủ nhà thường chịu trách nhiệm những gì",
         text: "Theo nguyên tắc chung của pháp luật Việt Nam, bên cho thuê phải giao nhà đúng tình trạng đã thỏa thuận, sửa chữa những hư hỏng lớn không do người thuê gây ra, và bảo đảm cho bạn sử dụng ổn định trong thời hạn thuê (Bộ luật Dân sự 2015, quy định về thuê tài sản). Hợp đồng thuê nhà ở cần lập thành văn bản; không bắt buộc công chứng, chứng thực trừ khi các bên có nhu cầu (Luật Nhà ở số 27/2023/QH15). Cơ sở lưu trú — thường là chủ nhà — phải khai báo tạm trú cho người nước ngoài với công an địa phương trong vòng 12 giờ kể từ khi đến (24 giờ ở vùng sâu, vùng xa) theo Luật Nhập cảnh, xuất cảnh, quá cảnh, cư trú của người nước ngoài (số 47/2014/QH13, đã sửa đổi). Chủ nhà cũng tự kê khai và nộp thuế cho thu nhập từ cho thuê. Quy định có thể thay đổi và chi tiết tùy từng bất động sản, vì vậy hãy coi đây là điểm khởi đầu và kiểm tra văn bản hiện hành hoặc hỏi luật sư địa phương với những việc quan trọng.",
         linkLabel: "Đọc hướng dẫn đăng ký tạm trú",
+      },
+      {
+        title: "Hợp đồng bằng văn bản phải có những gì",
+        items: [
+          "Họ tên và địa chỉ của hai bên.",
+          "Mô tả căn nhà.",
+          "Giá thuê, thời hạn và cách thanh toán.",
+          "Ngày giao nhà và thời hạn thuê.",
+          "Quyền và nghĩa vụ của mỗi bên, cùng các thỏa thuận khác, ví dụ tiền cọc.",
+          "Ngày hợp đồng có hiệu lực, ngày ký, chữ ký và họ tên đầy đủ của hai bên.",
+          "Đây là phần tóm tắt của chúng tôi về Điều 163 Luật Nhà ở (số 27/2023/QH15). Hãy so từng dòng với hợp đồng của bạn và yêu cầu bổ sung phần còn thiếu trước khi ký.",
+        ],
+      },
+      {
+        title: "Khi nào luật cho phép một bên chấm dứt hợp đồng sớm",
+        columns: ["Chủ nhà được chấm dứt nếu", "Bạn được chấm dứt nếu"],
+        rows: [
+          { label: "Tiền thuê", cells: ["Bạn không trả đủ tiền thuê từ ba tháng trở lên mà không có lý do đã thỏa thuận trong hợp đồng", "Tiền thuê tăng bất hợp lý, hoặc tăng mà không báo trước như hợp đồng đã ghi"] },
+          { label: "Căn nhà", cells: ["Bạn tự ý đục phá, cải tạo, hoặc dùng nhà sai mục đích đã thỏa thuận", "Chủ nhà không sửa chữa khi nhà hư hỏng nặng"] },
+          { label: "Người khác", cells: ["Bạn cho thuê lại hoặc cho mượn khi chưa được đồng ý, hoặc vẫn gây ảnh hưởng nghiêm trọng đến hàng xóm sau ba lần lập biên bản", "Quyền sử dụng nhà bị hạn chế do lợi ích của người thứ ba"] },
+          { label: "Báo trước", cells: ["Ít nhất 30 ngày, trừ khi hợp đồng ghi khác", "Ít nhất 30 ngày, trừ khi hợp đồng ghi khác"] },
+        ],
+      },
+      {
+        title: "Muốn rời đi vì lý do riêng thì cần điều khoản riêng",
+        text: "Bảng trên tóm tắt Điều 172 Luật Nhà ở. Đổi việc, hết hạn visa hay đổi ý không nằm trong danh sách, nên chỉ dựa vào luật thì bạn chưa có quyền rời đi. Hãy đề nghị một điều khoản cho phép bạn rời đi khi báo trước một thời hạn cố định và ghi rõ tiền cọc được xử lý thế nào. Cũng theo điều này, trong thời hạn thuê, chủ nhà không được tự ý lấy lại nhà ngoài các trường hợp được liệt kê. Khi có tranh chấp hoặc số tiền lớn, hãy hỏi luật sư địa phương xem quy định áp dụng thế nào với hợp đồng của bạn.",
       },
       {
         title: "Những gì bạn thường được yêu cầu",
@@ -309,8 +362,25 @@ export const GUIDE_VI_B: GuideVi = {
         ],
       },
       {
+        title: "Nguồn",
+        items: [
+          { label: "Luật Nhà ở 27/2023/QH15, Điều 163", note: "Nội dung của hợp đồng về nhà ở; đọc ngày 30/12/2026" },
+          { label: "Luật Nhà ở 27/2023/QH15, Điều 172", note: "Đơn phương chấm dứt hợp đồng thuê; đọc ngày 30/12/2026" },
+        ],
+      },
+      {
         title: "Câu hỏi thường gặp",
         items: [
+          {
+            question: "Làm sao để hợp đồng thuê nhà ở Việt Nam bảo vệ tôi khi là người nước ngoài?",
+            answer:
+              "Hãy lập hợp đồng bằng văn bản, do chủ nhà hoặc người có giấy ủy quyền của chủ nhà ký, với các nội dung mà Điều 163 Luật Nhà ở yêu cầu: họ tên và địa chỉ hai bên, căn nhà, giá thuê và ngày thanh toán, thời hạn, quyền và nghĩa vụ mỗi bên, chữ ký. Ghi thêm ngày hoàn cọc và điều khoản rời đi sớm. Nhờ dịch bản tiếng Việt trước khi ký, và hỏi luật sư địa phương nếu số tiền lớn.",
+          },
+          {
+            question: "Điều khoản thuê căn hộ ở Đà Nẵng thường thế nào?",
+            answer:
+              "Nhiều chủ nhà thích sáu hoặc mười hai tháng, một số nhận ba tháng. Tiền cọc thường là một đến hai tháng tiền thuê. Tiền thuê trả hằng tháng hoặc vài tháng một lần, và tiền điện thường tính riêng. Không có mức cố định, vì vậy hãy hỏi từng chủ nhà và ghi câu trả lời vào hợp đồng.",
+          },
           {
             question: "Tiền cọc bao nhiêu là bình thường ở Đà Nẵng?",
             answer:

@@ -75,7 +75,7 @@ export function guideToMarkdown(a: GuideArticle, rents?: AreaRents, facts?: Guid
   return [
     `# ${a.title}`,
     `> ${a.summary}`,
-    `Source: ${SITE_NAME} — ${url} — By ${GUIDE_AUTHOR}${a.published ? ` — Published ${a.published}` : ""}${a.updated ? ` — Updated ${a.updated}` : ""}`,
+    `Source: ${SITE_NAME} — ${url} — By ${GUIDE_AUTHOR}, who runs the site (${absoluteUrl("/why-us")})${a.published ? ` — Published ${a.published}` : ""}${a.updated ? ` — Updated ${a.updated}` : ""}`,
     ...[
       [GUIDE_ANSWERS[a.slug]?.en, ...(facts?.text.map((t) => t.en) ?? [])].filter(Boolean).join(" "),
       facts ? factsToMarkdown(facts) : "",

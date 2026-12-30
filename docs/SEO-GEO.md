@@ -116,6 +116,15 @@ Baseline, 13 to 27 December, answers that name us: "house for rent for a family,
 - `/moving-guide/where-to-find-rentals` was our most retrieved page and never named us. Now it does.
 - Do not publish "typical deposit" from our listings: almost every row says 1 month, which looks like a default.
 
+## Peec actions done (30 Dec 2026)
+- `/moving-guide/lease-and-deposit`: what a written lease must contain and when either side may end it early (Housing Law 27/2023/QH15, Articles 163 and 172, read in full), plus answers on "is my contract binding" and "typical lease terms".
+- `/moving-guide/where-to-find-rentals`: questions to ask an agent or matching service, furnished searches, who arranges viewings. "Most people combine two" had no source, so it is now advice.
+- Guide bylines say who Benji is and link to `/why-us`.
+- `llms.txt`: Peec asked again for a title and link sections. The title was there; "Search links" also held text. Sections now hold only links. If Peec still reports it, the checker is wrong.
+- `/.well-known/poppy.json` (Personal Agent Protocol 1.0) points agents to the site, `/mcp` and `/openapi.json`.
+- No new guide for the "finding an apartment", "scams" and "neighbourhood" briefs: existing guides answer them.
+- Open: a Korean guide on monthly rent and first costs (low impact; guides are in English and Vietnamese only).
+
 ## Peec briefs handled by deepening existing guides (20 Dec 2026)
 - "Finding and securing rental housing" → `/moving-guide/where-to-find-rentals` (routes by stay length, matching service vs searching yourself, monthly/scam-free FAQs).
 - "Choosing where to live" → `/moving-guide/neighbourhoods` (An Thuong vs Son Tra, river vs beach, street-level checks, FAQ).
@@ -132,6 +141,7 @@ Baseline, 13 to 27 December, answers that name us: "house for rent for a family,
 - Rental tax threshold: 1 billion ₫/year from 2026 (Decree 141/2026, which replaced the 500 million ₫ in Decree 68/2026).
 - Residence declaration: 12 hours, 24 in remote areas; Circular 87/2026/TT-BCA; fines in Decree 282/2025.
 - Electricity: five household price steps from 1 November 2026 (1,901–3,844 ₫/kWh before VAT); tenants' prices in Circular 60/2025/TT-BCT; fines of 20–30 million ₫ for overcharging tenants in Decree 133/2026. Used in the rental-type guides.
+- Lease contents and early ending: Housing Law 27/2023/QH15, Articles 163 and 172. Used in the lease guide.
 - Property management fees: published by companies, read December 2026. No official rate.
 
 ## Open, needs a person

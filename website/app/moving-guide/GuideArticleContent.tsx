@@ -406,7 +406,9 @@ export function GuideArticleContent({
             <V en={article.summary} vi={vi?.summary} />
           </p>
           <p className="mt-5 text-sm text-white/75">
-            <T en={`By ${GUIDE_AUTHOR}`} vi={`Tác giả: ${GUIDE_AUTHOR}`} />
+            <T en="By " vi="Tác giả: " />
+            <Link href="/why-us" className="underline underline-offset-2 hover:text-white">{GUIDE_AUTHOR}</Link>
+            <T en=", who runs this site" vi=", người điều hành trang này" />
             {" · "}
             <T en={`${guideReadingMinutes(article)} min read`} vi={`${guideReadingMinutes(article)} phút đọc`} />
             {article.published && article.published !== article.updated && (

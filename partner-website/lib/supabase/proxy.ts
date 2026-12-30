@@ -64,6 +64,8 @@ function isPublicPath(pathname: string): boolean {
     pathname === "/api/lead-alert" ||
     // The website announces a renter's chat message here; the route only accepts its id.
     pathname === "/api/chat-alert" ||
+    // The website asks for a translation for a signed-in renter; the route checks that renter's login.
+    pathname === "/api/chat-translate" ||
     // Needs the secret token from the renter's email.
     pathname === "/chat/stop" ||
     // Checks its own secret.

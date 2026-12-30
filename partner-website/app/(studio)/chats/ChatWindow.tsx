@@ -2,13 +2,13 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
-import { CHAT_MAX, chatParts, type ChatMessage } from "types";
+import { CHAT_MAX, chatParts, type ChatMessage, type ChatTranslateError } from "types";
 import { ListingImage } from "@/components/ListingImage";
 import { Button, inputClass } from "@/components/ui";
 import type { ChatErrorCode, OpenChat } from "@/lib/data/chats";
 import { useLocale } from "@/lib/i18n/LocaleProvider";
 import { useChatUpdates } from "@/lib/use-chat-updates";
-import { sendChatMessage } from "./actions";
+import { sendChatMessage, translateChatMessage } from "./actions";
 
 type Problem = { code: ChatErrorCode; found?: string };
 
@@ -23,7 +23,7 @@ export function ChatWindow({
   readOnly: boolean;
   onRead: () => void;
 }) {
-  const { t } = useLocale();
+  const { t, locale } = useLocale();
   const [chat, setChat] = useState(initial);
   const [text, setText] = useState("");
   const [homeId, setHomeId] = useState("");
@@ -32,14 +32,17 @@ export function ChatWindow({
   const list = useRef<HTMLDivElement>(null);
 
   // Loading a chat marks it as read, so only while someone looks at it.
+  const langNow = useRef(locale);
+  langNow.current = locale;
   const refresh = useCallback(async () => {
     if (document.visibilityState !== "visible") return;
-    const res = await fetch(`/api/chats/${initial.id}`, { cache: "no-store" }).catch(() => null);
+    const res = await fetch(`/api/chats/${initial.id}?lang=${locale}`, { cache: "no-store" }).catch(() => null);
     const data = res?.ok ? ((await res.json().catch(() => null)) as { chat: OpenChat } | null) : null;
-    if (!data) return;
+    // The language was switched while this loaded: its translations do not belong here any more.
+    if (!data || langNow.current !== locale) return;
     setChat(data.chat);
     onRead();
-  }, [initial.id, onRead]);
+  }, [initial.id, onRead, locale]);
   useChatUpdates([initial.topic], refresh);
   useEffect(() => void refresh(), [refresh]);
 
@@ -85,7 +88,7 @@ export function ChatWindow({
 
       <div ref={list} className="ph-no-capture flex-1 space-y-3 overflow-y-auto bg-foam/50 px-4 py-4" role="log" aria-live="polite">
         {chat.messages.length ? (
-          chat.messages.map((m) => <Message key={m.id} message={m} />)
+          chat.messages.map((m) => <Message key={`${m.id}-${locale}`} message={m} />)
         ) : (
           <p className="py-8 text-center text-sm text-muted">{t("chats.first")}</p>
         )}
@@ -179,6 +182,7 @@ function Message({ message: m }: { message: ChatMessage }) {
             )}
           </p>
         ) : null}
+        {m.body && !mine ? <Translation message={m} /> : null}
         {home?.href ? (
           <a href={home.href} target="_blank" rel="noopener noreferrer" className={`${cardClass} transition hover:border-ocean/50`}>
             {card}
@@ -189,6 +193,45 @@ function Message({ message: m }: { message: ChatMessage }) {
         {wishes ? <p className="mt-1.5 text-muted">{wishes}</p> : null}
         <p className={`mt-1 text-[11px] ${mine ? "text-white/75" : "text-muted"}`}>{time}</p>
       </div>
+    </div>
+  );
+}
+
+/** The translation into the language of the Studio, or the button to ask for it. Plain text only. */
+function Translation({ message: m }: { message: ChatMessage }) {
+  const { t, locale } = useLocale();
+  const [made, setMade] = useState<string | null>(null);
+  const [error, setError] = useState<ChatTranslateError | null>(null);
+  const [busy, setBusy] = useState(false);
+  const text = made ?? m.translation;
+  const shown = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (made) shown.current?.scrollIntoView({ block: "nearest" });
+  }, [made]);
+
+  async function translate() {
+    setBusy(true);
+    setError(null);
+    const result = await translateChatMessage(m.id, locale).catch(() => ({ text: undefined, error: "failed" as const }));
+    if (result.text) setMade(result.text);
+    else setError(result.error ?? "failed");
+    setBusy(false);
+  }
+
+  if (text) {
+    return (
+      <div ref={shown} className="mt-1.5 border-t border-line/70 pt-1.5">
+        <p className="text-[11px] text-muted">{t(text === m.body.trim() ? "chats.sameLanguage" : "chats.translated")}</p>
+        {text === m.body.trim() ? null : <p className="whitespace-pre-wrap [overflow-wrap:anywhere]">{text}</p>}
+      </div>
+    );
+  }
+  return (
+    <div className="mt-1">
+      <button type="button" onClick={translate} disabled={busy} className="py-1 text-xs font-semibold text-ocean underline underline-offset-2 disabled:no-underline disabled:opacity-60">
+        {t(busy ? "chats.translating" : "chats.translate")}
+      </button>
+      {error ? <p role="alert" className="text-xs text-coral-deep">{t(`chats.translateError.${error}`)}</p> : null}
     </div>
   );
 }

@@ -106,7 +106,7 @@ try {
   check("nor stop it", (await must(b.rpc("stop_my_chat", { p_chat: chat, p_stop: true }))) === false);
 
   for (const [who, client] of [["a visitor", anon], ["a renter", a], ["a realtor", realtor]]) {
-    const reads = await Promise.all(["chats", "chat_messages", "chat_optouts"].map((t) => client.from(t).select("*").limit(1)));
+    const reads = await Promise.all(["chats", "chat_messages", "chat_optouts", "chat_translations"].map((t) => client.from(t).select("*").limit(1)));
     check(`${who} cannot read the tables`, reads.every((r) => r.error || r.data.length === 0));
     const write = await client.from("chat_messages").insert({ chat_id: chat, sender: "realtor", body: "forged" });
     check(`${who} cannot write to them`, !!write.error);
@@ -115,6 +115,8 @@ try {
       client.rpc("chat_open", { p_email: aEmail, p_company: company.id }),
       client.rpc("chat_claim_email", { p_message: chat }),
       client.rpc("my_renter_email"),
+      client.rpc("chat_translate_start", { p_message: chat, p_lang: "vi", p_user: user.id, p_company: company.id }),
+      client.rpc("ai_spent_this_month"),
     ]);
     check(`${who} cannot call the server's functions`, fns.every((r) => r.error));
   }
@@ -141,6 +143,37 @@ try {
   await must(svc.from("leads").insert({ email: aEmail, apartment_id: home.id, move_date: "March" }));
   const again = await must(a.rpc("my_chats"));
   check("a new request lands in the same chat", again.length === 1 && again[0].last_is_request);
+
+  // Translations.
+  const mid = Object.fromEntries(read.map((m) => [m.body, m.id]));
+  const [fromRealtor, fromRenter] = [mid["Yes, it is free"], mid.Hello];
+  const { data: { user: ua } } = await a.auth.getUser(), { data: { user: ub } } = await b.auth.getUser();
+  const tr = (message, person, comp = null, more = {}) =>
+    must(svc.rpc("chat_translate_start", { p_message: message, p_lang: "vi", p_user: person, p_company: comp, ...more }).single());
+  check("another renter cannot have a message translated", (await tr(fromRealtor, ub.id)).outcome === "gone");
+  check("nor a realtor as if they were the renter", (await tr(fromRealtor, user.id)).outcome === "gone");
+  check("nor another company", (await tr(fromRenter, user.id, randomUUID())).outcome === "gone");
+  check("nobody translates their own message", (await tr(fromRenter, ua.id)).outcome === "gone" && (await tr(fromRealtor, user.id, company.id)).outcome === "gone");
+  check("without money left nothing new is translated", (await tr(fromRealtor, ua.id, null, { p_can_pay: false })).outcome === "unavailable");
+  const five = await Promise.all([1, 2, 3, 4, 5].map(() => tr(fromRealtor, ua.id)));
+  check("5 clicks at once pay for 1 translation", five.map((x) => x.outcome).sort().join() === "busy,busy,busy,busy,go", five.map((x) => x.outcome).join());
+  const rowOf = () => svc.from("chat_translations").update({ started_at: "2026-01-01T00:00:00Z" }).eq("message_id", fromRealtor);
+  await must(rowOf());
+  const second = (await tr(fromRealtor, ua.id)).outcome;
+  await must(rowOf());
+  check("a failed one can be tried once more, then no more", second === "go" && (await tr(fromRealtor, ua.id)).outcome === "failed");
+  await must(svc.from("chat_translations").update({ body: "Còn trống" }).eq("message_id", fromRealtor));
+  const saved = await tr(fromRealtor, ua.id, null, { p_can_pay: false });
+  check("a saved one comes back without paying", saved.outcome === "saved" && saved.body === "Còn trống");
+  const shown = (await must(a.rpc("my_chat_messages", { p_chat: chat, ...cut, p_lang: "vi" }))).find((m) => m.id === fromRealtor);
+  check("and shows with the message", shown.translation === "Còn trống");
+  check("the realtor can have the renter's message translated", (await tr(fromRenter, user.id, company.id)).outcome === "go");
+  const fill = await must(svc.from("chat_messages").insert(Array.from({ length: 13 }, (_, i) => ({ chat_id: chat, sender: "realtor", body: `Fill ${i}` }))).select("id"));
+  const langs = ["en", "vi", "ko", "ru", "zh", "fr", "de", "es"];
+  await must(svc.from("chat_translations").insert(fill.flatMap((m) => langs.map((lang) => ({ message_id: m.id, lang, requested_by: ua.id }))).slice(0, 100)));
+  const [extra] = await must(svc.from("chat_messages").insert({ chat_id: chat, sender: "realtor", body: "One more" }).select("id"));
+  check("after 100 in a day a person has to wait", (await tr(extra.id, ua.id)).outcome === "limit");
+  await must(svc.from("chat_messages").delete().in("id", [...fill, extra].map((m) => m.id)));
 
   check("the renter can stop the realtor", (await must(a.rpc("stop_my_chat", { p_chat: chat, p_stop: true }))) === true && (await add(chat, "hey")).outcome === "stopped");
   await must(a.rpc("stop_my_chat", { p_chat: chat, p_stop: false }));

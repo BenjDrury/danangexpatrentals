@@ -1,5 +1,5 @@
 import "server-only";
-import { listingPriceLabel, type ChatMessage } from "types";
+import { listingPriceLabel, type ChatLang, type ChatMessage } from "types";
 import { apartmentPath } from "@/lib/area-utils";
 import { validityPublicCutoffIso } from "@/lib/listing-validity";
 import { createRenterClient } from "@/lib/renter/session";
@@ -57,13 +57,13 @@ type MessageRow = {
   budget_range: string | null; move_date: string | null; length_of_stay: string | null;
   apartment_id: string | null; title: string | null; public_slug: string | null; main_image: string | null;
   price: number | null; price_display: string | null; price_amount: number | null; price_currency: "USD" | "VND" | null;
-  price_usd: number | null; price_vnd: number | null; is_live: boolean;
+  price_usd: number | null; price_vnd: number | null; is_live: boolean; translation: string | null;
 };
 
 /** One chat, oldest message first. Marks it as read, so call it only when the renter looks at it. */
-export async function getMyChatMessages(chatId: string): Promise<ChatMessage[] | null> {
+export async function getMyChatMessages(chatId: string, lang?: ChatLang): Promise<ChatMessage[] | null> {
   const supabase = await createRenterClient();
-  const { data, error } = await supabase.rpc("my_chat_messages", { p_chat: chatId, p_cutoff: validityPublicCutoffIso() });
+  const { data, error } = await supabase.rpc("my_chat_messages", { p_chat: chatId, p_cutoff: validityPublicCutoffIso(), p_lang: lang ?? null });
   if (error) {
     console.error("my_chat_messages:", error.message);
     return null;
@@ -73,6 +73,7 @@ export async function getMyChatMessages(chatId: string): Promise<ChatMessage[] |
     createdAt: m.created_at,
     sender: m.sender,
     body: m.body,
+    translation: m.translation,
     request: m.is_request ? { budget: m.budget_range, moveDate: m.move_date, stay: m.length_of_stay } : null,
     home:
       m.apartment_id && m.title

@@ -1,4 +1,4 @@
-import { findContact, listingPriceLabel, listingRef, type ChatMessage } from "types";
+import { findContact, listingPriceLabel, listingRef, type ChatLang, type ChatMessage } from "types";
 import { validityPublicCutoffIso } from "@/lib/listing-validity";
 import { apartmentPublicUrl } from "@/lib/public-url";
 import { scrubContact } from "@/lib/scrub-contact";
@@ -84,6 +84,7 @@ type MessageRow = {
   sender: "renter" | "realtor";
   body: string;
   lead_id: string | null;
+  chat_translations: { lang: string; body: string | null }[];
   leads: { budget_range: string | null; move_date: string | null; length_of_stay: string | null } | null;
   apartments: {
     id: string; title: string; public_slug: string | null; main_image: string | null; status: string | null; last_validity_check: string | null; price: number | null;
@@ -99,8 +100,11 @@ export type OpenChat = {
   messages: ChatMessage[];
 };
 
-/** One chat with its newest 300 messages, oldest first. `markRead` is false when an admin looks along. */
-export async function getChat(companyId: string, chatId: string, markRead: boolean): Promise<OpenChat | null> {
+/**
+ * One chat with its newest 300 messages, oldest first. `markRead` is false when an admin looks along.
+ * With `lang`, the renter's messages carry the translation someone here asked for before.
+ */
+export async function getChat(companyId: string, chatId: string, markRead: boolean, lang?: ChatLang): Promise<OpenChat | null> {
   const service = getServiceRoleClient();
   if (!service) return null;
   const { data: chat } = await service
@@ -113,7 +117,7 @@ export async function getChat(companyId: string, chatId: string, markRead: boole
   const { data } = await service
     .from("chat_messages")
     .select(
-      "id, created_at, sender, body, lead_id, leads ( budget_range, move_date, length_of_stay ), apartments ( id, title, public_slug, main_image, status, last_validity_check, price, price_display, price_amount, price_currency, price_usd, price_vnd )",
+      "id, created_at, sender, body, lead_id, chat_translations ( lang, body ), leads ( budget_range, move_date, length_of_stay ), apartments ( id, title, public_slug, main_image, status, last_validity_check, price, price_display, price_amount, price_currency, price_usd, price_vnd )",
     )
     .eq("chat_id", chatId)
     .order("created_at", { ascending: false })
@@ -137,6 +141,7 @@ export async function getChat(companyId: string, chatId: string, markRead: boole
         createdAt: m.created_at,
         sender: m.sender,
         body: m.body,
+        translation: m.sender === "renter" ? (m.chat_translations.find((x) => x.lang === lang)?.body ?? null) : null,
         request: m.lead_id
           ? {
               budget: scrubContact(m.leads?.budget_range, 80),

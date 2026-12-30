@@ -1,10 +1,12 @@
 "use server";
 
 import { after } from "next/server";
+import { isChatLang, type ChatTranslateError } from "types";
 import { requirePartner } from "@/lib/auth";
 import { captureServer } from "@/lib/analytics-server";
 import { groupAreaRequests } from "@/lib/area-requests";
 import { emailAboutMessage } from "@/lib/chat-email";
+import { translateMessage } from "@/lib/chat-translate";
 import { openChat, sendRealtorMessage, type ChatErrorCode } from "@/lib/data/chats";
 import { getLeadsForCompany } from "@/lib/data/leads";
 
@@ -22,6 +24,15 @@ export async function startChat(personId: string): Promise<{ chatId?: string; er
   if (!chatId) return { error: true };
   await captureServer("chat_opened", { source: own.length ? "own_request" : "area_request", lead_id: requests[0].id }, session);
   return { chatId };
+}
+
+/** Translates one message of a renter, once per language. The database checks that it is in a chat of this company. */
+export async function translateChatMessage(messageId: string, lang: string): Promise<{ text?: string; error?: ChatTranslateError }> {
+  const session = await requirePartner();
+  if (!session || typeof messageId !== "string" || !isChatLang(lang)) return { error: "gone" };
+  const result = await translateMessage({ messageId, lang, userId: session.user.id, companyId: session.estateCompanyId });
+  await captureServer("chat_message_translated", { lang, outcome: result.error ?? (result.saved ? "saved" : "new") }, session);
+  return { text: result.text, error: result.error };
 }
 
 export async function sendChatMessage(

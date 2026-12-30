@@ -81,5 +81,10 @@ and written only through the chat functions or our server. The live channel (`ch
 its random name, so it carries no text, only the signal to load again. Realtors cannot send contact details
 (`findContact` in `types/lib/chat.ts`); renters are asked first.
 
+**Translations in the chat** (supabase/85-chat-translations.sql, `partner-website/lib/chat-translate.ts`). Only someone in
+the chat can have a message translated, and only one from the other side. OpenAI gets that one text and nothing about who
+wrote it. The text is untrusted: the model has no tools and no other data, and its answer is refused when it holds a
+link or contact detail that the message does not have. Always show it as plain text.
+
 **A file upload.** Realtors write only inside `apartments/<their company id>/`. A file opens for anyone who has its
 address, so never store private documents in these buckets.

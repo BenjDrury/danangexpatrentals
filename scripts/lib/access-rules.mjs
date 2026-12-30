@@ -54,6 +54,7 @@ export const TABLES = {
   studio_feedback: "admin",
 
   ai_usage: "server",
+  chat_translations: "server",
   estate_company_integration_secrets: "server",
   lead_viewing_replies: "server",
   listing_visitors: "server",
@@ -108,6 +109,7 @@ export const NO_LOGIN_CHECK = {
   "admin-website/lib/supabase/server.ts": "Creates the client.",
   "partner-website/app/alerts/unsubscribe/page.tsx": "Needs the secret token from the email.",
   "partner-website/app/api/chat-alert/route.ts": "Takes only a message's id, emails the other side of that chat at most once per unread batch, and always gives the same answer.",
+  "partner-website/app/api/chat-translate/route.ts": "Checks the renter's own login token; the database then checks that the message is in their chat.",
   "partner-website/app/api/lead-alert/route.ts": "Takes only a request's id, emails that listing's realtor once, and always gives the same answer.",
   "partner-website/app/api/renter-login-link/route.ts": "Same answer for every address; limited in the database.",
   "partner-website/app/auth/callback/route.ts": "Finishes a login.",
@@ -118,6 +120,7 @@ export const NO_LOGIN_CHECK = {
   "partner-website/app/reminders/unsubscribe/page.tsx": "Needs the secret token from the email.",
   "partner-website/lib/ai/usage.ts": "Only counts usage. Callers check the login.",
   "partner-website/lib/chat-email.ts": "Runs after a chat message; the database decides if an email is due, and it goes only to the people in that chat.",
+  "partner-website/lib/chat-translate.ts": "Callers check the login and pass that person; the database checks that the message is in their chat.",
   "partner-website/lib/data/chats.ts": "Callers check the login and pass that person's company.",
   "partner-website/lib/data/company.ts": "Callers check the login and pass that person's company.",
   "partner-website/lib/data/leads.ts": "Callers check the login and pass that person's company.",

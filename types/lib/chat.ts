@@ -10,7 +10,16 @@ export type ChatMessage = {
   /** Set when this is a request the renter sent from a listing, not a typed message. */
   request: { budget: string | null; moveDate: string | null; stay: string | null } | null;
   home: ChatHome | null;
+  /** The saved translation in the language the reader picked, if someone asked for it before. */
+  translation?: string | null;
 };
+
+/** What a message can be translated into: the languages of our site. The database has the same list. */
+export const CHAT_LANGS = ["en", "vi", "ko", "ru", "zh", "fr", "de", "es"] as const;
+export type ChatLang = (typeof CHAT_LANGS)[number];
+export const isChatLang = (v: unknown): v is ChatLang => (CHAT_LANGS as readonly unknown[]).includes(v);
+
+export type ChatTranslateError = "busy" | "limit" | "gone" | "unavailable" | "failed";
 
 export const CHAT_MAX = 2000;
 

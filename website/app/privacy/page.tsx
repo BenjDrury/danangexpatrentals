@@ -94,7 +94,9 @@ export default function PrivacyPage() {
             <span className="font-medium text-charcoal">Messages:</span> Content you
             send via WhatsApp, email, or other channels you choose, and what you
             and realtors write in the chat on this site. We can read chats to give
-            support and prevent abuse.
+            support and prevent abuse. When you or the realtor press “Translate”
+            on a message, we send only the text of that message to OpenAI to
+            translate it, and keep the translation with the chat.
           </li>
           <li>
             <span className="font-medium text-charcoal">Technical data:</span>{" "}

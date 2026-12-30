@@ -83,7 +83,9 @@ function PrivacyEn() {
           <li>
             <span className="font-medium text-charcoal">Messages:</span>{" "}
             what you and renters write in the chat. We can read chats to give
-            support and prevent abuse.
+            support and prevent abuse. When you or the renter press “Translate” on
+            a message, we send only the text of that message to OpenAI to translate it,
+            and keep the translation with the chat.
           </li>
           <li>
             <span className="font-medium text-charcoal">Feedback:</span>{" "}

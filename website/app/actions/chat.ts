@@ -1,7 +1,7 @@
 "use server";
 
 import { after } from "next/server";
-import { listingRef } from "types";
+import { isChatLang, listingRef, type ChatTranslateError } from "types";
 import { getApartmentById } from "@/lib/data";
 import { UUID_RE } from "@/lib/lead-service";
 import { partnerAppUrl } from "@/lib/renter/login-link";
@@ -42,6 +42,31 @@ export async function sendMyChatMessage(chatId: string, body: string): Promise<{
   const id = data.message_id;
   after(() => announce(id));
   return {};
+}
+
+/**
+ * Translates one message of a realtor, once per language. Partner Studio does it, because it has the keys. It gets the
+ * renter's own login, and the database checks that the message is in a chat of theirs.
+ */
+export async function translateMyChatMessage(messageId: string, lang: string): Promise<{ text?: string; error?: ChatTranslateError }> {
+  if (typeof messageId !== "string" || !UUID_RE.test(messageId) || !isChatLang(lang)) return { error: "gone" };
+  try {
+    const supabase = await createRenterClient();
+    const token = (await supabase.auth.getSession()).data.session?.access_token;
+    if (!token) return { error: "gone" };
+    const res = await fetch(`${partnerAppUrl()}/api/chat-translate`, {
+      method: "POST",
+      headers: { "content-type": "application/json", authorization: `Bearer ${token}` },
+      body: JSON.stringify({ message: messageId, lang }),
+      cache: "no-store",
+      signal: AbortSignal.timeout(35_000),
+    });
+    const data = (await res.json()) as { text?: string; error?: ChatTranslateError };
+    return data.text ? { text: data.text } : { error: data.error ?? "failed" };
+  } catch (e) {
+    console.error("Chat translation failed:", e instanceof Error ? e.message : e);
+    return { error: "failed" };
+  }
 }
 
 /** Stops, or allows again, messages from the realtor in this chat. */

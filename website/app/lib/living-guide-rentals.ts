@@ -6,7 +6,7 @@ import type { GuideArticle, GuideBlock } from "./living-guide";
  */
 
 /** Checked 26 December 2026. Re-check when EVN changes its tariff. */
-const ELECTRICITY_SOURCES = [
+export const ELECTRICITY_SOURCES = [
   {
     label: "Household electricity prices from 1 November 2026 (VietNamNet)",
     href: "https://vietnamnet.vn/en/vietnam-introduces-five-tier-household-electricity-pricing-cuts-average-tariff-2571332.html",
@@ -21,7 +21,7 @@ const ELECTRICITY_SOURCES = [
   },
 ];
 
-const ELECTRICITY: GuideBlock = {
+export const ELECTRICITY: GuideBlock = {
   type: "paragraph",
   title: "What electricity should cost",
   text: "Since 1 November 2026, Vietnam’s household electricity price runs in five steps, from 1,901 ₫ per kWh for the first 100 kWh to 3,844 ₫ above 700 kWh, before VAT. Tenants renting a home to live in are covered by these prices. Where the owner hasn’t declared how many people live there, a flat 2,894 ₫ per kWh applies. Since 25 May 2026, an owner who charges tenants more than the regulated price can be fined 20–30 million ₫ and must refund the difference. Many homes are still advertised with a flat rate, so ask for the price per kWh and a recent bill before you agree. In a serviced building, ask which tariff the building itself pays.",

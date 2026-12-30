@@ -1,4 +1,5 @@
 import type { GuideVi } from "../living-guide.vi";
+import { ELECTRICITY, ELECTRICITY_SOURCES } from "./f";
 
 export const GUIDE_VI_E: GuideVi = {
   "utility-bills": {
@@ -27,6 +28,7 @@ export const GUIDE_VI_E: GuideVi = {
         title: "Cách tính tiền rất quan trọng",
         text: "Một số chủ nhà chuyển nguyên giá của nhà cung cấp; người khác tính giá cố định hoặc cao hơn cho mỗi đơn vị. Hãy hỏi trường hợp nào áp dụng, căn hộ của bạn có công tơ riêng không và công tơ được ghi thế nào. Cùng một mức dùng nhưng giá cao hơn sẽ cộng dồn rất nhanh.",
       },
+      { title: ELECTRICITY.title, text: ELECTRICITY.text },
       {
         title: "Câu hỏi nên hỏi",
         items: [
@@ -55,6 +57,7 @@ export const GUIDE_VI_E: GuideVi = {
         text: "Nếu bạn làm việc từ xa, độ ổn định của internet quan trọng hơn giá hằng tháng.",
         linkLabel: "Đọc hướng dẫn làm việc từ xa",
       },
+      { title: "Nguồn", items: ELECTRICITY_SOURCES },
       {
         title: "Câu hỏi thường gặp",
         items: [

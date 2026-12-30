@@ -1,4 +1,4 @@
-import { RENTAL_TYPE_GUIDES } from "./living-guide-rentals";
+import { ELECTRICITY, ELECTRICITY_SOURCES, RENTAL_TYPE_GUIDES } from "./living-guide-rentals";
 
 export type GuidePriceRow = {
   item: string;
@@ -104,7 +104,7 @@ const RAW_GUIDE_ARTICLES: GuideArticle[] = [
     description:
       "Da Nang cost of living guide for expats: restaurant prices, coffee, Grab, surf lessons, gyms, utilities, and monthly budget examples.",
     published: "2026-07-26",
-    updated: "2026-12-26",
+    updated: "2026-12-30",
     blocks: [
       {
         type: "intro",
@@ -159,8 +159,8 @@ const RAW_GUIDE_ARTICLES: GuideArticle[] = [
         rows: [
           { item: "GrabBike across town", price: "$1–3" },
           { item: "GrabCar short trip", price: "$3–7" },
-          { item: "Motorbike rental (monthly)", price: "$50–90", note: "Depends on bike & season" },
-          { item: "Petrol for light weekly use", price: "$15–30 / mo" },
+          { item: "Motorbike rental (monthly)", price: "$60–120", note: "Depends on bike & season" },
+          { item: "Petrol for light weekly use", price: "$5–15 / mo", note: "About $0.70 a litre in December 2026" },
           { item: "Motorbike taxi / xe ôm short hop", price: "$1–2" },
         ],
       },
@@ -171,7 +171,7 @@ const RAW_GUIDE_ARTICLES: GuideArticle[] = [
           { item: "Surf lesson (group / intro)", price: "$20–40", note: "My Khe / Son Tra area" },
           { item: "Surfboard rental (half day)", price: "$10–20" },
           { item: "Yoga drop-in class", price: "$8–15" },
-          { item: "Gym membership", price: "$20–45 / mo" },
+          { item: "Gym membership", price: "$10–60 / mo", note: "Local gym → club with a pool" },
           { item: "Massage (60–90 min)", price: "$8–25", note: "Local → spa range" },
           { item: "Movie ticket", price: "$3–6" },
           { item: "Day trip to Hội An (Grab / bus)", price: "$5–25", note: "Depends on transport" },
@@ -184,8 +184,8 @@ const RAW_GUIDE_ARTICLES: GuideArticle[] = [
           { item: "Electricity + water (modest AC use)", price: "$25–60 / mo" },
           { item: "Electricity (heavy AC / hot months)", price: "$60–120+ / mo" },
           { item: "Home fibre internet", price: "$10–20 / mo" },
-          { item: "Coworking day pass", price: "$8–15" },
-          { item: "Coworking monthly desk", price: "$80–180" },
+          { item: "Coworking day pass", price: "$4–12" },
+          { item: "Coworking monthly desk", price: "$60–160" },
           { item: "Laundry (wash & fold)", price: "$1–2 / kg" },
           { item: "House cleaner (half day)", price: "$10–20" },
         ],
@@ -454,7 +454,7 @@ const RAW_GUIDE_ARTICLES: GuideArticle[] = [
     description:
       "Practical visa and stay notes for expats in Da Nang: official e-visa links, nationality checks, temporary residence registration, and housing timelines.",
     published: "2026-07-26",
-    updated: "2026-12-12",
+    updated: "2026-12-30",
     blocks: [
       {
         type: "intro",
@@ -476,6 +476,17 @@ const RAW_GUIDE_ARTICLES: GuideArticle[] = [
         external: true,
       },
       {
+        type: "list",
+        title: "How long you can stay: exemptions and the e-visa",
+        items: [
+          "45 days without a visa until 14 March 2028: Denmark, Finland, France, Germany, Italy, Japan, Norway, Russia, South Korea, Spain, Sweden and the United Kingdom.",
+          "45 days without a visa until 14 August 2028, for tourism: Belgium, Bulgaria, Croatia, Czechia, Hungary, Luxembourg, the Netherlands, Poland, Romania, Slovakia, Slovenia and Switzerland.",
+          "Other exemptions run from 14 to 90 days, mostly for Southeast Asian passports. Check yours on the official list below.",
+          "Every nationality can apply for an e-visa of up to 90 days: $25 for a single entry, $50 for multiple entries. Processing usually takes 3–5 working days.",
+          "Staying longer than your exemption? Get the e-visa before you travel.",
+        ],
+      },
+      {
         type: "links",
         title: "Official resources worth bookmarking",
         items: [
@@ -492,9 +503,9 @@ const RAW_GUIDE_ARTICLES: GuideArticle[] = [
             external: true,
           },
           {
-            label: "Vietnamese Embassy (USA) — e-visa & exemption notes",
-            href: "https://vietnamembassy-usa.org/news/2023/10/new-policy-electronic-visa-and-visa-exemption",
-            note: "Useful overview of e-visa expansion and unilateral exemptions — still confirm current rules for your passport",
+            label: "Vietnam’s tourism site: visa exemptions and e-visa fees",
+            href: "https://vietnam.travel/plan-your-trip/visa-requirements",
+            note: "The full list of exempt countries, with lengths of stay and conditions",
             external: true,
           },
         ],
@@ -504,7 +515,7 @@ const RAW_GUIDE_ARTICLES: GuideArticle[] = [
         title: "E-visa tips (practical)",
         items: [
           "Apply only on official .gov.vn portals — third-party “e-visa helper” sites often charge markups and can mishandle applications.",
-          "Passport details must match exactly; keep at least ~6 months validity beyond your intended stay where required.",
+          "Passport details must match exactly, and your passport should have at least 6 months left when you enter.",
           "Save your application code and approved e-visa PDF before you travel.",
           "If your nationality has a short visa exemption, still check whether your planned stay is longer than the exempt period.",
         ],
@@ -512,7 +523,7 @@ const RAW_GUIDE_ARTICLES: GuideArticle[] = [
       {
         type: "paragraph",
         title: "Temporary residence registration (almost every stay)",
-        text: "Foreigners in Vietnam are generally expected to be registered at their place of stay (temporary residence declaration / khai báo tạm trú). Hotels and many short-stay hosts do this automatically. When you rent an apartment, your landlord or building manager usually registers you with the local ward police — often within about 24 hours of move-in. You’ll typically provide a passport copy, visa/entry proof, and the apartment address. Ask your agent or landlord who handles registration before you arrive with bags.",
+        text: "Foreigners in Vietnam are generally expected to be registered at their place of stay (temporary residence declaration / khai báo tạm trú). Hotels and many short-stay hosts do this automatically. When you rent an apartment, your landlord or building manager usually registers you with the local ward police — within 12 hours of your arrival, or 24 hours in remote areas. You’ll typically provide a passport copy, visa/entry proof, and the apartment address. Ask your agent or landlord who handles registration before you arrive with bags.",
       },
       {
         type: "list",
@@ -572,7 +583,7 @@ const RAW_GUIDE_ARTICLES: GuideArticle[] = [
     description:
       "Remote work in Da Nang: home internet, café wifi, coworking costs, and apartment tips for reliable Zoom days.",
     published: "2026-07-26",
-    updated: "2026-12-06",
+    updated: "2026-12-30",
     blocks: [
       {
         type: "intro",
@@ -584,8 +595,8 @@ const RAW_GUIDE_ARTICLES: GuideArticle[] = [
         rows: [
           { item: "Home fibre (monthly)", price: "$10–20", note: "Widely available in expat areas" },
           { item: "4G/5G backup SIM data", price: "$5–15 / mo" },
-          { item: "Coworking day pass", price: "$8–15" },
-          { item: "Coworking monthly hot desk", price: "$80–180" },
+          { item: "Coworking day pass", price: "$4–12" },
+          { item: "Coworking monthly hot desk", price: "$60–160" },
           { item: "Café laptop session (drink)", price: "$2–5" },
         ],
       },
@@ -633,7 +644,7 @@ const RAW_GUIDE_ARTICLES: GuideArticle[] = [
     description:
       "Daily life in Da Nang for expats: example day tours with photos, beach routines, Hội An trips, Son Tra loops, markets, and settling-in tips.",
     published: "2026-07-26",
-    updated: "2026-12-22",
+    updated: "2026-12-30",
     blocks: [
       {
         type: "intro",
@@ -726,7 +737,7 @@ const RAW_GUIDE_ARTICLES: GuideArticle[] = [
         steps: [
           "Grab into Hai Chau / the Han River area before sunset.",
           "Walk the riverfront, people-watch, and snack your way through street stalls.",
-          "Catch Dragon Bridge show nights if the schedule lines up (weekends are the usual bet — confirm locally).",
+          "Catch the Dragon Bridge fire and water show: normally Friday, Saturday and Sunday at 9 pm, for about 15 minutes. Extra nights are added on some public holidays.",
           "Dinner nearby — from plastic-stool local to nicer riverside.",
           "Easy Grab home; no need to drive if you’ve been celebrating.",
         ],
@@ -819,7 +830,7 @@ const RAW_GUIDE_ARTICLES: GuideArticle[] = [
           {
             question: "Do I need a motorbike in Da Nang?",
             answer:
-              "No, if you live near what you use most: Grab covers most trips. A motorbike helps in the southern areas and for day trips. Check that your licence is valid in Vietnam and that your insurance covers riding.",
+              "No, if you live near what you use most: Grab covers most trips. A motorbike helps in the southern areas and for day trips. To ride legally you need a motorbike licence from home with an international permit issued under the 1968 convention, or a Vietnamese licence. Permits from the US, Canada, Australia and New Zealand follow the 1949 convention and aren’t valid here. Check that your insurance covers riding too.",
           },
         ],
       },
@@ -2035,7 +2046,7 @@ const RAW_GUIDE_ARTICLES: GuideArticle[] = [
     description:
       "Utility bills in Da Nang for renters: how electricity, water, and internet are billed, why air-conditioning drives costs, and what to ask a landlord.",
     published: "2026-12-06",
-    updated: "2026-12-06",
+    updated: "2026-12-30",
     blocks: [
       {
         type: "intro",
@@ -2057,6 +2068,8 @@ const RAW_GUIDE_ARTICLES: GuideArticle[] = [
         title: "How you’re billed matters",
         text: "Some owners pass on the supplier’s rate; others charge a fixed or higher rate per unit. Ask which applies, whether there’s a separate meter for your apartment, and how the meter is read. A higher rate on the same usage adds up quickly.",
       },
+      // The shared block links to this guide, so the link is dropped here.
+      { ...ELECTRICITY, href: undefined, linkLabel: undefined } as GuideBlock,
       {
         type: "list",
         title: "Questions to ask",
@@ -2091,6 +2104,7 @@ const RAW_GUIDE_ARTICLES: GuideArticle[] = [
         href: "/moving-guide/remote-work",
         linkLabel: "Read the remote work guide",
       },
+      { type: "links", title: "Sources", items: ELECTRICITY_SOURCES },
       {
         type: "faq",
         title: "Common questions",

@@ -64,7 +64,7 @@ Any copy that describes us (service, listings, fees, trust) follows `docs/WRITIN
 5. One language per HTML response. Main pages have an address per language: `/areas` (English), `/vi/areas` (Vietnamese), `/ko/areas` and so on, linked with hreflang. `<T>` picks the language from the address, on the server too. See "Languages" below.
 6. Guides' Vietnamese text is matched by block position (`app/lib/guide-vi/`): add to both when inserting blocks.
 7. Dates: each guide has `published` (from git, never change it) and `updated` (bump only when the text really changes). They feed `<time>`, `article:published_time` / `article:modified_time` and the Article JSON-LD.
-8. Year in titles: time-sensitive guides use `{year}` in the title (EN and VI); it is filled from `updated`. **Each January, review those guides** (cost of living, best areas, visas, daily life, renting as a foreigner, where to find rentals, first-month budget, utility bills, studio apartments, one to three-month rentals) and bump `updated` so the title moves to the new year. Don't hard-code a year.
+8. Year in titles: time-sensitive guides use `{year}` in the title (EN and VI); it is filled from `updated`. **Each January, review those guides** (cost of living, best areas, visas, daily life, renting as a foreigner, where to find rentals, first-month budget, utility bills, studio apartments, one to three-month rentals) and bump `updated` so the title moves to the new year. Don't hard-code a year. Reviewed on 30 December 2026: facts checked and corrected, dates left in 2026. From 1 January 2027, bump `updated` on every guide with `{year}` so the titles say 2027.
 9. Guides carry the byline "Benji" (`GUIDE_AUTHOR` in `website/lib/seo.ts`), shown on the page and as the Article's `Person` author. Approved 26 Dec 2026 for the guides and `/why-us`: first name only, no surname, photo, contact or biography facts unless Benji supplies them.
 10. Every content image needs real alt text; purely decorative ones get `alt="" role="presentation"`.
 
@@ -142,6 +142,8 @@ Baseline, 13 to 27 December, answers that name us: "house for rent for a family,
 - Residence declaration: 12 hours, 24 in remote areas; Circular 87/2026/TT-BCA; fines in Decree 282/2025.
 - Electricity: five household price steps from 1 November 2026 (1,901–3,844 ₫/kWh before VAT); tenants' prices in Circular 60/2025/TT-BCT; fines of 20–30 million ₫ for overcharging tenants in Decree 133/2026. Used in the rental-type guides.
 - Lease contents and early ending: Housing Law 27/2023/QH15, Articles 163 and 172. Used in the lease guide.
+- Visas: 45-day exemptions end 14 March 2028 (Resolution 44/NQ-CP) and 14 August 2028 (Resolution 229/NQ-CP, tourism); e-visa $25 / $50, up to 90 days. Used in the visa guide.
+- Riding licence: only 1968-convention international permits count. Used in the daily life guide.
 - Property management fees: published by companies, read December 2026. No official rate.
 
 ## Open, needs a person

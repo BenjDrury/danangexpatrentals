@@ -57,7 +57,7 @@ export const GUIDE_VI_A: GuideVi = {
           { item: "GrabBike đi trong thành phố" },
           { item: "GrabCar quãng ngắn" },
           { item: "Thuê xe máy (theo tháng)", note: "Tùy xe và mùa" },
-          { item: "Tiền xăng nếu dùng nhẹ mỗi tuần", price: "$15–30 / tháng" },
+          { item: "Tiền xăng nếu dùng nhẹ mỗi tuần", price: "$5–15 / tháng", note: "Khoảng $0,70 một lít vào tháng 12/2026" },
           { item: "Xe ôm quãng ngắn" },
         ],
       },
@@ -67,7 +67,7 @@ export const GUIDE_VI_A: GuideVi = {
           { item: "Học lướt sóng (nhóm / buổi làm quen)", note: "Khu Mỹ Khê / Sơn Trà" },
           { item: "Thuê ván lướt sóng (nửa ngày)" },
           { item: "Một buổi yoga lẻ" },
-          { item: "Thẻ phòng gym", price: "$20–45 / tháng" },
+          { item: "Thẻ phòng gym", price: "$10–60 / tháng", note: "Phòng gym bình dân → câu lạc bộ có hồ bơi" },
           { item: "Massage (60–90 phút)", note: "Từ tiệm địa phương đến spa" },
           { item: "Vé xem phim" },
           { item: "Đi Hội An trong ngày (Grab / xe buýt)", note: "Tùy phương tiện" },
@@ -307,6 +307,16 @@ export const GUIDE_VI_A: GuideVi = {
         linkLabel: "Mở cổng e-visa chính thức của Việt Nam",
       },
       {
+        title: "Bạn được ở bao lâu: miễn visa và e-visa",
+        items: [
+          "Miễn visa 45 ngày đến hết 14/3/2028: Đan Mạch, Phần Lan, Pháp, Đức, Ý, Nhật Bản, Na Uy, Nga, Hàn Quốc, Tây Ban Nha, Thụy Điển và Vương quốc Anh.",
+          "Miễn visa 45 ngày đến hết 14/8/2028, cho mục đích du lịch: Bỉ, Bulgaria, Croatia, Séc, Hungary, Luxembourg, Hà Lan, Ba Lan, Romania, Slovakia, Slovenia và Thụy Sĩ.",
+          "Các diện miễn visa khác từ 14 đến 90 ngày, chủ yếu cho hộ chiếu Đông Nam Á. Hãy xem trường hợp của bạn trong danh sách chính thức bên dưới.",
+          "Mọi quốc tịch đều có thể xin e-visa tối đa 90 ngày: $25 cho một lần nhập cảnh, $50 cho nhiều lần. Thời gian xử lý thường là 3–5 ngày làm việc.",
+          "Muốn ở lâu hơn thời hạn miễn visa? Hãy xin e-visa trước khi lên đường.",
+        ],
+      },
+      {
         title: "Các nguồn chính thức nên lưu lại",
         items: [
           {
@@ -318,8 +328,8 @@ export const GUIDE_VI_A: GuideVi = {
             note: "Cũng được hệ thống xuất nhập cảnh / cửa khẩu sử dụng",
           },
           {
-            label: "Đại sứ quán Việt Nam (Hoa Kỳ) — thông tin e-visa & miễn visa",
-            note: "Tổng quan hữu ích về việc mở rộng e-visa và miễn visa đơn phương — vẫn cần xác nhận quy định hiện hành cho hộ chiếu của bạn",
+            label: "Trang du lịch Việt Nam: miễn visa và lệ phí e-visa (tiếng Anh)",
+            note: "Danh sách đầy đủ các nước được miễn visa, kèm thời gian lưu trú và điều kiện",
           },
         ],
       },
@@ -327,14 +337,14 @@ export const GUIDE_VI_A: GuideVi = {
         title: "Mẹo về e-visa (thực tế)",
         items: [
           "Chỉ nộp hồ sơ trên các cổng .gov.vn chính thức — các trang “hỗ trợ e-visa” bên thứ ba thường thu phí cao và có thể xử lý hồ sơ sai sót.",
-          "Thông tin hộ chiếu phải khớp chính xác; hộ chiếu nên còn hạn ít nhất khoảng 6 tháng sau thời gian lưu trú dự kiến khi có yêu cầu.",
+          "Thông tin hộ chiếu phải khớp chính xác; hộ chiếu nên còn hạn ít nhất 6 tháng khi bạn nhập cảnh.",
           "Hãy lưu mã hồ sơ và file PDF e-visa đã được duyệt trước khi lên đường.",
           "Nếu quốc tịch của bạn được miễn visa ngắn hạn, vẫn cần kiểm tra xem thời gian lưu trú dự định có dài hơn thời hạn được miễn hay không.",
         ],
       },
       {
         title: "Đăng ký tạm trú (hầu như mọi trường hợp lưu trú)",
-        text: "Người nước ngoài ở Việt Nam nhìn chung phải được đăng ký tại nơi lưu trú (khai báo tạm trú). Khách sạn và nhiều chủ nhà cho thuê ngắn ngày làm việc này tự động. Khi bạn thuê căn hộ, chủ nhà hoặc ban quản lý tòa nhà thường sẽ đăng ký cho bạn với công an phường — thường trong khoảng 24 giờ sau khi bạn dọn vào. Bạn thường phải cung cấp bản sao hộ chiếu, giấy tờ visa/nhập cảnh và địa chỉ căn hộ. Hãy hỏi môi giới hoặc chủ nhà ai sẽ lo việc đăng ký trước khi bạn kéo vali tới.",
+        text: "Người nước ngoài ở Việt Nam nhìn chung phải được đăng ký tại nơi lưu trú (khai báo tạm trú). Khách sạn và nhiều chủ nhà cho thuê ngắn ngày làm việc này tự động. Khi bạn thuê căn hộ, chủ nhà hoặc ban quản lý tòa nhà thường sẽ đăng ký cho bạn với công an phường — trong vòng 12 giờ kể từ khi bạn đến, hoặc 24 giờ ở vùng sâu, vùng xa. Bạn thường phải cung cấp bản sao hộ chiếu, giấy tờ visa/nhập cảnh và địa chỉ căn hộ. Hãy hỏi môi giới hoặc chủ nhà ai sẽ lo việc đăng ký trước khi bạn kéo vali tới.",
       },
       {
         title: "Điều cần biết khi thuê dài hạn",
@@ -510,7 +520,7 @@ export const GUIDE_VI_A: GuideVi = {
         steps: [
           "Đi Grab đến khu Hải Châu / sông Hàn trước lúc hoàng hôn.",
           "Dạo bờ sông, ngắm người qua lại và thưởng thức đồ ăn vặt ở các quầy hàng rong.",
-          "Xem cầu Rồng phun lửa/nước nếu lịch trùng (thường là cuối tuần — hãy xác nhận tại chỗ).",
+          "Xem cầu Rồng phun lửa và phun nước: thường vào 21 giờ thứ Sáu, thứ Bảy và Chủ nhật, kéo dài khoảng 15 phút. Một số dịp lễ có thêm đêm diễn.",
           "Ăn tối gần đó — từ quán địa phương ghế nhựa đến nhà hàng bên sông đẹp hơn.",
           "Về nhà bằng Grab dễ dàng; không cần tự lái nếu bạn đã vui hơi quá.",
         ],
@@ -593,7 +603,7 @@ export const GUIDE_VI_A: GuideVi = {
           {
             question: "Tôi có cần xe máy ở Đà Nẵng không?",
             answer:
-              "Không, nếu bạn ở gần những nơi hay lui tới: Grab đáp ứng hầu hết các chuyến đi. Xe máy tiện hơn ở các khu phía nam và khi đi chơi xa. Hãy kiểm tra bằng lái có giá trị ở Việt Nam và bảo hiểm có chi trả khi đi xe máy.",
+              "Không, nếu bạn ở gần những nơi hay lui tới: Grab đáp ứng hầu hết các chuyến đi. Xe máy tiện hơn ở các khu phía nam và khi đi chơi xa. Để đi xe hợp pháp, bạn cần bằng lái xe máy của nước mình kèm giấy phép lái xe quốc tế cấp theo Công ước 1968, hoặc bằng lái Việt Nam. Giấy phép quốc tế do Mỹ, Canada, Úc và New Zealand cấp theo Công ước 1949 nên không có giá trị ở đây. Hãy kiểm tra cả việc bảo hiểm có chi trả khi đi xe máy.",
           },
         ],
       },

@@ -150,6 +150,16 @@ try {
   const again = await must(a.rpc("my_chats"));
   check("a new request lands in the same chat", again.length === 1 && again[0].last_is_request);
 
+  // Leads in the contacts.
+  const lead = async () => (await must(svc.from("partner_contacts").select("id, name, email, phone, whatsapp, kind, lead_status").eq("chat_id", chat)))[0];
+  const first = await lead();
+  check("the chat has a lead in the company's contacts", first?.kind === "renter" && first.name === "Chat test home");
+  check("without the renter's details", !first.email && !first.phone && !first.whatsapp);
+  check("written to counts as in contact", first.lead_status === "contacted", first.lead_status);
+  check("the realtor reads it", (await must(realtor.from("partner_contacts").select("id").eq("chat_id", chat))).length === 1);
+  const renterSees = await a.from("partner_contacts").select("id, lead_status").eq("chat_id", chat);
+  check("the renter does not", !renterSees.data?.length);
+
   // Viewings.
   const at = (hours) => new Date(Math.floor(Date.now() / 6e4) * 6e4 + hours * 36e5).toISOString();
   const offer = (times, comp = company.id, apt = home.id) =>
@@ -169,6 +179,10 @@ try {
   check("before that there is nothing for a calendar", (await must(a.rpc("my_viewing", { p_viewing: v.id }))).length === 0);
   const both = await Promise.all([reply(a, "confirm", v.times[0]), reply(a, "confirm", v.times[1])]);
   check("two answers at once count once", both.sort().join() === "done,sent", both.join());
+  check("a confirmed viewing moves the lead along", (await lead()).lead_status === "viewing");
+  await must(realtor.from("partner_contacts").update({ lead_status: "lost" }).eq("id", first.id));
+  await must(svc.rpc("chat_add", { p_chat: chat, p_sender: "realtor", p_user: user.id, p_body: "One more thing", p_apartment: null }));
+  check("what the realtor set stays", (await lead()).lead_status === "lost");
   const cal = await must(a.rpc("my_viewing", { p_viewing: v.id }));
   check("the renter gets it for their calendar", cal.length === 1 && cal[0].title === "Chat test home" && v.times.some((x) => Date.parse(x) === Date.parse(cal[0].starts_at)));
   check("another renter does not", (await must(b.rpc("my_viewing", { p_viewing: v.id }))).length === 0);

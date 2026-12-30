@@ -11,6 +11,7 @@ import { useLocale } from "@/lib/i18n/LocaleProvider";
 import { useChatUpdates } from "@/lib/use-chat-updates";
 import { useChatWindow, useDraft, useOutbox, type Outgoing } from "@/lib/use-chat-window";
 import { sendChatMessage, translateChatMessage } from "./actions";
+import { LeadStatusSelect } from "@/components/LeadStatusSelect";
 import { CalendarIcon, ViewingBar, ViewingCard, ViewingForm } from "./Viewing";
 
 export function ChatWindow({
@@ -101,10 +102,19 @@ export function ChatWindow({
         >
           <Icon d="M15 5l-7 7 7 7" />
         </Link>
-        <div className="min-w-0 py-0.5">
-          <h2 className="font-display text-base font-semibold leading-tight text-charcoal">{t("chats.renter")}</h2>
-          {chat.lookingFor ? <p className="truncate text-xs text-muted">{chat.lookingFor}</p> : null}
+        <div className="min-w-0 flex-1 py-0.5">
+          <h2 className="truncate font-display text-base font-semibold leading-tight text-charcoal">
+            {chat.lead ? (
+              <Link href={`/contacts/${chat.lead.id}`} className="hover:text-ocean">
+                {chat.lead.name}
+              </Link>
+            ) : (
+              t("chats.renter")
+            )}
+          </h2>
+          <p className="truncate text-xs text-muted">{chat.lookingFor && chat.lookingFor !== chat.lead?.name ? chat.lookingFor : t("chats.renter")}</p>
         </div>
+        {chat.lead ? <LeadStatusSelect contactId={chat.lead.id} status={chat.lead.status} disabled={readOnly} onSaved={onRead} /> : null}
       </header>
 
       <ViewingBar messages={chat.messages} />

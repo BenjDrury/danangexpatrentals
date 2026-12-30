@@ -13,6 +13,7 @@ import {
   type DealRole,
   type DealStage,
 } from "@/lib/deal-role";
+import { parseLeadStatus, type LeadStatus } from "@/lib/lead-status";
 import { captureServer } from "@/lib/analytics-server";
 
 export type ContactFormState = {
@@ -160,6 +161,30 @@ export async function updateContact(
   revalidatePath("/contacts");
   revalidatePath(`/contacts/${contactId}`);
   return { ok: true, contactId };
+}
+
+export async function setLeadStatus(contactId: string, status: LeadStatus): Promise<{ error?: string }> {
+  const session = await requirePartner();
+  if (!session) return { error: "Unauthorized." };
+  const next = parseLeadStatus(status);
+  if (!contactId?.trim() || !next) return { error: "Nothing to save." };
+
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("partner_contacts")
+    .update({ lead_status: next, updated_at: new Date().toISOString() })
+    .eq("id", contactId)
+    .eq("estate_company_id", session.estateCompanyId)
+    .select("id")
+    .maybeSingle();
+  if (error) return { error: error.message };
+  if (!data) return { error: "Contact not found." };
+
+  await captureServer("lead_status_set", { contact_id: contactId, status: next }, session);
+  revalidatePath("/contacts");
+  revalidatePath(`/contacts/${contactId}`);
+  revalidatePath("/chats");
+  return {};
 }
 
 export async function deleteContact(contactId: string): Promise<{ error?: string }> {

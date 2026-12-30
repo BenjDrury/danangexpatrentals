@@ -1,8 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useState } from "react";
+import { useCallback, useState, type ReactNode } from "react";
 import { chatWhen } from "types";
+import { LeadStatusTag } from "@/components/LeadStatusSelect";
 import { PageHeader } from "@/components/ui";
 import type { ChatSummary, OpenChat } from "@/lib/data/chats";
 import { useLocale } from "@/lib/i18n/LocaleProvider";
@@ -15,11 +16,14 @@ export function ChatsView({
   open,
   homes = [],
   readOnly = false,
+  children,
 }: {
   chats: ChatSummary[];
   open?: OpenChat;
   homes?: { id: string; title: string }[];
   readOnly?: boolean;
+  /** Shown above the list: requests from renters no chat reaches. */
+  children?: ReactNode;
 }) {
   const { t } = useLocale();
   const [chats, setChats] = useState(initial);
@@ -41,6 +45,7 @@ export function ChatsView({
       <div className={open ? "hidden lg:block" : ""}>
         <PageHeader title={t("chats.title")} subtitle={t("chats.subtitle")} />
       </div>
+      {children}
       <div className="grid items-start gap-4 lg:grid-cols-[18rem_minmax(0,1fr)]">
         <div className={open ? "hidden lg:block" : ""}>
           {chats.length ? (
@@ -83,7 +88,7 @@ function ChatRow({ chat, active }: { chat: ChatSummary; active: boolean }) {
     >
       <span className="flex items-baseline justify-between gap-2">
         <span className={`truncate text-sm text-charcoal ${chat.unread ? "font-bold" : "font-semibold"}`}>
-          {chat.about ?? t("chats.renter")}
+          {chat.lead?.name ?? chat.about ?? t("chats.renter")}
         </span>
         <span className="shrink-0 text-xs text-muted">{day}</span>
       </span>
@@ -91,6 +96,7 @@ function ChatRow({ chat, active }: { chat: ChatSummary; active: boolean }) {
         <span className={`truncate text-sm ${chat.unread ? "text-charcoal" : "text-muted"}`}>
           {chat.lastIsRequest ? t("chats.askedShort") : `${chat.lastSender === "realtor" ? `${t("chats.you")}: ` : ""}${chat.lastText}`}
         </span>
+        {chat.lead && !chat.unread ? <LeadStatusTag status={chat.lead.status} /> : null}
         {chat.unread ? (
           <span className="shrink-0 rounded-full bg-coral px-1.5 text-xs font-bold leading-5 text-white" aria-label={t("chats.unread", { count: chat.unread })}>
             {chat.unread}

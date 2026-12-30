@@ -55,6 +55,8 @@ export type PartnerLead = {
   introApprovedAt: string | null;
   /** They left an email address and the company uses Partner Studio, so a chat reaches them. The address is not passed on. */
   canChat: boolean;
+  /** The company already has a chat with them that holds messages. */
+  inChat: boolean;
 };
 
 const OPEN_STATUSES = ["open", "waiting_realtor"];
@@ -244,6 +246,8 @@ export async function getLeadsForCompany(companyId: string): Promise<PartnerLead
   // The same conditions as chat_open in the database.
   const chatReaches = (l: LeadRow) =>
     !!company?.claimed_at && /^[^@]+@[^@]+$/.test(l.email?.trim() ?? "") && !isWhatsAppLoginEmail(l.email!);
+  const { data: chatRows } = await service.from("chats").select("renter_email").eq("estate_company_id", companyId).not("last_message_at", "is", null);
+  const chatEmails = new Set((chatRows ?? []).map((c) => c.renter_email as string));
   // Whoever left an email with one request about this company's homes is reached in the chat for all of them.
   const inChat = new Set(
     leads.filter((l) => !!l.apartment_id && ownIds.has(l.apartment_id) && chatReaches(l)).map((l) => l.customer_id ?? l.id),
@@ -294,6 +298,7 @@ export async function getLeadsForCompany(companyId: string): Promise<PartnerLead
       introRequestedAt: intro?.requestedAt ?? null,
       introApprovedAt: intro?.approvedAt ?? null,
       canChat: chatReaches(l),
+      inChat: chatEmails.has(l.email?.trim().toLowerCase() ?? ""),
     });
   }
 

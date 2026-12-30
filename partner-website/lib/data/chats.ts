@@ -1,4 +1,5 @@
 import { findContact, listingPriceLabel, listingRef, type ChatLang, type ChatMessage, type ChatViewing, type ViewingEvent } from "types";
+import type { LeadStatus } from "@/lib/lead-status";
 import { validityPublicCutoffIso } from "@/lib/listing-validity";
 import { apartmentPublicUrl } from "@/lib/public-url";
 import { scrubContact } from "@/lib/scrub-contact";
@@ -9,11 +10,15 @@ import { getServiceRoleClient } from "@/lib/supabase/server";
  * every query here filters by it. The renter's email address never leaves this file.
  */
 
+export type ChatLead = { id: string; name: string; status: LeadStatus };
+
 export type ChatSummary = {
   id: string;
   /** Live-update channel. It only says "something new". */
   topic: string;
-  /** What this renter is looking for, or the home they asked about. They have no name here. */
+  /** The lead in the contacts: what the realtor calls them, and where they stand. */
+  lead: ChatLead | null;
+  /** What this renter is looking for, or the home they asked about. */
   about: string | null;
   lastMessageAt: string | null;
   lastText: string;
@@ -25,7 +30,7 @@ export type ChatSummary = {
 
 export type ChatErrorCode = "contact" | "empty" | "long" | "busy" | "gone" | "stopped" | "wait" | "failed" | "times" | "many" | "done";
 
-const CHAT_COLUMNS = "id, topic, looking_for, last_message_at, realtor_read_at, renter_stopped_at";
+const CHAT_COLUMNS = "id, topic, looking_for, last_message_at, realtor_read_at, renter_stopped_at, partner_contacts ( id, name, lead_status )";
 type ChatRow = {
   id: string;
   topic: string;
@@ -33,8 +38,15 @@ type ChatRow = {
   last_message_at: string | null;
   realtor_read_at: string | null;
   renter_stopped_at: string | null;
+  partner_contacts: LeadRow | LeadRow[] | null;
 };
 type LastRow = { chat_id: string; created_at: string; sender: "renter" | "realtor"; body: string; lead_id: string | null; apartments: { title: string } | { title: string }[] | null };
+
+type LeadRow = { id: string; name: string; lead_status: LeadStatus };
+const toLead = (rows: LeadRow | LeadRow[] | null): ChatLead | null => {
+  const r = [rows].flat()[0];
+  return r ? { id: r.id, name: r.name, status: r.lead_status } : null;
+};
 
 const isUnread = (chat: Pick<ChatRow, "realtor_read_at">, at: string) =>
   !chat.realtor_read_at || Date.parse(at) > Date.parse(chat.realtor_read_at);
@@ -67,6 +79,7 @@ export async function listChats(companyId: string): Promise<ChatSummary[]> {
     return {
       id: c.id,
       topic: c.topic,
+      lead: toLead(c.partner_contacts),
       about: title(messages.find((m) => m.lead_id)) ?? c.looking_for,
       lastMessageAt: c.last_message_at,
       lastText: (last?.body || title(last) || "").slice(0, 200),
@@ -97,6 +110,7 @@ type MessageRow = {
 export type OpenChat = {
   id: string;
   topic: string;
+  lead: ChatLead | null;
   lookingFor: string | null;
   stopped: boolean;
   messages: ChatMessage[];
@@ -133,6 +147,7 @@ export async function getChat(companyId: string, chatId: string, markRead: boole
   return {
     id: chat.id,
     topic: chat.topic,
+    lead: toLead(chat.partner_contacts),
     lookingFor: chat.looking_for,
     stopped: !!chat.renter_stopped_at,
     messages: rows.map((m) => {

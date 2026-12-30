@@ -151,8 +151,8 @@ export async function emailAboutMessage(messageId: string): Promise<void> {
         to,
         ...render(
           vi
-            ? { ...realtorSubject(event, true), quote: viewing && event ? viewingLines(viewing, viewing.apartments?.title ?? home, true) : quote, button: "Đọc và trả lời", url, note: "Hãy trả lời trong Partner Studio: khách không nhận được thư trả lời email này. Bạn có thể tắt email về khách trong phần Hộp thư." }
-            : { ...realtorSubject(event, false), quote, button: "Read and reply", url, note: "Please reply in Partner Studio: the renter does not get replies to this email. You can turn off emails about renters in your Inbox." },
+            ? { ...realtorSubject(event, true), quote: viewing && event ? viewingLines(viewing, viewing.apartments?.title ?? home, true) : quote, button: "Đọc và trả lời", url, note: "Hãy trả lời trong Partner Studio: khách không nhận được thư trả lời email này. Bạn có thể tắt email về khách trong mục Khách tìm nhà." }
+            : { ...realtorSubject(event, false), quote, button: "Read and reply", url, note: "Please reply in Partner Studio: the renter does not get replies to this email. You can turn off emails about renters under Requests." },
         ),
       });
       if (sent.error) console.error("chat email to realtor:", sent.error);

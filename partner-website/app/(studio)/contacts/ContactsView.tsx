@@ -9,6 +9,8 @@ import { inputClass } from "@/components/ui";
 import { CONTACT_KINDS, CONTACT_KIND_LABEL, type ContactKind } from "@/lib/contact-kind";
 import { matchesContact } from "@/lib/contact-search";
 import { DEAL_ROLE_LABEL, type DealRole } from "@/lib/deal-role";
+import { LeadStatusTag } from "@/components/LeadStatusSelect";
+import { LEAD_STATUSES, LEAD_STATUS_LABEL, type LeadStatus } from "@/lib/lead-status";
 import { ContactsTour } from "@/components/onboarding/ContactsTour";
 
 type Contact = {
@@ -19,6 +21,8 @@ type Contact = {
   email?: string | null;
   notes?: string | null;
   kind: ContactKind | null;
+  lead_status: LeadStatus;
+  chat_id: string | null;
 };
 
 type DealRow = {
@@ -49,13 +53,18 @@ export function ContactsView({
   const { t } = useLocale();
   const [adding, setAdding] = useState(false);
   const [filter, setFilter] = useState<Filter>("all");
+  const [status, setStatus] = useState<LeadStatus | "all">("all");
   const [query, setQuery] = useState("");
 
   // Counts follow the search, so each tab says what it would show.
   const found = contacts.filter((c) => matchesContact(c, linkedTitles[c.id], query));
   const inFilter = (c: Contact, f: Filter) =>
     f === "all" || (f === "untagged" ? !c.kind : c.kind === f);
-  const shown = found.filter((c) => inFilter(c, filter));
+  const inStatus = (c: Contact, s: LeadStatus | "all") => s === "all" || c.lead_status === s;
+  const leads = found.filter((c) => c.kind === "renter");
+  // A status nobody has any more must not keep the list empty.
+  const byStatus = filter === "renter" && (status === "all" || contacts.some((c) => c.kind === "renter" && c.lead_status === status)) ? status : "all";
+  const shown = found.filter((c) => inFilter(c, filter) && inStatus(c, byStatus));
   const filters: Filter[] = ["all", ...CONTACT_KINDS];
   if (filter === "untagged" || contacts.some((c) => !c.kind)) filters.push("untagged");
   const filterLabel = (f: Filter) =>
@@ -121,6 +130,23 @@ export function ContactsView({
               </button>
             ))}
           </div>
+          {filter === "renter" && contacts.some((c) => c.kind === "renter") ? (
+            <div className="flex flex-wrap gap-x-4 gap-y-1" role="group" aria-label={t("leadStatus.label")}>
+              {(["all", ...LEAD_STATUSES] as const)
+                .filter((s) => s === "all" || contacts.some((c) => c.kind === "renter" && c.lead_status === s))
+                .map((s) => (
+                  <button
+                    key={s}
+                    type="button"
+                    aria-pressed={byStatus === s}
+                    onClick={() => setStatus(s)}
+                    className={`min-h-9 text-sm font-medium transition ${byStatus === s ? "text-ocean underline underline-offset-4" : "text-muted hover:text-charcoal"}`}
+                  >
+                    {s === "all" ? t("contacts.filter.all") : t(LEAD_STATUS_LABEL[s])} · {leads.filter((c) => inStatus(c, s)).length}
+                  </button>
+                ))}
+            </div>
+          ) : null}
         </div>
       )}
 
@@ -162,8 +188,14 @@ export function ContactsView({
                         {t(CONTACT_KIND_LABEL[c.kind])}
                       </span>
                     )}
+                    {c.kind === "renter" ? (
+                      <span className="ml-1.5 align-middle">
+                        <LeadStatusTag status={c.lead_status} />
+                      </span>
+                    ) : null}
                   </p>
                   <div className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted">
+                    {c.chat_id && !c.phone && !c.whatsapp && !c.email ? <span>{t("contacts.viaChat")}</span> : null}
                     {c.phone && <span>{c.phone}</span>}
                     {c.whatsapp && <span>WA {c.whatsapp}</span>}
                     {c.email && <span>{c.email}</span>}

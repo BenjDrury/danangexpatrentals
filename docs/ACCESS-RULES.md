@@ -85,6 +85,10 @@ its random name, so it carries no text, only the signal to load again. Realtors 
 renter of that chat confirms or declines; both can cancel. The meeting place follows the rule for realtors' messages: no
 contact details. The calendar file (`/api/viewings/[id]` in both apps) needs the login of someone in that chat.
 
+**Leads in the contacts** (supabase/89-leads-in-contacts.sql). Every chat has one contact at that company, with a status.
+It is called after the home asked about, or what the renter looks for, and never gets their name, email or number from us.
+Only that company and the admin see it. Renters do not see the status.
+
 **Translations in the chat** (supabase/85-chat-translations.sql, `partner-website/lib/chat-translate.ts`). Only someone in
 the chat can have a message translated, and only one from the other side. OpenAI gets that one text and nothing about who
 wrote it. The text is untrusted: the model has no tools and no other data, and its answer is refused when it holds a

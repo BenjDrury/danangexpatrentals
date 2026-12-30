@@ -19,6 +19,8 @@ import {
 } from "../actions";
 import { inputClass } from "../ContactForm";
 import { KindField } from "../KindField";
+import { LeadStatusSelect } from "@/components/LeadStatusSelect";
+import type { LeadStatus } from "@/lib/lead-status";
 import type { ContactKind } from "@/lib/contact-kind";
 import { DeleteContactButton } from "./DeleteContactButton";
 
@@ -43,6 +45,8 @@ type Props = {
     email: string | null;
     notes: string | null;
     kind: ContactKind | null;
+    lead_status: LeadStatus;
+    chat_id: string | null;
   };
   connected: ConnectedListing[];
   availableListings: Pick<Apartment, "id" | "title">[];
@@ -179,7 +183,17 @@ export function ContactDetailView({ contact, connected, availableListings }: Pro
             {t("contacts.back")}
           </Link>
           <h1 className="mt-2 font-display text-2xl font-semibold text-charcoal">{contact.name}</h1>
-          <p className="mt-1 text-sm text-muted">{t("contacts.detailSubtitle")}</p>
+          <p className="mt-1 text-sm text-muted">{t(contact.chat_id ? "contacts.fromChat" : "contacts.detailSubtitle")}</p>
+          {contact.kind === "renter" || contact.chat_id ? (
+            <div className="mt-3 flex flex-wrap items-center gap-3">
+              {contact.kind === "renter" ? <LeadStatusSelect contactId={contact.id} status={contact.lead_status} /> : null}
+              {contact.chat_id ? (
+                <Link href={`/chats/${contact.chat_id}`} className="inline-flex min-h-10 items-center rounded-full bg-ocean px-4 text-sm font-semibold text-white transition hover:bg-ocean-deep">
+                  {t("contacts.openChat")}
+                </Link>
+              ) : null}
+            </div>
+          ) : null}
         </div>
         <DeleteContactButton contactId={contact.id} />
       </div>

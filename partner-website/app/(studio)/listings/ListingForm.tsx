@@ -20,6 +20,7 @@ import {
 } from "@/lib/listing-status";
 import { createClient } from "@/lib/supabase/client";
 import { useLocale } from "@/lib/i18n/LocaleProvider";
+import { uploadErrorKey } from "@/lib/upload-error";
 import { statusMessageKey } from "@/lib/i18n/messages";
 import { keepValues } from "@/lib/keep-values";
 import { editedFields, readForm, type FormSnapshot } from "@/lib/listing-import/merge";
@@ -142,7 +143,7 @@ export function ListingForm({
       contentType: file.type || "image/jpeg",
     });
     if (error) {
-      setUploadError(error.message);
+      setUploadError(t(uploadErrorKey(error.message)));
       return null;
     }
     const { data } = supabase.storage.from("apartments").getPublicUrl(path);

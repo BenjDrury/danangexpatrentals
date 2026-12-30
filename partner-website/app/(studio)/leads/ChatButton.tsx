@@ -6,7 +6,7 @@ import { startChat } from "@/app/(studio)/chats/actions";
 import { Button } from "@/components/ui";
 import { useLocale } from "@/lib/i18n/LocaleProvider";
 
-/** Opens the chat with a renter who asked about a home of this company, was introduced, or is in a chat already. */
+/** Opens the chat with a renter who asked about a home of this company, or is in a chat already. */
 export function ChatButton({
   personId,
   readOnly,

@@ -3,10 +3,11 @@
 import { cameFromTag } from "@/lib/came-from";
 import { UUID_RE, createLead } from "@/lib/lead-service";
 import { checkRequestContact } from "@/lib/request-contact";
+import { TOO_MANY, tooManyFromHere } from "@/lib/form-limits";
 import { requestLoginLink } from "@/lib/renter/login-link";
 
 /** `account` is set when the renter ticked the account box: did we manage to ask for the sign-in email? */
-export type LeadState = { ok: true; account?: "sent" | "failed"; replyBy?: "email" | "whatsapp" } | { ok: false; error: string };
+export type LeadState = { ok: true; account?: "sent" | "failed"; replyBy?: "email" | "whatsapp" } | { ok: false; error: string; tooMany?: true };
 
 function optionalUuid(value: FormDataEntryValue | null): string | null {
   if (typeof value !== "string") return null;
@@ -28,6 +29,7 @@ export async function submitLead(formData: FormData): Promise<LeadState> {
   const contact = checkRequestContact(formData);
   if (!contact.ok) return { ok: false, error: contact.error.en };
   const { email, whatsapp } = contact;
+  if (await tooManyFromHere("request", 20)) return { ok: false, error: TOO_MANY.en, tooMany: true };
   const result = await createLead({
     email,
     budget_range: formData.get("budget_range") as string,

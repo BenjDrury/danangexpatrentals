@@ -21,15 +21,14 @@ function openChatWith(companyId: string, leads: PartnerLead[]): Promise<string |
 }
 
 /**
- * Opens the chat with a renter who asked about one of the company's homes, was introduced by us, or is in a chat with it
- * already. Anyone else needs a home that is close to their request: see writeAboutHomes.
+ * Opens the chat with a renter who asked about one of the company's homes, or is in a chat with it already. Anyone else needs a home that is close to their request: see writeAboutHomes.
  */
 export async function startChat(personId: string): Promise<{ chatId?: string; error?: true }> {
   const session = await requirePartner();
   if (!session || session.isAdmin) return { error: true };
   const leads = (await getLeadsForCompany(session.estateCompanyId)).filter((l) => l.personId === personId);
   if (!leads.length) return { error: true };
-  if (!leads.some((l) => l.kind === "own" || l.introApprovedAt || l.inChat)) return { error: true };
+  if (!leads.some((l) => l.kind === "own" || l.inChat)) return { error: true };
   const chatId = await openChatWith(session.estateCompanyId, leads);
   if (!chatId) return { error: true };
   await captureServer("chat_opened", { source: leads.some((l) => l.kind === "own") ? "own_request" : "area_request", lead_id: leads[0].id }, session);

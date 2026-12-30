@@ -1,6 +1,6 @@
 import type { Apartment } from "types";
-import { checkAiAllowance, recordAiUsage } from "@/lib/ai/usage";
-import { APIFY_POST_COST_USD, apifyConfigured, fetchFacebookPost } from "./apify-post";
+import { reserveAi } from "@/lib/ai/usage";
+import { APIFY_MAX_CHARGE_USD, APIFY_POST_COST_USD, apifyConfigured, fetchFacebookPost } from "./apify-post";
 import type { ListingDraft } from "./draft";
 import { parseFacebookPostLink } from "./facebook-url";
 import { draftFromPostText, type ImportFailure } from "./from-text";
@@ -65,17 +65,17 @@ export async function draftFromFacebookLink(input: {
 
   if (!scraped) {
     if (!apifyConfigured()) return { error: "unavailable" };
-    const allowance = await checkAiAllowance("listing_link_fetch", input.estateCompanyId);
-    if (!allowance.ok) return { error: allowance.reason };
+    const reserved = await reserveAi({
+      feature: "listing_link_fetch",
+      estateCompanyId: input.estateCompanyId,
+      userId: input.userId,
+      model: "apify/facebook-posts-scraper",
+      maxCostUsd: APIFY_MAX_CHARGE_USD,
+    });
+    if (!reserved.ok) return { error: reserved.reason };
     try {
       const fetched = await fetchFacebookPost(parsed.url);
-      await recordAiUsage({
-        feature: "listing_link_fetch",
-        estateCompanyId: input.estateCompanyId,
-        userId: input.userId,
-        model: "apify/facebook-posts-scraper",
-        costUsd: APIFY_POST_COST_USD,
-      });
+      await reserved.settle(APIFY_POST_COST_USD);
       if (!fetched?.text) return { error: "not_found" };
       text = fetched.text;
       photos = await copyPhotosToCompany(input.estateCompanyId, fetched.imageUrls);

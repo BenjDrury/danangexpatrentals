@@ -1,5 +1,6 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { sendStudioFeedback, type FeedbackResult } from "@/app/(studio)/feedback-actions";
 import { Button } from "@/components/ui";
@@ -17,7 +18,7 @@ const ERRORS: Record<NonNullable<FeedbackResult["error"]>, MessageKey> = {
 
 const THANKS_MS = 4500;
 
-/** On every studio page: write what works or not, without leaving the page. */
+/** On every studio page except an open chat, where it would cover the send button: write what works or not. */
 export function FeedbackButton() {
   const { t, locale } = useLocale();
   const [view, setView] = useState<"closed" | "form" | "thanks">("closed");
@@ -25,6 +26,7 @@ export function FeedbackButton() {
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<MessageKey | null>(null);
   const openerRef = useRef<HTMLButtonElement>(null);
+  const inChat = usePathname().startsWith("/chats/");
 
   useEffect(() => {
     if (view !== "thanks") return;
@@ -67,6 +69,7 @@ export function FeedbackButton() {
     }
   }
 
+  if (inChat) return null;
   return (
     <div className="fixed bottom-4 right-4 z-40 flex flex-col items-end gap-3 print:hidden">
       {view === "form" ? (

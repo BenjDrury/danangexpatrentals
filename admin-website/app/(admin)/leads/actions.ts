@@ -110,7 +110,7 @@ export async function generateLeadEmailWithAi(
   const admin = await requireAdmin();
   if (!admin) return { error: "Unauthorized." };
   try {
-    const r = await generateAiOutreach(leadId, instructions);
+    const r = await generateAiOutreach(leadId, instructions.slice(0, 2000));
     const f = r.filters;
     const parts = [
       f.area_ids.length ? `areas: ${f.area_ids.join(", ")}` : null,

@@ -6,6 +6,7 @@ import { addCameFrom } from "@/lib/came-from";
 import { capture } from "@/lib/analytics";
 import { usePick } from "@/components/useLang";
 import { submitLead, type LeadState } from "@/app/actions/lead";
+import { TOO_MANY } from "@/lib/form-limit-text";
 import { AccountAfterRequest, CreateAccountBox } from "@/app/components/RenterAccount";
 import { checkRequestContact } from "@/lib/request-contact";
 import { useSavedRequestDetails } from "@/app/hooks/useSavedRequestDetails";
@@ -285,7 +286,7 @@ function InquiryForm({
 
       {problem || (!isPending && state.error) ? (
         <p role="alert" className="rounded-quieter bg-red-50 px-4 py-3 text-sm font-medium text-red-800">
-          {problem ? t(problem.en, problem.vi) : state.error}
+          {problem ? t(problem.en, problem.vi) : !state.ok && state.tooMany ? t(TOO_MANY.en, TOO_MANY.vi) : state.error}
         </p>
       ) : null}
 

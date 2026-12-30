@@ -124,6 +124,7 @@ export async function POST(request: Request) {
     agent_name: str(body.agent_name, 80),
   });
 
+  if (!result.ok && result.tooMany) return json({ ok: false, error: "Too many requests. Try again later." }, 429, { "Retry-After": "3600" });
   if (!result.ok) return json({ ok: false, error: result.error }, 502);
 
   return json(

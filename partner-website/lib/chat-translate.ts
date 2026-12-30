@@ -1,6 +1,6 @@
 import { findContact, type ChatLang, type ChatTranslateError } from "types";
-import { chatJson, openAiConfigured } from "@/lib/ai/openai";
-import { canPayForTranslation, recordAiUsage } from "@/lib/ai/usage";
+import { chatJson, maxCostUsd, openAiConfigured } from "@/lib/ai/openai";
+import { canPayForTranslation, reserveAi } from "@/lib/ai/usage";
 import { getServiceRoleClient } from "@/lib/supabase/server";
 
 /**
@@ -78,21 +78,17 @@ export async function translateMessage(input: {
 
   const source = data.body!;
   const row = () => service.from("chat_translations");
+  const call = { model: MODEL, system: systemPrompt(input.lang), user: JSON.stringify({ lines: filledLines(source) }), maxTokens: 3000 };
   try {
-    const { data: answer, costUsd } = await chatJson<{ translations?: unknown }>({
-      model: MODEL,
-      system: systemPrompt(input.lang),
-      user: JSON.stringify({ lines: filledLines(source) }),
-      maxTokens: 3000,
-      timeoutMs: 28_000,
-    });
-    await recordAiUsage({
+    const reserved = await reserveAi({
       feature: "chat_translate",
       estateCompanyId: input.companyId,
       userId: input.companyId ? input.userId : null,
       model: MODEL,
-      costUsd,
+      maxCostUsd: maxCostUsd(call),
     });
+    if (!reserved.ok) throw new Error(`no money set aside: ${reserved.reason}`);
+    const answer = await chatJson<{ translations?: unknown }>({ ...call, timeoutMs: 28_000, onCost: reserved.settle });
     const text = checkedTranslation(source, answer?.translations);
     if (!text) throw new Error("the answer is not a clean translation");
     const { error: notSaved } = await row().update({ body: text }).eq("message_id", input.messageId).eq("lang", input.lang);

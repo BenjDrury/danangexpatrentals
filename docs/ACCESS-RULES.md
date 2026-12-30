@@ -84,8 +84,8 @@ its random name, so it carries no text, only the signal to load again. Realtors 
 **Writing to a renter first** (`partner-website/lib/request-match.ts`, supabase/90-one-first-message.sql). A realtor picks
 1 to 5 of their live homes that are close to the request in area, price and bedrooms. The server checks them again and writes
 the message. The database refuses a second one until the renter answers. Realtors see the rough price and bedrooms of the
-homes a renter asked about, never which homes. Renters who asked about the realtor's own home, and those we introduced, can be
-written to directly.
+homes a renter asked about, never which homes. Only renters who asked about the realtor's own home can be
+written to freely; those we introduced get the same first message.
 
 **Viewings in the chat** (supabase/88-chat-viewings.sql). A realtor suggests times for a home of their own company; only the
 renter of that chat confirms or declines; both can cancel. The meeting place follows the rule for realtors' messages: no
@@ -104,6 +104,13 @@ Only that company and the admin see it. Renters do not see the status.
 the chat can have a message translated, and only one from the other side. OpenAI gets that one text and nothing about who
 wrote it. The text is untrusted: the model has no tools and no other data, and its answer is refused when it holds a
 link or contact detail that the message does not have. Always show it as plain text.
+
+**Platform performance** (supabase/92-platform-days.sql). Every realtor sees the same daily totals for the whole site: visits,
+homes viewed, and the share of partner accounts. Never numbers of one other realtor or home.
+
+**Limits** (supabase/91-limits.sql, tested by `scripts/run/test-limits.mjs`). Anything a visitor or realtor can trigger that
+costs money, sends email or fills storage needs a limit in the database, not only in the app. A paid AI call first sets its
+highest cost aside (`ai_reserve`).
 
 **A file upload.** Realtors write only inside `apartments/<their company id>/`. A file opens for anyone who has its
 address, so never store private documents in these buckets.

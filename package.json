@@ -31,6 +31,9 @@
     "@turf/union": "^7.5.1",
     "jsqr": "^1.4.0",
     "pg": "^8.13.0",
-    "sharp": "^0.34.5"
+    "sharp": "^0.35.6"
+  },
+  "overrides": {
+    "sharp": "$sharp"
   }
 }

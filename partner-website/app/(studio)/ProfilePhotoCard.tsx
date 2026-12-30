@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
+import { uploadErrorKey } from "@/lib/upload-error";
 import { LOGO_ACCEPT, uploadCompanyLogo } from "@/lib/company-logo";
 import { useLocale } from "@/lib/i18n/LocaleProvider";
 import { saveCompanyLogo } from "./settings/actions";
@@ -23,7 +24,7 @@ export function ProfilePhotoCard({ companyId }: { companyId: string }) {
     setError(null);
     try {
       const { url, error: uploadError } = await uploadCompanyLogo(companyId, file);
-      const result = url ? await saveCompanyLogo(url) : { error: uploadError };
+      const result = url ? await saveCompanyLogo(url) : { error: t(uploadErrorKey(uploadError)) };
       if (result.error) setError(result.error);
       else router.refresh();
     } catch {

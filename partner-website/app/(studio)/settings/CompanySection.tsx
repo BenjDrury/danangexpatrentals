@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
+import { uploadErrorKey } from "@/lib/upload-error";
 import { LOGO_ACCEPT, uploadCompanyLogo } from "@/lib/company-logo";
 import { capture } from "@/lib/analytics";
 import { isOwnLogo } from "@/lib/own-logo";
@@ -50,7 +51,7 @@ export function CompanySection({ company }: { company: CompanyView }) {
     void (async () => {
       const { url, error: uploadError } = await uploadCompanyLogo(company.id, file);
       setUploading(false);
-      if (uploadError) setError(uploadError);
+      if (uploadError) setError(t(uploadErrorKey(uploadError)));
       if (url) {
         setLogoUrl(url);
         capture("partner_company_logo_uploaded");

@@ -4,6 +4,7 @@ import { useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { useLocale } from "@/lib/i18n/LocaleProvider";
+import { uploadErrorKey } from "@/lib/upload-error";
 import { Section } from "@/components/ui";
 import { saveListingPhotos } from "../actions";
 
@@ -68,7 +69,7 @@ export function ListingPhotosEditor({
       contentType: file.type || "image/jpeg",
     });
     if (error) {
-      setUploadError(error.message);
+      setUploadError(t(uploadErrorKey(error.message)));
       return null;
     }
     const { data } = supabase.storage.from("apartments").getPublicUrl(path);

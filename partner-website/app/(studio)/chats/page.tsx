@@ -9,7 +9,7 @@ export default async function ChatsPage() {
   const [chats, leads] = await Promise.all([listChats(session.estateCompanyId), getLeadsForCompany(session.estateCompanyId)]);
   return (
     <ChatsView chats={chats}>
-      <OutsideChat leads={leads} senderName={session.profile.display_name ?? null} readOnly={session.isAdmin} example={!chats.length} />
+      <OutsideChat leads={leads} senderName={session.profile.display_name ?? null} readOnly={session.isAdmin} />
     </ChatsView>
   );
 }

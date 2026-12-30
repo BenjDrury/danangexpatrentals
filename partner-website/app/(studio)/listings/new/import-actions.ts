@@ -31,7 +31,6 @@ export async function importListingFromPost(postText: string): Promise<ImportLis
       filled_fields: filled,
       post_chars: postText.trim().length,
       model: LISTING_IMPORT_MODEL,
-      cost_usd: Math.round(result.costUsd * 10000) / 10000,
     },
     session,
   );

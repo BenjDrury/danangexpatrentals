@@ -5,7 +5,7 @@
  */
 
 const ACTOR = "apify~facebook-posts-scraper";
-const MAX_CHARGE_USD = 0.02;
+export const APIFY_MAX_CHARGE_USD = 0.02;
 /** What one fetch is booked at in our ledger (Apify bills per event, not per token). */
 export const APIFY_POST_COST_USD = 0.005;
 
@@ -21,7 +21,7 @@ export async function fetchFacebookPost(url: string): Promise<FetchedPost | null
   const token = process.env.APIFY_TOKEN?.trim();
   if (!token) throw new Error("APIFY_TOKEN is not set.");
   const res = await fetch(
-    `https://api.apify.com/v2/acts/${ACTOR}/run-sync-get-dataset-items?timeout=60&maxTotalChargeUsd=${MAX_CHARGE_USD}`,
+    `https://api.apify.com/v2/acts/${ACTOR}/run-sync-get-dataset-items?timeout=60&maxTotalChargeUsd=${APIFY_MAX_CHARGE_USD}`,
     {
       method: "POST",
       signal: AbortSignal.timeout(75_000),

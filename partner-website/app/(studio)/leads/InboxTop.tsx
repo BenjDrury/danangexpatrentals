@@ -1,9 +1,10 @@
 "use client";
 
 import { useEffect, useState, useTransition } from "react";
+import { MessagesTop } from "@/app/(studio)/chats/MessagesTop";
 import { saveEmailSettings } from "@/app/(studio)/email-settings-actions";
 import { EmailSettingsCard } from "@/components/EmailSettingsCard";
-import { Button, PageHeader, inputClass } from "@/components/ui";
+import { Button, inputClass } from "@/components/ui";
 import { EMAIL_KEYS, rememberNo, saidNoRecently, type AskKey } from "@/lib/email-ask";
 import type { EmailSettings } from "@/lib/email-settings";
 import { useLocale } from "@/lib/i18n/LocaleProvider";
@@ -14,7 +15,7 @@ function questionsFor(s: EmailSettings): AskKey[] {
   return EMAIL_KEYS.filter((key) => s[key] === false);
 }
 
-/** Inbox heading. Email settings sit behind the icon; only what is missing is asked about here. */
+/** Heading of the open requests. Email settings sit behind the icon; only what is missing is asked about here. */
 export function InboxTop({ emails, readOnly }: { emails: EmailSettings; readOnly: boolean }) {
   const { t, locale } = useLocale();
   const [current, setCurrent] = useState(emails);
@@ -37,25 +38,26 @@ export function InboxTop({ emails, readOnly }: { emails: EmailSettings; readOnly
 
   return (
     <div className="space-y-4">
-      {/* Not in PageHeader's actions: those wrap below the title on a phone. */}
-      <div className="flex items-start justify-between gap-3">
-        <PageHeader title={t("leads.title")} subtitle={t("leads.subtitle")} />
-        <button
-          type="button"
-          aria-expanded={open}
-          aria-label={t("emails.settings")}
-          title={t("emails.settings")}
-          onClick={() => setOpen((v) => !v)}
-          className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-md border transition ${
-            open ? "border-ocean/40 bg-ocean/10 text-ocean" : "border-line bg-white text-muted hover:text-ocean"
-          }`}
-        >
-          <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-            <circle cx="12" cy="12" r="3" />
-            <path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2v.2a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-2.9-1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.7 1.7 0 0 0 3.1 14H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.2-2.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.7 1.7 0 0 0 10 3.1V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 2.9 1.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0 1.2 2.9h.1a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z" />
-          </svg>
-        </button>
-      </div>
+      <MessagesTop
+        tab="requests"
+        action={
+          <button
+            type="button"
+            aria-expanded={open}
+            aria-label={t("emails.settings")}
+            title={t("emails.settings")}
+            onClick={() => setOpen((v) => !v)}
+            className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-md border transition ${
+              open ? "border-ocean/40 bg-ocean/10 text-ocean" : "border-line bg-white text-muted hover:text-ocean"
+            }`}
+          >
+            <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+              <circle cx="12" cy="12" r="3" />
+              <path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2v.2a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-2.9-1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.7 1.7 0 0 0 3.1 14H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.2-2.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.7 1.7 0 0 0 10 3.1V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 2.9 1.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0 1.2 2.9h.1a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z" />
+            </svg>
+          </button>
+        }
+      />
 
       {open ? (
         <EmailSettingsCard settings={current} readOnly={readOnly} source="inbox" onSaved={setCurrent} />

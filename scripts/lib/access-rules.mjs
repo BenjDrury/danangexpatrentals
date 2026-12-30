@@ -60,6 +60,7 @@ export const TABLES = {
   estate_company_integration_secrets: "server",
   lead_viewing_replies: "server",
   listing_visitors: "server",
+  platform_days: "server",
   partner_lead_alerts: "server",
   partner_lead_notified: "server",
   renter_login_requests: "server",
@@ -92,14 +93,14 @@ export const VISITOR_INSERTS = {
 };
 
 export const VISITOR_FUNCTIONS = [
-  "apartment_value_score", "log_lead_auto_email", "public_apartment_counts", "public_listing_source",
+  "apartment_value_score", "lead_auto_reply_allowed", "log_lead_auto_email", "public_apartment_counts", "public_listing_source",
   "record_listing_view", "record_listings_seen", "search_public_listings", "verified_company_ids",
 ];
 
 /** Also open to signed-in users. Each checks who is asking, or runs under that person's own table rules. */
 export const SIGNED_IN_FUNCTIONS = [
   ...VISITOR_FUNCTIONS,
-  "claim_my_company", "expire_stale_customers", "is_admin", "is_staff", "latest_lead_id", "my_company_id",
+  "claim_my_company", "expire_stale_customers", "is_admin", "is_staff", "latest_lead_id", "my_company_has_room", "my_company_id",
   "answer_my_viewing", "my_chat_messages", "my_chats", "my_renter_requests", "my_viewing", "norm_phone_id", "realtor_status_label", "renter_asked_listings",
   "send_my_chat_message", "stop_my_chat",
 ];
@@ -109,6 +110,7 @@ export const NO_LOGIN_CHECK = {
   "admin-website/app/auth/callback/route.ts": "Finishes a login.",
   "admin-website/app/login/actions.ts": "The login form.",
   "admin-website/lib/supabase/server.ts": "Creates the client.",
+  "admin-website/lib/email/ai-outreach.ts": "Callers check for an admin.",
   "partner-website/app/alerts/unsubscribe/page.tsx": "Needs the secret token from the email.",
   "partner-website/app/api/chat-alert/route.ts": "Takes only a message's id, emails the other side of that chat at most once per unread batch, and always gives the same answer.",
   "partner-website/app/api/chat-translate/route.ts": "Checks the renter's own login token; the database then checks that the message is in their chat.",
@@ -128,6 +130,7 @@ export const NO_LOGIN_CHECK = {
   "partner-website/lib/data/company.ts": "Callers check the login and pass that person's company.",
   "partner-website/lib/data/leads.ts": "Callers check the login and pass that person's company.",
   "partner-website/lib/data/open-requests.ts": "Returns only the rough facts lib/open-request.ts lets through, nothing a renter typed.",
+  "partner-website/lib/data/platform-days.ts": "Daily totals of the whole site, the same for every realtor. The page checks the login.",
   "partner-website/lib/data/quick-listing.ts": "Checks the signed token from the email.",
   "partner-website/lib/data/reminders.ts": "Callers check the login and pass that person's id.",
   "partner-website/lib/lead-alerts.ts": "Runs from the daily job, which checks its secret, and from api/lead-alert for one new request.",

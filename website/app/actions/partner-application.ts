@@ -7,6 +7,7 @@ import {
 } from "backend";
 import { supabase } from "@/lib/supabase";
 import { Resend } from "resend";
+import { refusedByLimit, TOO_MANY, tooManyFromHere } from "@/lib/form-limits";
 import { captureServer } from "@/lib/analytics-server";
 import { PARTNERS_WHATSAPP_URL } from "@/app/lib/contact-links";
 
@@ -40,6 +41,10 @@ export async function submitPartnerApplication(
     return { ok: false, error: "WhatsApp number is required." };
   }
 
+  const vi = formData.get("source") === "website_vi";
+  const tooMany = { ok: false as const, error: vi ? TOO_MANY.vi : TOO_MANY.en };
+  if (await tooManyFromHere("partner", 5)) return tooMany;
+
   const application = {
     name,
     email,
@@ -49,11 +54,12 @@ export async function submitPartnerApplication(
     role,
     areas,
     inventory_note: inventoryNote,
-    source: formData.get("source") === "website_vi" ? "website_vi" : "website",
+    source: vi ? "website_vi" : "website",
   };
 
   if (process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY) {
     const { error } = await supabase.from("partner_applications").insert(application);
+    if (refusedByLimit(error)) return tooMany;
     if (error) {
       console.error("Supabase partner application insert error:", error);
       return {

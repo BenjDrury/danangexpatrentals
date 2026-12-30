@@ -6,6 +6,7 @@ import { USAGE_POLICY_SHORT } from "@/lib/ai-policy";
 import { clientKey, json, optionsResponse, rateLimited } from "@/lib/api-utils";
 
 export const dynamic = "force-dynamic";
+import { refusedByLimit } from "@/lib/form-limits";
 
 const resend = new Resend(process.env.RESEND_API_KEY);
 
@@ -95,6 +96,7 @@ export async function POST(request: Request) {
       inventory_note: details,
       source: "ai_agent",
     });
+    if (refusedByLimit(error)) return json({ ok: false, error: "Too many requests. Try again later." }, 429, { "Retry-After": "3600" });
     if (error) {
       console.error("Owner application insert error:", error);
       return json({ ok: false, error: "Could not save the application. Try again later." }, 502);

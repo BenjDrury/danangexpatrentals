@@ -15,9 +15,9 @@ const SETTINGS_LINKS: { href: string; key: MessageKey }[] = [
 const LINKS: { href: string; key: MessageKey }[] = [
   { href: "/", key: "nav.home" },
   { href: "/chats", key: "nav.chats" },
-  { href: "/leads", key: "nav.leads" },
   { href: "/listings", key: "nav.listings" },
   { href: "/contacts", key: "nav.contacts" },
+  { href: "/performance", key: "nav.performance" },
   { href: "/guides", key: "nav.guides" },
 ];
 
@@ -61,7 +61,10 @@ export function StudioNav({ isAdmin, hasCompany }: { isAdmin?: boolean; hasCompa
         const active =
           link.href === "/"
             ? pathname === "/"
-            : pathname === link.href || pathname.startsWith(`${link.href}/`);
+            : pathname === link.href ||
+              pathname.startsWith(`${link.href}/`) ||
+              // Open requests are the second tab of Messages.
+              (link.href === "/chats" && pathname === "/leads");
         return (
           <Link
             key={link.href}

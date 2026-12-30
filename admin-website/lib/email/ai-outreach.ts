@@ -1,5 +1,5 @@
 import type { Lead } from "@/lib/data/leads";
-import { createClient } from "@/lib/supabase/server";
+import { createClient, getServiceRoleClient } from "@/lib/supabase/server";
 import {
   matchAreaIds,
   toEmailListing,
@@ -11,6 +11,29 @@ import { renderEmailHtml, type EmailListing } from "@/lib/email/outreach-templat
 const MODEL = process.env.OPENAI_OUTREACH_MODEL?.trim() || "gpt-4o-mini";
 const WRITER_MODEL = process.env.OPENAI_OUTREACH_WRITER_MODEL?.trim() || "gpt-4o";
 const MAX_LISTINGS = 5;
+/** Kept apart from the budget of Partner Studio. */
+const DEFAULT_MONTHLY_BUDGET_USD = 5;
+/** USD per 1M tokens, [input, output]. Unknown models count as the dearest one here. */
+const PRICING: Record<string, [number, number]> = { "gpt-4o-mini": [0.15, 0.6], "gpt-4o": [2.5, 10] };
+
+/** Sets the most a call can cost aside before it is made (supabase/91-limits.sql). Returns how to enter the real cost. */
+async function reserve(model: string, maxCost: number): Promise<(cost: number) => Promise<void>> {
+  const service = getServiceRoleClient();
+  if (!service) throw new Error("SUPABASE_SERVICE_ROLE_KEY is not set.");
+  const set = Number(process.env.ADMIN_AI_MONTHLY_BUDGET_USD || NaN);
+  const { data, error } = await service
+    .rpc("ai_reserve", {
+      p_feature: "admin_outreach", p_company: null, p_user: null, p_model: model, p_max_cost: maxCost,
+      p_budget: Number.isFinite(set) && set >= 0 ? set : DEFAULT_MONTHLY_BUDGET_USD,
+    })
+    .single<{ outcome: string; usage_id: number | null }>();
+  if (error || !data) throw new Error("Could not check the AI budget. Try again.");
+  if (data.outcome !== "ok") throw new Error("This month's budget for AI emails is used up. Raise ADMIN_AI_MONTHLY_BUDGET_USD to continue.");
+  return async (cost) => {
+    const { error: notSettled } = await service.rpc("ai_settle", { p_id: data.usage_id, p_cost: Math.round(cost * 100000) / 100000 });
+    if (notSettled) console.error("ai_settle:", notSettled.message);
+  };
+}
 
 type Filters = {
   area_ids: string[];
@@ -37,8 +60,12 @@ async function chatJson<T>(
 ): Promise<T> {
   const key = process.env.OPENAI_API_KEY?.trim();
   if (!key) throw new Error("OPENAI_API_KEY is not set.");
+  const content = JSON.stringify(user);
+  const [pin, pout] = PRICING[model] ?? PRICING["gpt-4o"];
+  const settle = await reserve(model, ((system.length + content.length + 100) * pin + maxTokens * pout) / 1e6);
   const res = await fetch("https://api.openai.com/v1/chat/completions", {
     method: "POST",
+    signal: AbortSignal.timeout(60_000),
     headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` },
     body: JSON.stringify({
       model,
@@ -47,12 +74,16 @@ async function chatJson<T>(
       response_format: { type: "json_object" },
       messages: [
         { role: "system", content: system },
-        { role: "user", content: JSON.stringify(user) },
+        { role: "user", content },
       ],
     }),
   });
-  if (!res.ok) throw new Error(`OpenAI error ${res.status}: ${(await res.text()).slice(0, 200)}`);
+  if (!res.ok) {
+    await settle(0);
+    throw new Error(`OpenAI error ${res.status}: ${(await res.text()).slice(0, 200)}`);
+  }
   const json = await res.json();
+  if (json.usage) await settle(((json.usage.prompt_tokens ?? 0) * pin + (json.usage.completion_tokens ?? 0) * pout) / 1e6);
   return JSON.parse(json.choices?.[0]?.message?.content ?? "{}") as T;
 }
 

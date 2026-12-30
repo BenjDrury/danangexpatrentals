@@ -10,6 +10,7 @@ import { WHATSAPP_URL } from "@/app/lib/contact-links";
 import { apartmentPath } from "@/lib/area-utils";
 import { absoluteUrl } from "@/lib/seo";
 import { sendLeadAutoReply } from "@/lib/lead-auto-reply";
+import { refusedByLimit, TOO_MANY } from "@/lib/form-limits";
 
 const resend = new Resend(process.env.RESEND_API_KEY);
 
@@ -36,7 +37,7 @@ export type LeadInput = {
   agent_name?: string | null;
 };
 
-export type LeadResult = { ok: true } | { ok: false; error: string };
+export type LeadResult = { ok: true } | { ok: false; error: string; tooMany?: true };
 
 async function listingSummary(apartmentId: string | null): Promise<string | null> {
   if (!apartmentId) return null;
@@ -87,6 +88,7 @@ export async function createLead(input: LeadInput): Promise<LeadResult> {
 
   if (process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY) {
     let { error } = await supabase.from("leads").insert({ ...lead, notes: input.notes || null });
+    if (refusedByLimit(error)) return { ok: false, error: TOO_MANY.en, tooMany: true };
     // Never lose a lead over the optional notes column.
     if (error) ({ error } = await supabase.from("leads").insert(lead));
     if (error && (apartmentId || areaId)) {
@@ -144,8 +146,10 @@ export async function createLead(input: LeadInput): Promise<LeadResult> {
     }
   }
 
-  // Same email the admin lead page suggests, sent to whoever made the request.
-  if (email) {
+  // Same email the admin lead page suggests, sent to whoever made the request. Not again and again to one address.
+  const mayReply = email ? await supabase.rpc("lead_auto_reply_allowed", { p_lead: leadId }) : null;
+  if (mayReply?.error) console.error("lead_auto_reply_allowed:", mayReply.error.message);
+  if (email && mayReply?.data === true) {
     await sendLeadAutoReply({
       id: leadId,
       email,

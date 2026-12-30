@@ -2,7 +2,7 @@ import { getServiceRoleClient } from "@/lib/supabase/server";
 import { isWhatsAppLoginEmail } from "@/lib/whatsapp-account";
 import { getUsdVndRate } from "@/lib/fx";
 import { scrubContact } from "@/lib/scrub-contact";
-import { assessLeadFit, bestFittingListing, type LeadFit } from "@/lib/lead-fit";
+import { assessLeadFit, bestFittingListing, parseMoveDate, parseStayMonths, type LeadFit } from "@/lib/lead-fit";
 import { type MatchingHome } from "@/lib/first-message";
 import { validityPublicCutoffIso } from "@/lib/listing-validity";
 import { homeRange, readBudget } from "@/lib/open-request";
@@ -75,6 +75,20 @@ export const OPEN_STATUSES = ["open", "waiting_realtor"];
 
 /** Kept here too for existing imports. */
 export { scrubContact };
+
+/**
+ * Some notes for stay and move-in run on and name the person or their children. Until the company may see who it is,
+ * a long note is cut down to the date or number of months in it.
+ */
+function factOnly(text: string | null, all: boolean, read: (text: string) => string | null): string | null {
+  const clean = scrubContact(text, 80);
+  return all || !text || text.trim().length <= 30 ? clean : read(text);
+}
+
+function stayText(text: string): string | null {
+  const months = parseStayMonths(text);
+  return months ? `${Math.round(months * 2) / 2} ${months === 1 ? "month" : "months"}` : null;
+}
 
 /** Many renters type their area instead of picking one. Words that point to an area. */
 const AREA_WORDS: Record<string, string[]> = {
@@ -348,8 +362,8 @@ export async function getLeadsForCompany(companyId: string): Promise<PartnerLead
       // With a listing, this is only that listing's area again, not something they typed.
       wanted: l.apartment_id ? null : scrubContact(l.preferred_area),
       budget: scrubContact(l.budget_range, 80),
-      moveDate: scrubContact(l.move_date, 80),
-      stay: scrubContact(l.length_of_stay, 80),
+      moveDate: factOnly(l.move_date, showContact, (x) => parseMoveDate(x)),
+      stay: factOnly(l.length_of_stay, showContact, stayText),
       apartment: ownListing ? { id: ownListing.id, title: ownListing.title } : null,
       matchingListing: best ? { id: best.listing.id, title: best.listing.title } : null,
       fit,

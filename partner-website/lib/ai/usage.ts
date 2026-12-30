@@ -2,7 +2,8 @@ import { getServiceRoleClient } from "@/lib/supabase/server";
 
 /**
  * Spend guard for paid API calls from Partner Studio (OpenAI, Apify): a per-company daily count per
- * feature and one global monthly budget, both from env. Every call is logged in public.ai_usage.
+ * feature and one global monthly budget, both from env. Every call is logged in public.ai_usage
+ * before it is made.
  */
 
 /**
@@ -40,51 +41,49 @@ export async function canPayForTranslation(): Promise<boolean> {
   return all < monthlyBudget() && own < envNumber("CHAT_TRANSLATE_MONTHLY_BUDGET_USD", DEFAULT_MONTHLY_TRANSLATE_USD);
 }
 
-export type AiAllowance = { ok: true } | { ok: false; reason: "daily_limit" | "budget" | "unavailable" };
+/** `settle` replaces the amount set aside by what the call really cost. Without it, the full amount stays counted. */
+export type AiReservation =
+  | { ok: true; settle: (costUsd: number) => Promise<void> }
+  | { ok: false; reason: "daily_limit" | "budget" | "unavailable" };
 
-export async function checkAiAllowance(feature: AiFeature, estateCompanyId: string): Promise<AiAllowance> {
-  const service = getServiceRoleClient();
-  if (!service) return { ok: false, reason: "unavailable" };
-
-  const dayStart = new Date(Date.now() - 24 * 3600 * 1000);
-
-  const [spent, { count, error: dayError }] = await Promise.all([
-    spentThisMonth(service),
-    service
-      .from("ai_usage")
-      .select("id", { count: "exact", head: true })
-      .eq("feature", feature)
-      .eq("estate_company_id", estateCompanyId)
-      .gte("created_at", dayStart.toISOString()),
-  ]);
-  // Cannot see the ledger: do not spend blind.
-  if (spent === null || dayError) return { ok: false, reason: "unavailable" };
-
-  if (spent >= monthlyBudget()) {
-    return { ok: false, reason: "budget" };
-  }
-  if ((count ?? 0) >= envNumber("PARTNER_AI_DAILY_PER_COMPANY", DEFAULT_DAILY_PER_COMPANY)) {
-    return { ok: false, reason: "daily_limit" };
-  }
-  return { ok: true };
-}
-
-export async function recordAiUsage(input: {
+/**
+ * Sets the most a call can cost aside before it is made, one at a time in the database (supabase/91-limits.sql). So
+ * failed calls count, and many clicks at once cannot pass a limit together. No reservation, no call.
+ */
+export async function reserveAi(input: {
   feature: AiFeature;
   estateCompanyId: string | null;
   /** Someone with a Studio or admin profile; null for a renter. */
   userId: string | null;
   model: string;
-  costUsd: number;
-}): Promise<void> {
+  maxCostUsd: number;
+}): Promise<AiReservation> {
   const service = getServiceRoleClient();
-  if (!service) return;
-  const { error } = await service.from("ai_usage").insert({
-    feature: input.feature,
-    estate_company_id: input.estateCompanyId,
-    user_id: input.userId,
-    model: input.model,
-    cost_usd: Math.round(input.costUsd * 100000) / 100000,
-  });
-  if (error) console.error("recordAiUsage", error.message);
+  if (!service) return { ok: false, reason: "unavailable" };
+  const translate = input.feature === "chat_translate";
+  const { data, error } = await service
+    .rpc("ai_reserve", {
+      p_feature: input.feature,
+      p_company: input.estateCompanyId,
+      p_user: input.userId,
+      p_model: input.model,
+      p_max_cost: input.maxCostUsd,
+      p_budget: monthlyBudget(),
+      p_feature_budget: translate ? envNumber("CHAT_TRANSLATE_MONTHLY_BUDGET_USD", DEFAULT_MONTHLY_TRANSLATE_USD) : null,
+      // Translations are limited per person, in chat_translate_start.
+      p_daily: translate ? null : envNumber("PARTNER_AI_DAILY_PER_COMPANY", DEFAULT_DAILY_PER_COMPANY),
+    })
+    .single<{ outcome: "ok" | "budget" | "daily_limit"; usage_id: number | null }>();
+  if (error || !data) {
+    console.error("ai_reserve:", error?.message);
+    return { ok: false, reason: "unavailable" };
+  }
+  if (data.outcome !== "ok") return { ok: false, reason: data.outcome };
+  return {
+    ok: true,
+    settle: async (costUsd) => {
+      const { error: notSettled } = await service.rpc("ai_settle", { p_id: data.usage_id, p_cost: Math.round(costUsd * 100000) / 100000 });
+      if (notSettled) console.error("ai_settle:", notSettled.message);
+    },
+  };
 }

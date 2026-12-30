@@ -4,28 +4,34 @@ import Link from "next/link";
 import { useCallback, useState, type ReactNode } from "react";
 import { chatWhen } from "types";
 import { LeadStatusTag } from "@/components/LeadStatusSelect";
-import { PageHeader } from "@/components/ui";
 import type { ChatSummary, OpenChat } from "@/lib/data/chats";
 import { useLocale } from "@/lib/i18n/LocaleProvider";
 import { useChatUpdates } from "@/lib/use-chat-updates";
 import { ChatWindow } from "./ChatWindow";
+import { ExampleInbox } from "./ExampleInbox";
+import { MessagesTop } from "./MessagesTop";
+import { NewChat, type ChatDraft } from "./NewChat";
 
 /** The list of chats, and the open one next to it. On a phone one at a time. */
 export function ChatsView({
   chats: initial,
   open,
+  draft,
   homes = [],
   readOnly = false,
   children,
 }: {
   chats: ChatSummary[];
   open?: OpenChat;
+  /** A chat that starts with the first message about a home. */
+  draft?: ChatDraft;
   homes?: { id: string; title: string }[];
   readOnly?: boolean;
   /** Shown above the list: requests from renters no chat reaches. */
   children?: ReactNode;
 }) {
   const { t } = useLocale();
+  const full = !!open || !!draft;
   const [chats, setChats] = useState(initial);
 
   const refresh = useCallback(async () => {
@@ -41,13 +47,14 @@ export function ChatsView({
 
   return (
     // The animation would keep an open chat from filling the screen of a phone.
-    <div className={open ? "space-y-5" : "space-y-5 animate-fade-up"}>
-      <div className={open ? "hidden lg:block" : ""}>
-        <PageHeader title={t("chats.title")} subtitle={t("chats.subtitle")} />
+    <div className={full ? "space-y-5" : "space-y-5 animate-fade-up"}>
+      <div className={full ? "hidden lg:block" : ""}>
+        <MessagesTop tab={draft ? "requests" : "chats"} />
       </div>
       {children}
+      {!chats.length && !full ? <ExampleInbox /> : (
       <div className="grid items-start gap-4 lg:grid-cols-[18rem_minmax(0,1fr)]">
-        <div className={open ? "hidden lg:block" : ""}>
+        <div className={full ? "hidden lg:block" : ""}>
           {chats.length ? (
             <ul className="divide-y divide-line/70 overflow-hidden rounded-lg border border-line/80 bg-white lg:max-h-[calc(100dvh-10rem)] lg:overflow-y-auto">
               {chats.map((c) => (
@@ -57,15 +64,12 @@ export function ChatsView({
               ))}
             </ul>
           ) : (
-            <p className="rounded-lg border border-line/80 bg-white p-4 text-sm text-muted">
-              {t("chats.empty")}{" "}
-              <Link href="/leads" className="font-semibold text-ocean hover:underline">
-                {t("chats.toInbox")}
-              </Link>
-            </p>
+            <p className="rounded-lg border border-line/80 bg-white p-4 text-sm text-muted">{t("chats.none")}</p>
           )}
         </div>
-        {open ? (
+        {draft ? (
+          <NewChat key={draft.personId} draft={draft} readOnly={readOnly} />
+        ) : open ? (
           <ChatWindow key={open.id} chat={open} homes={homes} readOnly={readOnly} onRead={refresh} />
         ) : (
           <p className="hidden rounded-lg border border-dashed border-line p-8 text-center text-sm text-muted lg:block">
@@ -73,6 +77,7 @@ export function ChatsView({
           </p>
         )}
       </div>
+      )}
     </div>
   );
 }

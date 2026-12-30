@@ -2,5 +2,8 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "ignoreCommand": "bash ../scripts/vercel-unchanged.sh",
   "regions": ["syd1"],
-  "crons": [{ "path": "/api/cron/reminders", "schedule": "0 1 * * *" }]
+  "crons": [
+    { "path": "/api/cron/reminders", "schedule": "0 1 * * *" },
+    { "path": "/api/cron/platform-days", "schedule": "30 17 * * *" }
+  ]
 }

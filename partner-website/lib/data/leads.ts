@@ -38,7 +38,7 @@ export type PartnerLead = {
   contact: LeadContact | null;
   /** Owners the company linked to the listing asked about. */
   owners: ListingOwner[];
-  /** We no longer work on this request. Only "own" and introduced leads are still listed then. */
+  /** We no longer work on this request. Only "own" leads are still listed then, without contact details. */
   closed: boolean;
   createdAt: string;
   /** "own": asked about one of this company's listings. "similar": wants an area the company lists in. */
@@ -320,8 +320,9 @@ export async function getLeadsForCompany(companyId: string): Promise<PartnerLead
     const personId = l.customer_id ?? l.id;
     const intro = own ? undefined : intros.get(personId);
     const approved = !!intro?.approvedAt;
-    const showContact = own ? !inChat.has(personId) || !!intros.get(personId)?.approvedAt : approved;
-    if (closed && !own && !approved) continue;
+    // Once a request is closed, nobody may contact that person about it any more, introduced or not.
+    const showContact = !closed && (own ? !inChat.has(personId) || !!intros.get(personId)?.approvedAt : approved);
+    if (closed && !own) continue;
     if (!own && !approved && !isStillLooking(requests.get(personId) ?? [], lastWrote.get(personId) ?? null)) continue;
     const area = areaOf(l);
     const ownListing = own ? listings.find((x) => x.id === l.apartment_id)! : null;

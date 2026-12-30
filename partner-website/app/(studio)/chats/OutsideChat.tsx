@@ -12,7 +12,7 @@ import { PersonCard } from "../leads/PersonCard";
 export function OutsideChat({ leads, senderName, readOnly, example }: { leads: PartnerLead[]; senderName: string | null; readOnly: boolean; example: boolean }) {
   const { t } = useLocale();
   useAlertClick();
-  const people = byPerson(leads.filter((l) => l.kind === "own")).filter((requests) => !requests.some((r) => r.inChat) || requests.some((r) => r.contact));
+  const people = byPerson(leads.filter((l) => l.kind === "own" && !l.closed)).filter((requests) => !requests.some((r) => r.inChat) || requests.some((r) => r.contact));
   if (!people.length) return example ? <ExampleLead /> : null;
   return (
     <Section title={t("leads.outsideTitle")} description={t("leads.outsideHint")}>

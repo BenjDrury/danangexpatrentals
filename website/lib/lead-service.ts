@@ -31,6 +31,8 @@ export type LeadInput = {
   notes?: string | null;
   /** "website" for the form; "ai_agent" for the public API. */
   channel?: "website" | "ai_agent";
+  /** Tag of the post that brought the renter here (lib/came-from.ts); saved as the source. */
+  came_from?: string | null;
   agent_name?: string | null;
 };
 
@@ -80,7 +82,7 @@ export async function createLead(input: LeadInput): Promise<LeadResult> {
     email,
     apartment_id: apartmentId,
     area_id: areaId,
-    source: channel,
+    source: input.came_from || channel,
   };
 
   if (process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY) {
@@ -132,6 +134,7 @@ export async function createLead(input: LeadInput): Promise<LeadResult> {
           listingLine ? `Listing:\n${listingLine}` : null,
           !listingLine && areaId ? `Area id: ${areaId}` : null,
           input.notes ? `Notes:\n${input.notes}` : null,
+          input.came_from ? `Came from: ${input.came_from}` : null,
         ]
           .filter(Boolean)
           .join("\n"),
@@ -184,6 +187,7 @@ export async function createLead(input: LeadInput): Promise<LeadResult> {
     has_apartment_id: !!apartmentId,
     has_area_id: !!areaId,
     has_notes: !!input.notes,
+    came_from: input.came_from || null,
     agent_name: input.agent_name || null,
     source: channel === "ai_agent" ? "ai_agent" : apartmentId ? "listing_inquiry" : "website",
   });

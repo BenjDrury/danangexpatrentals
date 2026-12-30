@@ -1,5 +1,6 @@
 import type { CaptureResult } from "posthog-js";
 import { ANALYTICS_OPT_OUT_COOKIE } from "@/lib/analytics-constants";
+import { rememberCameFrom } from "@/lib/came-from";
 import { loadPostHogWhenIdle } from "@/lib/posthog-client";
 import { getSharedCookieDomain } from "@/lib/shared-cookie-domain";
 
@@ -30,6 +31,8 @@ function hideLoginToken(event: CaptureResult | null): CaptureResult | null {
   }
   return event;
 }
+
+rememberCameFrom();
 
 if (token) {
   loadPostHogWhenIdle((posthog) => {

@@ -1,5 +1,6 @@
 "use server";
 
+import { cameFromTag } from "@/lib/came-from";
 import { UUID_RE, createLead } from "@/lib/lead-service";
 import { checkRequestContact } from "@/lib/request-contact";
 import { requestLoginLink } from "@/lib/renter/login-link";
@@ -39,6 +40,7 @@ export async function submitLead(formData: FormData): Promise<LeadState> {
     apartment_id: optionalUuid(formData.get("apartment_id")),
     area_id: optionalAreaId(formData.get("area_id")),
     channel: "website",
+    came_from: cameFromTag(formData.get("came_from")),
   });
   // The request is saved by now; a problem with the account never undoes it.
   if (!result.ok) return result;

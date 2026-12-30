@@ -182,7 +182,9 @@ export default function PrivacyPage() {
           views and unique visitors on our website. This helps partners see how
           their listings perform. The cookie does not identify you by name and is
           not used for advertising. If you sign in to your account, a cookie keeps
-          you signed in until you sign out. We do not use third-party marketing analytics
+          you signed in until you sign out. If you open a link from one of our
+          posts, your browser remembers which post for 30 days, and we save it
+          with a request you send. We do not use third-party marketing analytics
           cookies. If that changes, we will update this notice and, where
           required, seek consent.
         </p>

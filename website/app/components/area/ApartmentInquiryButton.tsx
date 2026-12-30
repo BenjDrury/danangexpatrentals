@@ -2,6 +2,7 @@
 
 import { useActionState, useCallback, useEffect, useId, useState, type FormEvent } from "react";
 import { createPortal } from "react-dom";
+import { addCameFrom } from "@/lib/came-from";
 import { capture } from "@/lib/analytics";
 import { usePick } from "@/components/useLang";
 import { submitLead, type LeadState } from "@/app/actions/lead";
@@ -145,6 +146,7 @@ function InquiryForm({
   const [problem, setProblem] = useState<{ en: string; vi: string } | null>(null);
   const [state, formAction, isPending] = useActionState(
     async (_: LeadState, formData: FormData) => {
+      addCameFrom(formData);
       const result = await submitLead(formData);
       if (result.ok) {
         save(formData);

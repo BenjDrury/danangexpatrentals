@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useState, type FormEvent } from "react";
+import { addCameFrom } from "@/lib/came-from";
 import { capture } from "@/lib/analytics";
 import { T } from "@/components/T";
 import { usePick } from "@/components/useLang";
@@ -34,6 +35,7 @@ export function ConciergeForm({
   const [problem, setProblem] = useState<{ en: string; vi: string } | null>(null);
   const [state, formAction, isPending] = useActionState(
     async (_: LeadState, formData: FormData) => {
+      addCameFrom(formData);
       const result = await submitLead(formData);
       if (result.ok) {
         save(formData);

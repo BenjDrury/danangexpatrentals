@@ -44,6 +44,15 @@ export async function requestMagicLink(input: {
     };
   }
 
+  // At most one link a minute and 8 a day per address (supabase/96-staff-login-limit.sql). The answer stays the same,
+  // so it does not say whether an account exists.
+  const { data: allowed, error: gateError } = await service.rpc("staff_login_gate", { p_email: email });
+  if (gateError) {
+    console.error("staff_login_gate:", gateError.message);
+    return { error: "Could not send the link. Try again later." };
+  }
+  if (!allowed) return { ok: true };
+
   const siteUrl = await getPartnerAppUrl();
   const nextPath = safeNext(input.next);
   const redirectTo = `${siteUrl}/auth/callback?next=${encodeURIComponent(nextPath)}`;

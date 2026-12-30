@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useState } from "react";
+import { chatWhen } from "types";
 import { PageHeader } from "@/components/ui";
 import type { ChatSummary, OpenChat } from "@/lib/data/chats";
 import { useLocale } from "@/lib/i18n/LocaleProvider";
@@ -35,7 +36,8 @@ export function ChatsView({
   useChatUpdates(chats.filter((c) => c.id !== open?.id).map((c) => c.topic), refresh);
 
   return (
-    <div className="space-y-5 animate-fade-up">
+    // The animation would keep an open chat from filling the screen of a phone.
+    <div className={open ? "space-y-5" : "space-y-5 animate-fade-up"}>
       <div className={open ? "hidden lg:block" : ""}>
         <PageHeader title={t("chats.title")} subtitle={t("chats.subtitle")} />
       </div>
@@ -72,9 +74,7 @@ export function ChatsView({
 
 function ChatRow({ chat, active }: { chat: ChatSummary; active: boolean }) {
   const { t, locale } = useLocale();
-  const day = chat.lastMessageAt
-    ? new Date(chat.lastMessageAt).toLocaleDateString(locale === "vi" ? "vi-VN" : "en-GB", { day: "numeric", month: "short", timeZone: "Asia/Ho_Chi_Minh" })
-    : "";
+  const day = chat.lastMessageAt ? chatWhen(chat.lastMessageAt, locale === "vi") : "";
   return (
     <Link
       href={`/chats/${chat.id}`}

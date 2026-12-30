@@ -8,7 +8,7 @@
  *        node scripts/run/test-chat.mjs --clean    removes what --keep left
  */
 import { createRequire } from "module";
-import { randomUUID } from "crypto";
+import { createHash, randomUUID } from "crypto";
 import { dirname, join } from "path";
 import { fileURLToPath } from "url";
 
@@ -43,6 +43,9 @@ async function clean() {
   await svc.from("chats").delete().like("renter_email", "delivered+chat-test-%@resend.dev");
   await svc.from("chat_optouts").delete().like("email", "delivered+chat-test-%@resend.dev");
   await svc.from("signup_allowlist").delete().like("email", "delivered+chat-test-%@resend.dev");
+  // Sign-in links are limited to 8 a day per address, which a few test runs use up.
+  const hashes = ["a", "b", "realtor"].map((who) => createHash("sha256").update(EMAIL(who)).digest("hex"));
+  await svc.from("renter_login_requests").delete().in("email_hash", hashes);
   if (leads?.length) {
     await svc.from("leads").delete().in("id", leads.map((l) => l.id));
     await svc.from("customers").delete().in("id", leads.map((l) => l.customer_id).filter(Boolean));

@@ -77,3 +77,54 @@ export function chatParts(text: string): { text: string; href?: string }[] {
   if (at < text.length) parts.push({ text: text.slice(at) });
   return parts;
 }
+
+/* ---------- how a chat is shown ---------- */
+
+const ZONE = "Asia/Ho_Chi_Minh";
+const dayKey = (d: Date) => d.toLocaleDateString("en-CA", { timeZone: ZONE });
+
+export const chatTime = (iso: string) => new Date(iso).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: ZONE });
+
+/** "Today", "Yesterday" or "30 Dec", in Da Nang. */
+export function chatDay(iso: string, vi: boolean): string {
+  const day = new Date(iso);
+  const key = dayKey(day);
+  if (key === dayKey(new Date())) return vi ? "Hôm nay" : "Today";
+  if (key === dayKey(new Date(Date.now() - 86_400_000))) return vi ? "Hôm qua" : "Yesterday";
+  return day.toLocaleDateString(vi ? "vi-VN" : "en-GB", { day: "numeric", month: "short", timeZone: ZONE });
+}
+
+/** For the list of chats: the time today, else the day. */
+export const chatWhen = (iso: string, vi: boolean) => (dayKey(new Date(iso)) === dayKey(new Date()) ? chatTime(iso) : chatDay(iso, vi));
+
+/** Messages one person sends within 5 minutes belong together: the time goes under the last one. */
+export function chatLayout<T extends { sender: string; createdAt: string }>(messages: T[]): { message: T; newDay: boolean; first: boolean; last: boolean }[] {
+  const day = messages.map((m) => dayKey(new Date(m.createdAt)));
+  const joined = (i: number) =>
+    i > 0 && i < messages.length && day[i] === day[i - 1] && messages[i].sender === messages[i - 1].sender &&
+    Date.parse(messages[i].createdAt) - Date.parse(messages[i - 1].createdAt) < 5 * 60_000;
+  return messages.map((message, i) => ({ message, newDay: day[i] !== day[i - 1], first: !joined(i), last: !joined(i + 1) }));
+}
+
+const ENGLISH = new Set(
+  "is are was you your and yes hi hello it its for my we this that of have has would could will please thanks thank ok i i'm what when how where still free available tomorrow today not but with from at".split(" "),
+);
+
+/** Whether a message clearly needs no translation into this language. When in doubt: false, so people can still ask for it. */
+export function alreadyIn(text: string, lang: ChatLang): boolean {
+  const plain = text.replace(/(?:https?:\/\/|www\.)\S+/g, " ").toLowerCase();
+  if (!/\p{L}/u.test(plain)) return true;
+  switch (lang) {
+    case "vi": return /[ăđơưạảấầẩẫậắằẳẵặẹẻẽếềểễệỉịọỏốồổỗộớờởỡợụủứừửữựỳỵỷỹ]/.test(plain.normalize("NFC"));
+    case "ko": return /\p{Script=Hangul}/u.test(plain);
+    case "zh": return /\p{Script=Han}/u.test(plain) && !/[\p{Script=Hiragana}\p{Script=Katakana}]/u.test(plain);
+    case "ru": return /\p{Script=Cyrillic}/u.test(plain);
+    case "en": {
+      if (/[^\x00-\x7f]/.test(plain.replace(/[^\p{L}]/gu, ""))) return false;
+      const words = plain.match(/[a-z']+/g) ?? [];
+      const known = words.filter((w) => ENGLISH.has(w)).length;
+      return known >= Math.max(1, words.length * 0.2);
+    }
+    default: return false;
+  }
+}

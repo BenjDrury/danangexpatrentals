@@ -3,6 +3,7 @@
 import Image from "next/image";
 import Link from "@/components/Link";
 import { useCallback, useState } from "react";
+import { chatWhen } from "types";
 import { useChatUpdates } from "@/app/hooks/useChatUpdates";
 import { RenterTabs } from "@/app/my-requests/RenterTabs";
 import { useLang, usePick } from "@/components/useLang";
@@ -79,7 +80,6 @@ export function RealtorPhoto({ chat }: { chat: Pick<RenterChat, "photo" | "compa
 function ChatRow({ chat: c, active }: { chat: RenterChat; active: boolean }) {
   const t = usePick();
   const lang = useLang();
-  const day = new Date(c.lastMessageAt).toLocaleDateString(lang === "vi" ? "vi-VN" : "en-GB", { day: "numeric", month: "short", timeZone: "Asia/Ho_Chi_Minh" });
   return (
     <Link
       href={`/messages/${c.id}`}
@@ -91,7 +91,7 @@ function ChatRow({ chat: c, active }: { chat: RenterChat; active: boolean }) {
       <span className="min-w-0 flex-1">
         <span className="flex items-baseline justify-between gap-2">
           <span className={`truncate text-charcoal ${c.unread ? "font-bold" : "font-semibold"}`}>{c.company}</span>
-          <span className="shrink-0 text-xs text-muted">{day}</span>
+          <span className="shrink-0 text-xs text-muted">{chatWhen(c.lastMessageAt, lang === "vi")}</span>
         </span>
         <span className="flex items-center justify-between gap-2">
           <span className={`ph-no-capture truncate text-sm ${c.unread ? "text-charcoal" : "text-muted"}`}>

@@ -49,4 +49,4 @@ export type { ResolvedListingTerms } from "../lib/listing-terms";
 export { sanitizeListingDescription } from "../lib/sanitize-listing-description";
 
 export type { ChatHome, ChatMessage, ChatLang, ChatTranslateError } from "../lib/chat";
-export { CHAT_LANGS, CHAT_MAX, chatParts, findContact, isChatLang, listingRef } from "../lib/chat";
+export { alreadyIn, CHAT_LANGS, CHAT_MAX, chatDay, chatLayout, chatParts, chatTime, chatWhen, findContact, isChatLang, listingRef } from "../lib/chat";

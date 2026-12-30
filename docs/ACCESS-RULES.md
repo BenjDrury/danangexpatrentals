@@ -81,6 +81,10 @@ and written only through the chat functions or our server. The live channel (`ch
 its random name, so it carries no text, only the signal to load again. Realtors cannot send contact details
 (`findContact` in `types/lib/chat.ts`); renters are asked first.
 
+**Viewings in the chat** (supabase/88-chat-viewings.sql). A realtor suggests times for a home of their own company; only the
+renter of that chat confirms or declines; both can cancel. The meeting place follows the rule for realtors' messages: no
+contact details. The calendar file (`/api/viewings/[id]` in both apps) needs the login of someone in that chat.
+
 **Translations in the chat** (supabase/85-chat-translations.sql, `partner-website/lib/chat-translate.ts`). Only someone in
 the chat can have a message translated, and only one from the other side. OpenAI gets that one text and nothing about who
 wrote it. The text is untrusted: the model has no tools and no other data, and its answer is refused when it holds a

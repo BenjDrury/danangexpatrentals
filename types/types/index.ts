@@ -50,3 +50,8 @@ export { sanitizeListingDescription } from "../lib/sanitize-listing-description"
 
 export type { ChatHome, ChatMessage, ChatLang, ChatTranslateError } from "../lib/chat";
 export { alreadyIn, CHAT_LANGS, CHAT_MAX, chatDay, chatLayout, chatParts, chatTime, chatWhen, findContact, isChatLang, listingRef } from "../lib/chat";
+
+export type { CalendarEntry, ChatViewing, ViewingEvent } from "../lib/viewing";
+export {
+  CALENDAR_HEADERS, calendarFile, googleCalendarUrl, nextViewing, VIEWING_MAX_TIMES, viewingPassed, viewingTime, viewingWhen,
+} from "../lib/viewing";

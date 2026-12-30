@@ -1,3 +1,5 @@
+import type { ChatViewing } from "./viewing";
+
 /** Chat between a renter and a realtor: what both apps show, and what a realtor may not send. */
 
 export type ChatHome = { title: string; image: string | null; price: string; live: boolean; href: string | null };
@@ -12,6 +14,8 @@ export type ChatMessage = {
   home: ChatHome | null;
   /** The saved translation in the language the reader picked, if someone asked for it before. */
   translation?: string | null;
+  /** Set when this message suggests, confirms, declines or cancels a viewing. */
+  viewing?: ChatViewing | null;
 };
 
 /** What a message can be translated into: the languages of our site. The database has the same list. */

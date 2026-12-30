@@ -109,7 +109,7 @@ try {
   check("nor stop it", (await must(b.rpc("stop_my_chat", { p_chat: chat, p_stop: true }))) === false);
 
   for (const [who, client] of [["a visitor", anon], ["a renter", a], ["a realtor", realtor]]) {
-    const reads = await Promise.all(["chats", "chat_messages", "chat_optouts", "chat_translations"].map((t) => client.from(t).select("*").limit(1)));
+    const reads = await Promise.all(["chats", "chat_messages", "chat_optouts", "chat_translations", "chat_viewings"].map((t) => client.from(t).select("*").limit(1)));
     check(`${who} cannot read the tables`, reads.every((r) => r.error || r.data.length === 0));
     const write = await client.from("chat_messages").insert({ chat_id: chat, sender: "realtor", body: "forged" });
     check(`${who} cannot write to them`, !!write.error);
@@ -120,6 +120,9 @@ try {
       client.rpc("my_renter_email"),
       client.rpc("chat_translate_start", { p_message: chat, p_lang: "vi", p_user: user.id, p_company: company.id }),
       client.rpc("ai_spent_this_month"),
+      client.rpc("chat_offer_viewing", { p_chat: chat, p_company: company.id, p_user: null, p_apartment: home.id, p_times: [new Date(Date.now() + 864e5).toISOString()], p_place: "" }),
+      client.rpc("chat_viewing_step", { p_viewing: chat, p_sender: "renter", p_user: null, p_event: "confirm", p_time: null }),
+      client.rpc("viewing_json", { p_viewing: chat, p_event: "offer" }),
     ]);
     check(`${who} cannot call the server's functions`, fns.every((r) => r.error));
   }
@@ -146,6 +149,31 @@ try {
   await must(svc.from("leads").insert({ email: aEmail, apartment_id: home.id, move_date: "March" }));
   const again = await must(a.rpc("my_chats"));
   check("a new request lands in the same chat", again.length === 1 && again[0].last_is_request);
+
+  // Viewings.
+  const at = (hours) => new Date(Math.floor(Date.now() / 6e4) * 6e4 + hours * 36e5).toISOString();
+  const offer = (times, comp = company.id, apt = home.id) =>
+    must(svc.rpc("chat_offer_viewing", { p_chat: chat, p_company: comp, p_user: user.id, p_apartment: apt, p_times: times, p_place: "Lobby" }).single());
+  check("another company cannot suggest a viewing here", (await offer([at(24)], randomUUID())).outcome === "gone");
+  check("nor for a home that is not theirs", (await offer([at(24)], company.id, randomUUID())).outcome === "gone");
+  check("no times in the past, too far away, or more than 3", (await Promise.all([offer([at(-1)]), offer([at(24 * 91)]), offer([]), offer([at(1), at(2), at(3), at(4)])])).every((x) => x.outcome === "times"));
+  check("the realtor can suggest times", (await offer([at(48), at(24)])).outcome === "sent");
+  const shownViewing = async () => (await must(a.rpc("my_chat_messages", { p_chat: chat, ...cut }))).filter((m) => m.viewing).at(-1).viewing;
+  const v = await shownViewing();
+  check("the renter sees them in order, with the place", v.event === "offer" && v.status === "offered" && v.place === "Lobby" && Date.parse(v.times[0]) === Date.parse(at(24)) && v.times.length === 2);
+  const reply = (client, event, time = null) => must(client.rpc("answer_my_viewing", { p_viewing: v.id, p_event: event, p_time: time }).single()).then((x) => x.outcome);
+  const step = (event) => must(svc.rpc("chat_viewing_step", { p_viewing: v.id, p_sender: "realtor", p_user: user.id, p_event: event, p_time: v.times[0] }).single()).then((x) => x.outcome);
+  check("another renter cannot answer", (await reply(b, "confirm", v.times[0])) === "gone");
+  check("nor the realtor for the renter", (await reply(realtor, "confirm", v.times[0])) === "gone" && (await step("confirm")) === "done");
+  check("only a suggested time can be confirmed", (await reply(a, "confirm", at(30))) === "late");
+  check("before that there is nothing for a calendar", (await must(a.rpc("my_viewing", { p_viewing: v.id }))).length === 0);
+  const both = await Promise.all([reply(a, "confirm", v.times[0]), reply(a, "confirm", v.times[1])]);
+  check("two answers at once count once", both.sort().join() === "done,sent", both.join());
+  const cal = await must(a.rpc("my_viewing", { p_viewing: v.id }));
+  check("the renter gets it for their calendar", cal.length === 1 && cal[0].title === "Chat test home" && v.times.some((x) => Date.parse(x) === Date.parse(cal[0].starts_at)));
+  check("another renter does not", (await must(b.rpc("my_viewing", { p_viewing: v.id }))).length === 0);
+  check("declining after confirming does nothing", (await reply(a, "decline")) === "done");
+  check("the realtor can cancel, once", (await step("cancel")) === "sent" && (await step("cancel")) === "done" && (await shownViewing()).status === "cancelled");
 
   // Translations.
   const mid = Object.fromEntries(read.map((m) => [m.body, m.id]));

@@ -1,4 +1,4 @@
-import { findContact, listingPriceLabel, listingRef, type ChatLang, type ChatMessage } from "types";
+import { findContact, listingPriceLabel, listingRef, type ChatLang, type ChatMessage, type ChatViewing, type ViewingEvent } from "types";
 import { validityPublicCutoffIso } from "@/lib/listing-validity";
 import { apartmentPublicUrl } from "@/lib/public-url";
 import { scrubContact } from "@/lib/scrub-contact";
@@ -23,7 +23,7 @@ export type ChatSummary = {
   stopped: boolean;
 };
 
-export type ChatErrorCode = "contact" | "empty" | "long" | "busy" | "gone" | "stopped" | "wait" | "failed";
+export type ChatErrorCode = "contact" | "empty" | "long" | "busy" | "gone" | "stopped" | "wait" | "failed" | "times" | "many" | "done";
 
 const CHAT_COLUMNS = "id, topic, looking_for, last_message_at, realtor_read_at, renter_stopped_at";
 type ChatRow = {
@@ -84,6 +84,8 @@ type MessageRow = {
   sender: "renter" | "realtor";
   body: string;
   lead_id: string | null;
+  viewing_event: ViewingEvent | null;
+  chat_viewings: Omit<ChatViewing, "event"> | null;
   chat_translations: { lang: string; body: string | null }[];
   leads: { budget_range: string | null; move_date: string | null; length_of_stay: string | null } | null;
   apartments: {
@@ -117,7 +119,7 @@ export async function getChat(companyId: string, chatId: string, markRead: boole
   const { data } = await service
     .from("chat_messages")
     .select(
-      "id, created_at, sender, body, lead_id, chat_translations ( lang, body ), leads ( budget_range, move_date, length_of_stay ), apartments ( id, title, public_slug, main_image, status, last_validity_check, price, price_display, price_amount, price_currency, price_usd, price_vnd )",
+      "id, created_at, sender, body, lead_id, viewing_event, chat_viewings ( id, status, times, chosen, place ), chat_translations ( lang, body ), leads ( budget_range, move_date, length_of_stay ), apartments ( id, title, public_slug, main_image, status, last_validity_check, price, price_display, price_amount, price_currency, price_usd, price_vnd )",
     )
     .eq("chat_id", chatId)
     .order("created_at", { ascending: false })
@@ -142,6 +144,7 @@ export async function getChat(companyId: string, chatId: string, markRead: boole
         sender: m.sender,
         body: m.body,
         translation: m.sender === "renter" ? (m.chat_translations.find((x) => x.lang === lang)?.body ?? null) : null,
+        viewing: m.chat_viewings && m.viewing_event ? { ...m.chat_viewings, event: m.viewing_event } : null,
         request: m.lead_id
           ? {
               budget: scrubContact(m.leads?.budget_range, 80),
@@ -233,6 +236,61 @@ export async function sendRealtorMessage(input: {
     .single<{ outcome: string; message_id: string | null }>();
   if (error || !data) {
     console.error("chat_add:", error?.message);
+    return { error: "failed" };
+  }
+  return data.outcome === "sent" ? { messageId: data.message_id! } : { error: data.outcome as ChatErrorCode };
+}
+
+/** Suggests up to 3 times for a viewing of one of the company's homes. `times` are ISO dates. */
+export async function offerViewing(input: {
+  companyId: string;
+  userId: string;
+  chatId: string;
+  homeId: string;
+  times: string[];
+  place: string;
+}): Promise<{ messageId?: string; error?: ChatErrorCode; found?: string }> {
+  const service = getServiceRoleClient();
+  if (!service) return { error: "failed" };
+  // The place is shown to the renter, so the rule for messages counts here too.
+  const found = findContact(input.place);
+  if (found) return { error: "contact", found };
+  const { data, error } = await service
+    .rpc("chat_offer_viewing", {
+      p_chat: input.chatId, p_company: input.companyId, p_user: input.userId, p_apartment: input.homeId, p_times: input.times, p_place: input.place.trim().slice(0, 200),
+    })
+    .single<{ outcome: string; message_id: string | null }>();
+  if (error || !data) {
+    console.error("chat_offer_viewing:", error?.message);
+    return { error: "failed" };
+  }
+  return data.outcome === "sent" ? { messageId: data.message_id! } : { error: data.outcome as ChatErrorCode };
+}
+
+/** A viewing in one of the company's chats, or null. */
+export async function getCompanyViewing(companyId: string, viewingId: string) {
+  const service = getServiceRoleClient();
+  if (!service) return null;
+  const { data } = await service
+    .from("chat_viewings")
+    .select("id, chat_id, status, chosen, place, apartments ( title ), chats!inner ( estate_company_id )")
+    .eq("id", viewingId)
+    .eq("chats.estate_company_id", companyId)
+    .maybeSingle();
+  if (!data) return null;
+  const title = ([data.apartments].flat()[0] as { title: string } | undefined)?.title ?? null;
+  return { id: data.id as string, chatId: data.chat_id as string, status: data.status as ChatViewing["status"], chosen: data.chosen as string | null, place: data.place as string | null, title };
+}
+
+/** Takes back suggested times, or cancels a confirmed viewing. */
+export async function cancelCompanyViewing(companyId: string, userId: string, viewingId: string): Promise<{ messageId?: string; error?: ChatErrorCode }> {
+  const service = getServiceRoleClient();
+  if (!service || !(await getCompanyViewing(companyId, viewingId))) return { error: "gone" };
+  const { data, error } = await service
+    .rpc("chat_viewing_step", { p_viewing: viewingId, p_sender: "realtor", p_user: userId, p_event: "cancel", p_time: null })
+    .single<{ outcome: string; message_id: string | null }>();
+  if (error || !data) {
+    console.error("chat_viewing_step:", error?.message);
     return { error: "failed" };
   }
   return data.outcome === "sent" ? { messageId: data.message_id! } : { error: data.outcome as ChatErrorCode };

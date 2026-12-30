@@ -1,7 +1,7 @@
 "use server";
 
 import { after } from "next/server";
-import { isChatLang, listingRef, type ChatTranslateError } from "types";
+import { isChatLang, listingRef, type ChatTranslateError, type ViewingEvent } from "types";
 import { getApartmentById } from "@/lib/data";
 import { UUID_RE } from "@/lib/lead-service";
 import { partnerAppUrl } from "@/lib/renter/login-link";
@@ -67,6 +67,25 @@ export async function translateMyChatMessage(messageId: string, lang: string): P
     console.error("Chat translation failed:", e instanceof Error ? e.message : e);
     return { error: "failed" };
   }
+}
+
+export type ViewingError = "late" | "done" | "busy" | "gone" | "failed";
+
+/** Confirms one of the suggested times, declines them, or cancels. The database checks that the viewing is theirs. */
+export async function answerMyViewing(viewingId: string, event: Exclude<ViewingEvent, "offer">, time: string | null): Promise<{ error?: ViewingError }> {
+  if (typeof viewingId !== "string" || !UUID_RE.test(viewingId) || (time !== null && Number.isNaN(Date.parse(String(time))))) return { error: "gone" };
+  const supabase = await createRenterClient();
+  const { data, error } = await supabase
+    .rpc("answer_my_viewing", { p_viewing: viewingId, p_event: event, p_time: time })
+    .single<{ outcome: string; message_id: string | null }>();
+  if (error || !data) {
+    console.error("answer_my_viewing:", error?.message);
+    return { error: "failed" };
+  }
+  if (data.outcome !== "sent" || !data.message_id) return { error: data.outcome as ViewingError };
+  const id = data.message_id;
+  after(() => announce(id));
+  return {};
 }
 
 /** Stops, or allows again, messages from the realtor in this chat. */

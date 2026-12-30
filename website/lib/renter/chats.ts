@@ -1,6 +1,7 @@
 import "server-only";
-import { listingPriceLabel, type ChatLang, type ChatMessage } from "types";
+import { listingPriceLabel, type CalendarEntry, type ChatLang, type ChatMessage, type ChatViewing } from "types";
 import { apartmentPath } from "@/lib/area-utils";
+import { getSiteUrl } from "@/lib/seo";
 import { validityPublicCutoffIso } from "@/lib/listing-validity";
 import { createRenterClient } from "@/lib/renter/session";
 
@@ -57,7 +58,7 @@ type MessageRow = {
   budget_range: string | null; move_date: string | null; length_of_stay: string | null;
   apartment_id: string | null; title: string | null; public_slug: string | null; main_image: string | null;
   price: number | null; price_display: string | null; price_amount: number | null; price_currency: "USD" | "VND" | null;
-  price_usd: number | null; price_vnd: number | null; is_live: boolean; translation: string | null;
+  price_usd: number | null; price_vnd: number | null; is_live: boolean; translation: string | null; viewing: ChatViewing | null;
 };
 
 /** One chat, oldest message first. Marks it as read, so call it only when the renter looks at it. */
@@ -74,6 +75,7 @@ export async function getMyChatMessages(chatId: string, lang?: ChatLang): Promis
     sender: m.sender,
     body: m.body,
     translation: m.translation,
+    viewing: m.viewing,
     request: m.is_request ? { budget: m.budget_range, moveDate: m.move_date, stay: m.length_of_stay } : null,
     home:
       m.apartment_id && m.title
@@ -89,4 +91,21 @@ export async function getMyChatMessages(chatId: string, lang?: ChatLang): Promis
           }
         : null,
   }));
+}
+
+/** A confirmed viewing of the signed-in renter, for their calendar. */
+export async function getMyViewing(viewingId: string): Promise<CalendarEntry | null> {
+  const supabase = await createRenterClient();
+  const { data, error } = await supabase
+    .rpc("my_viewing", { p_viewing: viewingId })
+    .maybeSingle<{ chat_id: string; starts_at: string; place: string | null; title: string | null; company_name: string }>();
+  if (error) console.error("my_viewing:", error.message);
+  if (!data) return null;
+  return {
+    id: viewingId,
+    title: `Viewing: ${data.title ? clean(data.title) : "home in Da Nang"}`,
+    start: data.starts_at,
+    place: data.place,
+    details: `With ${data.company_name}. Chat: ${getSiteUrl()}/messages/${data.chat_id}`,
+  };
 }

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import {
   alreadyIn, CHAT_MAX, chatDay, chatLayout, chatParts, chatTime, findContact, type ChatLang, type ChatMessage, type ChatTranslateError,
 } from "types";
@@ -11,6 +11,7 @@ import { useLocale } from "@/lib/i18n/LocaleProvider";
 import { useChatUpdates } from "@/lib/use-chat-updates";
 import { useChatWindow, useDraft, useOutbox, type Outgoing } from "@/lib/use-chat-window";
 import { sendChatMessage, translateChatMessage } from "./actions";
+import { CalendarIcon, ViewingBar, ViewingCard, ViewingForm } from "./Viewing";
 
 export function ChatWindow({
   chat: initial,
@@ -28,6 +29,8 @@ export function ChatWindow({
   const [chat, setChat] = useState(initial);
   const { box, text, setText } = useDraft(initial.id);
   const [homeId, setHomeId] = useState("");
+  const [planning, setPlanning] = useState(false);
+  const askedTitle = [...chat.messages].reverse().find((m) => m.request && m.home?.live)?.home?.title;
   /** The contact detail in the text, which cannot be sent. */
   const [found, setFound] = useState<string | null>(null);
   const homeTitle = (id: string | null) => homes.find((h) => h.id === id)?.title;
@@ -104,6 +107,7 @@ export function ChatWindow({
         </div>
       </header>
 
+      <ViewingBar messages={chat.messages} />
       <div className="relative min-h-0 flex-1">
         <div ref={list} onScroll={onScroll} className="ph-no-capture h-full overflow-y-auto overscroll-contain bg-foam/60 px-3 lg:px-4" role="log" aria-live="polite">
           <div ref={content} className="flex min-h-full flex-col justify-end py-4">
@@ -114,7 +118,13 @@ export function ChatWindow({
               chatLayout(chat.messages).map(({ message, newDay, first, last }) => (
                 <div key={`${message.id}-${locale}`}>
                   {newDay ? <p className="py-3 text-center text-xs font-medium text-muted">{chatDay(message.createdAt, vi)}</p> : null}
-                  <Message message={message} lang={locale} first={first} last={last} />
+                  <Message
+                    message={message}
+                    lang={locale}
+                    first={first}
+                    last={last}
+                    viewing={message.viewing ? <ViewingCard message={{ ...message, viewing: message.viewing }} readOnly={readOnly} onDone={refresh} /> : null}
+                  />
                 </div>
               ))
             ) : outbox.length ? null : (
@@ -148,6 +158,18 @@ export function ChatWindow({
 
       {readOnly || chat.stopped ? (
         <p className="border-t border-line/70 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 text-sm text-muted">{t(readOnly ? "chats.readOnly" : "chats.error.stopped")}</p>
+      ) : planning ? (
+        <ViewingForm
+          chatId={chat.id}
+          homes={homes}
+          homeId={homes.find((h) => h.title === askedTitle)?.id ?? (homes.length === 1 ? homes[0].id : "")}
+          onClose={() => setPlanning(false)}
+          onSent={async () => {
+            setPlanning(false);
+            toEnd();
+            await refresh();
+          }}
+        />
       ) : (
         <form
           onSubmit={(e) => {
@@ -169,9 +191,14 @@ export function ChatWindow({
               </button>
             </p>
           ) : null}
-          <div className="flex items-end gap-2">
+          <div className="flex items-end gap-1.5">
             {homes.length ? (
-              <label className="relative flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full text-ocean transition hover:bg-sand focus-within:ring-2 focus-within:ring-ocean/30" title={t("chats.addHome")}>
+              <button type="button" onClick={() => setPlanning(true)} aria-label={t("viewing.suggest")} title={t("viewing.suggest")} className="flex h-11 w-9 shrink-0 items-center justify-center rounded-full text-ocean transition hover:bg-sand">
+                <CalendarIcon />
+              </button>
+            ) : null}
+            {homes.length ? (
+              <label className="relative flex h-11 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full text-ocean transition hover:bg-sand focus-within:ring-2 focus-within:ring-ocean/30" title={t("chats.addHome")}>
                 <Icon d="M3.5 11.5L12 4.5l8.5 7M6 9.8V19.5h12V9.8M10 19.5v-5h4v5" />
                 <select
                   value={homeId}
@@ -231,7 +258,7 @@ function Icon({ d }: { d: string }) {
   );
 }
 
-function Message({ message: m, lang, first, last }: { message: ChatMessage; lang: ChatLang; first: boolean; last: boolean }) {
+function Message({ message: m, lang, first, last, viewing }: { message: ChatMessage; lang: ChatLang; first: boolean; last: boolean; viewing: ReactNode }) {
   const { t } = useLocale();
   const mine = m.sender === "realtor";
   const translation = useTranslation(m, lang);
@@ -249,13 +276,14 @@ function Message({ message: m, lang, first, last }: { message: ChatMessage; lang
     </>
   ) : null;
   const cardClass = `flex items-center gap-2.5 rounded-xl bg-white p-1.5 pr-3 text-left ${mine ? "" : "border border-line"}`;
-  const canTranslate = !mine && !!m.body && !translation.text && !translation.same && !alreadyIn(m.body, lang);
+  const canTranslate = !mine && !!m.body && !m.viewing && !translation.text && !translation.same && !alreadyIn(m.body, lang);
 
   return (
     <div className={`flex flex-col ${mine ? "items-end" : "items-start"} ${first ? "mt-2" : "mt-0.5"}`}>
       <div className={`max-w-[85%] space-y-1.5 rounded-2xl px-3.5 py-2 text-[15px] leading-snug sm:max-w-[75%] ${last ? (mine ? "rounded-br-md" : "rounded-bl-md") : ""} ${mine ? "bg-ocean text-white" : "border border-line bg-white text-charcoal"}`}>
         {m.request ? <p className="font-semibold">{t("chats.asked")}</p> : null}
-        {m.body ? (
+        {viewing}
+        {m.body && !m.viewing ? (
           <p className="whitespace-pre-wrap [overflow-wrap:anywhere]">
             {chatParts(m.body).map((p, i) =>
               p.href ? (

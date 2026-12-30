@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "@/components/Link";
-import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import {
   alreadyIn, CHAT_MAX, chatDay, chatLayout, chatParts, chatTime, findContact, isChatLang,
   type ChatLang, type ChatMessage, type ChatTranslateError,
@@ -15,6 +15,7 @@ import { capture } from "@/lib/analytics";
 import { LANGS, langInfo } from "@/lib/i18n";
 import type { RenterChat } from "@/lib/renter/chats";
 import { RealtorPhoto } from "./Messages";
+import { ViewingBar, ViewingCard } from "./Viewing";
 
 const ERRORS: Record<ChatSendError, [en: string, vi: string]> = {
   empty: ["Write a message first.", "Hãy viết tin nhắn trước."],
@@ -174,6 +175,7 @@ export function ChatWindow({ chat, onChange }: { chat: RenterChat; onChange: () 
         <Menu label={t("More", "Thêm")} item={chat.stopped ? t("Allow messages", "Cho phép nhắn tin") : t("Stop messages from this realtor", "Dừng nhận tin từ môi giới này")} onPick={toggleStop} />
       </header>
 
+      <ViewingBar messages={messages ?? []} />
       <div className="relative min-h-0 flex-1">
         <div ref={list} onScroll={onScroll} className="ph-no-capture h-full overflow-y-auto overscroll-contain bg-foam/60 px-3 lg:px-4" role="log" aria-live="polite">
           <div ref={content} className="flex min-h-full flex-col justify-end py-4">
@@ -186,7 +188,13 @@ export function ChatWindow({ chat, onChange }: { chat: RenterChat; onChange: () 
               chatLayout(messages).map(({ message, newDay, first, last }) => (
                 <div key={`${message.id}-${lang}`}>
                   {newDay ? <p className="py-3 text-center text-xs font-medium text-muted">{chatDay(message.createdAt, vi)}</p> : null}
-                  <Message message={message} lang={lang} first={first} last={last} />
+                  <Message
+                    message={message}
+                    lang={lang}
+                    first={first}
+                    last={last}
+                    viewing={message.viewing ? <ViewingCard message={{ ...message, viewing: message.viewing }} onDone={refresh} onDecline={() => box.current?.focus()} /> : null}
+                  />
                 </div>
               ))
             ) : (
@@ -358,7 +366,7 @@ function Skeleton({ label }: { label: string }) {
   );
 }
 
-function Message({ message: m, lang, first, last }: { message: ChatMessage; lang: ChatLang; first: boolean; last: boolean }) {
+function Message({ message: m, lang, first, last, viewing }: { message: ChatMessage; lang: ChatLang; first: boolean; last: boolean; viewing: ReactNode }) {
   const t = usePick();
   const mine = m.sender === "renter";
   const translation = useTranslation(m, lang);
@@ -376,13 +384,14 @@ function Message({ message: m, lang, first, last }: { message: ChatMessage; lang
     </>
   ) : null;
   const cardClass = `flex items-center gap-2.5 rounded-xl bg-white p-1.5 pr-3 text-left ${mine ? "" : "border border-line"}`;
-  const canTranslate = !mine && !!m.body && !translation.text && !translation.same && !alreadyIn(m.body, lang);
+  const canTranslate = !mine && !!m.body && !m.viewing && !translation.text && !translation.same && !alreadyIn(m.body, lang);
 
   return (
     <div className={`flex flex-col ${mine ? "items-end" : "items-start"} ${first ? "mt-2" : "mt-0.5"}`}>
       <div className={`max-w-[85%] space-y-1.5 rounded-2xl px-3.5 py-2 text-[15px] leading-snug sm:max-w-[75%] ${last ? (mine ? "rounded-br-md" : "rounded-bl-md") : ""} ${mine ? "bg-ocean text-white" : "border border-line bg-white text-charcoal"}`}>
         {m.request ? <p className="font-semibold">{t("Is this home still free?", "Căn này còn trống không?")}</p> : null}
-        {m.body ? (
+        {viewing}
+        {m.body && !m.viewing ? (
           <p className="whitespace-pre-wrap [overflow-wrap:anywhere]">
             {chatParts(m.body).map((p, i) =>
               p.href ? (

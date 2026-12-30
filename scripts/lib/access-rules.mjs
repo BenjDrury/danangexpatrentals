@@ -56,6 +56,7 @@ export const TABLES = {
 
   ai_usage: "server",
   chat_translations: "server",
+  chat_viewings: "server",
   estate_company_integration_secrets: "server",
   lead_viewing_replies: "server",
   listing_visitors: "server",
@@ -99,7 +100,7 @@ export const VISITOR_FUNCTIONS = [
 export const SIGNED_IN_FUNCTIONS = [
   ...VISITOR_FUNCTIONS,
   "claim_my_company", "expire_stale_customers", "is_admin", "is_staff", "latest_lead_id", "my_company_id",
-  "my_chat_messages", "my_chats", "my_renter_requests", "norm_phone_id", "realtor_status_label", "renter_asked_listings",
+  "answer_my_viewing", "my_chat_messages", "my_chats", "my_renter_requests", "my_viewing", "norm_phone_id", "realtor_status_label", "renter_asked_listings",
   "send_my_chat_message", "stop_my_chat",
 ];
 

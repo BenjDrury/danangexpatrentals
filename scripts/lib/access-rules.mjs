@@ -38,6 +38,7 @@ export const TABLES = {
   customer_identities: "admin",
   customer_listings: "admin",
   customers: "admin",
+  facebook_posts: "admin",
   language_feedback: "admin",
   lead_communications: "admin",
   lead_email_drafts: "admin",

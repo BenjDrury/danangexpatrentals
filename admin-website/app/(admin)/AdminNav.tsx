@@ -11,6 +11,7 @@ const LINKS = [
   { href: "/leads", label: "Leads" },
   { href: "/partner-applications", label: "Partners" },
   { href: "/feedback", label: "Feedback" },
+  { href: "/facebook", label: "Facebook" },
   { href: "/snippets", label: "Snippets" },
   { href: "/apartments", label: "Apartments" },
   { href: "/scraping", label: "Scraping" },

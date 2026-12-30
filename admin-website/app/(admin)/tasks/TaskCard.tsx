@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState, useTransition } from "react";
 import { mailtoHref, whatsappHref } from "@/lib/contact-links";
 import { timeAgo } from "@/lib/format";
@@ -146,6 +147,11 @@ export function TaskCard({ task, compact = false }: { task: TaskView; compact?: 
         <p className="mt-2 text-sm text-muted">On hold: send this realtor the message about the renter first.</p>
       ) : null}
       {task.notes ? <p className="mt-2 text-sm text-muted">{task.notes}</p> : null}
+      {task.kind === "facebook_post" ? (
+        <Link href="/facebook" className="mt-2 inline-block text-sm font-medium text-ocean hover:underline">
+          Open the texts to copy
+        </Link>
+      ) : null}
 
       {task.lead ? (
         <p className="mt-2 text-sm text-muted">

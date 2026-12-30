@@ -33,7 +33,8 @@ export default async function TasksPage({ searchParams }: { searchParams: Promis
         messaged the realtor of everything they asked about, so tell them. Closes when you send the message. <strong>Offer an account:</strong> a realtor has many listings here, so offer them a free login. Closes
         when they ask for access. <strong>No reply, mark as lost?</strong> they ignored your follow-up for 4 days; nothing
         changes until you decide. <strong>Send login link:</strong> you set the realtor
-        to “Requested access” in the inbox. Closes when you send the link.
+        to “Requested access” in the inbox. Closes when you send the link. <strong>Post on Facebook:</strong> the weekly homes are
+        ready to copy. Closes when you mark every group as posted.
       </p>
 
       {all.missingTable ? (

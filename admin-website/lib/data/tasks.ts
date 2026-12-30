@@ -11,7 +11,7 @@ export type TaskView = {
   createdAt: string;
   dueAt: string | null;
   doneAt: string | null;
-  kind: "contact_realtor" | "invite_realtor" | "send_access" | "follow_up" | "update_renter" | "custom" | "reminder";
+  kind: "contact_realtor" | "invite_realtor" | "send_access" | "follow_up" | "update_renter" | "custom" | "reminder" | "facebook_post";
   /** Where the wait for the realtor stands (64-renter-follow-ups.sql). Account offers only use "give_up". */
   stage: "no_reply" | "replied" | "give_up" | null;
   title: string;
@@ -153,7 +153,7 @@ export async function getTasks(): Promise<{
         }
       : null;
     const kind: TaskView["kind"] =
-      t.kind === "contact_realtor" || t.kind === "invite_realtor" || t.kind === "send_access" || t.kind === "follow_up" || t.kind === "update_renter" || t.kind === "reminder"
+      t.kind === "contact_realtor" || t.kind === "invite_realtor" || t.kind === "send_access" || t.kind === "follow_up" || t.kind === "update_renter" || t.kind === "reminder" || t.kind === "facebook_post"
         ? t.kind
         : "custom";
     const state = followUpState(kind, realtor?.claimed ?? false, stats);

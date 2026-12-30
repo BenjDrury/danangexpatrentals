@@ -12,6 +12,7 @@ export const TASK_TYPES = [
   { key: "lead-followup", label: "Renter wants a listing: follow-up", kind: "contact_realtor", variant: "followup" },
   { key: "invite-first", label: "Offer an account: first message", kind: "invite_realtor", variant: "first" },
   { key: "invite-followup", label: "Offer an account: follow-up", kind: "invite_realtor", variant: "followup" },
+  { key: "facebook", label: "Post on Facebook", kind: "facebook_post", variant: null },
   { key: "reminder", label: "Reminders", kind: "reminder", variant: null },
   { key: "custom", label: "My tasks", kind: "custom", variant: null },
 ] as const satisfies readonly {

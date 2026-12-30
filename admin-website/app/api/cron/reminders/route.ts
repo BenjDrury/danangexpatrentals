@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { LEAD_NOTIFY_EMAIL } from "backend";
+import { makeWeeklyFacebookPost } from "@/lib/data/facebook-post";
 import { sendTransactionalEmail } from "@/lib/email/resend";
 import { getServiceRoleClient } from "@/lib/supabase/server";
 
@@ -13,6 +14,7 @@ const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&l
 /**
  * Daily (see vercel.json, 01:00 UTC = 08:00 in Vietnam): emails the admin one digest of every
  * open task whose due date has come, then stamps reminded_at so each one is only sent once.
+ * Once a week it first makes the Facebook post, whose task is then part of that email.
  */
 export async function GET(request: NextRequest) {
   const secret = process.env.CRON_SECRET;
@@ -21,6 +23,9 @@ export async function GET(request: NextRequest) {
   }
   const service = getServiceRoleClient();
   if (!service) return NextResponse.json({ error: "Missing service role" }, { status: 500 });
+
+  // The reminders must go out even when this fails.
+  await makeWeeklyFacebookPost(service).catch((e) => console.error("Weekly Facebook post failed:", e));
 
   const { data, error } = await service
     .from("admin_tasks")
@@ -44,7 +49,7 @@ export async function GET(request: NextRequest) {
   const items = tasks.map((t) => {
     const lead = t.lead_id ? leadMap.get(t.lead_id) : undefined;
     const who = lead ? [lead.email, lead.whatsapp].filter(Boolean).join(" · ") : null;
-    const link = t.lead_id && t.kind !== "follow_up" && t.kind !== "update_renter" ? `${appUrl}/leads/${t.lead_id}` : `${appUrl}/tasks`;
+    const link = t.kind === "facebook_post" ? `${appUrl}/facebook` : t.lead_id && t.kind !== "follow_up" && t.kind !== "update_renter" ? `${appUrl}/leads/${t.lead_id}` : `${appUrl}/tasks`;
     const due = new Date(t.due_at).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "Asia/Ho_Chi_Minh" });
     return { ...t, who, link, due };
   });

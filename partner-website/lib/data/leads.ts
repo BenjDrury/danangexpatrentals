@@ -3,6 +3,7 @@ import { isWhatsAppLoginEmail } from "@/lib/whatsapp-account";
 import { getUsdVndRate } from "@/lib/fx";
 import { scrubContact } from "@/lib/scrub-contact";
 import { assessLeadFit, bestFittingListing, type LeadFit } from "@/lib/lead-fit";
+import { isStillLooking } from "@/lib/lead-freshness";
 
 /** How to reach a person. */
 export type LeadContact = { email: string | null; whatsapp: string | null; zalo: string | null };
@@ -137,6 +138,38 @@ async function getIntros(
   return intros;
 }
 
+/** When each person last wrote to us, in a chat we logged or by email. By personId. */
+async function getLastWrote(
+  service: NonNullable<ReturnType<typeof getServiceRoleClient>>,
+  leads: LeadRow[],
+): Promise<Map<string, string>> {
+  const last = new Map<string, string>();
+  if (!leads.length) return last;
+  const byLead = new Map(leads.map((l) => [l.id, l.customer_id ?? l.id]));
+  const byEmail = new Map(leads.flatMap((l) => (l.email ? [[l.email.trim().toLowerCase(), l.customer_id ?? l.id]] : [])));
+  const [{ data: chats }, { data: emails }] = await Promise.all([
+    service
+      .from("lead_communications")
+      .select("lead_id, created_at")
+      .eq("direction", "inbound")
+      .eq("counterparty", "lead")
+      .in("lead_id", [...byLead.keys()]),
+    service
+      .from("mailbox_messages")
+      .select("from_email, sent_at")
+      .eq("direction", "inbound")
+      .in("from_email", [...byEmail.keys()]),
+  ]);
+  const note = (person: string | undefined, at: string | null) => {
+    if (!person || !at) return;
+    const before = last.get(person);
+    if (!before || Date.parse(at) > Date.parse(before)) last.set(person, at);
+  };
+  for (const c of chats ?? []) note(byLead.get(c.lead_id as string), c.created_at as string);
+  for (const m of emails ?? []) note(byEmail.get((m.from_email as string).toLowerCase()), m.sent_at as string);
+  return last;
+}
+
 /** Recent leads about this company's listings, and open ones in its areas, newest first. Empty when the server is not configured. */
 export async function getLeadsForCompany(companyId: string): Promise<PartnerLead[]> {
   const service = getServiceRoleClient();
@@ -195,6 +228,14 @@ export async function getLeadsForCompany(companyId: string): Promise<PartnerLead
     for (const c of data ?? []) status.set(c.id as string, c.status as string);
   }
 
+  // People who only show up because of their area leave the list once they go quiet.
+  const lastWrote = await getLastWrote(service, leads);
+  const requests = new Map<string, { createdAt: string; moveDate: string | null }[]>();
+  for (const l of leads) {
+    const person = l.customer_id ?? l.id;
+    requests.set(person, [...(requests.get(person) ?? []), { createdAt: l.created_at, moveDate: l.move_date }]);
+  }
+
   const out: PartnerLead[] = [];
   for (const l of leads) {
     const st = l.customer_id ? status.get(l.customer_id) : "open";
@@ -204,6 +245,7 @@ export async function getLeadsForCompany(companyId: string): Promise<PartnerLead
     const intro = own ? undefined : intros.get(personId);
     const approved = !!intro?.approvedAt;
     if (closed && !own && !approved) continue;
+    if (!own && !approved && !isStillLooking(requests.get(personId) ?? [], lastWrote.get(personId) ?? null)) continue;
     const area =
       l.area_id ?? (l.apartment_id ? otherArea.get(l.apartment_id) ?? null : null) ?? areaFromText(l.preferred_area);
     const ownListing = own ? listings.find((x) => x.id === l.apartment_id)! : null;

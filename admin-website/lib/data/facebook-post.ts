@@ -12,7 +12,7 @@ const MIN_HOMES = 3;
 const FALLBACK_RATE = 26_000;
 
 const COLUMNS =
-  "id, title, public_slug, estate_company_id, area_id, bedrooms, size_sqm, price_vnd, features, min_lease_months, available_from, last_validity_check, images, description, review_flagged";
+  "id, title, public_slug, main_image, estate_company_id, area_id, bedrooms, size_sqm, price_vnd, features, min_lease_months, available_from, last_validity_check, images, description, review_flagged";
 
 export type FacebookPost = { id: string; createdAt: string; homes: PostHome[]; skippedIds: string[]; postedTags: string[] };
 type Row = { id: string; created_at: string; apartment_ids: string[]; skipped_ids: string[]; posted_tags: string[] };

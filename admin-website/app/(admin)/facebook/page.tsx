@@ -22,7 +22,7 @@ export default async function FacebookPage() {
       <h1 className="page-title">Facebook posts</h1>
       <p className="page-lead">
         Every 7 days you get 5 new homes from partner accounts, $300 to $500 a month, confirmed in the last 14 days. Copy the
-        text, open the group, paste it and post. Leave a day or two between the groups.
+        text, download the photos (numbered in the order of the text), open the group, and post both. Leave a day or two between the groups.
       </p>
 
       {!post ? (
@@ -71,6 +71,9 @@ export default async function FacebookPage() {
                     </p>
                     <div className="flex flex-wrap items-center gap-2">
                       <CopyButton text={text} label="Copy text" />
+                      <a href={`/facebook/photos?group=${g.tag}`} download className="btn-secondary">
+                        Download photos
+                      </a>
                       <a href={g.url} target="_blank" rel="noreferrer" className="btn-secondary">
                         Open group
                       </a>

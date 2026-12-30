@@ -91,42 +91,39 @@ function details(h: PostHome, now: Date): string {
     .join(" ");
 }
 
-/** The post for one group. Each group gets its own layout and wording, so the same text never appears twice. */
+/**
+ * The post for one group, written the way Benji would talk to people there: no pitch, no "our service".
+ * Each group gets its own layout and wording, so the same text never appears twice.
+ */
 export function postText(homes: PostHome[], group: FacebookGroup, rate: number, now = new Date()): string {
   const prices = homes.map((h) => h.price_vnd);
   const [low, high] = [Math.min(...prices), Math.max(...prices)];
-  const agents = new Set(homes.map((h) => h.estate_company_id)).size;
-  const from = agents === 1 ? "1 agent" : `${agents} agents`;
   const price = (h: PostHome) => `${million(h.price_vnd)} million (about ${dollars(h.price_vnd, rate)})`;
   const link = (h: PostHome) => `${apartmentSlugUrl(h)}?utm_source=${group.tag}`;
 
   if (group.style === "numbered") {
-    const range =
-      low === high
-        ? `for ${million(low)} million VND a month (about ${dollars(low, rate)})`
-        : `for ${million(low)} to ${million(high)} million VND a month (about ${dollars(low, rate)} to ${dollars(high, rate)})`;
+    const range = low === high ? `around ${million(low)} million VND a month` : `from ${million(low)} to ${million(high)} million VND a month`;
     return [
-      `${homes.length} Da Nang apartments ${range}`,
-      `Hi, I'm Benji and I run Da Nang Expat Rentals. These homes come from ${from} with an account on our site. When you ask about a home, we check with the agent that it's still free.`,
-      ...homes.map((h, i) => [`${i + 1}. ${capital(homeType(h))}, ${areaName(h.area_id)}: ${price(h)}`, details(h, now), link(h)].filter(Boolean).join("\n")),
-      "Each link has the photos and a button to ask about the home. Ask what electricity and other fees cost before you decide. It's free for renters, and you deal with the agent directly.",
-      "Looking for something else? Comment your budget, area and move-in date.",
+      `Hey everyone, Benji here. If you're looking for a place in Da Nang right now, here are ${homes.length} that came up recently, ${range}:`,
+      ...homes.map((h, i) => [`${i + 1}. ${capital(homeType(h))} in ${areaName(h.area_id)}, ${price(h)}`, details(h, now), link(h)].filter(Boolean).join("\n")),
+      "Photos are in the links. They're on my site, Da Nang Expat Rentals, and it's free to use. If you like one, ask me there or here, and I'll check with the agent if it's still free. Ask about the electricity price too, it can add up.",
+      "None of these fit? Tell me your budget, the area and when you arrive, and I'll have a look for you.",
     ].join("\n\n");
   }
 
   const areas = [...new Set(homes.map((h) => h.area_id))].sort();
   return [
-    `Looking for a place in Da Nang? Here are ${homes.length} homes for ${million(high)} million VND a month or less, sorted by area.`,
+    `Anyone still looking for a place in Da Nang? I put together ${homes.length} homes for ${million(high)} million VND a month or less. Maybe one works for you.`,
     ...areas.map((id) =>
       [
         areaName(id),
         ...homes
           .filter((h) => h.area_id === id)
           .sort((a, b) => a.price_vnd - b.price_vnd)
-          .map((h) => [`• ${price(h)}: ${homeType(h)}. ${details(h, now)}`.trim(), link(h)].join("\n")),
+          .map((h) => [`• ${capital(homeType(h))}, ${price(h)}. ${details(h, now)}`.trim(), link(h)].join("\n")),
       ].join("\n"),
     ),
-    `The homes come from ${from} with an account on Da Nang Expat Rentals. Ask about one, and we check with the agent that it's still free. Photos are in the links. It's free for renters.`,
-    "Tell me your budget, area and move-in date, and I'll look for more.\nBenji",
+    "I run the site these are on, so if you have a question about one, just ask me here. I'll check with the agent if it's still free. It costs you nothing.",
+    "And if you're after something different, tell me what you need and I'll keep an eye out.\nBenji",
   ].join("\n\n");
 }

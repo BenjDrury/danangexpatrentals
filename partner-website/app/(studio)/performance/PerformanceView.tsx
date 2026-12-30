@@ -53,31 +53,6 @@ export function PerformanceView({ days }: { days: PlatformDay[] | null }) {
           max={100}
         />
       </Section>
-      <details className="rounded-lg border border-line/80 bg-white p-4 text-sm">
-        <summary className="cursor-pointer font-semibold text-charcoal">{t("performance.table")}</summary>
-        <div className="mt-3 overflow-x-auto">
-          <table className="w-full text-right tabular-nums">
-            <thead className="text-muted">
-              <tr>
-                <th scope="col" className="py-1.5 pr-3 text-left font-medium">{t("performance.day")}</th>
-                <th scope="col" className="py-1.5 pr-3 font-medium">{t("performance.colVisits")}</th>
-                <th scope="col" className="py-1.5 pr-3 font-medium">{t("performance.colViews")}</th>
-                <th scope="col" className="py-1.5 font-medium">{t("performance.colShare")}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {[...days].reverse().map((d) => (
-                <tr key={d.day} className="border-t border-line/60">
-                  <th scope="row" className="py-1.5 pr-3 text-left font-normal">{day(d.day)}</th>
-                  <td className="py-1.5 pr-3">{number(d.visits)}</td>
-                  <td className="py-1.5 pr-3">{d.day < viewDays[0].day ? "–" : number(d.views)}</td>
-                  <td className="py-1.5">{share(d) == null ? "–" : `${share(d)}%`}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </details>
     </div>
   );
 }
@@ -90,7 +65,7 @@ function niceMax(n: number): number {
   return Math.max(2, [1, 2, 4, 6, 8, 10].map((m) => m * step).find((m) => m >= n)!);
 }
 
-/** One bar per day. Pointing at, or tapping, a day shows its number above the chart; the table holds them all. */
+/** One bar per day. Pointing at, or tapping, a day shows its number above the chart. */
 function DayChart({ bars, total, tick, max }: { bars: Bar[]; total: string; tick: (n: number) => string; max?: number }) {
   const [at, setAt] = useState<number | null>(null);
   const top = max ?? niceMax(Math.max(...bars.map((b) => b.value ?? 0)));

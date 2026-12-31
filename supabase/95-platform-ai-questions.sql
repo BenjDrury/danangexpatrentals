@@ -1,5 +1,5 @@
 -- The questions about finding a home where ChatGPT cites the public website most, over the last 30 days. Shown to realtors
--- under "Platform performance". The nightly job in the admin app fills it (admin-website/lib/platform-ai-questions.ts).
+-- under "Platform performance". Filled by hand now and then (scripts/run/save-ai-questions.mjs).
 -- Replaces the topics of 93-platform-ai-topics.sql, most of which were not about finding a home.
 --
 -- Run: node scripts/run/run-sql.mjs supabase/95-platform-ai-questions.sql

@@ -40,7 +40,7 @@ export const RENTAL_TYPE_GUIDES: GuideArticle[] = [
     description:
       "Studio apartments for rent in Da Nang: live rents by area, An Thuong, My An and Ngu Hanh Son, studios near the beach, and checks for remote workers.",
     published: "2026-12-26",
-    updated: "2026-12-26",
+    updated: "2027-01-01",
     blocks: [
       {
         type: "intro",
@@ -153,7 +153,7 @@ export const RENTAL_TYPE_GUIDES: GuideArticle[] = [
     description:
       "Furnished apartments in Da Nang for a one to three-month stay: live rents, which owners accept short leases, Airbnb or local rental, visa days and deposits.",
     published: "2026-12-26",
-    updated: "2026-12-26",
+    updated: "2027-01-01",
     blocks: [
       {
         type: "intro",
@@ -418,7 +418,7 @@ export const RENTAL_TYPE_GUIDES: GuideArticle[] = [
     description:
       "How to rent a house or villa in Da Nang: live rents by bedrooms, areas for families, long-term and monthly leases, pools, and what to check before you sign.",
     published: "2026-12-27",
-    updated: "2026-12-27",
+    updated: "2027-01-01",
     blocks: [
       {
         type: "intro",
@@ -571,7 +571,7 @@ export const RENTAL_TYPE_GUIDES: GuideArticle[] = [
     description:
       "Short-term and long-term rentals in Da Nang compared: monthly stays, three-month, six-month and one-year leases, price, deposit, visa days and leaving early.",
     published: "2026-12-27",
-    updated: "2026-12-27",
+    updated: "2027-01-01",
     blocks: [
       {
         type: "intro",

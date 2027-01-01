@@ -104,7 +104,7 @@ const RAW_GUIDE_ARTICLES: GuideArticle[] = [
     description:
       "Da Nang cost of living guide for expats: restaurant prices, coffee, Grab, surf lessons, gyms, utilities, and monthly budget examples.",
     published: "2026-07-26",
-    updated: "2026-12-30",
+    updated: "2027-01-01",
     blocks: [
       {
         type: "intro",
@@ -223,7 +223,7 @@ const RAW_GUIDE_ARTICLES: GuideArticle[] = [
     description:
       "Where to live in Da Nang: An Thuong vs Son Tra, Hai Chau, Hoa Hai and FPT City compared by live rents, walk to the beach, noise, flooding and new ward names.",
     published: "2026-07-26",
-    updated: "2026-12-26",
+    updated: "2027-01-01",
     blocks: [
       {
         type: "intro",
@@ -454,7 +454,7 @@ const RAW_GUIDE_ARTICLES: GuideArticle[] = [
     description:
       "Practical visa and stay notes for expats in Da Nang: official e-visa links, nationality checks, temporary residence registration, and housing timelines.",
     published: "2026-07-26",
-    updated: "2026-12-30",
+    updated: "2027-01-01",
     blocks: [
       {
         type: "intro",
@@ -644,7 +644,7 @@ const RAW_GUIDE_ARTICLES: GuideArticle[] = [
     description:
       "Daily life in Da Nang for expats: example day tours with photos, beach routines, Hội An trips, Son Tra loops, markets, and settling-in tips.",
     published: "2026-07-26",
-    updated: "2026-12-30",
+    updated: "2027-01-01",
     blocks: [
       {
         type: "intro",
@@ -847,7 +847,7 @@ const RAW_GUIDE_ARTICLES: GuideArticle[] = [
     description:
       "Step-by-step guide to renting an apartment in Da Nang as a foreigner: budget, visa basics, finding a place, viewing, lease, deposit, and temporary residence registration.",
     published: "2026-12-06",
-    updated: "2026-12-26",
+    updated: "2027-01-01",
     blocks: [
       {
         type: "intro",
@@ -980,7 +980,7 @@ const RAW_GUIDE_ARTICLES: GuideArticle[] = [
     description:
       "Where to find a long-term rental in Da Nang: Facebook groups, Vietnamese portals, English-language listing sites, agents, and walking neighbourhoods — pros, cons, and rules for each.",
     published: "2026-12-06",
-    updated: "2026-12-30",
+    updated: "2027-01-01",
     blocks: [
       {
         type: "intro",
@@ -1652,7 +1652,7 @@ const RAW_GUIDE_ARTICLES: GuideArticle[] = [
     description:
       "First-month budget for moving to Da Nang: deposit, first rent, agency fee, setup costs, utilities, transport, and daily living, with a simple formula to plan your own numbers.",
     published: "2026-12-06",
-    updated: "2026-12-06",
+    updated: "2027-01-01",
     blocks: [
       {
         type: "intro",
@@ -2046,7 +2046,7 @@ const RAW_GUIDE_ARTICLES: GuideArticle[] = [
     description:
       "Utility bills in Da Nang for renters: how electricity, water, and internet are billed, why air-conditioning drives costs, and what to ask a landlord.",
     published: "2026-12-06",
-    updated: "2026-12-30",
+    updated: "2027-01-01",
     blocks: [
       {
         type: "intro",

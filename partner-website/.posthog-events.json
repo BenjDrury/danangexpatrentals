@@ -226,7 +226,7 @@
   },
   {
     "event_name": "partner_tour_step_viewed",
-    "event_description": "A walkthrough step is shown. Properties: tour (listing_cycle, click_tips, contacts), step, step_number, total_steps, opened (auto, button).",
+    "event_description": "A walkthrough step is shown. Properties: tour (listing_cycle, click_tips, contacts, company_profile, inbox), step, step_number, total_steps, opened (auto, button).",
     "file": "components/onboarding/Tour.tsx"
   },
   {
@@ -258,6 +258,11 @@
     "event_name": "partner_profile_tour_completed",
     "event_description": "Partner reaches the end of the company profile tour (what renters see).",
     "file": "components/onboarding/ProfileTour.tsx"
+  },
+  {
+    "event_name": "partner_inbox_tour_completed",
+    "event_description": "Partner reaches the end of the Messages tour (chats, viewings, status).",
+    "file": "components/onboarding/InboxTour.tsx"
   },
   {
     "event_name": "partner_feedback_opened",

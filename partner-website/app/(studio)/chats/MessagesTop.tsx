@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { InboxTour } from "@/components/onboarding/InboxTour";
 import { PageHeader } from "@/components/ui";
 import { useLocale } from "@/lib/i18n/LocaleProvider";
 
@@ -15,7 +16,7 @@ export function MessagesTop({ tab, action }: { tab: "chats" | "requests"; action
   return (
     <div className="space-y-3">
       <div className="flex items-start justify-between gap-3">
-        <PageHeader title={t("chats.title")} subtitle={t(tab === "chats" ? "chats.subtitle" : "leads.subtitle")} />
+        <PageHeader title={t("chats.title")} subtitle={t(tab === "chats" ? "chats.subtitle" : "leads.subtitle")} meta={<InboxTour />} />
         {action}
       </div>
       <nav aria-label={t("chats.title")} className="flex gap-1 border-b border-line">

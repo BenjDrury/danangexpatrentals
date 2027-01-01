@@ -23,8 +23,6 @@ type Props = {
   areaNames: Record<string, string>;
   bumpIds: string[];
   staleIds: string[];
-  /** Admins also see view counts. */
-  isAdmin: boolean;
   justDeleted?: boolean;
 };
 
@@ -99,7 +97,6 @@ export function ListingsView({
   areaNames,
   bumpIds,
   staleIds,
-  isAdmin,
   justDeleted,
 }: Props) {
   const { t } = useLocale();
@@ -328,15 +325,13 @@ export function ListingsView({
                           </span>
                         ) : null}
                       </span>
-                      {isAdmin ? (
-                        <span className="hidden shrink-0 rounded bg-admin-soft px-1.5 py-0.5 text-xs font-medium text-admin-deep md:block">
-                          {t("listings.viewsSummary", {
-                            seen: apt.seen_count ?? 0,
-                            views: apt.view_count ?? 0,
-                            unique: apt.unique_view_count ?? 0,
-                          })}
-                        </span>
-                      ) : null}
+                      <span className="hidden shrink-0 rounded bg-ocean/10 px-1.5 py-0.5 text-xs font-medium text-ocean md:block">
+                        {t("listings.viewsSummary", {
+                          seen: apt.seen_count ?? 0,
+                          views: apt.view_count ?? 0,
+                          unique: apt.unique_view_count ?? 0,
+                        })}
+                      </span>
                       <span className="flex shrink-0 flex-col items-end gap-1">
                         <StatusChip status={apt.status} rejectionNote={apt.live_rejection_note} />
                         {stale ? (

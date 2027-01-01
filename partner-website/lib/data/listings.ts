@@ -4,7 +4,7 @@ import type { LeadStatus } from "@/lib/lead-status";
 import type { DealRole } from "@/lib/deal-role";
 import { createClient } from "@/lib/supabase/server";
 
-/** View counts are for admins only for now, so they never reach a partner's browser. */
+/** Only the listing pages show view counts (`views: true`), so the other pages do not send them to the browser. */
 function withoutViews(listing: Apartment): Apartment {
   const out = { ...listing };
   delete out.view_count;

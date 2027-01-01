@@ -29,7 +29,7 @@ export default async function ListingDetailPage({
   const { tab } = await searchParams;
   const [listing, deals, contacts, areas, usdVndRate, facebookGroups, facebookHistory] =
     await Promise.all([
-      getPartnerListing(session.estateCompanyId, id, { views: session.isAdmin }),
+      getPartnerListing(session.estateCompanyId, id, { views: true }),
       getListingDeals(session.estateCompanyId, id),
       getPartnerContacts(session.estateCompanyId),
       getAreasForSelect(),

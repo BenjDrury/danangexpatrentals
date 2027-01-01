@@ -338,22 +338,20 @@ export function ListingWorkspace({
                     <dd className="font-medium text-charcoal">{photoCount}</dd>
                   </div>
                 </dl>
-                {isAdmin ? (
-                  <dl className="mt-3 grid grid-cols-3 gap-x-3 rounded-md bg-admin-soft px-3 py-2 text-sm text-admin-deep">
-                    <div>
-                      <dt className="text-xs">{t("workspace.seen")}</dt>
-                      <dd className="font-semibold">{listing.seen_count ?? 0}</dd>
-                    </div>
-                    <div>
-                      <dt className="text-xs">{t("workspace.views")}</dt>
-                      <dd className="font-semibold">{listing.view_count ?? 0}</dd>
-                    </div>
-                    <div>
-                      <dt className="text-xs">{t("workspace.uniqueViews")}</dt>
-                      <dd className="font-semibold">{listing.unique_view_count ?? 0}</dd>
-                    </div>
-                  </dl>
-                ) : null}
+                <dl className="mt-3 grid grid-cols-3 gap-x-3 rounded-md bg-ocean/10 px-3 py-2 text-sm text-ocean">
+                  <div>
+                    <dt className="text-xs">{t("workspace.seen")}</dt>
+                    <dd className="font-semibold">{listing.seen_count ?? 0}</dd>
+                  </div>
+                  <div>
+                    <dt className="text-xs">{t("workspace.views")}</dt>
+                    <dd className="font-semibold">{listing.view_count ?? 0}</dd>
+                  </div>
+                  <div>
+                    <dt className="text-xs">{t("workspace.uniqueViews")}</dt>
+                    <dd className="font-semibold">{listing.unique_view_count ?? 0}</dd>
+                  </div>
+                </dl>
                 <div className="mt-3 flex flex-col gap-1.5">
                   <Button
                     href={`/listings/${listing.id}?tab=details`}

@@ -17,7 +17,7 @@ export default async function ListingsPage({
   const { deleted } = await searchParams;
 
   const [listings, relations, areas] = await Promise.all([
-    getPartnerListings(session.estateCompanyId, { views: session.isAdmin }),
+    getPartnerListings(session.estateCompanyId, { views: true }),
     getListingRelationSummaries(session.estateCompanyId),
     getAreasForSelect(),
   ]);
@@ -33,7 +33,6 @@ export default async function ListingsPage({
       areaNames={areaNames}
       bumpIds={bumpIds}
       staleIds={staleIds}
-      isAdmin={session.isAdmin}
       justDeleted={deleted === "1"}
     />
   );

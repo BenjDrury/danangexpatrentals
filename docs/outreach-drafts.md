@@ -219,7 +219,7 @@ Da Nang Expat Rentals
 
 ## 12. Expat.com (links to rental sites already)
 Page: expat.com/en/guide/asia/vietnam/da-nang/9088-accommodation-in-da-nang.html
-Gap: "Useful links" has four booking and rental sites; last updated April 2025.
+Gap: "Useful links" has four booking and rental sites; prices are "from" only, for three areas; last updated April 2025.
 Route: contact form; the page also invites corrections in the comments.
 Also: the Da Nang business directory has an "Add your business" link. Worth doing first; cost not checked. Their forum does not allow free advertising.
 
@@ -230,7 +230,7 @@ Hi there,
 I run Da Nang Expat Rentals, a small rental site in Da Nang, and I have a suggestion for your accommodation guide.
 https://www.expat.com/en/guide/asia/vietnam/da-nang/9088-accommodation-in-da-nang.html
 
-It covers three areas, but only some have a price. We publish typical asking rents for each area, with the date and number of homes: https://danangexpatrentals.com/moving-guide/neighbourhoods
+It gives a starting price for An Thuong, Hai Chau and Son Tra. We publish what homes typically ask in those and four more areas, with the date and number of homes: https://danangexpatrentals.com/moving-guide/neighbourhoods
 
 Could it go under "Useful links"? You're welcome to use the figures in the text too.
 
@@ -265,7 +265,7 @@ Subject: An Thuong is in Ngu Hanh Son
 
 Hi there,
 
-I enjoyed your Da Nang guide, especially the part on rainy season. One small thing: it compares An Thuong with Ngu Hanh Son, but An Thuong is part of Ngu Hanh Son. Khue My, which you also mention, is the quieter bit just south of it.
+Good to see a Da Nang guide that takes the rainy season seriously. One small thing: it compares An Thuong with Ngu Hanh Son, but An Thuong is part of Ngu Hanh Son. Khue My, which you also mention, is the quieter bit just south of it.
 
 It's confusing even here, because the wards were redrawn in July 2025. I made a table of old and new names: https://danangexpatrentals.com/moving-guide/new-ward-names
 

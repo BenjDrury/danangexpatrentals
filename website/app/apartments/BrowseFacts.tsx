@@ -1,9 +1,10 @@
 "use client";
 
-import { Fragment } from "react";
+import { Fragment, type ReactNode } from "react";
 import { useSearchParams } from "next/navigation";
 import type { Area } from "types";
 import { T } from "@/components/T";
+import { useLang } from "@/components/useLang";
 import type { Text } from "@/lib/home-facts";
 import { BrowseTitle } from "@/app/components/BrowseTitle";
 import { TrackedLink } from "@/app/components/TrackedLink";
@@ -21,7 +22,7 @@ const GUIDES = {
 /** The guides that answer the questions behind this search. */
 function guidesFor(q: Partial<BrowseQuery>) {
   if (q.propertyType === "house" || q.propertyType === "villa") return [GUIDES.house, GUIDES.length];
-  if (q.maxLeaseMonths === SHORT_TERM_MONTHS) return [GUIDES.short, GUIDES.length];
+  if (q.maxLeaseMonths != null && q.maxLeaseMonths <= SHORT_TERM_MONTHS) return [GUIDES.short, GUIDES.length];
   return [GUIDES.foreigner, GUIDES.length];
 }
 
@@ -34,21 +35,40 @@ type Props = {
   areas: Pick<Area, "id" | "name" | "canonical_area_name">[];
 };
 
-/** Homes and typical rent for this search. Hidden once a visitor changes a filter, because the figures no longer match. */
-export function BrowseFacts({ facts, query: factsQuery, areaSearches, areas }: Props) {
+function Sentences({ facts }: { facts: Text[] }) {
+  const lang = useLang();
+  return facts.map((s) => (
+    <Fragment key={s.en}>
+      <T en={lang === "en" ? s.en : (s.plain ?? s.en)} vi={s.vi} />{" "}
+    </Fragment>
+  ));
+}
+
+/** False once a visitor changes a filter: the figures no longer match. */
+function useStillMatches(factsQuery: Partial<BrowseQuery>, areas: Props["areas"]): boolean {
   const { query } = linkToBrowseQuery(new URLSearchParams(useSearchParams()), areas);
-  if (browseLink({ ...query, sort: undefined }, areas) !== browseLink({ ...factsQuery, sort: undefined }, areas)) return null;
+  return browseLink({ ...query, sort: undefined }, areas) === browseLink({ ...factsQuery, sort: undefined }, areas);
+}
+
+/** Sentences that open the page: number of homes, then rent. */
+const LEAD = 2;
+
+/** The answer under the heading, where AI assistants and search engines look first. `children` is shown without figures. */
+export function BrowseLead({ facts, query, areas, children }: Pick<Props, "query" | "areas"> & { facts: Text[] | null; children: ReactNode }) {
+  const matches = useStillMatches(query, areas);
+  return facts && matches ? <Sentences facts={facts.slice(0, LEAD)} /> : children;
+}
+
+/** The rest about the homes and rents of this search. Hidden once a visitor changes a filter, because the figures no longer match. */
+export function BrowseFacts({ facts, query: factsQuery, areaSearches, areas }: Props) {
+  if (!useStillMatches(factsQuery, areas)) return null;
   return (
     <div className="mt-12 max-w-2xl border-t border-line pt-6">
       <h2 className="font-display text-xl font-semibold text-charcoal">
-        <T en="Typical rents" vi="Giá thuê phổ biến" />
+        <T en="About these homes" vi="Về các căn này" />
       </h2>
       <p className="mt-2 text-sm leading-relaxed text-muted sm:text-base">
-        {facts.map((s) => (
-          <Fragment key={s.en}>
-            <T en={s.en} vi={s.vi} />{" "}
-          </Fragment>
-        ))}
+        <Sentences facts={facts.slice(LEAD)} />
         <T
           en="Each home comes off the site 30 days after it was last posted or confirmed."
           vi="Mỗi căn được gỡ khỏi trang sau 30 ngày kể từ lần đăng hoặc xác nhận gần nhất."
@@ -71,7 +91,7 @@ export function BrowseFacts({ facts, query: factsQuery, areaSearches, areas }: P
         </ul>
       )}
       <ul className="mt-6 flex flex-col gap-3 text-sm sm:text-base">
-        {guidesFor(query).map((g) => (
+        {guidesFor(factsQuery).map((g) => (
           <li key={g.slug}>
             <TrackedLink
               href={`/moving-guide/${g.slug}`}

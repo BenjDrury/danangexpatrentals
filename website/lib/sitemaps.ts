@@ -15,7 +15,7 @@ import { areaSlug } from "@/lib/area-utils";
  */
 const STATIC_CONTENT_UPDATED = "2026-12-06";
 /** Korean, Russian, Chinese, French, German and Spanish: when lib/lang last changed. */
-const MORE_LANGS_UPDATED = "2026-12-27";
+const MORE_LANGS_UPDATED = "2027-01-02";
 const LEGAL_CONTENT_UPDATED = "2026-12-24";
 
 type Entry = {

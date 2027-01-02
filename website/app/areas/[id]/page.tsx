@@ -15,7 +15,7 @@ import {
   areaDisplayName,
   areaPath,
 } from "@/lib/area-utils";
-import { searchPlace } from "@/lib/apartment-search-params";
+import { searchPlace, titlePlace } from "@/lib/apartment-search-params";
 import { AREA_HOMES_SHOWN } from "@/app/lib/constants";
 import { homeFacts, factsSummary } from "@/lib/home-facts";
 import { homeListJsonLd, lastListingUpdate } from "@/lib/listing-jsonld";
@@ -41,7 +41,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const image = area.images?.find((url) => Boolean(url?.trim())) ?? null;
   const label = areaDisplayName(area);
   return buildPageMetadata({
-    title: `Apartments for rent in ${searchPlace(area.id).en}: homes and area guide`,
+    title: `Apartments for rent in ${titlePlace(area.id).en}: homes and area guide`,
     description: factsSummary(homeFacts(await getApartments({ area_id: area.id })), area.id).en,
     path: areaPath(area),
     image,

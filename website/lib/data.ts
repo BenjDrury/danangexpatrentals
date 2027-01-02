@@ -418,6 +418,16 @@ export async function searchPublicApartments(
   return { apartments: rows.map((row) => mapListRow(row, verified, photos)), total: count ?? rows.length };
 }
 
+/** Every matching listing, with only the fields typical rents are worked out from. */
+export async function searchPublicApartmentRents(filters: ApartmentSearchFilters): Promise<Apartment[]> {
+  const supabase = getAnonClient();
+  if (!supabase) return [];
+  const query = supabase
+    .rpc("search_public_listings", { cutoff: validityPublicCutoffIso(), f: toSearchFilters(filters), sort: "recommended" })
+    .select("id, area_id, price, price_usd, bedrooms, features, min_lease_months");
+  return ((await fetchAllPages(query)) ?? []).map(mapApartmentRow);
+}
+
 const APARTMENT_PIN_SELECT =
   "id, area_id, title, lat, lng, location_precision, price, price_display, price_usd, main_image, bedrooms, size_sqm, property_type, public_slug";
 

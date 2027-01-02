@@ -26,7 +26,6 @@ export function AreaApartmentsSection({ area, apartments, shown, facts }: Props)
   const searches: Partial<BrowseQuery>[] = [
     ...facts.rows.map((r) => ({ unitType: r.unitType })),
     ...areaTypeSearches(apartments, area.id).map(({ homes: _homes, areaId: _areaId, ...q }) => q),
-    ...(facts.beach > 0 ? [{ features: ["beach" as const] }] : []),
     ...(facts.pets > 0 ? [{ features: ["pets" as const] }] : []),
     ...(facts.furnished > 0 ? [{ furnishedOnly: true }] : []),
   ];

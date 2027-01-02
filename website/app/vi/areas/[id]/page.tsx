@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { searchPlace } from "@/lib/apartment-search-params";
+import { titlePlace } from "@/lib/apartment-search-params";
 import { areaPath } from "@/lib/area-utils";
 import { getApartments, getAreaBySlugOrId } from "@/lib/data";
 import { factsSummary, homeFacts } from "@/lib/home-facts";
@@ -12,7 +12,7 @@ export const revalidate = 600;
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const area = await getAreaBySlugOrId((await params).id);
   if (!area) return { title: "Không tìm thấy khu vực" };
-  const place = searchPlace(area.id).vi;
+  const place = titlePlace(area.id).vi;
   return buildPageMetadata({
     lang: "vi",
     title: `Căn hộ cho thuê tại ${place}: nhà và cẩm nang khu vực`,

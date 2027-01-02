@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { searchPlace } from "@/lib/apartment-search-params";
+import { titlePlace } from "@/lib/apartment-search-params";
 import { areaPath } from "@/lib/area-utils";
 import { getApartments, getAreaBySlugOrId } from "@/lib/data";
 import { factsSummary, homeFacts } from "@/lib/home-facts";
@@ -15,7 +15,7 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
   const area = await getAreaBySlugOrId(id);
   if (!area || !isMoreLang(lang)) return {};
   return translatedMetadata(lang, {
-    title: `Apartments for rent in ${searchPlace(area.id).en}: homes and area guide`,
+    title: `Apartments for rent in ${titlePlace(area.id).en}: homes and area guide`,
     description: factsSummary(homeFacts(await getApartments({ area_id: area.id })), area.id).en,
     path: areaPath(area),
     image: area.images?.find((url) => Boolean(url?.trim())) ?? null,

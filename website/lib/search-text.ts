@@ -9,11 +9,11 @@ import type { AmenityKey, BrowseQuery } from "./apartment-search-params";
 const AREA_WORDS: [RegExp, string][] = [
   [/\b(an bang|cam an|cua dai)\b/, "HA-B"],
   [/\b(hoi an|old town|pho co)\b/, "HA-A"],
-  [/\b(an thuong|my an)\b/, "DN-A"],
+  [/\b(an thuong|my an|ngu hanh son)\b/, "DN-A"],
   [/\b(son tra|phuoc my|my khe|pham van dong)\b/, "DN-B"],
   [/\b(hai chau|city cent(er|re)|downtown|trung tam)\b/, "DN-C"],
   [/\b(thanh khe|airport|san bay)\b/, "DN-D"],
-  [/\b(fpt( city)?|hoa hai|ngu hanh son)\b/, "DN-E"],
+  [/\b(fpt( city)?|hoa hai)\b/, "DN-E"],
   [/\b(lien chieu)\b/, "DN-F"],
   [/\b(cam le|hoa xuan)\b/, "DN-G"],
   [/\b(hoa vang)\b/, "DN-H"],

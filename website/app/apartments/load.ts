@@ -3,6 +3,7 @@ import { unstable_cache } from "next/cache";
 import type { Area } from "types";
 import {
   BROWSE_PER_PAGE,
+  LANDING_QUERIES,
   SHORT_TERM_MONTHS,
   browseCanonical,
   browseTitle,
@@ -13,8 +14,8 @@ import {
   linkToBrowseQuery,
   paramsToBrowseQuery,
 } from "@/lib/apartment-search-params";
-import { MIN_HOMES, areaTypeSearches, factsSentence, homeFacts, homesFor, type FactsQuery } from "@/lib/home-facts";
-import { getApartmentTypes, getApartments, getAreas, getLastListingUpdate, getPublicApartmentCounts, searchPublicApartments } from "@/lib/data";
+import { MIN_HOMES, areaTypeSearches, factsSentence, homeFacts, rentsSummary, type FactsQuery } from "@/lib/home-facts";
+import { getApartmentTypes, getApartments, getAreas, getLastListingUpdate, getPublicApartmentCounts, searchPublicApartmentRents, searchPublicApartments } from "@/lib/data";
 import type { Lang } from "@/lib/i18n";
 import { serverTr } from "@/lib/lang";
 import { buildPageMetadata } from "@/lib/seo";
@@ -46,8 +47,8 @@ const getHomes = unstable_cache(
 );
 
 const getFacts = unstable_cache(
-  async (q: FactsQuery) => homeFacts(homesFor(await getApartments(q.areaId ? { area_id: q.areaId } : undefined), q)),
-  ["browse-facts-2"],
+  async (q: FactsQuery) => homeFacts(await searchPublicApartmentRents(q)),
+  ["browse-facts-3"],
   { revalidate: 600 },
 );
 
@@ -56,16 +57,24 @@ const getAreaTypeSearches = unstable_cache(
     const homes = await getApartments();
     return [...new Set(homes.map((h) => h.area_id))].flatMap((id) => areaTypeSearches(homes, id));
   },
-  ["area-type-searches"],
+  ["area-type-searches-2"],
   { revalidate: 600 },
 );
 
-/** Number of homes and typical rent, for searches by area, bedrooms, house or villa, and short stays only. */
-export async function loadBrowseFacts(query: BrowseQuery) {
+/** Number of homes and typical rent, for the searches that are a page of their own, and for area, bedrooms, type and stay. */
+async function loadFacts(query: BrowseQuery) {
   const { sort: _sort, ...q } = query;
-  if (Object.keys(q).some((k) => !["areaId", "unitType", "propertyType", "maxLeaseMonths"].includes(k))) return null;
+  const simple = Object.keys(q).every((k) => ["areaId", "unitType", "propertyType", "maxLeaseMonths"].includes(k));
+  const landing = LANDING_QUERIES.some((l) => browseLink(l, []) === browseLink(q, []));
+  const nearBeach = q.areaId && browseLink({ ...q, areaId: undefined }, []) === browseLink({ features: ["beach"] }, []);
+  if (!simple && !landing && !nearBeach) return null;
   const facts = await getFacts(q);
-  return facts.total >= MIN_HOMES ? factsSentence(facts, q) : null;
+  return facts.total >= MIN_HOMES ? { facts, q } : null;
+}
+
+export async function loadBrowseFacts(query: BrowseQuery) {
+  const found = await loadFacts(query);
+  return found && factsSentence(found.facts, found.q);
 }
 
 /** "Houses for rent in Hai Chau" and so on, for the page that lists all houses. Most homes first. */
@@ -95,23 +104,28 @@ export async function browseMetadata(searchParams: BrowseSearchParams, lang: Lan
   const short = query.maxLeaseMonths === SHORT_TERM_MONTHS;
   const tr = serverTr(lang);
   const title = lang === "en" || lang === "vi" ? describeBrowse(query)[lang] : browseTitle(query, tr);
-  const n = initial.total.toLocaleString(vi ? "vi-VN" : "en-US");
-  const count = !initial.total ? "" : vi ? `${n} căn. ` : `${n} ${initial.total === 1 ? "home" : "homes"}. `;
+  const found = await loadFacts(query);
+  // The same figure as the sentence that opens the page.
+  const total = found?.facts.total ?? initial.total;
+  const n = total.toLocaleString(vi ? "vi-VN" : "en-US");
+  const count = !total ? "" : vi ? `${n} căn. ` : `${n} ${total === 1 ? "home" : "homes"}. `;
   if (more) {
+    const rents = found ? rentsSummary(found.facts, found.q).en.trim() : "";
     return buildPageMetadata({
       lang,
       title: page > 1 ? `${title} (${page})` : title,
-      description: `${title}. ${initial.total ? `${tr(`${n} homes`)}. ` : ""}${tr("Photos and asking rents from local agents and owners, in one list with filters.")}`,
+      description: `${title}. ${total ? `${tr(`${n} homes`)}. ` : ""}${rents && `${tr(rents)} `}${tr("Photos and asking rents from local agents and owners, in one list with filters.")}`,
       path: browseCanonical(query, page, areas, initial.total),
       noIndexFollow: initial.apartments.length === 0,
     });
   }
+  const rents = found ? rentsSummary(found.facts, found.q)[lang] : "";
   return buildPageMetadata({
     lang,
     title: page > 1 ? `${title}, ${vi ? "trang" : "page"} ${page}` : title,
     description: vi
-      ? `${title}. ${count}${short ? "Thời hạn thuê tối thiểu từ 3 tháng trở xuống. " : ""}Ảnh và giá chào thuê từ môi giới và chủ nhà, trong một danh sách có bộ lọc.`
-      : `${title}. ${count}${short ? "Minimum lease of 3 months or less, including monthly rentals. " : ""}Photos and asking rents from local agents and owners, in one list with filters.`,
+      ? `${title}. ${count}${rents}${short ? "Thời hạn thuê tối thiểu từ 3 tháng trở xuống. " : ""}Ảnh và giá chào thuê từ môi giới và chủ nhà, trong một danh sách có bộ lọc.`
+      : `${title}. ${count}${rents}${short ? "Minimum lease of 3 months or less, including monthly rentals. " : ""}Photos and asking rents from local agents and owners, in one list with filters.`,
     path: browseCanonical(query, page, areas, initial.total),
     markdownPath: browseLink(query, areas, page).replace("/apartments", "/apartments.md"),
     noIndexFollow: initial.apartments.length === 0,

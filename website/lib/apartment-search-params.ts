@@ -83,10 +83,14 @@ const TYPES = ["apartment", "house", "villa", "serviced"];
 const UTILITIES = ["included", "partial", "not_included", "included_or_partial"];
 const UNIT_TO_BEDROOMS: Record<string, string> = { studio: "studio", "1br": "1", "2br": "2", "3br": "3" };
 
+/** Names people use that are not in an area's address. Ngu Hanh Son also covers Hoa Hai (DN-E), but most of its homes are here. */
+const AREA_NICKNAMES: Record<string, string> = { "ngu-hanh-son": "DN-A", "my-khe": "DN-B" };
+
 function findArea(value: string, areas: AreaRef[]): AreaRef | undefined {
   const v = value.trim().toLowerCase().replace(/[\s_]+/g, "-");
   if (v.length < 3) return undefined;
   return (
+    areas.find((a) => a.id === AREA_NICKNAMES[v]) ??
     areas.find((a) => areaSlugAliases(a).some((s) => s.toLowerCase() === v)) ??
     // People and AI assistants shorten names: "an-thuong", "son-tra", "hoi-an".
     areas.find((a) => areaPath(a).includes(v))
@@ -155,7 +159,7 @@ export function browseLink(q: Partial<BrowseQuery>, areas: AreaRef[], page = 1):
   return `/apartments${p.length ? `?${p.map(([k, v]) => `${k}=${v}`).join("&")}` : ""}`;
 }
 
-/** One-filter searches people make often. Each is its own page for search engines and is in the sitemap. */
+/** Searches people make often, also of AI assistants. Each is its own page for search engines and is in the sitemap. */
 export const LANDING_QUERIES: Partial<BrowseQuery>[] = [
   { unitType: "studio" },
   { unitType: "1br" },
@@ -163,23 +167,32 @@ export const LANDING_QUERIES: Partial<BrowseQuery>[] = [
   { unitType: "3br" },
   { propertyType: "house" },
   { propertyType: "villa" },
+  { maxLeaseMonths: 1 },
   { maxLeaseMonths: 3 },
+  { maxLeaseMonths: 6 },
   { maxPrice: 300 },
   { maxPrice: 400 },
   { maxPrice: 500 },
   { features: ["pets"] },
   { features: ["pool"] },
   { features: ["beach"] },
+  { furnishedOnly: true },
+  { unitType: "studio", features: ["beach"] },
+  { unitType: "1br", features: ["beach"] },
+  { propertyType: "villa", features: ["pool"] },
+  { furnishedOnly: true, maxLeaseMonths: 3 },
+  { maxPrice: 600, maxLeaseMonths: 3 },
 ];
 
 /** A minimum lease of this many months or less is what we call short-term. */
 export const SHORT_TERM_MONTHS = 3;
 
 /** "Houses for rent in Hai Chau", "short-term apartments for rent in Son Tra": pages per area, where there are enough homes. */
-export const AREA_TYPE_QUERIES: Pick<BrowseQuery, "propertyType" | "maxLeaseMonths">[] = [
+export const AREA_TYPE_QUERIES: Pick<BrowseQuery, "propertyType" | "maxLeaseMonths" | "features">[] = [
   { propertyType: "house" },
   { propertyType: "villa" },
   { maxLeaseMonths: SHORT_TERM_MONTHS },
+  { features: ["beach"] },
 ];
 
 /** With fewer homes than this, an area + one filter search points search engines to the area page instead. */
@@ -190,7 +203,6 @@ export const EXAMPLE_QUERIES: Partial<BrowseQuery>[] = [
   { areaId: "DN-A", unitType: "1br", maxPrice: 400 },
   { areaId: "DN-B", unitType: "1br", maxPrice: 400 },
   { areaId: "DN-C", unitType: "2br" },
-  { areaId: "DN-B", features: ["beach"] },
   { areaId: "HA-A", propertyType: "house" },
 ];
 
@@ -229,6 +241,12 @@ export function searchPlace(areaId: string | undefined | null): { en: string; vi
   return (areaId && PLACES[areaId]) || DA_NANG;
 }
 
+/** With the old district name where people still search for it. Only for titles: links and headings stay short. */
+export function titlePlace(areaId: string): { en: string; vi: string } {
+  if (areaId !== "DN-A") return searchPlace(areaId);
+  return { en: "An Thuong & My An (Ngu Hanh Son), Da Nang", vi: "An Thượng & Mỹ An (Ngũ Hành Sơn), Đà Nẵng" };
+}
+
 const NOUN: Record<string, { en: string; vi: string }> = {
   all: { en: "apartments", vi: "căn hộ" },
   apartment: { en: "apartments", vi: "căn hộ" },
@@ -237,6 +255,10 @@ const NOUN: Record<string, { en: string; vi: string }> = {
   serviced: { en: "serviced apartments", vi: "căn hộ dịch vụ" },
 };
 
+/** One month has its own word: "monthly apartments". */
+const isMonthly = (q: Partial<BrowseQuery>) => q.maxLeaseMonths === 1;
+/** A longer stay is said as it is: "for 6 months". */
+const longStay = (q: Partial<BrowseQuery>) => (q.maxLeaseMonths != null && q.maxLeaseMonths > SHORT_TERM_MONTHS ? q.maxLeaseMonths : undefined);
 const isShortTerm = (q: Partial<BrowseQuery>) => q.maxLeaseMonths != null && q.maxLeaseMonths <= SHORT_TERM_MONTHS;
 
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
@@ -255,7 +277,7 @@ export function describeBrowse(q: Partial<BrowseQuery>, opts?: { short?: boolean
 
   const withEn = [has.has("pool") && "a pool", has.has("gym") && "a gym", has.has("sea_view") && "a sea view", has.has("balcony") && "a balcony", has.has("washer") && "a washing machine", has.has("desk") && "a desk"].filter(Boolean);
   const en = [
-    isShortTerm(q) && "short-term",
+    isShortTerm(q) && (isMonthly(q) ? "monthly" : "short-term"),
     has.has("pets") && "pet-friendly",
     q.furnishedOnly && "furnished",
     beds && (beds === "studio" ? "studio" : beds === "3" ? "3+ bedroom" : `${beds}-bedroom`),
@@ -264,6 +286,7 @@ export function describeBrowse(q: Partial<BrowseQuery>, opts?: { short?: boolean
     has.has("beach") && "near the beach",
     !opts?.short && "for rent",
     inPlace && `in ${place.en}`,
+    longStay(q) && `for ${longStay(q)} months`,
     q.minPrice != null && q.maxPrice != null
       ? `from ${money(q.minPrice)} to ${money(q.maxPrice)} a month`
       : q.maxPrice != null
@@ -279,8 +302,9 @@ export function describeBrowse(q: Partial<BrowseQuery>, opts?: { short?: boolean
     withVi.length && `có ${listOf(withVi as string[], "và")}`,
     has.has("beach") && "gần biển",
     has.has("pets") && "cho nuôi thú cưng",
-    (!opts?.short || isShortTerm(q)) && "cho thuê",
-    isShortTerm(q) && "ngắn hạn",
+    (!opts?.short || q.maxLeaseMonths != null) && "cho thuê",
+    isShortTerm(q) && (isMonthly(q) ? "theo tháng" : "ngắn hạn"),
+    longStay(q) && `${longStay(q)} tháng`,
     inPlace && `tại ${place.vi}`,
     q.minPrice != null && q.maxPrice != null
       ? `từ ${money(q.minPrice)} đến ${money(q.maxPrice)}/tháng`
@@ -291,6 +315,12 @@ export function describeBrowse(q: Partial<BrowseQuery>, opts?: { short?: boolean
   ];
   return { en: cap(en.filter(Boolean).join(" ")), vi: cap(vi.filter(Boolean).join(" ")) };
 }
+
+/** Common searches, in any area: their English titles are in all six dictionaries. */
+const hasFullTitle = (q: Partial<BrowseQuery>) => {
+  const link = browseLink({ ...q, areaId: undefined, sort: undefined }, []);
+  return LANDING_QUERIES.some((l) => browseLink(l, []) === link);
+};
 
 /**
  * The same heading for languages without their own sentence above: "Apartments for rent in Da Nang: 2 bedrooms, pool".
@@ -303,8 +333,12 @@ export function browseTitle(q: Partial<BrowseQuery>, tr: (en: string) => string,
   const beds = q.unitType && UNIT_TO_BEDROOMS[q.unitType];
   // "Short-term apartments for rent in …" is a heading of its own; with a house or villa it is one more detail.
   const shortHead = isShortTerm(q) && !opts?.short && noun === NOUN.all;
+  // The searches people make often have a sentence of their own in every language.
+  if (!opts?.short && hasFullTitle(q)) return tr(describeBrowse(q).en);
   const details = [
-    isShortTerm(q) && !shortHead && "Short-term",
+    isShortTerm(q) && !shortHead && !isMonthly(q) && "Short-term",
+    isMonthly(q) && "1 month",
+    longStay(q) && `${longStay(q)} months`,
     opts?.short && q.propertyType && q.propertyType !== "all" && cap(noun.en),
     beds && (beds === "studio" ? "Studio" : beds === "3" ? "3+ bedrooms" : beds === "1" ? "1 bedroom" : `${beds} bedrooms`),
     q.furnishedOnly && "Furnished",

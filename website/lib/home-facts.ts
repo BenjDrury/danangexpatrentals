@@ -27,22 +27,22 @@ export type HomeFacts = {
 
 type Home = Pick<Apartment, "bedrooms" | "price_usd" | "features" | "min_lease_months">;
 
-/** The searches with figures of their own: area, bedrooms, house or villa, short-term. */
-export type FactsQuery = Pick<Partial<BrowseQuery>, "areaId" | "unitType" | "propertyType" | "maxLeaseMonths">;
+/** The filters a search with figures of its own can have. */
+export type FactsQuery = Pick<Partial<BrowseQuery>, "areaId" | "unitType" | "propertyType" | "maxLeaseMonths" | "maxPrice" | "furnishedOnly" | "features">;
 
 /** Same rules as the search in the database. */
-export function homesFor<H extends Pick<Apartment, "area_id" | "bedrooms" | "property_type" | "min_lease_months">>(homes: H[], q: FactsQuery): H[] {
-  const size = SIZES.find((s) => s.unitType === q.unitType);
+function homesFor<H extends Pick<Apartment, "area_id" | "bedrooms" | "property_type" | "min_lease_months" | "features">>(homes: H[], q: Pick<FactsQuery, "areaId" | "propertyType" | "maxLeaseMonths" | "features">): H[] {
+  const labels = AMENITIES.filter((a) => q.features?.includes(a.key)).map((a) => a.label.toLowerCase());
   return homes.filter(
     (h) =>
       (!q.areaId || h.area_id === q.areaId) &&
-      (!size || size.is(h.bedrooms)) &&
       (!q.propertyType || h.property_type === q.propertyType) &&
-      (q.maxLeaseMonths == null || (h.min_lease_months != null && h.min_lease_months <= q.maxLeaseMonths))
+      (q.maxLeaseMonths == null || (h.min_lease_months != null && h.min_lease_months <= q.maxLeaseMonths)) &&
+      labels.every((l) => h.features.some((f) => f.toLowerCase() === l))
   );
 }
 
-/** Houses, villas and short-term homes in one area: only those with enough homes for a page. */
+/** Houses, villas, short-term homes and homes near the beach in one area: only those with enough homes for a page. */
 export function areaTypeSearches(homes: Parameters<typeof homesFor>[0], areaId: string): (FactsQuery & { homes: number })[] {
   return AREA_TYPE_QUERIES.map((q) => ({ areaId, ...q, homes: homesFor(homes, { areaId, ...q }).length })).filter((q) => q.homes >= MIN_HOMES);
 }
@@ -78,7 +78,8 @@ export function factsDate(iso: string, lang: "en" | "vi"): string {
   });
 }
 
-export type Text = { en: string; vi: string };
+/** `plain` is the English the six dictionaries look up, where the English sentence differs for every search. */
+export type Text = { en: string; vi: string; plain?: string };
 const lowerFirst = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
 
 function typicalRents(f: HomeFacts): Text {
@@ -91,7 +92,8 @@ function typicalRents(f: HomeFacts): Text {
 /** Short sentences for people and AI assistants to quote: place, number of homes and date, then rent. */
 export function factsSentence(f: HomeFacts, q: FactsQuery): Text[] {
   const what = describeBrowse(q);
-  const named = Boolean(q.unitType || q.propertyType || q.maxLeaseMonths);
+  const combined = Boolean(q.furnishedOnly || q.features?.length || q.maxPrice || (q.maxLeaseMonths && q.maxLeaseMonths !== SHORT_TERM_MONTHS));
+  const named = Boolean(q.unitType || q.propertyType || q.maxLeaseMonths || combined);
   const place = searchPlace(q.areaId);
   const nEn = f.total.toLocaleString("en-US");
   const nVi = f.total.toLocaleString("vi-VN");
@@ -105,19 +107,21 @@ export function factsSentence(f: HomeFacts, q: FactsQuery): Text[] {
   const vi = [
     `Tính đến ngày ${factsDate(f.date, "vi")}, trang này có ${nVi} ${named ? lowerFirst(what.vi) : `căn nhà cho thuê tại ${place.vi}`}.`,
   ];
-  const one = q.unitType ? f.rows.find((r) => r.unitType === q.unitType) : undefined;
+  // Under a price limit the middle rent only reflects the limit, so none is given.
+  const rows = q.maxPrice ? [] : f.rows;
+  const one = q.unitType ? rows.find((r) => r.unitType === q.unitType) : undefined;
   if (one) {
     en.push(`The typical asking rent is ${usd(one.mid)} a month, and half of them ask between ${usd(one.low)} and ${usd(one.high)}.`);
     vi.push(`Giá chào thuê phổ biến là ${usd(one.mid)}/tháng, một nửa số căn từ ${usd(one.low)} đến ${usd(one.high)}.`);
-  } else if (!q.unitType && f.rows.length) {
+  } else if (!q.unitType && rows.length) {
     const rents = typicalRents(f);
     en.push(`The typical asking rent a month is ${rents.en}.`);
     vi.push(`Giá chào thuê phổ biến mỗi tháng là ${rents.vi}.`);
   }
   const extras = [
-    { n: f.furnished, en: "furnished", vi: "có nội thất" },
-    { n: f.beach, en: "near the beach", vi: "gần biển" },
-    { n: f.pets, en: "pet-friendly", vi: "cho nuôi thú cưng" },
+    { n: q.furnishedOnly ? 0 : f.furnished, en: "furnished", vi: "có nội thất" },
+    { n: q.features?.includes("beach") ? 0 : f.beach, en: "near the beach", vi: "gần biển" },
+    { n: q.features?.includes("pets") ? 0 : f.pets, en: "pet-friendly", vi: "cho nuôi thú cưng" },
   ].filter((x) => x.n > 1);
   if (extras.length && f.total >= MIN_HOMES) {
     en.push(`Of these, ${joinEn(extras.map((x) => `${x.n.toLocaleString("en-US")} are listed as ${x.en}`))}.`);
@@ -133,7 +137,42 @@ export function factsSentence(f: HomeFacts, q: FactsQuery): Text[] {
     en.push("Many other posts don’t state a minimum, so ask about those homes too.");
     vi.push("Nhiều tin khác không ghi thời hạn tối thiểu, nên bạn cũng nên hỏi thêm các căn đó.");
   }
-  return en.map((text, i) => ({ en: text, vi: vi[i] }));
+  if (q.maxLeaseMonths === 1) {
+    en.push("Each of these posts accepts a lease of one month.");
+    vi.push("Tin đăng của các căn này đều nhận thuê một tháng.");
+  }
+  if (q.maxLeaseMonths === 6) {
+    en.push("Each of these posts states a minimum lease of six months or less.");
+    vi.push("Tin đăng của các căn này đều ghi thời hạn thuê tối thiểu từ sáu tháng trở xuống.");
+  }
+  if (q.maxLeaseMonths === 1 || q.maxLeaseMonths === 6) {
+    en.push("Many other posts don’t state a minimum, so ask about those homes too.");
+    vi.push("Nhiều tin khác không ghi thời hạn tối thiểu, nên bạn cũng nên hỏi thêm các căn đó.");
+  }
+  const district = !named && q.areaId ? DISTRICTS[q.areaId] : undefined;
+  if (district) {
+    en.push(district.en);
+    vi.push(district.vi);
+  }
+  return en.map((text, i) => ({
+    en: text,
+    vi: vi[i],
+    ...(i === 0 && combined ? { plain: `${nEn} homes match this search as of ${factsDate(f.date, "en")}.` } : {}),
+  }));
+}
+
+/** The old district name, which people still search for since it ended in July 2025. */
+const DISTRICTS: Record<string, Text> = {
+  "DN-A": { en: "An Thuong and My An are in the former Ngu Hanh Son district.", vi: "An Thượng và Mỹ An thuộc quận Ngũ Hành Sơn cũ." },
+  "DN-E": { en: "Hoa Hai and FPT City are in the former Ngu Hanh Son district.", vi: "Hòa Hải và FPT City thuộc quận Ngũ Hành Sơn cũ." },
+};
+
+/** Typical rents for the description of a search in search results. */
+export function rentsSummary(f: HomeFacts, q: FactsQuery): Text {
+  const one = f.rows.find((r) => r.unitType === q.unitType);
+  if (one) return { en: `Typical rent ${usd(one.mid)} a month. `, vi: `Giá phổ biến ${usd(one.mid)}/tháng. ` };
+  const rents = typicalRents({ ...f, rows: q.unitType || q.maxPrice ? [] : f.rows.slice(0, 3) });
+  return rents.en ? { en: `Typical monthly rent: ${rents.en}. `, vi: `Giá phổ biến mỗi tháng: ${rents.vi}. ` } : { en: "", vi: "" };
 }
 
 /** Search-result description for an area page. */

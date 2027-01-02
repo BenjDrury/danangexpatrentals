@@ -10,7 +10,7 @@ import { browseLink, describeBrowse } from "@/lib/apartment-search-params";
 import { PopularSearches } from "../components/PopularSearches";
 import { browseMetadata, loadAreaSearches, loadBrowse, loadBrowseFacts, type BrowseSearchParams } from "./load";
 import { BrowseHeading } from "./BrowseHeading";
-import { BrowseFacts } from "./BrowseFacts";
+import { BrowseFacts, BrowseLead } from "./BrowseFacts";
 import { ApartmentsBrowse } from "./ApartmentsBrowse";
 
 type Props = { searchParams: BrowseSearchParams };
@@ -37,6 +37,7 @@ export default async function ApartmentsPage({ searchParams }: Props) {
   const { areas, counts, apartmentTypes, updated, query, page, offset, initial } = await loadBrowse(searchParams);
   const [facts, areaSearches] = await Promise.all([loadBrowseFacts(query), loadAreaSearches(query)]);
 
+  const areaRefs = areas.map(({ id, name, canonical_area_name }) => ({ id, name, canonical_area_name }));
   const path = browseLink(query, areas, page);
   const homes = homeListJsonLd({
     name: describeBrowse(query).en,
@@ -58,13 +59,15 @@ export default async function ApartmentsPage({ searchParams }: Props) {
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div>
               <h1 className="font-display text-2xl font-semibold tracking-tight text-charcoal sm:text-3xl">
-                <BrowseHeading areas={areas.map(({ id, name, canonical_area_name }) => ({ id, name, canonical_area_name }))} />
+                <BrowseHeading areas={areaRefs} />
               </h1>
               <p className="mt-1 max-w-2xl text-sm text-muted sm:text-base">
-                <T
-                  en="Homes from local agents and owners, with photos, rent and lease terms."
-                  vi="Nhà từ môi giới và chủ nhà địa phương, có ảnh, giá thuê và điều kiện thuê."
-                />
+                <BrowseLead facts={facts} query={query} areas={areaRefs}>
+                  <T
+                    en="Homes from local agents and owners, with photos, rent and lease terms."
+                    vi="Nhà từ môi giới và chủ nhà địa phương, có ảnh, giá thuê và điều kiện thuê."
+                  />
+                </BrowseLead>
               </p>
               <ListingsUpdated date={updated} className="mt-2" />
             </div>
@@ -91,8 +94,8 @@ export default async function ApartmentsPage({ searchParams }: Props) {
             counts={counts}
             areas={areas}
           />
-          {/* Below the homes: visitors come for the list, search engines and AI answers quote the figures. */}
-          {facts && <BrowseFacts facts={facts} query={query} areaSearches={areaSearches} areas={areas.map(({ id, name, canonical_area_name }) => ({ id, name, canonical_area_name }))} />}
+          {/* Homes and rent open the page; the details come below the homes, as visitors come for the list. */}
+          {facts && <BrowseFacts facts={facts} query={query} areaSearches={areaSearches} areas={areaRefs} />}
         </div>
       </section>
 

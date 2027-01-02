@@ -20,6 +20,15 @@ Baseline, 6–26 December: for "studio near the beach", "furnished apartment for
 
 What we changed: area pages open with live rents (`website/lib/home-facts.ts`) and show 24 homes instead of all of them; the February 2026 rent ranges are gone; area + bedrooms searches with 5 or more homes have their own indexed address, in the sitemap and `llms.txt`. Check these prompts in Peec again in mid-January 2027.
 
+### Second round (2 Jan 2027)
+For prompts that ask for a specific home, a length of stay or an area. The December baselines above still apply; nothing has been measured since.
+- **The answer opens the page.** `/apartments` searches now start with the number of homes, the date and the typical rent (`BrowseLead`); before, this was below 24 homes. Descriptions in English and Vietnamese carry the rents too.
+- **New indexed searches** (`LANDING_QUERIES`): studio near the beach, 1-bedroom near the beach, villa with a pool, furnished, furnished short-term, one month, six months, and three months under $600. Also "near the beach" per area, where there are 5 or more homes.
+- **Ngu Hanh Son:** people still search for the old district. `area=ngu-hanh-son` and typed searches open An Thuong & My An, which also has the name in its title. `area=my-khe` opens Son Tra.
+- **No typical rent under a price limit:** the middle rent of homes under $400 only reflects the limit.
+- **Six other languages:** the common searches have a natural title of their own in each dictionary; before, they read like filter lists ("Mietwohnungen: Da Nang: Studio, In Strandnähe"). Their descriptions carry the rents. A new entry in `LANDING_QUERIES` needs its English title in all six files. Only the first version of these languages went live around 27 December, so judge their prompts separately and later.
+- Check in Peec in mid-January 2027, on the non-branded prompts only.
+
 ## Rental-type guides (26 Dec 2026)
 Baseline for non-branded prompts, 6–26 December: we were opened in 0–3% of answers about studios, three-month furnished stays and serviced versus standard apartments. AI answers cited a competitor's studio guide (86 citations), a "furnished apartment, long term" guide and several serviced-versus-rental comparisons. No guide of ours covered these, so we added three:
 - `/moving-guide/studio-apartments`

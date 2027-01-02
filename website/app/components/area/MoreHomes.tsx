@@ -4,6 +4,7 @@ import { CONTENT_CONTAINER } from "@/app/lib/constants";
 import { browseLink, type BrowseQuery } from "@/lib/apartment-search-params";
 import { areaDisplayName } from "@/lib/area-utils";
 import { searchPublicApartments } from "@/lib/data";
+import { BrowseTitle } from "../BrowseTitle";
 import { TrackedLink } from "../TrackedLink";
 import { ApartmentCard } from "./ApartmentCard";
 
@@ -44,7 +45,8 @@ export async function MoreHomes({ apartment, area }: { apartment: Apartment; are
             eventProps={{ source: "listing_similar" }}
             className="text-sm font-semibold text-ocean transition hover:text-ocean-deep"
           >
-            <T en={`See all ${any.total} →`} vi={`Xem cả ${any.total} căn →`} />
+            {/* Says where it leads, for visitors and search engines. */}
+            <BrowseTitle query={same} /> ({any.total}) →
           </TrackedLink>
         </div>
         <div className="mt-8 grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">

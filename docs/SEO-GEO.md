@@ -63,6 +63,19 @@ Flooding: only repeat what a dated report says. The five we read don't name An T
 - The sitemap was submitted on 27 December. Compare in mid-January 2027. Keep the Google record in the DNS: removing it ends the access.
 - Bing Webmaster Tools: connected 27 December through Search Console, sitemap submitted. Searches show from about 29 December. It also has an "AI Performance" report (beta).
 
+### Ranking in Google: how we work (2 Jan 2027)
+Read: Google's SEO starter guide, its guide to AI features in Search, its title and filter-page guides; Semrush and Ahrefs summaries on new sites. Google says ranking in its AI answers is the same work as ranking in Search.
+1. **Be indexed.** A page that isn't indexed can't rank. Watch the 344 pages found but not visited and the 191 visited but not indexed.
+2. **One clear page per search**, with a title that says what it is. Don't make a page for every wording: Google treats that as spam. Don't add more `LANDING_QUERIES` until the current ones show impressions.
+3. **Link to the pages that should rank**, with words that say what they are.
+4. **Improve what is already close** (positions 4 to 20 in Search Console) before writing new pages.
+5. **Links from other sites.** The slowest and most important part for a new site; see `docs/outreach-drafts.md`. Semrush expects 4 to 12 months before a new site moves much.
+
+Done on 2 January:
+- Listing titles use the home's own name, with its street or building. Before, 1,100 of 1,516 listings shared a title with another ("1BR apartment for rent in An Thuong & My An, Da Nang – $500/month"), which Google's title guide warns against.
+- Every listing links to its area and bedrooms page by name. Before, the link said only "See all 272".
+- Checked 161 pages and 60 listings from the sitemap: no broken pages, wrong canonicals or missing headings.
+
 ## Rules for new content
 Any copy that describes us (service, listings, fees, trust) follows `docs/WRITING-STYLE.md`.
 

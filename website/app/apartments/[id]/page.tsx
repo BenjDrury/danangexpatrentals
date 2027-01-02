@@ -59,14 +59,17 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     apartment.images?.find((url) => Boolean(url?.trim())) ||
     null;
 
-  return buildPageMetadata({
-    title: listingSeoTitle(apartment),
+  const title = listingSeoTitle(apartment);
+  const metadata = buildPageMetadata({
+    title,
     description,
     path,
     image,
     imageAlt: `${apartment.title} in ${areaName}`,
     markdownPath: `${path}.md`,
   });
+  // Without the site name: these titles are long, and search results show the name above them anyway.
+  return { ...metadata, title: { absolute: title } };
 }
 
 export default async function ApartmentPage({ params }: Props) {

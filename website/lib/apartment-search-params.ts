@@ -354,8 +354,12 @@ export function browseTitle(q: Partial<BrowseQuery>, tr: (en: string) => string,
   return details.length ? `${head}: ${details.join(", ")}` : head;
 }
 
-/** Search-result title for one listing: "2BR house for rent in Hoi An – $450/month". */
+/**
+ * Search-result title for one listing: its own name, with the city and rent when the name leaves them out. Names carry
+ * the street or building, so titles differ. A name that doesn't say what the home is gets "2BR house for rent in Hoi An".
+ */
 export function listingSeoTitle(a: {
+  title: string;
   area_id: string;
   bedrooms: number;
   property_type?: string | null;
@@ -363,6 +367,12 @@ export function listingSeoTitle(a: {
 }): string {
   const type = a.property_type === "house" || a.property_type === "villa" ? a.property_type : "apartment";
   const home = a.bedrooms > 0 ? `${a.bedrooms}BR ${type}` : type === "apartment" ? "Studio apartment" : cap(type);
-  const price = a.price_usd ? ` – $${Math.round(a.price_usd).toLocaleString("en-US")}/month` : "";
+  const name = a.title.trim();
+  const city = a.area_id.startsWith("HA") ? "Hoi An" : "Da Nang";
+  const namesPrice = /\$|\bvnd\b|\busd\b|million|triệu/i.test(name);
+  const price = a.price_usd && !namesPrice ? ` – $${Math.round(a.price_usd).toLocaleString("en-US")}/month` : "";
+  if (name.length >= 20 && /studio|bed|\dbr|house|villa|penthouse|apartment/i.test(name)) {
+    return `${name}${/da ?nang|hoi an|đà nẵng|hội an/i.test(name) ? "" : `, ${city}`}${price}`;
+  }
   return `${home} for rent in ${searchPlace(a.area_id).en}${price}`;
 }

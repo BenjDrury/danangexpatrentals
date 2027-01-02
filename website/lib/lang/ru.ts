@@ -77,6 +77,7 @@ const ru: Record<string, string> = {
   "Houses for rent in Da Nang": "Аренда домов в Дананге",
   "Villas for rent in Da Nang": "Аренда вилл в Дананге",
   "Short-term apartments for rent in Da Nang": "Краткосрочная аренда квартир в Дананге",
+  "Apartments for rent at {0}, Da Nang": "Аренда квартир в {0}, Дананг",
   "Short-term": "Краткосрочная аренда",
   "Short-term rentals": "Краткосрочная аренда",
   "There are {0} houses for rent in {1} on this site as of {2}.": "{1}: на {2} на сайте сдаётся домов — {0}.",

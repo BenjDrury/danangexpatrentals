@@ -57,6 +57,7 @@ const ko: Record<string, string> = {
   "An Thuong & My An (Ngu Hanh Son), Da Nang": "An Thuong & My An(응우하인선), 다낭",
   "Serviced apartment": "서비스 아파트",
   "Renters looking now": "지금 집을 찾는 세입자",
+  "Apartments for rent at {0}, Da Nang": "{0} 아파트 월세, 다낭",
   "Short-term": "단기 임대",
   "Short-term rentals": "단기 임대",
   "There are {0} houses for rent in {1} on this site as of {2}.": "{2} 기준, 이 사이트에는 {1} 단독주택 임대 매물이 {0}채 있습니다.",

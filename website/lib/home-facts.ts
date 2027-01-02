@@ -28,7 +28,7 @@ export type HomeFacts = {
 type Home = Pick<Apartment, "bedrooms" | "price_usd" | "features" | "min_lease_months">;
 
 /** The filters a search with figures of its own can have. */
-export type FactsQuery = Pick<Partial<BrowseQuery>, "areaId" | "unitType" | "propertyType" | "maxLeaseMonths" | "maxPrice" | "furnishedOnly" | "features">;
+export type FactsQuery = Pick<Partial<BrowseQuery>, "areaId" | "unitType" | "propertyType" | "maxLeaseMonths" | "maxPrice" | "furnishedOnly" | "features" | "q">;
 
 /** Same rules as the search in the database. */
 function homesFor<H extends Pick<Apartment, "area_id" | "bedrooms" | "property_type" | "min_lease_months" | "features">>(homes: H[], q: Pick<FactsQuery, "areaId" | "propertyType" | "maxLeaseMonths" | "features">): H[] {
@@ -92,7 +92,7 @@ function typicalRents(f: HomeFacts): Text {
 /** Short sentences for people and AI assistants to quote: place, number of homes and date, then rent. */
 export function factsSentence(f: HomeFacts, q: FactsQuery): Text[] {
   const what = describeBrowse(q);
-  const combined = Boolean(q.furnishedOnly || q.features?.length || q.maxPrice || (q.maxLeaseMonths && q.maxLeaseMonths !== SHORT_TERM_MONTHS));
+  const combined = Boolean(q.q || q.furnishedOnly || q.features?.length || q.maxPrice || (q.maxLeaseMonths && q.maxLeaseMonths !== SHORT_TERM_MONTHS));
   const named = Boolean(q.unitType || q.propertyType || q.maxLeaseMonths || combined);
   const place = searchPlace(q.areaId);
   const nEn = f.total.toLocaleString("en-US");

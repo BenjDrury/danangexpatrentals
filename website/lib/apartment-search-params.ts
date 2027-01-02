@@ -159,6 +159,19 @@ export function browseLink(q: Partial<BrowseQuery>, areas: AreaRef[], page = 1):
   return `/apartments${p.length ? `?${p.map(([k, v]) => `${k}=${v}`).join("&")}` : ""}`;
 }
 
+/**
+ * Buildings with enough homes for a page of their own. People search for them by name, and few sites answer.
+ * `q` is the word the posts use. Check the count before adding one: "Peninsula" also finds "Son Tra Peninsula views".
+ */
+export const BUILDINGS: { name: string; q: string }[] = [
+  { name: "Masteri Rivera", q: "Masteri" },
+  { name: "Panoma", q: "Panoma" },
+  { name: "Sun Cosmo Residence", q: "Sun Cosmo" },
+  { name: "Sun Ponte Residence", q: "Sun Ponte" },
+  { name: "The Filmore", q: "Filmore" },
+  { name: "Sam Towers", q: "Sam Tower" },
+];
+
 /** Searches people make often, also of AI assistants. Each is its own page for search engines and is in the sitemap. */
 export const LANDING_QUERIES: Partial<BrowseQuery>[] = [
   { unitType: "studio" },
@@ -182,6 +195,7 @@ export const LANDING_QUERIES: Partial<BrowseQuery>[] = [
   { propertyType: "villa", features: ["pool"] },
   { furnishedOnly: true, maxLeaseMonths: 3 },
   { maxPrice: 600, maxLeaseMonths: 3 },
+  ...BUILDINGS.map(({ q }) => ({ q })),
 ];
 
 /** A minimum lease of this many months or less is what we call short-term. */
@@ -227,9 +241,9 @@ const PLACES: Record<string, { en: string; vi: string }> = {
   "DN-B": { en: "Son Tra, Da Nang", vi: "Sơn Trà, Đà Nẵng" },
   "DN-C": { en: "Hai Chau, Da Nang", vi: "Hải Châu, Đà Nẵng" },
   "DN-D": { en: "Thanh Khe, Da Nang", vi: "Thanh Khê, Đà Nẵng" },
-  "DN-E": { en: "Hoa Hai & FPT City, Da Nang", vi: "Hòa Hải & FPT City, Đà Nẵng" },
+  "DN-E": { en: "FPT City & Hoa Hai, Da Nang", vi: "FPT City & Hòa Hải, Đà Nẵng" },
   "DN-F": { en: "Lien Chieu, Da Nang", vi: "Liên Chiểu, Đà Nẵng" },
-  "DN-G": { en: "Cam Le & Hoa Xuan, Da Nang", vi: "Cẩm Lệ & Hòa Xuân, Đà Nẵng" },
+  "DN-G": { en: "Hoa Xuan & Cam Le, Da Nang", vi: "Hòa Xuân & Cẩm Lệ, Đà Nẵng" },
   "DN-H": { en: "Hoa Vang, Da Nang", vi: "Hòa Vang, Đà Nẵng" },
   "HA-A": { en: "Hoi An", vi: "Hội An" },
   "HA-B": { en: "Hoi An (An Bang & Cam An)", vi: "Hội An (An Bàng & Cẩm An)" },
@@ -266,8 +280,21 @@ const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 const listOf = (parts: string[], and: string) =>
   parts.length > 1 ? `${parts.slice(0, -1).join(", ")} ${and} ${parts[parts.length - 1]}` : parts[0];
 
+/** The building, when its name is the only filter. */
+const buildingOf = (q: Partial<BrowseQuery>) => {
+  const word = q.q?.toLowerCase();
+  const building = word && BUILDINGS.find((b) => b.q.toLowerCase() === word || b.name.toLowerCase() === word);
+  return building && browseLink({ ...q, sort: undefined }, []) === browseLink({ q: q.q }, []) && !q.areaId ? building.name : undefined;
+};
+
 /** `short` leaves out "for rent in Da Nang", for link labels. */
 export function describeBrowse(q: Partial<BrowseQuery>, opts?: { short?: boolean }): { en: string; vi: string } {
+  const building = buildingOf(q);
+  if (building) {
+    return opts?.short
+      ? { en: building, vi: building }
+      : { en: `Apartments for rent at ${building}, Da Nang`, vi: `Căn hộ cho thuê tại ${building}, Đà Nẵng` };
+  }
   const has = new Set(q.features ?? []);
   const noun = NOUN[q.propertyType ?? "all"] ?? NOUN.all;
   const place = searchPlace(q.areaId);
@@ -327,6 +354,8 @@ const hasFullTitle = (q: Partial<BrowseQuery>) => {
  * A plain list of filters reads right in every language. `tr` translates each piece.
  */
 export function browseTitle(q: Partial<BrowseQuery>, tr: (en: string) => string, opts?: { short?: boolean }): string {
+  const building = buildingOf(q);
+  if (building) return opts?.short ? building : tr(describeBrowse(q).en);
   const money = (n: number) => `$${n.toLocaleString("en-US")}`;
   const noun = NOUN[q.propertyType ?? "all"] ?? NOUN.all;
   const place = searchPlace(q.areaId);

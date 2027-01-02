@@ -57,6 +57,7 @@ const zh: Record<string, string> = {
   "An Thuong & My An (Ngu Hanh Son), Da Nang": "An Thuong & My An（五行山郡），岘港",
   "Serviced apartment": "酒店式公寓",
   "Renters looking now": "正在找房的租客",
+  "Apartments for rent at {0}, Da Nang": "岘港{0}公寓出租",
   "Short-term": "短租",
   "Short-term rentals": "短租房源",
   "There are {0} houses for rent in {1} on this site as of {2}.": "截至{2}，本站有{0}套{1}的独栋住宅出租。",

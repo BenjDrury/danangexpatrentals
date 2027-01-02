@@ -422,9 +422,10 @@ export async function searchPublicApartments(
 export async function searchPublicApartmentRents(filters: ApartmentSearchFilters): Promise<Apartment[]> {
   const supabase = getAnonClient();
   if (!supabase) return [];
-  const query = supabase
+  let query = supabase
     .rpc("search_public_listings", { cutoff: validityPublicCutoffIso(), f: toSearchFilters(filters), sort: "recommended" })
     .select("id, area_id, price, price_usd, bedrooms, features, min_lease_months");
+  for (const condition of keywordConditions(filters.q)) query = query.or(condition);
   return ((await fetchAllPages(query)) ?? []).map(mapApartmentRow);
 }
 

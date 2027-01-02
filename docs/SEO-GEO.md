@@ -63,10 +63,18 @@ Flooding: only repeat what a dated report says. The five we read don't name An T
 - The sitemap was submitted on 27 December. Compare in mid-January 2027. Keep the Google record in the DNS: removing it ends the access.
 - Bing Webmaster Tools: connected 27 December through Search Console, sitemap submitted. Searches show from about 29 December. It also has an "AI Performance" report (beta).
 
+### Second read, 2 Jan 2027 (1 October to 31 December)
+- 52 clicks, 2,550 impressions; 37 of the clicks in the last 28 days. Small numbers: don't read much into one page.
+- **Google's AI features gave 29 of the 52 clicks** and 1,230 impressions (Performance → Generative AI).
+- **Google knows one external link** to the site. This is why broad searches ("apartment for rent da nang", "house for rent da nang") show us at position 60 to 100. More pages won't fix that.
+- Where we are close (position 4 to 11): FPT City, Hoa Xuan, Hoa Hai, buildings (Le Aquarel Suites, Mia Plaza), `?max_lease_months=3` (4 clicks from 39 impressions), and German and French search pages.
+- Indexed: 2,190, up from 1,340. Not indexed: 407, of which 262 not yet visited, 107 visited but left out and 26 removed listings (normal).
+- Done: FPT City and Hoa Xuan come first in the names of their areas; six buildings with 7 or more homes have a page (`BUILDINGS` in `website/lib/apartment-search-params.ts`).
+
 ### Ranking in Google: how we work (2 Jan 2027)
 Read: Google's SEO starter guide, its guide to AI features in Search, its title and filter-page guides; Semrush and Ahrefs summaries on new sites. Google says ranking in its AI answers is the same work as ranking in Search.
 1. **Be indexed.** A page that isn't indexed can't rank. Watch the 344 pages found but not visited and the 191 visited but not indexed.
-2. **One clear page per search**, with a title that says what it is. Don't make a page for every wording: Google treats that as spam. Don't add more `LANDING_QUERIES` until the current ones show impressions.
+2. **One clear page per search**, with a title that says what it is. Don't make a page for every wording: Google treats that as spam. Add to `LANDING_QUERIES` or `BUILDINGS` only when Search Console shows people search for it and there are enough homes.
 3. **Link to the pages that should rank**, with words that say what they are.
 4. **Improve what is already close** (positions 4 to 20 in Search Console) before writing new pages.
 5. **Links from other sites.** The slowest and most important part for a new site; see `docs/outreach-drafts.md`. Semrush expects 4 to 12 months before a new site moves much.

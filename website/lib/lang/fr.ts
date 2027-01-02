@@ -57,6 +57,7 @@ const fr: Record<string, string> = {
   "An Thuong & My An (Ngu Hanh Son), Da Nang": "An Thuong & My An (Ngu Hanh Son), Da Nang",
   "Serviced apartment": "Appartement avec services",
   "Renters looking now": "Locataires en recherche",
+  "Apartments for rent at {0}, Da Nang": "Appartements à louer à {0}, Da Nang",
   "Short-term": "Courte durée",
   "Short-term rentals": "Location courte durée",
   "There are {0} houses for rent in {1} on this site as of {2}.": "Au {2}, ce site compte {0} maisons à louer à {1}.",

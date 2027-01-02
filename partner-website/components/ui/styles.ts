@@ -15,9 +15,10 @@ export const btnBase =
   "inline-flex items-center justify-center gap-1.5 rounded-md text-sm font-semibold transition disabled:opacity-50";
 
 export const btnSizes = {
-  sm: "px-2.5 py-1.5 text-xs",
-  md: "px-3.5 py-2",
-  lg: "px-5 py-2.5",
+  /** Taller below lg, where people tap. */
+  sm: "px-2.5 py-1.5 text-xs max-lg:min-h-10 max-lg:px-3.5 max-lg:text-sm",
+  md: "px-3.5 py-2 max-lg:min-h-11",
+  lg: "px-5 py-2.5 max-lg:min-h-12",
 } as const;
 
 export const btnVariants = {

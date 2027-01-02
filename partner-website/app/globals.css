@@ -194,3 +194,13 @@ select:focus-visible {
   box-shadow: none !important;
   border-color: var(--ocean) !important;
 }
+
+/* ---- Phones and tablets: iPhones zoom in on a field with text under 16px, and thumbs need height ---- */
+@media (max-width: 1023px) {
+  input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"], [type="hidden"]),
+  select,
+  textarea {
+    font-size: 1rem !important;
+    min-height: 2.75rem;
+  }
+}

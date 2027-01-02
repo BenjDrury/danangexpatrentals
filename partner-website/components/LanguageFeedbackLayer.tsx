@@ -168,7 +168,7 @@ export function LanguageFeedbackLayer() {
 
   return (
     <>
-      <div className="pointer-events-none fixed inset-x-0 bottom-3 z-[60] flex justify-center px-4">
+      <div className="pointer-events-none fixed inset-x-0 bottom-3 z-[60] max-lg:bottom-20 flex justify-center px-4">
         <div className="pointer-events-auto flex items-center gap-2 rounded-quieter border border-admin/30 bg-admin-soft/95 px-3 py-2 text-xs font-medium text-admin-deep shadow-sm backdrop-blur">
           <span>{t("langFeedback.activeHint")}</span>
           <button

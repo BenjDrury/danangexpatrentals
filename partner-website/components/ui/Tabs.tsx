@@ -33,7 +33,7 @@ export function Tabs<T extends string>({
             aria-selected={active}
             id={`tab-${item.id}`}
             onClick={() => onChange(item.id)}
-            className={`relative shrink-0 px-3 py-2 text-sm font-medium transition ${
+            className={`relative shrink-0 px-3 py-2 text-sm max-lg:py-3 font-medium transition ${
               active
                 ? "text-ocean"
                 : "text-muted hover:text-charcoal"

@@ -127,7 +127,7 @@ export function Tour({ name, seenKey, afterKey, openLabel, steps, onComplete }: 
           opened.current = "button";
           setStep(0);
         }}
-        className="text-sm font-semibold text-ocean hover:text-ocean-deep"
+        className="text-sm font-semibold text-ocean hover:text-ocean-deep max-lg:min-h-11"
       >
         {t(openLabel)}
       </button>
@@ -149,13 +149,13 @@ export function Tour({ name, seenKey, afterKey, openLabel, steps, onComplete }: 
                 </div>
                 {current.content ? <div className="mb-5 mt-4">{current.content}</div> : null}
                 {error ? <p className="mb-3 text-sm text-coral-deep" role="alert">{error}</p> : null}
-                <div className="mt-2 flex gap-1.5" aria-hidden>
+                <div className="mt-4 flex gap-1.5" aria-hidden>
                   {steps.map((s, i) => (
                     <span key={s.title} className={`h-1.5 flex-1 rounded-full ${i <= step ? "bg-ocean" : "bg-sand"}`} />
                   ))}
                 </div>
                 <div className="mt-5 flex items-center justify-between gap-3">
-                  <button type="button" onClick={() => skip(step)} className="text-sm font-medium text-muted hover:text-charcoal">
+                  <button type="button" onClick={() => skip(step)} className="text-sm font-medium text-muted hover:text-charcoal max-lg:min-h-11 max-lg:pr-4">
                     {t("tour.skip")}
                   </button>
                   <div className="flex gap-2">

@@ -28,6 +28,17 @@ export function FeedbackButton() {
   const openerRef = useRef<HTMLButtonElement>(null);
   const inChat = usePathname().startsWith("/chats/");
 
+  // On a phone it opens from the menu, as a floating button would lie on top of the page's own buttons.
+  useEffect(() => {
+    const open = () => {
+      capture("partner_feedback_opened");
+      setError(null);
+      setView("form");
+    };
+    window.addEventListener("open-feedback", open);
+    return () => window.removeEventListener("open-feedback", open);
+  }, []);
+
   useEffect(() => {
     if (view !== "thanks") return;
     const timer = window.setTimeout(() => setView("closed"), THANKS_MS);
@@ -71,12 +82,12 @@ export function FeedbackButton() {
 
   if (inChat) return null;
   return (
-    <div className="fixed bottom-4 right-4 z-40 flex flex-col items-end gap-3 print:hidden">
+    <div className="fixed bottom-[calc(4.5rem+env(safe-area-inset-bottom))] right-4 z-40 flex flex-col items-end gap-3 lg:bottom-4 print:hidden">
       {view === "form" ? (
         <section
           role="dialog"
           aria-labelledby="feedback-title"
-          className="animate-fade-up max-h-[calc(100dvh-6rem)] w-[min(22rem,calc(100vw-2rem))] overflow-y-auto rounded-2xl border border-line bg-white p-5 shadow-2xl"
+          className="animate-fade-up max-h-[calc(100dvh-9.5rem)] w-[min(22rem,calc(100vw-2rem))] overflow-y-auto rounded-2xl border border-line bg-white p-5 shadow-2xl lg:max-h-[calc(100dvh-6rem)]"
         >
           <form onSubmit={onSubmit} className="space-y-3">
             <div>
@@ -138,7 +149,7 @@ export function FeedbackButton() {
           capture("partner_feedback_opened");
           setView("form");
         }}
-        className="flex items-center gap-2 rounded-full bg-ocean px-4 py-2.5 text-sm font-semibold text-white shadow-lg transition hover:bg-ocean-deep"
+        className={`flex items-center gap-2 rounded-full bg-ocean px-4 py-2.5 text-sm font-semibold text-white shadow-lg transition hover:bg-ocean-deep ${view === "form" ? "" : "max-lg:hidden"}`}
       >
         <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
           {view === "form" ? <path d="M6 6l12 12M18 6L6 18" /> : <path d="M20 4H4a1 1 0 0 0-1 1v11a1 1 0 0 0 1 1h3v4l5-4h8a1 1 0 0 0 1-1V5a1 1 0 0 0-1-1z" />}

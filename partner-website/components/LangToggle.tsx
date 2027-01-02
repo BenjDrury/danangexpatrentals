@@ -21,7 +21,7 @@ export function LangToggle({ className = "" }: { className?: string }) {
             key={opt}
             type="button"
             onClick={() => setLocale(opt)}
-            className={`rounded-md px-2.5 py-1 transition ${
+            className={`rounded-md px-3 py-2 transition lg:px-2.5 lg:py-1 ${
               active
                 ? "bg-ocean text-white shadow-sm"
                 : "text-muted hover:text-charcoal"

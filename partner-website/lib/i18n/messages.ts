@@ -28,6 +28,8 @@ const en = {
   "nav.admin": "Partners",
   "nav.approvals": "Approvals",
   "nav.signOut": "Sign out",
+  "nav.menu": "Menu",
+  "nav.closeMenu": "Close menu",
   "nav.aria": "Studio",
 
   "admin.badge": "Admin",
@@ -224,9 +226,7 @@ const en = {
   "feed.validity.daysAgo": "{days}d since last check",
   "feed.validity.confirmAvailable": "Confirm available",
   "feed.validity.markReserved": "Mark reserved",
-  "feed.validity.markRented": "Mark rented (lost / gone)",
-  "feed.validity.openListing": "Open →",
-  "feed.validity.moreActions": "More…",
+  "feed.validity.markRented": "Mark rented",
 
   "feed.facebook.badge": "Facebook bump",
   "feed.facebook.neverPosted": "Not posted yet",
@@ -772,6 +772,8 @@ const vi: Record<MessageKey, string> = {
   "nav.admin": "Đối tác",
   "nav.approvals": "Duyệt tin",
   "nav.signOut": "Đăng xuất",
+  "nav.menu": "Menu",
+  "nav.closeMenu": "Đóng menu",
   "nav.aria": "Studio",
 
   "admin.badge": "Admin",
@@ -970,8 +972,6 @@ const vi: Record<MessageKey, string> = {
   "feed.validity.confirmAvailable": "Còn trống",
   "feed.validity.markReserved": "Đã có khách giữ chỗ",
   "feed.validity.markRented": "Đã cho thuê",
-  "feed.validity.openListing": "Mở →",
-  "feed.validity.moreActions": "Thêm…",
 
   "feed.facebook.badge": "Đăng Facebook",
   "feed.facebook.neverPosted": "Chưa đăng",

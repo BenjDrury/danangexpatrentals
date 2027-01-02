@@ -57,7 +57,7 @@ function QuickActions({
   const showConfirm = stale && !confirmed;
 
   return (
-    <div className="flex flex-col items-end gap-1">
+    <div className="flex items-center gap-4 sm:flex-col sm:items-end sm:gap-1">
       {showConfirm ? (
         <button
           type="button"
@@ -72,7 +72,7 @@ function QuickActions({
               }
             });
           }}
-          className="rounded-md bg-ocean px-2.5 py-1 text-xs font-semibold text-white transition hover:bg-ocean-deep"
+          className="rounded-md bg-ocean px-2.5 py-1 text-xs font-semibold max-lg:min-h-10 max-lg:px-4 max-lg:text-sm text-white transition hover:bg-ocean-deep"
         >
           {failed ? t("listings.quick.confirm") + " ↻" : t("listings.quick.confirm")}
         </button>
@@ -82,7 +82,7 @@ function QuickActions({
       {bump ? (
         <Link
           href={`/listings/${listingId}?tab=promote`}
-          className="text-xs font-medium text-ocean hover:text-ocean-deep"
+          className="inline-flex items-center text-xs font-medium text-ocean hover:text-ocean-deep max-lg:min-h-10 max-lg:text-sm"
         >
           {t("listings.quick.promote")}
         </Link>
@@ -205,12 +205,12 @@ export function ListingsView({
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder={t("listings.filter.search")}
-              className="h-9 min-w-[12rem] flex-1 rounded-md border border-line bg-white px-3 text-sm text-charcoal outline-none transition placeholder:text-muted/70 focus:border-ocean focus:ring-2 focus:ring-ocean/20 sm:max-w-xs"
+              className="h-9 w-full min-w-[12rem] rounded-md sm:w-auto sm:flex-1 border border-line bg-white px-3 text-sm text-charcoal outline-none transition placeholder:text-muted/70 focus:border-ocean focus:ring-2 focus:ring-ocean/20 sm:max-w-xs"
             />
             <select
               value={status}
               onChange={(e) => setStatus(e.target.value)}
-              className="h-9 rounded-md border border-line bg-white px-2.5 text-sm text-charcoal outline-none transition focus:border-ocean focus:ring-2 focus:ring-ocean/20"
+              className="h-9 rounded-md border border-line bg-white px-2.5 max-sm:flex-1 text-sm text-charcoal outline-none transition focus:border-ocean focus:ring-2 focus:ring-ocean/20"
               aria-label={t("listings.filter.status")}
             >
               <option value="all">{t("listings.filter.allStatuses")}</option>
@@ -224,7 +224,7 @@ export function ListingsView({
               <select
                 value={areaId}
                 onChange={(e) => setAreaId(e.target.value)}
-                className="h-9 max-w-[10rem] rounded-md border border-line bg-white px-2.5 text-sm text-charcoal outline-none transition focus:border-ocean focus:ring-2 focus:ring-ocean/20"
+                className="h-9 rounded-md max-sm:min-w-0 max-sm:flex-1 sm:max-w-[10rem] border border-line bg-white px-2.5 text-sm text-charcoal outline-none transition focus:border-ocean focus:ring-2 focus:ring-ocean/20"
                 aria-label={t("listings.filter.area")}
               >
                 <option value="all">{t("listings.filter.allAreas")}</option>
@@ -240,7 +240,7 @@ export function ListingsView({
                 type="button"
                 aria-pressed={attention === "attention"}
                 onClick={() => setAttention((a) => (a === "attention" ? "all" : "attention"))}
-                className={`h-9 rounded-md border px-3 text-sm font-medium transition ${
+                className={`h-9 rounded-md border px-3 max-lg:h-11 text-sm font-medium transition ${
                   attention === "attention"
                     ? "border-coral/40 bg-coral-soft text-coral-deep"
                     : "border-line bg-white text-muted hover:border-ocean/40 hover:text-ocean"
@@ -289,36 +289,48 @@ export function ListingsView({
                   .filter(Boolean)
                   .join(" · ");
 
+                const chips = (
+                  <>
+                    <StatusChip status={apt.status} rejectionNote={apt.live_rejection_note} />
+                    {stale || bump ? (
+                      <span className={`rounded px-1.5 py-0.5 text-xs font-semibold ${stale ? "bg-coral-soft text-coral" : "bg-ocean/10 text-ocean"}`}>
+                        {t(stale ? "listings.stale" : "listings.bump")}
+                      </span>
+                    ) : null}
+                  </>
+                );
+
                 return (
                   <li
                     key={apt.id}
-                    className={`group flex items-center gap-3 px-3 py-2.5 transition hover:bg-foam/60 ${
+                    className={`group flex flex-col gap-2 px-3 py-3 transition sm:flex-row sm:items-center sm:gap-3 sm:py-2.5 hover:bg-foam/60 ${
                       stale ? "bg-coral-soft/25" : ""
                     }`}
                   >
                     <Link
                       href={`/listings/${apt.id}`}
-                      className="flex min-w-0 flex-1 items-center gap-3"
+                      className="flex min-w-0 items-start gap-3 sm:flex-1 sm:items-center"
                     >
-                      <span className="relative h-12 w-16 shrink-0 overflow-hidden rounded bg-sand">
+                      <span className="relative h-20 w-24 shrink-0 sm:h-12 sm:w-16 overflow-hidden rounded bg-sand">
                         {apt.main_image ? (
                           <ListingImage
                             src={apt.main_image}
                             alt=""
                             fill
                             className="object-cover transition duration-500 ease-soft group-hover:scale-[1.04]"
-                            sizes="64px"
+                            sizes="96px"
                           />
                         ) : null}
                       </span>
                       <span className="min-w-0 flex-1">
-                        <span className="block truncate font-display text-sm font-semibold text-charcoal group-hover:text-ocean">
+                        <span className="line-clamp-2 font-display text-base font-semibold leading-snug text-charcoal group-hover:text-ocean sm:line-clamp-1 sm:text-sm">
                           {apt.title}
                         </span>
-                        <span className="mt-0.5 block truncate text-xs text-muted">
+                        <span className="mt-0.5 block text-sm text-muted sm:truncate sm:text-xs">
                           {listingPriceLabel(apt)}
                           {meta ? ` · ${meta}` : ""}
                         </span>
+                        <span className="mt-1.5 flex flex-wrap items-center gap-1.5 sm:hidden">{chips}</span>
                         {primaryContact ? (
                           <span className="mt-0.5 hidden truncate text-xs text-muted sm:block">
                             {primaryContact.name}
@@ -332,18 +344,7 @@ export function ListingsView({
                           unique: apt.unique_view_count ?? 0,
                         })}
                       </span>
-                      <span className="flex shrink-0 flex-col items-end gap-1">
-                        <StatusChip status={apt.status} rejectionNote={apt.live_rejection_note} />
-                        {stale ? (
-                          <span className="rounded bg-coral-soft px-1 py-0.5 text-[0.65rem] font-semibold text-coral">
-                            {t("listings.stale")}
-                          </span>
-                        ) : bump ? (
-                          <span className="rounded bg-ocean/10 px-1 py-0.5 text-[0.65rem] font-semibold text-ocean">
-                            {t("listings.bump")}
-                          </span>
-                        ) : null}
-                      </span>
+                      <span className="hidden shrink-0 flex-col items-end gap-1 sm:flex">{chips}</span>
                     </Link>
                     {stale || bump ? (
                       <div className="shrink-0">

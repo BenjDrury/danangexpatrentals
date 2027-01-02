@@ -47,17 +47,8 @@ function ValidityCard({
   onResolve: (listingId: string, outcome: Outcome, leaseEndsOn?: string | null) => void;
 }) {
   const { t } = useLocale();
-  const [menuOpen, setMenuOpen] = useState(false);
   const [askingLeaseEnd, setAskingLeaseEnd] = useState(false);
   const { listing, daysSinceCheck, stale } = item;
-  // The card leaves the feed instantly (optimistic), so there is no pending state to show.
-  const pending = false;
-
-  function act(outcome: Outcome) {
-    setMenuOpen(false);
-    onResolve(listing.id, outcome);
-  }
-
   const daysLabel =
     daysSinceCheck == null
       ? t("feed.validity.neverChecked")
@@ -115,55 +106,16 @@ function ValidityCard({
             onCancel={() => setAskingLeaseEnd(false)}
           />
         ) : (
-        <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            disabled={pending}
-            onClick={() => act("available")}
-            className="rounded-md bg-ocean px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-ocean-deep disabled:opacity-60"
-          >
+        <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center">
+          <Button type="button" size="sm" className="max-sm:col-span-2" onClick={() => onResolve(listing.id, "available")}>
             {t("feed.validity.confirmAvailable")}
-          </button>
-          <div className="relative">
-            <button
-              type="button"
-              disabled={pending}
-              onClick={() => setMenuOpen((o) => !o)}
-              className="rounded-md border border-line bg-white px-2.5 py-1.5 text-xs font-semibold text-muted transition hover:border-ocean/40 hover:text-ocean disabled:opacity-60"
-              aria-expanded={menuOpen}
-            >
-              {t("feed.validity.moreActions")}
-            </button>
-            {menuOpen ? (
-              <div className="absolute left-0 z-10 mt-1 min-w-[10rem] rounded-md border border-line bg-white py-1 shadow-md">
-                <button
-                  type="button"
-                  disabled={pending}
-                  onClick={() => act("reserved")}
-                  className="block w-full px-3 py-1.5 text-left text-xs font-medium text-charcoal hover:bg-foam"
-                >
-                  {t("feed.validity.markReserved")}
-                </button>
-                <button
-                  type="button"
-                  disabled={pending}
-                  onClick={() => {
-                    setMenuOpen(false);
-                    setAskingLeaseEnd(true);
-                  }}
-                  className="block w-full px-3 py-1.5 text-left text-xs font-medium text-coral hover:bg-foam"
-                >
-                  {t("feed.validity.markRented")}
-                </button>
-              </div>
-            ) : null}
-          </div>
-          <Link
-            href={`/listings/${listing.id}`}
-            className="px-2 py-1.5 text-xs font-medium text-muted transition hover:text-ocean"
-          >
-            {t("feed.validity.openListing")}
-          </Link>
+          </Button>
+          <Button type="button" size="sm" variant="secondary" onClick={() => onResolve(listing.id, "reserved")}>
+            {t("feed.validity.markReserved")}
+          </Button>
+          <Button type="button" size="sm" variant="secondary" onClick={() => setAskingLeaseEnd(true)}>
+            {t("feed.validity.markRented")}
+          </Button>
         </div>
         )}
       </div>
@@ -322,7 +274,7 @@ export function HomeView({ displayName, feed, upcoming, reminder, listingsEmpty,
             <div className="flex flex-wrap items-center gap-3">
               <WelcomeTour emails={emails} />
               {!listingsEmpty ? (
-                <Button href="/listings" variant="secondary" size="sm">
+                <Button href="/listings" variant="secondary" size="sm" className="max-lg:hidden">
                   {t("home.viewListings")}
                 </Button>
               ) : null}

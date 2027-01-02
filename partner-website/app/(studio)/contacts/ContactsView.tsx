@@ -87,7 +87,7 @@ export function ContactsView({
             <button
               type="button"
               onClick={() => setAdding(true)}
-              className="rounded-md bg-ocean px-3.5 py-2 text-sm font-semibold text-white transition hover:bg-ocean-deep"
+              className="rounded-md bg-ocean px-3.5 py-2 text-sm max-lg:min-h-11 font-semibold text-white transition hover:bg-ocean-deep"
             >
               {t("contacts.add")}
             </button>
@@ -120,7 +120,7 @@ export function ContactsView({
                 type="button"
                 aria-pressed={filter === f}
                 onClick={() => setFilter(f)}
-                className={`rounded-full border px-3.5 py-1.5 text-sm font-medium transition ${
+                className={`rounded-full border px-3.5 py-1.5 text-sm font-medium transition max-lg:min-h-10 ${
                   filter === f
                     ? "border-ocean bg-ocean text-white"
                     : "border-line bg-white text-charcoal hover:border-ocean/40"
@@ -140,7 +140,7 @@ export function ContactsView({
                     type="button"
                     aria-pressed={byStatus === s}
                     onClick={() => setStatus(s)}
-                    className={`min-h-9 text-sm font-medium transition ${byStatus === s ? "text-ocean underline underline-offset-4" : "text-muted hover:text-charcoal"}`}
+                    className={`min-h-9 text-sm max-lg:min-h-11 font-medium transition ${byStatus === s ? "text-ocean underline underline-offset-4" : "text-muted hover:text-charcoal"}`}
                   >
                     {s === "all" ? t("contacts.filter.all") : t(LEAD_STATUS_LABEL[s])} · {leads.filter((c) => inStatus(c, s)).length}
                   </button>

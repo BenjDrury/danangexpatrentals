@@ -6,13 +6,13 @@ import { useEffect, useState } from "react";
 import { useLocale } from "@/lib/i18n/LocaleProvider";
 import type { MessageKey } from "@/lib/i18n/messages";
 
-const SETTINGS_LINKS: { href: string; key: MessageKey }[] = [
+export const SETTINGS_LINKS: { href: string; key: MessageKey }[] = [
   { href: "/settings", key: "nav.settings.company" },
   { href: "/settings/team", key: "nav.settings.team" },
   { href: "/settings/reminders", key: "nav.settings.reminders" },
 ];
 
-const LINKS: { href: string; key: MessageKey }[] = [
+export const LINKS: { href: string; key: MessageKey }[] = [
   { href: "/", key: "nav.home" },
   { href: "/chats", key: "nav.chats" },
   { href: "/listings", key: "nav.listings" },
@@ -21,13 +21,25 @@ const LINKS: { href: string; key: MessageKey }[] = [
 ];
 
 /** Below the settings: who is behind the platform, and how it does. */
-const ABOUT_LINKS: { href: string; key: MessageKey }[] = [
+export const ABOUT_LINKS: { href: string; key: MessageKey }[] = [
   { href: "/about", key: "nav.about" },
   { href: "/performance", key: "nav.performance" },
 ];
 
+export const ADMIN_LINKS: { href: string; key: MessageKey }[] = [
+  { href: "/admin/approvals", key: "nav.approvals" },
+  { href: "/admin/partners", key: "nav.admin" },
+];
+
+export function isActiveLink(href: string, pathname: string): boolean {
+  if (href === "/") return pathname === "/";
+  // Open requests are the second tab of Messages.
+  return pathname === href || pathname.startsWith(`${href}/`) || (href === "/chats" && pathname === "/leads");
+}
+
 /** How many chat messages wait for an answer. Checked on every page change and once a minute while the tab is visible. */
-function useUnreadChats(on: boolean, pathname: string): number {
+export function useUnreadChats(on: boolean): number {
+  const pathname = usePathname();
   const [unread, setUnread] = useState(0);
   useEffect(() => {
     if (!on) return;
@@ -54,53 +66,32 @@ function useUnreadChats(on: boolean, pathname: string): number {
   return unread;
 }
 
-export function StudioNav({ isAdmin, hasCompany }: { isAdmin?: boolean; hasCompany: boolean }) {
+const linkClass = "block rounded-md px-3 py-2 text-sm font-medium transition";
+const tone = (active: boolean) => (active ? "bg-ocean/10 text-ocean" : "text-muted hover:bg-ocean/5 hover:text-charcoal");
+
+/** The menu beside the page on a wide screen. Phones and tablets have MobileNav. */
+export function StudioNav({ isAdmin, unread }: { isAdmin?: boolean; unread: number }) {
   const pathname = usePathname();
-  const unreadChats = useUnreadChats(hasCompany, pathname);
   const { t } = useLocale();
-  const inSettings = pathname === "/settings" || pathname.startsWith("/settings/");
 
   return (
-    <nav className="flex gap-0.5 overflow-x-auto [scrollbar-width:none] lg:flex-col lg:overflow-visible" aria-label={t("nav.aria")}>
+    <nav className="hidden flex-col gap-0.5 lg:flex" aria-label={t("nav.aria")}>
       {LINKS.map((link) => {
-        const active =
-          link.href === "/"
-            ? pathname === "/"
-            : pathname === link.href ||
-              pathname.startsWith(`${link.href}/`) ||
-              // Open requests are the second tab of Messages.
-              (link.href === "/chats" && pathname === "/leads");
+        const active = isActiveLink(link.href, pathname);
         return (
-          <Link
-            key={link.href}
-            href={link.href}
-            className={`relative shrink-0 rounded-t-md px-3 py-2 text-sm font-medium transition lg:rounded-md ${
-              active
-                ? "text-ocean lg:bg-ocean/10"
-                : "text-muted hover:text-charcoal lg:hover:bg-ocean/5"
-            }`}
-          >
+          <Link key={link.href} href={link.href} aria-current={active ? "page" : undefined} className={`${linkClass} ${tone(active)}`}>
             {t(link.key)}
-            {link.href === "/chats" && unreadChats ? (
-              <span className="ml-1.5 rounded-full bg-coral px-1.5 text-xs font-bold leading-5 text-white" aria-label={t("chats.unread", { count: unreadChats })}>
-                {unreadChats}
+            {link.href === "/chats" && unread ? (
+              <span className="ml-1.5 rounded-full bg-coral px-1.5 text-xs font-bold leading-5 text-white" aria-label={t("chats.unread", { count: unread })}>
+                {unread}
               </span>
             ) : null}
-            {active && (
-              <span
-                className="absolute inset-x-3 bottom-0 h-0.5 rounded-full bg-ocean lg:hidden"
-                aria-hidden
-              />
-            )}
           </Link>
         );
       })}
-      {/* Desktop: heading with indented subsections. Mobile: one link, subsections once inside. */}
       <Link
         href="/settings"
-        className={`relative shrink-0 rounded-t-md px-3 py-2 text-sm font-medium transition lg:rounded-md ${
-          inSettings ? "text-ocean" : "text-muted hover:text-charcoal lg:hover:bg-ocean/5"
-        }`}
+        className={`${linkClass} ${isActiveLink("/settings", pathname) ? "text-ocean" : "text-muted hover:bg-ocean/5 hover:text-charcoal"}`}
       >
         {t("nav.settings")}
       </Link>
@@ -111,69 +102,30 @@ export function StudioNav({ isAdmin, hasCompany }: { isAdmin?: boolean; hasCompa
             key={link.href}
             href={link.href}
             aria-current={active ? "page" : undefined}
-            className={`shrink-0 rounded-md px-3 py-2 text-sm transition lg:block lg:py-1.5 lg:pl-7 ${
-              inSettings ? "block" : "hidden"
-            } ${
-              active
-                ? "font-medium text-ocean lg:bg-ocean/10"
-                : "text-muted hover:text-charcoal lg:hover:bg-ocean/5"
-            }`}
+            className={`block rounded-md py-1.5 pl-7 pr-3 text-sm transition ${active ? "font-medium" : ""} ${tone(active)}`}
           >
             {t(link.key)}
           </Link>
         );
       })}
       {ABOUT_LINKS.map((link) => (
-        <Link
-          key={link.href}
-          href={link.href}
-          aria-current={pathname === link.href ? "page" : undefined}
-          className={`relative shrink-0 rounded-t-md px-3 py-2 text-sm font-medium transition lg:rounded-md ${
-            pathname === link.href ? "text-ocean lg:bg-ocean/10" : "text-muted hover:text-charcoal lg:hover:bg-ocean/5"
-          }`}
-        >
+        <Link key={link.href} href={link.href} aria-current={pathname === link.href ? "page" : undefined} className={`${linkClass} ${tone(pathname === link.href)}`}>
           {t(link.key)}
-          {pathname === link.href && (
-            <span className="absolute inset-x-3 bottom-0 h-0.5 rounded-full bg-ocean lg:hidden" aria-hidden />
-          )}
         </Link>
       ))}
-      {isAdmin ? (
-        <>
-          <Link
-            href="/admin/approvals"
-            className={`relative shrink-0 rounded-md px-2.5 lg:px-3 lg:py-2 py-1.5 text-sm font-semibold transition ${
-              pathname.startsWith("/admin/approvals")
-                ? "bg-admin-soft text-admin-deep shadow-sm"
-                : "text-admin/80 hover:bg-admin-soft/70 hover:text-admin-deep"
-            }`}
-          >
-            {t("nav.approvals")}
-            {pathname.startsWith("/admin/approvals") && (
-              <span
-                className="absolute inset-x-2 -bottom-px h-0.5 rounded-full bg-admin lg:hidden"
-                aria-hidden
-              />
-            )}
-          </Link>
-          <Link
-            href="/admin/partners"
-            className={`relative shrink-0 rounded-md px-2.5 lg:px-3 lg:py-2 py-1.5 text-sm font-semibold transition ${
-              pathname.startsWith("/admin/partners")
-                ? "bg-admin-soft text-admin-deep shadow-sm"
-                : "text-admin/80 hover:bg-admin-soft/70 hover:text-admin-deep"
-            }`}
-          >
-            {t("nav.admin")}
-            {pathname.startsWith("/admin/partners") && (
-              <span
-                className="absolute inset-x-2 -bottom-px h-0.5 rounded-full bg-admin lg:hidden"
-                aria-hidden
-              />
-            )}
-          </Link>
-        </>
-      ) : null}
+      {isAdmin
+        ? ADMIN_LINKS.map((link) => (
+            <Link
+              key={link.href}
+              href={link.href}
+              className={`block rounded-md px-3 py-2 text-sm font-semibold transition ${
+                isActiveLink(link.href, pathname) ? "bg-admin-soft text-admin-deep shadow-sm" : "text-admin/80 hover:bg-admin-soft/70 hover:text-admin-deep"
+              }`}
+            >
+              {t(link.key)}
+            </Link>
+          ))
+        : null}
     </nav>
   );
 }

@@ -6,7 +6,8 @@ import { CopyDeepLinkButton } from "@/components/CopyDeepLinkButton";
 import { FeedbackButton } from "@/components/FeedbackButton";
 import { LanguageFeedbackLayer } from "@/components/LanguageFeedbackLayer";
 import { SignOutButton } from "@/components/SignOutButton";
-import { StudioNav } from "@/components/StudioNav";
+import { MobileNav } from "@/components/MobileNav";
+import { StudioNav, useUnreadChats } from "@/components/StudioNav";
 import { LangToggle } from "@/components/LangToggle";
 import { useLocale } from "@/lib/i18n/LocaleProvider";
 
@@ -28,6 +29,8 @@ export function StudioShell({
   // On a phone the button would lie on top of the box where a chat message is typed.
   const inChat = usePathname().startsWith("/chats/");
 
+  const unread = useUnreadChats(!!estateCompanyId);
+
   return (
     <div className="studio-atmosphere relative min-h-screen">
       <div className="studio-grain pointer-events-none absolute inset-0 opacity-30" aria-hidden />
@@ -35,7 +38,7 @@ export function StudioShell({
         {isAdmin ? (
           <div className="admin-stripe h-0.5 w-full shrink-0" aria-hidden />
         ) : null}
-        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 px-4 pt-2.5 sm:px-6 lg:flex-1 lg:flex-col lg:flex-nowrap lg:items-stretch lg:justify-start lg:gap-5 lg:px-3 lg:py-5">
+        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 px-4 py-2.5 sm:px-6 lg:flex-1 lg:flex-col lg:flex-nowrap lg:items-stretch lg:justify-start lg:gap-5 lg:px-3 lg:py-5">
             <div className="min-w-0 flex-1 lg:flex-none lg:px-3">
               <div className="flex flex-wrap items-center gap-2">
                 <p className="font-display text-[0.65rem] font-semibold uppercase tracking-[0.14em] text-ocean">
@@ -62,16 +65,17 @@ export function StudioShell({
               <span className="hidden max-w-full truncate text-xs text-muted lg:inline">
                 {email}
               </span>
-              <SignOutButton />
+              <SignOutButton className="hidden text-sm font-medium text-muted transition hover:text-charcoal lg:block" />
             </div>
-          <div className="w-full min-w-0">
-            <StudioNav isAdmin={isAdmin} hasCompany={!!estateCompanyId} />
+          <div className="hidden w-full min-w-0 lg:block">
+            <StudioNav isAdmin={isAdmin} unread={unread} />
           </div>
         </div>
       </header>
       <div className="lg:pl-60">
-        <main className="relative mx-auto max-w-6xl px-4 pb-24 pt-5 sm:px-6 sm:pt-6">{children}</main>
+        <main className="relative mx-auto max-w-6xl px-4 pb-28 pt-5 sm:px-6 sm:pt-6 lg:pb-24">{children}</main>
       </div>
+      <MobileNav isAdmin={isAdmin} unread={unread} email={email} />
       <div className={inChat ? "hidden lg:block" : ""}>
         <FeedbackButton />
       </div>

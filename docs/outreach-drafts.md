@@ -230,7 +230,7 @@ Hi there,
 I run Da Nang Expat Rentals, a small rental site in Da Nang, and I have a suggestion for your accommodation guide.
 https://www.expat.com/en/guide/asia/vietnam/da-nang/9088-accommodation-in-da-nang.html
 
-It gives a starting price for An Thuong, Hai Chau and Son Tra. We publish what homes typically ask in those and four more areas, with the date and number of homes: https://danangexpatrentals.com/moving-guide/neighbourhoods
+It gives a starting price for An Thuong, Hai Chau and Son Tra. We publish what homes typically ask in those and three more areas, with the date and number of homes: https://danangexpatrentals.com/moving-guide/neighbourhoods
 
 Could it go under "Useful links"? You're welcome to use the figures in the text too.
 
